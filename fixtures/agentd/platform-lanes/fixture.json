@@ -1,0 +1,154 @@
+{
+  "schema": "appleworm.agentd.platform_fixture/v1",
+  "source_root": "fixtures/agentd/platform-lanes",
+  "source_rev": "sha256:platform-lanes-fixture-v1",
+  "target_build": "26A999",
+  "observers": [
+    {
+      "observer_kind": "proof-lanes",
+      "agent_id": "runtime-lane-observer",
+      "source": "lab-resources + platform artifact manifest fixture",
+      "source_sha256": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+      "progress_marker": "platform_lanes_fixture_hash:v1",
+      "summaries": [
+        {
+          "platform": "macos",
+          "present": true,
+          "state": "vm-only",
+          "source": "runtime-lane-observer",
+          "missing_reason": "hardware protocol rig absent; VM proof cannot satisfy hardware-served primitive proof"
+        },
+        {
+          "platform": "ios",
+          "present": true,
+          "state": "simulator-only",
+          "source": "runtime-lane-observer",
+          "missing_reason": "iOS simulator/static IPSW analysis cannot satisfy physical-device proof"
+        },
+        {
+          "platform": "ipados",
+          "present": true,
+          "state": "simulator-only",
+          "source": "runtime-lane-observer",
+          "missing_reason": "iPadOS simulator/static IPSW analysis cannot satisfy physical-device proof"
+        }
+      ],
+      "artifacts": [
+        {
+          "artifact_id": "artifact:macos:26A999:dyld-cache",
+          "kind": "dyld-cache",
+          "platform": "macos",
+          "product": "macOS",
+          "build": "26A999",
+          "path": "fixtures/agentd/platform-lanes/macos-dyld-cache-manifest.json",
+          "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "tool_rev": "fixture-v1",
+          "state": "present",
+          "evidence_ref": "fixture:macos-dyld-cache"
+        },
+        {
+          "artifact_id": "artifact:ios:26A999:ipsw",
+          "kind": "ipsw",
+          "platform": "ios",
+          "product": "iOS",
+          "build": "26A999",
+          "path": "fixtures/agentd/platform-lanes/ios-ipsw-manifest.json",
+          "sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "tool_rev": "fixture-v1",
+          "state": "present",
+          "evidence_ref": "fixture:ios-ipsw"
+        },
+        {
+          "artifact_id": "artifact:ipados:26A999:ipsw",
+          "kind": "ipsw",
+          "platform": "ipados",
+          "product": "iPadOS",
+          "build": "26A999",
+          "path": "fixtures/agentd/platform-lanes/ipados-ipsw-manifest.json",
+          "sha256": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "tool_rev": "fixture-v1",
+          "state": "present",
+          "evidence_ref": "fixture:ipados-ipsw"
+        }
+      ],
+      "execution_lanes": [
+        {
+          "lane_id": "lane:macos:vm:26A999",
+          "lane": "macos-vm",
+          "platform": "macos",
+          "build": "26A999",
+          "state": "available",
+          "satisfies": ["macos-userspace-parser", "macos-daemon-smoke"],
+          "does_not_satisfy": ["hardware-protocol-rig"],
+          "resource_key": "macos-vm",
+          "evidence_ref": "fixture:macos-vm"
+        },
+        {
+          "lane_id": "lane:ios:simulator:26A999",
+          "lane": "ios-simulator",
+          "platform": "ios",
+          "build": "26A999",
+          "state": "available",
+          "satisfies": ["ios-ui-smoke"],
+          "does_not_satisfy": ["ios-physical"],
+          "resource_key": "ios-simulator",
+          "evidence_ref": "fixture:ios-simulator"
+        },
+        {
+          "lane_id": "lane:ipados:simulator:26A999",
+          "lane": "ipados-simulator",
+          "platform": "ipados",
+          "build": "26A999",
+          "state": "available",
+          "satisfies": ["ipados-ui-smoke"],
+          "does_not_satisfy": ["ipados-physical"],
+          "resource_key": "ipados-simulator",
+          "evidence_ref": "fixture:ipados-simulator"
+        },
+        {
+          "lane_id": "lane:macos:hardware-rig:26A999",
+          "lane": "hardware-protocol-rig",
+          "platform": "macos",
+          "build": "26A999",
+          "state": "missing",
+          "satisfies": [],
+          "does_not_satisfy": ["device-served-parser-proof"],
+          "resource_key": "macos-hardware-rig",
+          "evidence_ref": "fixture:hardware-rig-missing"
+        }
+      ],
+      "proof_gaps": [
+        {
+          "lead_key": "platform-proof-gap-ios-physical",
+          "platform": "ios",
+          "required_lane": "ios-physical",
+          "available_lane": "ios-simulator",
+          "capability_key": "ios-physical-device",
+          "state": "missing",
+          "reason": "simulator/static proof cannot satisfy physical-device proof",
+          "evidence_ref": "fixture:ios-physical-gap"
+        },
+        {
+          "lead_key": "platform-proof-gap-ipados-physical",
+          "platform": "ipados",
+          "required_lane": "ipados-physical",
+          "available_lane": "ipados-simulator",
+          "capability_key": "ipados-physical-device",
+          "state": "missing",
+          "reason": "simulator/static proof cannot satisfy physical-device proof",
+          "evidence_ref": "fixture:ipados-physical-gap"
+        },
+        {
+          "lead_key": "platform-proof-gap-macos-hardware-rig",
+          "platform": "macos",
+          "required_lane": "hardware-protocol-rig",
+          "available_lane": "macos-vm",
+          "capability_key": "macos-hardware-rig",
+          "state": "blocked",
+          "reason": "VM proof cannot satisfy hardware-rig proof",
+          "evidence_ref": "fixture:macos-hardware-rig-gap"
+        }
+      ]
+    }
+  ]
+}

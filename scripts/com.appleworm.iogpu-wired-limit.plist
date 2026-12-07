@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- APPLEWORM GPU wired-memory cap. LaunchDAEMON (root), one-shot at boot: caps how much unified memory the
+     GPU may WIRE so a heavy MLX/Metal workload cannot starve the system and trip Apple's GPU driver into
+     a kernel panic (IOGPUGroupMemory.cpp:528, observed 2026-07-06 07:29 -> host reboot). 20480MB = 20GB
+     on this 32GB box, leaving ~12GB system headroom. The macOS default (~24GB) had been raised to 28672
+     to fit the 30B MLX model — that ~83%-of-RAM wiring is exactly what caused the panic. sysctl is NOT
+     persistent across reboot on its own, hence this job. Runs once per boot and exits (no KeepAlive).
+     Pairs with the mlx-server.sh 14B default. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.appleworm.iogpu-wired-limit</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/sbin/sysctl</string>
+    <string>-w</string>
+    <string>iogpu.wired_limit_mb=20480</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>/Users/example/appleworm/logs/iogpu-wired-limit.out</string>
+  <key>StandardErrorPath</key><string>/Users/example/appleworm/logs/iogpu-wired-limit.err</string>
+</dict>
+</plist>

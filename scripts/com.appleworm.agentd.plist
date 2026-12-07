@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- APPLEWORM agentd parity-observer overseer. User LaunchAgent that loops,
+     running registered read-only observer commands and appending
+     agent/domain_observation events to data/hunt_events.jsonl.
+     Install:
+       cp scripts/com.appleworm.agentd.plist ~/Library/LaunchAgents/
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.appleworm.agentd.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.appleworm.agentd</string>
+  <key>UserName</key><string>user</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/example/appleworm/scripts/run-agentd.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/Users/example</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <key>StandardOutPath</key><string>/Users/example/appleworm/logs/agentd.out</string>
+  <key>StandardErrorPath</key><string>/Users/example/appleworm/logs/agentd.err</string>
+  <key>WorkingDirectory</key><string>/Users/example/appleworm</string>
+</dict>
+</plist>

@@ -1,0 +1,192 @@
+{
+  "retired": true,
+  "retired_reason": "2026-07-21T22:01:19Z auto-retired by fuzz-slo: exhausted: 51.6h run, 447 cycles, 0 favored pending, 0 crashes, 385 edges over 45518327 execs — AFL re-ground the whole corpus with no crash; needs an LLM-steered harness/seed/mutator refresh, not more runtime",
+  "id": "coretext-font-afl",
+  "description": "Managed AFL++/Frida CoreText/CoreGraphics font parser campaign for structure-preserving SFNT/OpenType mutations.",
+  "method": "parser-jackalope",
+  "runner": "scripts/run-afl-frida-parser.sh",
+  "instrumentation": "frida",
+  "frida_runtime": "tools/afl-frida",
+  "launchd_label": "com.appleworm.jackalope",
+  "work_dir": "work/coverage-fuzz/coretext-font",
+  "asset_dir": "campaigns/coretext-font-afl",
+  "harness_source": "campaigns/coretext-font-afl/harness.c",
+  "structure_doc": "campaigns/coretext-font-afl/STRUCTURE.md",
+  "seed_generator": "campaigns/coretext-font-afl/seed_corpus.py",
+  "seeds_dir": "work/coverage-fuzz/coretext-font/seeds",
+  "out_dir": "work/coverage-fuzz/coretext-font/out",
+  "micro_out_dir": "work/coverage-fuzz/coretext-font/micro-out",
+  "harness": "work/coverage-fuzz/coretext-font/harness",
+  "build": {
+    "compiler": "clang",
+    "cflags": [
+      "-O2",
+      "-Wall",
+      "-Wextra"
+    ],
+    "ldflags": [
+      "-framework",
+      "CoreText",
+      "-framework",
+      "CoreGraphics",
+      "-framework",
+      "CoreFoundation"
+    ]
+  },
+  "tier_policy": {
+    "stage": {
+      "description": "Create scratch, copy tracked assets, generate runtime font seeds, compile harness."
+    },
+    "smoke": {
+      "description": "Run the compiled harness once over every generated host font seed before any sustained fuzzing.",
+      "seed_timeout_sec": 5
+    },
+    "micro": {
+      "description": "Run a short AFL++/Frida gate and require execution plus edge movement before sustained launchd fuzzing.",
+      "duration_sec": 45,
+      "min_execs": 100,
+      "min_edges": 4,
+      "min_free_disk_gb": 25,
+      "min_free_memory_gb": 2.5,
+      "max_load_per_core": 6.0,
+      "max_output_gb": 2
+    },
+    "sustained": {
+      "description": "Only launch after stage+smoke pass and resource guard accepts current host pressure.",
+      "min_free_disk_gb": 25,
+      "min_free_memory_gb": 2.5,
+      "max_load_per_core": 6.0,
+      "max_output_gb": 12
+    }
+  },
+  "cleanup_policy": {
+    "archive_dir": "work/campaign-archives/coretext-font-afl",
+    "keep_archives": 5,
+    "max_out_gb": 12,
+    "min_free_disk_gb": 25,
+    "max_queue_files": 50000,
+    "max_queue_gb": 4,
+    "cmin_enabled": true,
+    "cmin_timeout_sec": 600,
+    "minimized_corpus_dir": "work/coverage-fuzz/coretext-font/corpus-min",
+    "preserve_globs": [
+      "out/default/crashes",
+      "out/default/hangs",
+      "out/default/fuzzer_stats",
+      "out/default/plot_data"
+    ]
+  },
+  "steering": {
+    "coverage_guided": true,
+    "structure_preserving": true,
+    "disasm_anchored": true,
+    "framework": "CoreText.framework/CoreGraphics.framework",
+    "target_symbols": [
+      "CGFontCreateWithDataProvider",
+      "CGFontCopyTableForTag",
+      "CTFontCreateWithGraphicsFont",
+      "CTFontCopyAvailableTables",
+      "CTFontCopyTable"
+    ],
+    "reach_evidence": "The harness opens real font files and calls CoreGraphics/CoreText table APIs while AFL++/Frida traces shipped framework edges; fuzzer_stats edges_found must move in micro tier.",
+    "runtime_reach": "CGDataProviderCreateWithURL -> CGFontCreateWithDataProvider -> CGFontCopyTableForTag -> CTFontCreateWithGraphicsFont -> CTFontCopyAvailableTables/CTFontCopyTable.",
+    "mutation_fields": [
+      "SFNT/TTC magic",
+      "table directory count",
+      "table tag",
+      "checksum",
+      "offset",
+      "length",
+      "glyph count",
+      "cmap subtable count",
+      "variation axis count",
+      "color glyph layer count",
+      "layout lookup indexes"
+    ],
+    "mutation_scope": "Seed fonts expose SFNT/TTC table directories and parser-heavy tables while mutations bias count/size/index relationships that reach CoreText/CoreGraphics font parser branches."
+  },
+  "llm_disasm_steering": {
+    "required": true,
+    "analysis_artifact": "campaigns/coretext-font-afl/LLM_DISASM_STEERING.md",
+    "model_policy": {
+      "planning": {
+        "profile": "heavy",
+        "purpose": "CoreText/CoreGraphics disassembly and caller review, table-family target selection, seed grammar design, mutation hypothesis generation"
+      },
+      "monitoring": {
+        "profile": "light",
+        "purpose": "fuzzer_stats summaries, crash/hang triage routing, and checking whether live execution still matches the steering artifact"
+      },
+      "refresh": {
+        "profile": "heavy",
+        "purpose": "stop_or_rotate review, new CoreText/font CVE or dyld build review, and low-novelty root-cause analysis"
+      }
+    },
+    "llm_role": "Use disassembly and runtime coverage feedback to choose CoreText/CoreGraphics font parser leaves, table families, mutation fields, and rotate criteria before AFL++/Frida spends sustained time.",
+    "disassembly_sources": [
+      "CoreText.framework and CoreGraphics.framework symbols and dyld shared cache disassembly around CGFontCreateWithDataProvider, CGFontCopyTableForTag, CTFontCreateWithGraphicsFont, CTFontCopyAvailableTables, and CTFontCopyTable",
+      "AFL++/Frida fuzzer_stats and plot_data from work/coverage-fuzz/coretext-font/out/default"
+    ],
+    "target_functions": [
+      "CGFontCreateWithDataProvider",
+      "CGFontCopyTableForTag",
+      "CTFontCreateWithGraphicsFont",
+      "CTFontCopyAvailableTables",
+      "CTFontCopyTable"
+    ],
+    "input_grammar": "Valid host Apple SFNT/OpenType/TrueType Collection fonts preserving magic, table directory, table records, checksums, offsets, lengths, and parser-heavy table shapes.",
+    "mutation_hypotheses": [
+      "bias SFNT table directory counts, offsets, and lengths while preserving magic and enough records for parser dispatch",
+      "mutate count/size/index relationships across maxp, loca, glyf, cmap, CFF, variation, color glyph, and shaping tables",
+      "prefer table-level mutations over blind byte noise, and rotate table families when edge novelty stalls"
+    ],
+    "coverage_objectives": [
+      "AFL++/Frida edge growth in fuzzer_stats.edges_found and corpus_found",
+      "queue entries tied to a table family or mutation hypothesis",
+      "new edge clusters in CoreText/CoreGraphics font parsing paths"
+    ],
+    "stop_or_rotate": [
+      "if sustained fuzzing keeps executing but produces no corpus/crash/edge novelty for the configured campaign window, pause and ask a heavy reviewer for a new table family, disassembly slice, or seed grammar",
+      "if edges_found stays near the micro-tier floor, do not extend runtime; refresh harness reach or seed family first",
+      "if a table family is saturated, yield the intensive lease so bounty-yield and variant work stay primary"
+    ],
+    "refresh_triggers": [
+      "new Apple CoreText/font parsing CVE, dyld shared cache build, or target symbol change",
+      "AFL fuzzer_stats cycles_wo_finds/time_wo_finds exceeding the campaign stop_or_rotate policy",
+      "LLM review identifies a deeper font table parser or more structure-preserving seed grammar"
+    ],
+    "decision_challenge": {
+      "required": true,
+      "reviewer_profile": "heavy",
+      "challenged_decisions": [
+        "target function or font table selection",
+        "seed family addition or removal",
+        "mutation field priority changes",
+        "stop, rotate, no-novelty, or dead-campaign conclusions"
+      ],
+      "evidence_required": [
+        "deterministic disassembly or symbol slice for the selected parser table path",
+        "runtime reach evidence from AFL++/Frida fuzzer_stats or plot_data",
+        "seed grammar and mutation field rationale tied to parser state",
+        "failed hypothesis notes before declaring no-novelty or rotating away"
+      ],
+      "push_triggers": [
+        "light monitor observes sustained execution without edge, corpus, crash, or hang novelty",
+        "planner proposes stopping without a fresh disassembly-backed alternate table family or seed grammar",
+        "new crash or hang appears without an attached victim-boundary triage route",
+        "coverage is flat while parser entrypoints are still reachable"
+      ],
+      "rejection_rules": [
+        "do not accept light-model dead or exhausted verdicts",
+        "do not accept fuzzing time alone as proof that CoreText font parsing is barren",
+        "do not accept target or mutation changes without disassembly/runtime evidence"
+      ],
+      "escalation_actions": [
+        "ask heavy reviewer for an alternate font table parser and seed grammar",
+        "request a narrower disassembly slice around the suspected parser state transition",
+        "yield the intensive fuzzing lease while preserving corpus and steering notes",
+        "record the challenged decision and outcome in campaign history before relaunch"
+      ]
+    }
+  }
+}

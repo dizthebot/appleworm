@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>APPLEWORM WebKit benign control</title>
+<body>
+<pre id="status">starting</pre>
+<script>
+const params = new URLSearchParams(location.search);
+const run = params.get("appleworm_run") || "manual";
+const attempt = params.get("attempt") || "control";
+const statusEl = document.getElementById("status");
+
+async function mark(phase, extra = {}) {
+  const qs = new URLSearchParams({
+    run,
+    attempt,
+    phase,
+    href: location.href,
+    t: String(Date.now())
+  });
+  for (const [key, value] of Object.entries(extra))
+    qs.set(key, String(value));
+  await fetch(`/mark?${qs.toString()}`, { cache: "no-store" }).catch(() => {});
+}
+
+(async () => {
+  statusEl.textContent = `control loaded run=${run} attempt=${attempt}`;
+  await mark("control-loaded", { userAgent: navigator.userAgent });
+  await mark("positive-control-script-executed", { kind: "benign-control" });
+})();
+</script>
+</body>
+

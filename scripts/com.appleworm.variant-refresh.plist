@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Periodic guarded CVE/patch variant refresh for macOS, iOS, and iPadOS. Runs variant-autostage.sh, which orchestrates per-platform staging, kernelcache extraction, and diff refresh. Lock-protected and RAM/disk-gated. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.appleworm.variant-refresh</string>
+  <key>UserName</key><string>user</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/example/appleworm/scripts/variant-autostage.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/Users/example</string>
+    <key>PATH</key><string>/Users/example/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>21600</integer>
+  <key>StandardOutPath</key><string>/Users/example/appleworm/logs/variant-refresh.launchd.out</string>
+  <key>StandardErrorPath</key><string>/Users/example/appleworm/logs/variant-refresh.launchd.err</string>
+  <key>WorkingDirectory</key><string>/Users/example/appleworm</string>
+</dict>
+</plist>

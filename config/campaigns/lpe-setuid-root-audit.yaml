@@ -1,0 +1,138 @@
+id: lpe-setuid-root-audit
+description: Static audit of local privilege escalation surfaces on macOS — setuid root binaries, Authorization Services, sudo, kext loading, and installer/package paths.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/auth-bypass/SKILL.md
+strategy: lpe-setuid-root
+class: local-privilege-escalation
+coverage_class: privileged-sink
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/lpe-setuid-root-audit
+
+known_severity_patterns:
+  - class: local-privilege-escalation
+    weight: critical
+    note: Direct uid=501 → root escalation path.
+  - class: kernel-privilege-escalation
+    weight: critical
+    note: Root → kernel or SIP-affecting primitive.
+  - keywords: ["keychain", "AuthorizationCreate", "sudoers", "kext", "installer", "bless", "nvram"]
+    weight: high
+    note: High-value LPE surface requiring disasm-anchored audit.
+
+targets:
+  - lead_key: lpe-security-set-key-partition-list
+    surface: /usr/bin/security
+    strategy: setuid-root-keychain-acl
+    class: local-privilege-escalation
+    location: /usr/bin/security
+    note: setuid root; parses attacker-controlled keychain/ACL/plist data. Audit SecACL/SecAccess/partition-list paths missed by prior passes.
+
+  - lead_key: lpe-systemstats-config-parser
+    surface: /usr/sbin/systemstats
+    strategy: setuid-root-diagnostic-parser
+    class: local-privilege-escalation
+    location: /usr/sbin/systemstats
+    note: setuid root diagnostic tool; fuzz config/plist inputs and look for root file ops on attacker paths.
+
+  - lead_key: lpe-spindump-sample-args
+    surface: /usr/sbin/spindump
+    strategy: setuid-root-diagnostic-parser
+    class: local-privilege-escalation
+    location: /usr/sbin/spindump
+    note: setuid root; inspect sample/task arguments and report generation for root file read/write or unbounded copies.
+
+  - lead_key: lpe-asr-image-restore
+    surface: /usr/bin/asr
+    strategy: setuid-root-image-parser
+    class: local-privilege-escalation
+    location: /usr/bin/asr
+    note: Apple Software Restore; path traversal or crafted image metadata can drive root open/ioctl on attacker paths.
+
+  - lead_key: lpe-hdiutil-disk-image-attach
+    surface: /usr/bin/hdiutil
+    strategy: setuid-root-disk-image-parser
+    class: local-privilege-escalation
+    location: /usr/bin/hdiutil
+    note: Attaches arbitrary disk images as root; audit DMG/AEA/UDIF/ISO parser paths and symlink races.
+
+  - lead_key: lpe-bless-boot-paths
+    surface: /usr/sbin/bless
+    strategy: setuid-root-boot-mutation
+    class: local-privilege-escalation
+    location: /usr/sbin/bless
+    note: Sets boot disk/NVRAM/EFI paths; audit --file/--folder/--bootefi/--setBoot/--nextonly for path traversal and symlink races.
+
+  - lead_key: lpe-nvram-variable-injection
+    surface: /usr/sbin/nvram
+    strategy: setuid-root-nvram-mutation
+    class: local-privilege-escalation
+    location: /usr/sbin/nvram
+    note: Mutates NVRAM variables as root; audit variable name/value parsing for injection or SIP-affecting changes.
+
+  - lead_key: lpe-installer-package-scripts
+    surface: /usr/sbin/installer
+    strategy: setuid-root-package-installer
+    class: local-privilege-escalation
+    location: /usr/sbin/installer
+    note: PKG parser, BOM, distribution XML, and postinstall scripts run as root; hunt TOCTOU and unsafe script invocation.
+
+  - lead_key: lpe-pkgutil-bom-parser
+    surface: /usr/bin/pkgutil
+    strategy: setuid-root-package-parser
+    class: local-privilege-escalation
+    location: /usr/bin/pkgutil
+    note: Parses BOM and package receipts as root; audit path handling and receipt database writes.
+
+  - lead_key: lpe-softwareupdate-catalog
+    surface: /usr/sbin/softwareupdate
+    strategy: setuid-root-update-catalog
+    class: local-privilege-escalation
+    location: /usr/sbin/softwareupdate
+    note: Consumes update catalogs and distribution XML as root; audit URL injection, signature bypass, and path consumption.
+
+  - lead_key: lpe-tmutil-destination
+    surface: /usr/bin/tmutil
+    strategy: setuid-root-backup-destination
+    class: local-privilege-escalation
+    location: /usr/bin/tmutil
+    note: setdestination and other paths take attacker-influenced paths; audit for symlink races and root file ops.
+
+  - lead_key: lpe-sudo-sudoers-parser
+    surface: /usr/bin/sudo
+    strategy: setuid-root-sudoers-parser
+    class: local-privilege-escalation
+    location: /usr/bin/sudo
+    note: sudoers parser and timestamp/lecture files; fuzz grammar and race sudoers.d replacements.
+
+  - lead_key: lpe-kextutil-load-metadata
+    surface: /usr/bin/kextutil
+    strategy: setuid-root-kext-load
+    class: local-privilege-escalation
+    location: /usr/bin/kextutil
+    note: Loads kernel extensions; audit bundle ID, Info.plist, signature, and entitlement metadata for bypasses.
+
+  - lead_key: lpe-authd-authorization-ref
+    surface: /usr/libexec/authd
+    strategy: authorization-services-ref
+    class: local-privilege-escalation
+    location: /usr/libexec/authd
+    note: Auth broker for AuthorizationCreate/CopyRights/ExecuteWithPrivileges; test empty/external AuthorizationRef acceptance.
+
+  - lead_key: lpe-userauthd-session-state
+    surface: /usr/libexec/userauthd
+    strategy: authorization-services-session-state
+    class: local-privilege-escalation
+    location: /usr/libexec/userauthd
+    note: Keychain/auth delegation daemon; audit session-state confusion and wrong-password acceptance paths.
+
+  - lead_key: lpe-security-authtrampoline-rights
+    surface: /usr/libexec/security_authtrampoline
+    strategy: authorization-trampoline-rights
+    class: local-privilege-escalation
+    location: /usr/libexec/security_authtrampoline
+    note: Helper that resolves rights; audit rights like system.privilege.admin for missing credential checks.

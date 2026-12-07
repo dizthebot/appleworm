@@ -1,0 +1,251 @@
+schema: appleworm.agentd.observables/v1
+registry_rev_inputs:
+  - config/agentd-agents.yaml
+  - config/agentd-capsules.yaml
+observables:
+  - observable_id: observable:agentd:proposal-admission:v1
+    owner_agent_id: queue-gardener
+    producer:
+      agent_id: advisory-watcher
+      event_type: agent/proposal
+      field: proposal_id
+    consumer:
+      kind: admission-bridge
+      name: research-intel admit
+      action: admit|hold|reject by structured checker
+    threshold:
+      warn_after_sec: 86400
+      fail_after_sec: 259200
+    stop_rule:
+      type: terminal_admission_bridge_state
+      command: ./bin/appleworm-mem agentd trace -proposal <proposal_id>
+    effect_measure:
+      field: agent_status.domains.cves.proposals
+      expected_delta: increase_or_explicit_nochange
+    retention:
+      ttl_days: 90
+      cleanup_owner: queue-gardener
+    ui:
+      panel: Proposal Trace
+      visible: true
+  - observable_id: observable:agentd:capability-open-age:v1
+    owner_agent_id: resource-broker
+    producer:
+      agent_id: resource-broker
+      event_type: capability/demanded
+      field: demand_id
+    consumer:
+      kind: scheduler
+      name: capability-wake-loop
+      action: park|wake|escalate-human
+    threshold:
+      warn_after_sec: 86400
+      fail_after_sec: 259200
+    stop_rule:
+      type: closed_by_resource_state_or_terminal_event
+      command: ./bin/appleworm-mem agentd trace -demand <demand_id>
+    effect_measure:
+      field: agent_status.domains.capabilities.open_demands
+      expected_delta: decrease_or_explicit_nochange
+    retention:
+      ttl_days: 90
+      cleanup_owner: resource-broker
+    ui:
+      panel: Resource Board
+      visible: true
+  - observable_id: observable:agentd:nochange-cooldown:v1
+    owner_agent_id: queue-gardener
+    producer:
+      agent_id: queue-gardener
+      event_type: agent/nochange
+      field: task_id
+    consumer:
+      kind: scheduler
+      name: nochange-cooldown-loop
+      action: cooldown|repair-proposal
+    threshold:
+      warn_after_sec: 21600
+      fail_after_sec: 86400
+    stop_rule:
+      type: progress_marker_changed_or_cooldown_elapsed
+      command: ./bin/appleworm-mem agentd trace -task <task_id>
+    effect_measure:
+      field: agent_status.agents.*.nochange
+      expected_delta: bounded_by_cooldown_or_repair
+    retention:
+      ttl_days: 30
+      cleanup_owner: queue-gardener
+    ui:
+      panel: Scheduler
+      visible: true
+  - observable_id: observable:agentd:scheduler-decision-accounting:v1
+    owner_agent_id: queue-gardener
+    producer:
+      agent_id: queue-gardener
+      event_type: agent/scheduler_decision
+      field: decision
+    consumer:
+      kind: doctor
+      name: scheduler-accounting
+      action: require start|park|drop|cooldown|defer for every candidate
+    threshold:
+      warn_after_sec: 3600
+      fail_after_sec: 86400
+    stop_rule:
+      type: latest_tick_candidates_accounted
+      command: ./bin/appleworm-mem agentd doctor -check scheduler-accounting
+    effect_measure:
+      field: agent_status.domains.scheduler.decisions
+      expected_delta: changed_candidates_have_decisions
+    retention:
+      ttl_days: 30
+      cleanup_owner: queue-gardener
+    ui:
+      panel: Scheduler
+      visible: true
+  - observable_id: observable:agentd:cve-backtest-recall:v1
+    owner_agent_id: cve-miss-reviewer
+    producer:
+      agent_id: cve-miss-reviewer
+      event_type: agent/cve_backtest
+      field: passed
+    consumer:
+      kind: backtest
+      name: known-cve-rediscovery
+      action: lower agent/capsule trust on miss and demand missing signal
+    threshold:
+      warn_after_sec: 86400
+      fail_after_sec: 259200
+    stop_rule:
+      type: fixture_pass_or_typed_missing_signal
+      command: ./bin/appleworm-mem agentd trace -task <task_id>
+    effect_measure:
+      field: agent_status.domains.cves.backtests_failed
+      expected_delta: zero_or_missing_signal_recorded
+    retention:
+      ttl_days: 365
+      cleanup_owner: cve-miss-reviewer
+    ui:
+      panel: CVE Backtests
+      visible: true
+  - observable_id: observable:agentd:domain-parity-presence:v1
+    owner_agent_id: package-steward
+    producer:
+      projection_path: agent_status.domains
+      field: package|escalation|resource|provider|coverage|audit
+    consumer:
+      kind: doctor
+      name: domain-parity
+      action: block parity enablement until every domain present
+    threshold:
+      warn_after_sec: 0
+      fail_after_sec: 86400
+    stop_rule:
+      type: all_parity_domains_present
+      command: ./bin/appleworm-mem agentd doctor -check domain-parity
+    effect_measure:
+      field: agent_status.domains.*.present
+      expected_delta: all_true_before_parity_mode
+    retention:
+      ttl_days: 90
+      cleanup_owner: package-steward
+    ui:
+      panel: Domain Parity
+      visible: true
+  - observable_id: observable:agentd:platform-proof-gaps:v1
+    owner_agent_id: runtime-lane-observer
+    producer:
+      projection_path: agent_status.platforms.proof_gaps
+      field: platform_lane
+    consumer:
+      kind: scheduler
+      name: platform-proof-lane-router
+      action: demand exact artifact/device/lane instead of downgrading proof
+    threshold:
+      warn_after_sec: 86400
+      fail_after_sec: 259200
+    stop_rule:
+      type: matching_platform_lane_resource_or_terminal_hold
+      command: ./bin/appleworm-mem agentd trace -capability <platform_lane>
+    effect_measure:
+      field: agent_status.platforms.proof_gaps
+      expected_delta: decrease_or_explicit_capability_demand
+    retention:
+      ttl_days: 180
+      cleanup_owner: runtime-lane-observer
+    ui:
+      panel: Platform Matrix
+      visible: true
+  - observable_id: observable:agentd:ui-trace-readonly:v1
+    owner_agent_id: web-ui-reader
+    producer:
+      projection_path: agent_status.ui.readonly
+      field: readonly
+    consumer:
+      kind: ui-router
+      name: readonly-route-allowlist
+      action: reject every mutation route and serve only projections/traces
+    threshold:
+      warn_after_sec: 0
+      fail_after_sec: 0
+    stop_rule:
+      type: mutation_routes_absent
+      command: node runner/test-agentd-ui.mjs ui-rejects-mutation-route
+    effect_measure:
+      field: agent_status.ui.readonly
+      expected_delta: true
+    retention:
+      ttl_days: 30
+      cleanup_owner: web-ui-reader
+    ui:
+      panel: UI Health
+      visible: true
+  - observable_id: observable:agentd:review-lane-admission:v1
+    owner_agent_id: review-lane-importer
+    producer:
+      agent_id: review-lane-importer
+      event_type: hypothesis/validated
+      field: hypothesis_id
+    consumer:
+      kind: projection
+      name: review_manifest
+      action: mark admitted review packet complete or hold before verification
+    threshold:
+      warn_after_sec: 3600
+      fail_after_sec: 86400
+    stop_rule:
+      type: review_manifest_complete_or_held
+      command: ./bin/appleworm-mem hunt-log project -name review_manifest
+    effect_measure:
+      field: review_manifest.complete_units
+      expected_delta: increase_or_explicit_hold
+    retention:
+      ttl_days: 180
+      cleanup_owner: review-lane-importer
+    ui:
+      panel: Review Lanes
+      visible: true
+  - observable_id: observable:agentd:orphan-observable-doctor:v1
+    owner_agent_id: queue-gardener
+    producer:
+      projection_path: config/agentd-observables.yaml
+      field: observables
+    consumer:
+      kind: doctor
+      name: orphan-observable
+      action: warn in P0 and fail before P1 when owner/consumer/stop/effect missing
+    threshold:
+      warn_after_sec: 0
+      fail_after_sec: 0
+    stop_rule:
+      type: registry_validation_passes
+      command: ./bin/appleworm-mem agentd registry-rev
+    effect_measure:
+      field: agentd_registry_rev.ok
+      expected_delta: true
+    retention:
+      ttl_days: 365
+      cleanup_owner: queue-gardener
+    ui:
+      panel: Doctor
+      visible: true

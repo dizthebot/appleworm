@@ -1,0 +1,79 @@
+id: icloud-identity-services-audit
+description: Static audit of iCloud / Apple Account / Identity Services surfaces — account takeover paths, keychain sync, IDS/iMessage registration, Find My, Family Sharing, and continuity handoff that can leak or modify user data across devices.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/wireless-proximity-chain/SKILL.md
+strategy: icloud-identity-services
+class: icloud-account-takeover
+coverage_class: 0-click-victim-artifact-template
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/icloud-identity-services-audit
+
+known_severity_patterns:
+  - class: icloud-account-takeover
+    weight: critical
+    note: iCloud / Apple Account takeover or cross-device data leakage; payout up to $1M.
+  - keywords: ["iCloud", "AppleID", "IDS", "keychain", "Find My", "Family Sharing", "cdpd"]
+    weight: high
+    note: High-value identity/cloud surface requiring protocol and state-machine audit.
+
+targets:
+  - lead_key: icloud-accountd-auth-bypass
+    surface: /System/Library/PrivateFrameworks/AppleAccount.framework
+    strategy: appleid-auth-bypass
+    class: icloud-account-takeover
+    location: /System/Library/PrivateFrameworks/AppleAccount.framework
+    note: Apple Account authentication and session tokens; audit for token replay, session confusion, or 2FA bypass.
+
+  - lead_key: icloud-keychain-sync-protocol
+    surface: /usr/libexec/secd
+    strategy: keychain-sync-protocol
+    class: icloud-account-takeover
+    location: /usr/libexec/secd
+    note: Keychain sync protocol between devices; audit for unauthorized key material retrieval or injection.
+
+  - lead_key: icloud-cdpd-escrow-record
+    surface: /usr/libexec/cdpd
+    strategy: cdpd-escrow-leak
+    class: icloud-account-takeover
+    location: /usr/libexec/cdpd
+    note: CloudKeychainProxy escrow records; audit entitlement confusion and read/write paths (historical OE900000000022 area).
+
+  - lead_key: icloud-ids-registration
+    surface: /usr/libexec/identityservicesd
+    strategy: ids-registration-spoof
+    class: icloud-account-takeover
+    location: /usr/libexec/identityservicesd
+    note: IDS registration and message routing; audit for phone number/email hijacking or certificate confusion.
+
+  - lead_key: icloud-findmy-location-leak
+    surface: /usr/libexec/fmfd
+    strategy: findmy-location-leak
+    class: icloud-account-takeover
+    location: /usr/libexec/fmfd
+    note: Find My device/location sharing; audit for unauthorized location or key retrieval.
+
+  - lead_key: icloud-family-sharing-privilege
+    surface: /System/Library/PrivateFrameworks/FamilyCircle.framework
+    strategy: family-sharing-privilege-escalation
+    class: icloud-account-takeover
+    location: /System/Library/PrivateFrameworks/FamilyCircle.framework
+    note: Family Sharing member management and purchase/data sharing; audit for member addition without consent.
+
+  - lead_key: icloud-cloudd-record-parser
+    surface: /usr/libexec/cloudd
+    strategy: cloudkit-record-parser
+    class: icloud-account-takeover
+    location: /usr/libexec/cloudd
+    note: CloudKit record/asset parsers; audit for cross-account data access or deserialization bugs.
+
+  - lead_key: icloud-handoff-clipboard
+    surface: /usr/libexec/ continuityd
+    strategy: universal-clipboard-leak
+    class: icloud-account-takeover
+    location: /usr/libexec/continuityd
+    note: Universal Clipboard / Handoff across devices; audit for cross-user or unauthorized content delivery.

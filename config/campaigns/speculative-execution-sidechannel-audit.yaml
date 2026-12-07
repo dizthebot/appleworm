@@ -1,0 +1,79 @@
+id: speculative-execution-sidechannel-audit
+description: Static audit of speculative-execution and microarchitectural side-channel surfaces on Apple Silicon — branch predictor, cache timing, transient-execution gadgets in XNU and privileged daemons, and software-exploitable mitigations that could leak secrets across privilege boundaries.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/hardening-bypass-hunter/SKILL.md
+strategy: speculative-execution-sidechannel
+class: speculative-execution
+coverage_class: info-leak-aslr
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/speculative-execution-sidechannel-audit
+
+known_severity_patterns:
+  - class: speculative-execution
+    weight: medium
+    note: Speculative-execution or microarchitectural side channel leaking sensitive data across boundaries.
+  - keywords: ["Spectre", "Meltdown", "branch predictor", "cache timing", "transient execution", "BTI", "PAC"]
+    weight: medium
+    note: Low-priority research surface; requires proof-of-concept leak and real boundary separation.
+
+targets:
+  - lead_key: specexec-branch-predictor-gadget
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: branch-predictor-gadget
+    class: speculative-execution
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: Kernel branch-target injection / predictor training; audit BTI/PAC mitigations and exploitable indirect branches.
+
+  - lead_key: specexec-cache-timing-kernel
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: cache-timing-kernel
+    class: speculative-execution
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: Kernel cache-timing side channels; audit shared cache state and syscall paths that leak across user/kernel.
+
+  - lead_key: specexec-transient-load-gadget
+    surface: /usr/libexec/securityd
+    strategy: transient-load-gadget
+    class: speculative-execution
+    location: /usr/libexec/securityd
+    note: Privileged daemon transient-execution gadgets; audit bounds-check bypass patterns that leak key material.
+
+  - lead_key: specexec-smt-hyperthreading
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: smt-side-channel
+    class: speculative-execution
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: Simultaneous multithreading side channels; audit scheduler and isolation controls on Apple Silicon.
+
+  - lead_key: specexec-pac-branch-history
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: pac-branch-history-leak
+    class: speculative-execution
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: PAC authentication and branch-history side channel; audit PAC oracle and signature gadgets.
+
+  - lead_key: specexec-gpu-cache-sidechannel
+    surface: /System/Library/Extensions/AppleM3.kext
+    strategy: gpu-cache-sidechannel
+    class: speculative-execution
+    location: /System/Library/Extensions/AppleM3.kext
+    note: GPU cache/shared-memory side channel; audit Metal/AGX interfaces that leak across process boundaries.
+
+  - lead_key: specexec-neural-engine-sidechannel
+    surface: /System/Library/Extensions/AppleNeuralEngine.kext
+    strategy: ane-side-channel
+    class: speculative-execution
+    location: /System/Library/Extensions/AppleNeuralEngine.kext
+    note: ANE shared-weight / cache side channel; audit model inference isolation between tenants.
+
+  - lead_key: specexec-mitigation-bypass
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: speculative-mitigation-bypass
+    class: speculative-execution
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: Speculative-execution mitigation implementation; audit incomplete or bypassable serialization/barriers.

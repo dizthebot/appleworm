@@ -1,0 +1,79 @@
+id: findmy-location-privacy-audit
+description: Static audit of Apple Find My / location privacy bypass surfaces — fmfd, locationd, UWB/Bluetooth proximity, AirTag, offline finding, and location-data sharing paths that could leak precise location without user consent.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/wireless-proximity-chain/SKILL.md
+strategy: findmy-location-privacy
+class: location-privacy-bypass
+coverage_class: privileged-sink
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/findmy-location-privacy-audit
+
+known_severity_patterns:
+  - class: location-privacy-bypass
+    weight: critical
+    note: Unauthorized location tracking or Find My data exposure.
+  - keywords: ["Find My", "locationd", "fmfd", "AirTag", "UWB", "Bluetooth", "proximity", "location"]
+    weight: critical
+    note: High-payout privacy surface; requires real boundary and Target Flag proof.
+
+targets:
+  - lead_key: findmy-fmfd-peer-parser
+    surface: /usr/libexec/fmfd
+    strategy: fmfd-peer-parser-bypass
+    class: location-privacy-bypass
+    location: /usr/libexec/fmfd
+    note: Find My daemon peer/location message parser; audit malformed peer payload that leaks location or keys.
+
+  - lead_key: findmy-locationd-client-spoof
+    surface: /usr/libexec/locationd
+    strategy: locationd-client-spoof
+    class: location-privacy-bypass
+    location: /usr/libexec/locationd
+    note: locationd client registration; audit entitlement/TeamID confusion that lets unprivileged app receive location.
+
+  - lead_key: findmy-airtag-proximity
+    surface: /System/Library/PrivateFrameworks/NearbyInteraction.framework
+    strategy: airtag-proximity-bypass
+    class: location-privacy-bypass
+    location: /System/Library/PrivateFrameworks/NearbyInteraction.framework
+    note: AirTag / NearbyInteraction UWB+BLE proximity; audit pairing and measurement leak.
+
+  - lead_key: findmy-offline-finding
+    surface: /System/Library/PrivateFrameworks/FindMyDevice.framework
+    strategy: offline-finding-bypass
+    class: location-privacy-bypass
+    location: /System/Library/PrivateFrameworks/FindMyDevice.framework
+    note: Offline finding broadcast and report parsing; audit location-report decryption or relay abuse.
+
+  - lead_key: findmy-family-sharing
+    surface: /System/Library/PrivateFrameworks/FindMyDevice.framework
+    strategy: family-sharing-location-leak
+    class: location-privacy-bypass
+    location: /System/Library/PrivateFrameworks/FindMyDevice.framework
+    note: Find My family/location sharing; audit sharing-state confusion that exposes location to wrong account.
+
+  - lead_key: findmy-icloud-location-sync
+    surface: /usr/libexec/cloudd
+    strategy: icloud-location-sync-leak
+    class: location-privacy-bypass
+    location: /usr/libexec/cloudd
+    note: iCloud location data sync; audit CloudKit record access control and device-bound encryption.
+
+  - lead_key: findmy-bluetooth-le-advertisement
+    surface: /usr/sbin/bluetoothd
+    strategy: bt-le-adv-location-leak
+    class: location-privacy-bypass
+    location: /usr/sbin/bluetoothd
+    note: Bluetooth LE advertisement and scan response parsing; audit proximity identifiers that deanonymize location.
+
+  - lead_key: findmy-uwb-secure-ranging
+    surface: /System/Library/PrivateFrameworks/NearbyInteraction.framework
+    strategy: uwb-secure-ranging-bypass
+    class: location-privacy-bypass
+    location: /System/Library/PrivateFrameworks/NearbyInteraction.framework
+    note: UWB secure ranging protocol; audit distance-bounding and session-key derivation bypasses.

@@ -1,0 +1,478 @@
+schema: appleworm.agent.registry/v1
+defaults:
+  enabled: false
+  max_parallel_readonly: 4
+  max_parallel_network: 2
+  max_parallel_model: 2
+  max_parallel_mutating: 0
+  heartbeat_sec: 60
+  stale_after_sec: 300
+  default_cooldown_sec: 21600
+  artifact_root: work/agentd
+  registry_fail_on_enabled: true
+  local_runtime_max_mode: dry-run
+  runtime_host_required_mode: disabled-until-doctor-approval
+agents:
+  advisory-watcher:
+    enabled: false
+    enabled_env: APPLEWORM_AGENTD_ADVISORY_WATCHER
+    mode: observe
+    role: scout
+    runtime: native
+    permission_profile: readonly-public-net
+    triggers:
+      - kind: schedule
+        interval_sec: 21600
+        jitter_sec: 900
+      - kind: event
+        types: ["audit/tick"]
+        filter: apple-advisory-freshness WARN|CRIT
+    reads:
+      files:
+        - data/intel/**
+        - data/hunt_events.jsonl
+      network:
+        allow_hosts:
+          - support.apple.com
+          - developer.apple.com
+    writes:
+      events:
+        - agent/heartbeat
+        - agent/task_started
+        - agent/task_completed
+        - agent/task_failed
+        - agent/proposal
+        - agent/nochange
+        - capability/demanded
+        - agent/scheduler_decision
+      files:
+        - work/agentd/advisory-watcher/**
+    commands:
+      allow:
+        - ./bin/appleworm-mem apple-cves leads -json
+        - ./bin/appleworm-mem apple-cves index-lag -json
+        - scripts/sync_variant_targets_from_advisories.py --check --json
+      deny:
+        - ./bin/appleworm-mem verify-gate
+        - ./bin/appleworm-mem verify-vm
+        - tart
+        - ssh
+        - sudo
+    budget:
+      wall_clock_sec: 900
+      max_output_bytes: 10485760
+      max_events: 200
+    progress_marker: apple_advisory_index_raw_sha256 + local_cve_count + stale_count
+    checker: schema validation + apple-cves index-lag
+  queue-gardener:
+    enabled: false
+    enabled_env: APPLEWORM_AGENTD_QUEUE_GARDENER
+    mode: observe
+    role: queue-observer
+    runtime: native
+    permission_profile: readonly-local
+    triggers:
+      - kind: schedule
+        interval_sec: 3600
+        jitter_sec: 300
+      - kind: event
+        types: ["audit/tick", "agent/nochange", "capability/demanded"]
+        filter: starvation|no-delta|blocked
+    reads:
+      files:
+        - data/hunt_events.jsonl
+        - data/agent_status.json
+        - data/review_manifest.json
+        - data/self_audit_findings.json
+    writes:
+      events:
+        - agent/heartbeat
+        - agent/task_started
+        - agent/task_completed
+        - agent/task_failed
+        - agent/proposal
+        - agent/nochange
+        - capability/demanded
+        - agent/scheduler_decision
+      files:
+        - work/agentd/queue-gardener/**
+    commands:
+      allow:
+        - ./bin/appleworm-mem yield-plan next -json
+        - ./bin/appleworm-mem hunt-log project -name agent_status
+        - scripts/self_audit.py --json
+      deny:
+        - ./bin/appleworm-mem verify-gate
+        - ./bin/appleworm-mem verify-vm
+        - tart
+        - ssh
+        - sudo
+    budget:
+      wall_clock_sec: 600
+      max_output_bytes: 8388608
+      max_events: 200
+    progress_marker: starvation_finding_ids + top_window_composition_hash + nochange_streaks
+    checker: schema validation + agent_status trace coverage
+  cve-miss-reviewer:
+    enabled: false
+    enabled_env: APPLEWORM_AGENTD_CVE_MISS_REVIEWER
+    mode: observe
+    role: backtest-scout
+    runtime: native
+    permission_profile: readonly-local
+    triggers:
+      - kind: fixture
+        interval_sec: 0
+        jitter_sec: 0
+    reads:
+      files:
+        - fixtures/agentd/**
+        - data/intel/**
+    writes:
+      events:
+        - agent/task_completed
+        - agent/task_failed
+        - agent/proposal
+        - agent/nochange
+        - capability/demanded
+        - agent/scheduler_decision
+        - agent/cve_backtest
+      files:
+        - work/agentd/cve-miss-reviewer/**
+    commands:
+      allow:
+        - ./bin/appleworm-mem agentd cve-backtest
+        - ./bin/appleworm-mem agentd validate-result
+      deny:
+        - ./bin/appleworm-mem verify-gate
+        - ./bin/appleworm-mem verify-vm
+        - tart
+        - ssh
+        - sudo
+    budget:
+      wall_clock_sec: 300
+      max_output_bytes: 4194304
+      max_events: 200
+    progress_marker: known_cve_fixture_sha256 + required_signal_version
+    checker: fixture replay + validate-result
+  package-steward:
+    enabled: false
+    enabled_env: APPLEWORM_AGENTD_PACKAGE_STEWARD
+    mode: observe
+    role: parity-observer
+    runtime: native
+    permission_profile: readonly-local
+    triggers:
+      - kind: schedule
+        interval_sec: 1800
+        jitter_sec: 180
+    reads:
+      files:
+        - PACKAGE_STATUS.json
+        - data/package_status_digest.json
+        - data/hunt_events.jsonl
+    writes:
+      events: [agent/task_completed, agent/task_failed, agent/proposal, agent/nochange, capability/demanded, agent/scheduler_decision, agent/domain_observation]
+      files: [work/agentd/package-steward/**]
+    commands:
+      allow:
+        - ./bin/appleworm-mem package-status -json
+        - ./bin/appleworm-mem package-lint -structured-json
+      deny: [./bin/appleworm-mem package-repair, ./bin/appleworm-mem submit, ssh, sudo]
+    budget:
+      wall_clock_sec: 300
+      max_output_bytes: 4194304
+      max_events: 100
+    progress_marker: package_status_sha256 + package_lint_blocker_count
+    checker: package lint/status parser and human-handoff gate
+  escalation-driver:
+    enabled: false
+    enabled_env: APPLEWORM_AGENTD_ESCALATION_DRIVER
+    mode: observe
+    role: parity-observer
+    runtime: native
+    permission_profile: readonly-local
+    triggers:
+      - kind: schedule
+        interval_sec: 3600
+        jitter_sec: 300
+    reads:
+      files: [data/escalations/**, data/hunt_events.jsonl]
+    writes:
+      events: [agent/task_completed, agent/task_failed, agent/proposal, agent/nochange, capability/demanded, agent/scheduler_decision, agent/domain_observation]
+      files: [work/agentd/escalation-driver/**]
+    commands:
+      allow:
+        - ./bin/appleworm-mem escalate-list -status open
+        - ./bin/appleworm-mem escalate-next
+        - ./bin/appleworm-mem chain suggest
+        - ./bin/appleworm-mem chain list
+      deny: [./bin/appleworm-mem escalate-close, ./bin/appleworm-mem verify-gate, ./bin/appleworm-mem verify-vm, ssh, sudo]
+    budget:
+      wall_clock_sec: 450
+      max_output_bytes: 8388608
+      max_events: 150
+    progress_marker: open_escalation_ids + stale_confirmed_primitive_age_hash
+    checker: hard-wall fields + Target Flag audit + chain consistency
+  resource-broker:
+    enabled: false
+    enabled_env: APPLEWORM_AGENTD_RESOURCE_BROKER
+    mode: observe
+    role: parity-observer
+    runtime: native
+    permission_profile: readonly-local
+    triggers:
+      - kind: schedule
+        interval_sec: 900
+        jitter_sec: 120
+    reads:
+      files: [config/lab-resources.yaml, data/hunt_events.jsonl, data/agent_status.json]
+    writes:
+      events: [agent/task_completed, agent/task_failed, agent/proposal, agent/nochange, capability/demanded, agent/scheduler_decision, agent/domain_observation]
+      files: [work/agentd/resource-broker/**]
+    commands:
+      allow:
+        - ./bin/appleworm-mem lab-resources -json
+      deny: [tart, ssh, launchctl, sudo]
+    budget:
+      wall_clock_sec: 240
+      max_output_bytes: 4194304
+      max_events: 120
+    progress_marker: lab_resource_state_hash + open_capability_demands
+    checker: exact capability-key match and stale-resource expiry
+  provider-model-broker:
+    enabled: false
+    enabled_env: APPLEWORM_AGENTD_PROVIDER_BROKER
+    mode: observe
+    role: parity-observer
+    runtime: native
+    permission_profile: readonly-local
+    triggers:
+      - kind: schedule
+        interval_sec: 900
+        jitter_sec: 120
+    reads:
+      files: [data/provider/**, data/hunt_events.jsonl]
+    writes:
+      events: [agent/task_completed, agent/task_failed, agent/proposal, agent/nochange, capability/demanded, agent/scheduler_decision, agent/domain_observation]
+      files: [work/agentd/provider-model-broker/**]
+    commands:
+      allow:
+        - ./bin/appleworm-mem provider-status -json
+      deny: [ssh, sudo]
+    budget:
+      wall_clock_sec: 240
+      max_output_bytes: 4194304
+      max_events: 120
+    progress_marker: provider_state_hash + model_cooldown_ids
+    checker: endpoint vetting policy and provider backpressure rules
+  coverage-corpus-curator:
+    enabled: false
+    enabled_env: APPLEWORM_AGENTD_COVERAGE_CURATOR
+    mode: observe
+    role: parity-observer
+    runtime: native
+    permission_profile: readonly-local
+    triggers:
+      - kind: schedule
+        interval_sec: 3600
+        jitter_sec: 300
+    reads:
+      files: [data/coverage/**, corpora/**, data/hunt_events.jsonl]
+    writes:
+      events: [agent/task_completed, agent/task_failed, agent/proposal, agent/nochange, capability/demanded, agent/scheduler_decision, agent/domain_observation]
+      files: [work/agentd/coverage-corpus-curator/**]
+    commands:
+      allow:
+        - ./bin/appleworm-mem coverage -gaps -json
+      deny: [./bin/appleworm-mem fuzz, ./bin/appleworm-mem verify-gate, ./bin/appleworm-mem verify-vm, ssh, sudo]
+    budget:
+      wall_clock_sec: 450
+      max_output_bytes: 8388608
+      max_events: 150
+    progress_marker: coverage_gap_hash + seed_manifest_sha256
+    checker: fuzz anchor gate + seed hash + replay oracle
+  crash-artifact-auditor:
+    enabled: false
+    enabled_env: APPLEWORM_AGENTD_ARTIFACT_AUDITOR
+    mode: observe
+    role: parity-observer
+    runtime: native
+    permission_profile: readonly-local
+    triggers:
+      - kind: schedule
+        interval_sec: 3600
+        jitter_sec: 300
+    reads:
+      files: [data/crash_audit/**, data/learning/false_positives.jsonl, data/hunt_events.jsonl]
+    writes:
+      events: [agent/task_completed, agent/task_failed, agent/proposal, agent/nochange, capability/demanded, agent/scheduler_decision, agent/domain_observation]
+      files: [work/agentd/crash-artifact-auditor/**]
+    commands:
+      allow:
+        - ./bin/appleworm-mem crash-audit -json
+        - ./bin/appleworm-mem ignored-audit -json
+        - ./bin/appleworm-mem wall-audit -json
+      deny: [./bin/appleworm-mem verify-gate, ./bin/appleworm-mem verify-vm, ssh, sudo]
+    budget:
+      wall_clock_sec: 450
+      max_output_bytes: 8388608
+      max_events: 150
+    progress_marker: artifact_audit_hash + killed_fp_build_keys
+    checker: same-bug predicate + KILLED-FP compatibility
+  platform-artifact-indexer:
+    enabled: false
+    enabled_env: APPLEWORM_AGENTD_PLATFORM_INDEXER
+    mode: observe
+    role: platform-observer
+    runtime: native
+    permission_profile: readonly-local
+    triggers:
+      - kind: schedule
+        interval_sec: 21600
+        jitter_sec: 900
+    reads:
+      files: [data/platform/**, caches/**, data/hunt_events.jsonl]
+    writes:
+      events: [agent/task_completed, agent/task_failed, agent/proposal, agent/nochange, capability/demanded, agent/scheduler_decision, agent/platform_observation]
+      files: [work/agentd/platform-artifact-indexer/**]
+    commands:
+      allow:
+        - ./bin/appleworm-mem platform-artifacts -json
+      deny: [ipsw restore, tart, ssh, sudo]
+    budget:
+      wall_clock_sec: 900
+      max_output_bytes: 16777216
+      max_events: 200
+    progress_marker: platform_artifact_manifest_sha256 + missing_build_keys
+    checker: artifact path/hash/tool revision parser
+  runtime-lane-observer:
+    enabled: false
+    enabled_env: APPLEWORM_AGENTD_RUNTIME_LANE_OBSERVER
+    mode: observe
+    role: platform-observer
+    runtime: native
+    permission_profile: readonly-local
+    triggers:
+      - kind: schedule
+        interval_sec: 900
+        jitter_sec: 120
+    reads:
+      files: [config/lab-resources.yaml, data/platform/**, data/hunt_events.jsonl]
+    writes:
+      events: [agent/task_completed, agent/task_failed, agent/proposal, agent/nochange, capability/demanded, agent/scheduler_decision, agent/platform_observation]
+      files: [work/agentd/runtime-lane-observer/**]
+    commands:
+      allow:
+        - ./bin/appleworm-mem lab-resources -json
+      deny: [tart, ssh, launchctl, sudo]
+    budget:
+      wall_clock_sec: 240
+      max_output_bytes: 4194304
+      max_events: 120
+    progress_marker: runtime_lane_matrix_hash + missing_physical_device_keys
+    checker: proof-lane separation and resource-state parser
+  platform-target-projector:
+    enabled: false
+    enabled_env: APPLEWORM_AGENTD_PLATFORM_PROJECTOR
+    mode: observe
+    role: platform-observer
+    runtime: native
+    permission_profile: readonly-local
+    triggers:
+      - kind: schedule
+        interval_sec: 3600
+        jitter_sec: 300
+    reads:
+      files: [data/intel/**, data/platform/**, data/hunt_events.jsonl]
+    writes:
+      events: [agent/task_completed, agent/task_failed, agent/proposal, agent/nochange, capability/demanded, agent/scheduler_decision, agent/platform_observation]
+      files: [work/agentd/platform-target-projector/**]
+    commands:
+      allow:
+        - ./bin/appleworm-mem apple-cves matrix -json
+      deny: [./bin/appleworm-mem verify-gate, ./bin/appleworm-mem verify-vm, ssh, sudo]
+    budget:
+      wall_clock_sec: 450
+      max_output_bytes: 8388608
+      max_events: 150
+    progress_marker: cve_platform_target_hash + feasible_proof_lane_hash
+    checker: product/build/platform join consistency
+  review-lane-importer:
+    enabled: false
+    enabled_env: APPLEWORM_AGENTD_REVIEW_LANE_IMPORTER
+    mode: admit
+    role: independent-checker
+    runtime: native
+    permission_profile: admit-only
+    triggers:
+      - kind: fixture
+        interval_sec: 0
+        jitter_sec: 0
+    reads:
+      files:
+        - fixtures/agentd/review-lanes/**
+        - data/hunt_events.jsonl
+    writes:
+      events:
+        - agent/task_completed
+        - agent/task_failed
+        - agent/nochange
+        - agent/proposal
+        - agent/scheduler_decision
+        - cue/discovered
+        - cue/queued
+        - cue/deferred
+        - threat_model/recorded
+        - entrypoint/discovered
+        - context/enriched
+        - hypothesis/generated
+        - hypothesis/validated
+      files:
+        - work/agentd/review-lane-importer/**
+    commands:
+      allow:
+        - ./bin/appleworm-mem agentd review-fixture
+        - ./bin/appleworm-mem agentd validate-result
+        - ./bin/appleworm-mem hunt-log project -name review_manifest
+      deny:
+        - ./bin/appleworm-mem poc
+        - ./bin/appleworm-mem fuzz
+        - ./bin/appleworm-mem verify-gate
+        - ./bin/appleworm-mem verify-vm
+        - tart
+        - ssh
+        - sudo
+    budget:
+      wall_clock_sec: 300
+      max_output_bytes: 4194304
+      max_events: 120
+    progress_marker: review_fixture_sha256 + review_manifest_complete_units + held_reason_hash
+    checker: admit-only review manifest completion + independent checker gate
+  web-ui-reader:
+    enabled: false
+    enabled_env: APPLEWORM_AGENTD_UI
+    mode: observe
+    role: ui-reader
+    runtime: native
+    permission_profile: readonly-local
+    triggers:
+      - kind: operator
+        interval_sec: 0
+        jitter_sec: 0
+    reads:
+      files: [data/agent_status.json, data/hunt_events.jsonl]
+    writes:
+      events: [agent/nochange]
+      files: [work/agentd/web-ui-reader/**]
+    commands:
+      allow:
+        - ./bin/appleworm-mem agentd trace
+        - ./bin/appleworm-mem hunt-log project -name agent_status
+      deny: [./bin/appleworm-mem agentd append-batch, ./bin/appleworm-mem verify-gate, ./bin/appleworm-mem verify-vm, ssh, sudo]
+    budget:
+      wall_clock_sec: 120
+      max_output_bytes: 2097152
+      max_events: 20
+    progress_marker: ui_projection_rev + trace_query_hash
+    checker: localhost-only readonly route allowlist

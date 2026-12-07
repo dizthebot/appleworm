@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- One-shot, overseer-triggered host-exact Tart base refresh. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.appleworm.tart-base-refresh</string>
+  <key>UserName</key><string>user</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/user/appleworm/bin/appleworm-mem</string>
+    <string>tart-base-refresh</string>
+    <string>--force</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/Users/user</string>
+    <key>PATH</key><string>/Users/user/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>APPLEWORM_TART_BASE_REFRESH_MIN_FREE_GB</key><string>90</string>
+  </dict>
+  <key>StandardOutPath</key><string>/Users/user/appleworm/logs/tart-base-refresh.launchd.out</string>
+  <key>StandardErrorPath</key><string>/Users/user/appleworm/logs/tart-base-refresh.launchd.err</string>
+  <key>WorkingDirectory</key><string>/Users/user/appleworm</string>
+</dict>
+</plist>

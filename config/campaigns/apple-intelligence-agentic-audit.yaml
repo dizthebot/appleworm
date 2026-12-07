@@ -1,0 +1,65 @@
+id: apple-intelligence-agentic-audit
+description: Static audit of Apple Intelligence and App Intents surfaces — semantic model parsing, SiriKit extension handling, Visual Intelligence, writing tools, and agentic actions that bridge natural language to privileged app operations.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/apple-intelligence-agentic/SKILL.md
+strategy: apple-intelligence-agentic
+class: apple-intelligence-bypass
+coverage_class: privileged-sink
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/apple-intelligence-agentic-audit
+
+known_severity_patterns:
+  - class: apple-intelligence-bypass
+    weight: critical
+    note: Apple Intelligence agentic action bypassing consent/TCC or executing privileged operations.
+  - keywords: ["Apple Intelligence", "App Intents", "SiriKit", "Visual Intelligence", "writing tools"]
+    weight: high
+    note: High-value new surface requiring intent-parsing and entitlement audit.
+
+targets:
+  - lead_key: ai-app-intents-deserialization
+    surface: /System/Library/PrivateFrameworks/AppIntents.framework
+    strategy: app-intents-deserialization
+    class: apple-intelligence-bypass
+    location: /System/Library/PrivateFrameworks/AppIntents.framework
+    note: App Intent definition and parameter deserialization; audit for type confusion and unauthorized intent invocation.
+
+  - lead_key: ai-sirikit-extension-handler
+    surface: /System/Library/PrivateFrameworks/SiriKit.framework
+    strategy: sirikit-extension-handler
+    class: apple-intelligence-bypass
+    location: /System/Library/PrivateFrameworks/SiriKit.framework
+    note: SiriKit extension handlers for third-party apps; audit for entitlement confusion and sandbox escape.
+
+  - lead_key: ai-writing-tools-privacy
+    surface: /System/Library/PrivateFrameworks/WritingTools.framework
+    strategy: writing-tools-privacy
+    class: apple-intelligence-bypass
+    location: /System/Library/PrivateFrameworks/WritingTools.framework
+    note: Writing Tools rewrite/summary of user text; audit for leakage of sensitive content or cross-app access.
+
+  - lead_key: ai-visual-intelligence-parser
+    surface: /System/Library/PrivateFrameworks/VisualIntelligence.framework
+    strategy: visual-intelligence-parser
+    class: apple-intelligence-bypass
+    location: /System/Library/PrivateFrameworks/VisualIntelligence.framework
+    note: Camera/visual input parsing for AI features; audit for unauthorized image/content extraction.
+
+  - lead_key: ai-semantic-index-query
+    surface: /System/Library/PrivateFrameworks/CoreSpotlight.framework
+    strategy: semantic-index-query
+    class: apple-intelligence-bypass
+    location: /System/Library/PrivateFrameworks/CoreSpotlight.framework
+    note: Semantic indexing and querying across apps; audit for cross-app data disclosure without TCC.
+
+  - lead_key: ai-model-download-execution
+    surface: /System/Library/PrivateFrameworks/PrivateCloudCompute.framework
+    strategy: ai-model-download-execution
+    class: apple-intelligence-bypass
+    location: /System/Library/PrivateFrameworks/PrivateCloudCompute.framework
+    note: On-device model download and execution pipeline; audit for malicious model substitution or code execution.

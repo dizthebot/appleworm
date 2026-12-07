@@ -1,0 +1,79 @@
+id: loginwindow-auth-bypass-audit
+description: Static audit of macOS loginwindow, authd, and physical-access authentication surfaces — unlock, password-reset, smartcard, Touch ID, and screensaver auth paths that bypass lock/login on a running or restarted Mac.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/auth-bypass/SKILL.md
+strategy: loginwindow-auth-bypass
+class: auth-bypass
+coverage_class: privileged-sink
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/loginwindow-auth-bypass-audit
+
+known_severity_patterns:
+  - class: auth-bypass
+    weight: critical
+    note: Login window / lock screen authentication bypass yielding unauthorized session.
+  - keywords: ["loginwindow", "authd", "screensaver", "smartcard", "TouchID", "password", "unlock"]
+    weight: critical
+    note: Physical-access payout surface; requires Target Flag proof on locked device.
+
+targets:
+  - lead_key: loginwindow-password-bypass
+    surface: /System/Library/CoreServices/loginwindow.app
+    strategy: loginwindow-password-bypass
+    class: auth-bypass
+    location: /System/Library/CoreServices/loginwindow.app
+    note: Loginwindow credential validation and session startup; audit for empty/wrong password acceptance and state confusion.
+
+  - lead_key: loginwindow-screensaver-unlock
+    surface: /System/Library/CoreServices/ScreenSaverEngine.app
+    strategy: screensaver-unlock-bypass
+    class: auth-bypass
+    location: /System/Library/CoreServices/ScreenSaverEngine.app
+    note: Screensaver / lock-screen unlock path; audit auth token reuse, race, and missing credential checks.
+
+  - lead_key: loginwindow-smartcard-bypass
+    surface: /System/Library/CryptoTokenKit
+    strategy: smartcard-login-bypass
+    class: auth-bypass
+    location: /System/Library/CryptoTokenKit
+    note: Smartcard / token-based login; audit PKCS#11/PIV validation and fallback-to-password paths.
+
+  - lead_key: loginwindow-touchid-secure-enclave
+    surface: /usr/libexec/biometrickitd
+    strategy: touchid-bypass
+    class: auth-bypass
+    location: /usr/libexec/biometrickitd
+    note: Touch ID matching and SEP communication; audit state confusion or spoof that unlocks without enrolled finger.
+
+  - lead_key: loginwindow-authd-right-evaluation
+    surface: /usr/libexec/authd
+    strategy: authd-login-right-bypass
+    class: auth-bypass
+    location: /usr/libexec/authd
+    note: Auth broker for login/unlock rights; audit system.login.console and similar rights for missing credential checks.
+
+  - lead_key: loginwindow-userauthd-session-delegation
+    surface: /usr/libexec/userauthd
+    strategy: userauthd-session-delegation-bypass
+    class: auth-bypass
+    location: /usr/libexec/userauthd
+    note: Session/keychain delegation during login; audit cross-user or cross-session delegation confusion.
+
+  - lead_key: loginwindow-oduser-hashing
+    surface: /System/Library/OpenDirectory
+    strategy: opendirectory-hash-bypass
+    class: auth-bypass
+    location: /System/Library/OpenDirectory
+    note: OpenDirectory password hash / auth policy evaluation; audit hash comparison and policy bypass paths.
+
+  - lead_key: loginwindow-filevault-login
+    surface: /System/Library/Extensions/CoreStorage.kext
+    strategy: filevault-login-bypass
+    class: auth-bypass
+    location: /System/Library/Extensions/CoreStorage.kext
+    note: FileVault unlock at loginwindow; audit key unwrap and user authentication binding.

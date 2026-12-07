@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- APPLEWORM MLX on-demand controller. Isolated LaunchAgent: manages the local 30B server lifecycle
+     (start only in capped/idle windows, stop when the fleet needs RAM) + runs Phase-2 recon while up.
+     KeepAlive restarts it if it exits. No-op unless APPLEWORM_LOCAL_LLM=1. Install with:
+       cp scripts/com.appleworm.mlx-ondemand.plist ~/Library/LaunchAgents/ &&
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.appleworm.mlx-ondemand.plist -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.appleworm.mlx-ondemand</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/example/appleworm/scripts/run-mlx-ondemand.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict><key>HOME</key><string>/Users/example</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>60</integer>
+  <key>StandardOutPath</key><string>/Users/example/appleworm/logs/mlx-ondemand.out</string>
+  <key>StandardErrorPath</key><string>/Users/example/appleworm/logs/mlx-ondemand.err</string>
+  <key>UserName</key><string>user</string>
+  <key>WorkingDirectory</key><string>/Users/example/appleworm</string>
+</dict>
+</plist>

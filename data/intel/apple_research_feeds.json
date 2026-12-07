@@ -1,0 +1,623 @@
+{
+  "version": "1",
+  "updated_at": "2026-11-19T00:00:00Z",
+  "sources": [
+    {
+      "id": "apple-security-releases",
+      "name": "Apple security releases",
+      "url": "https://support.apple.com/en-us/100100",
+      "type": "page",
+      "trust": "high",
+      "tags": [
+        "apple",
+        "cve",
+        "patch-diff"
+      ],
+      "notes": "Authoritative patch queue. Use for affected component names, release timing, WebKit Bugzilla IDs, and Background Security Improvement deltas.",
+      "manifest_type": "official-advisory-index",
+      "refresh": "weekly",
+      "cue_tags": [
+        "apple-cve",
+        "patch-diff",
+        "advisory"
+      ],
+      "item_match_any": [
+        "apple",
+        "macos",
+        "ios",
+        "safari",
+        "webkit",
+        "cve"
+      ],
+      "min_score": 45
+    },
+    {
+      "id": "calif-apple-mie",
+      "name": "Calif.io Apple MIE exploitation challenge",
+      "url": "https://blog.calif.io/p/apple-mie-exploitation-challenge",
+      "type": "page",
+      "trust": "high",
+      "tags": [
+        "pac",
+        "mie",
+        "exploitation",
+        "apple-silicon"
+      ],
+      "notes": "Single writeup page; parsed as one cue. High signal for PAC/MIE bypass primitives.",
+      "manifest_type": "public-research",
+      "refresh": "stable",
+      "cue_tags": [
+        "mie",
+        "pac",
+        "kernel",
+        "apple-silicon",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_any": [
+        "apple",
+        "macos",
+        "mie",
+        "pac",
+        "smb",
+        "webdav"
+      ],
+      "min_score": 55
+    },
+    {
+      "id": "google-project-zero-rss",
+      "name": "Google Project Zero blog",
+      "url": "https://googleprojectzero.blogspot.com/feeds/posts/default",
+      "type": "atom",
+      "trust": "high",
+      "tags": [
+        "source-inventory",
+        "project-zero",
+        "mixed-feed"
+      ],
+      "notes": "Public Atom feed. Filter items for Apple/iOS/macOS tags in downstream triage.",
+      "manifest_type": "public-research",
+      "refresh": "weekly",
+      "cue_tags": [
+        "project-zero",
+        "apple-public-intel",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_any": [
+        "apple",
+        "macos",
+        "ios",
+        "xnu",
+        "webkit",
+        "safari",
+        "coreaudio",
+        "mach",
+        "iokit"
+      ],
+      "min_score": 45
+    },
+    {
+      "id": "specterops-blog",
+      "name": "SpecterOps blog",
+      "url": "https://posts.specterops.io/feed",
+      "type": "rss",
+      "trust": "medium",
+      "tags": [
+        "source-inventory",
+        "specterops",
+        "mixed-feed"
+      ],
+      "notes": "RSS feed. Mostly Windows/enterprise; keep medium trust and review manually.",
+      "manifest_type": "public-research",
+      "refresh": "weekly",
+      "cue_tags": [
+        "specterops",
+        "macos-public-intel",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_any": [
+        "apple",
+        "macos",
+        "ios",
+        "tcc",
+        "xpc",
+        "endpointsecurity",
+        "endpoint security",
+        "gatekeeper",
+        "keychain",
+        "safari"
+      ],
+      "item_reject_any": [
+        "active directory",
+        "entra",
+        "azure",
+        "windows-only"
+      ],
+      "min_score": 45
+    },
+    {
+      "id": "stackhopper-vulnerabilities",
+      "name": "Stackhopper Security Vulnerabilities",
+      "url": "https://github.com/stackhopper/vulnerabilities",
+      "type": "github",
+      "trust": "high",
+      "tags": [
+        "apple",
+        "macos",
+        "ios",
+        "xpc",
+        "sandbox",
+        "tcc",
+        "font-parser",
+        "cve-analysis"
+      ],
+      "notes": "Curated disclosure repo with full write-ups, patch diffs, and rejected reports. High signal for Apple structural patterns (XPC path-traversal asymmetry, preference type confusion, TCC bundle-ID confusion, FontParser patch diff methodology).",
+      "manifest_type": "public-research-repository",
+      "refresh": "monthly",
+      "cue_tags": [
+        "apple",
+        "macos",
+        "cve-analysis",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_any": [
+        "apple",
+        "macos",
+        "ios",
+        "xpc",
+        "sandbox",
+        "tcc",
+        "font",
+        "webkit",
+        "keychain"
+      ],
+      "min_score": 50
+    },
+    {
+      "id": "defcon33-siriously-leaky-feed",
+      "name": "Siri-ously Leaky writeup",
+      "url": "https://richardim.com/writeups/siriously-leaky.html",
+      "type": "page",
+      "manifest_type": "conference-research",
+      "trust": "high",
+      "refresh": "stable",
+      "tags": [
+        "source-inventory",
+        "defcon33",
+        "apple",
+        "siri"
+      ],
+      "cue_tags": [
+        "defcon33",
+        "siri",
+        "spotlight",
+        "privacy",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_any": [
+        "siri",
+        "spotlight",
+        "shortcuts",
+        "apple intelligence",
+        "lock-state",
+        "privacy"
+      ],
+      "min_score": 45,
+      "notes": "Single public writeup page for DEF CON 33 Siri-ously Leaky material."
+    },
+    {
+      "id": "defcon33-endpointsecurity-feed",
+      "name": "DEF CON 33 Mastering Apple's Endpoint Security",
+      "url": "https://infocondb.org/con/def-con/def-con-33/mastering-apples-endpoint-security-for-advanced-macos-malware-detection",
+      "type": "page",
+      "manifest_type": "conference-research",
+      "trust": "high",
+      "refresh": "stable",
+      "tags": [
+        "source-inventory",
+        "defcon33",
+        "endpointsecurity"
+      ],
+      "cue_tags": [
+        "endpoint-security",
+        "esf",
+        "tcc",
+        "policy-bypass",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_any": [
+        "endpoint security",
+        "endpointsecurity",
+        "tcc",
+        "authorization",
+        "mute inversions"
+      ],
+      "min_score": 45,
+      "notes": "Conference page for ESF caching/deadline/mute-inversion/TCC monitoring topics."
+    },
+    {
+      "id": "defcon33-nroottag-feed",
+      "name": "DEF CON 33 nRootTag Find My",
+      "url": "https://infocondb.org/con/def-con/def-con-33/nroottag-exploiting-find-my-and-transforming-computers-into-unauthorized-trackers",
+      "type": "page",
+      "manifest_type": "conference-research",
+      "trust": "high",
+      "refresh": "stable",
+      "tags": [
+        "source-inventory",
+        "defcon33",
+        "findmy"
+      ],
+      "cue_tags": [
+        "findmy",
+        "offline-finding",
+        "bluetooth",
+        "privacy",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_any": [
+        "find my",
+        "offline finding",
+        "bluetooth",
+        "tracker",
+        "tracking"
+      ],
+      "min_score": 45,
+      "notes": "Conference page for Find My unauthorized tracking research."
+    },
+    {
+      "id": "blackhat26-gcd-xpc-feed",
+      "name": "Black Hat USA 2026 GCD/XPC race talk",
+      "url": "https://blackhat.com/us-26/briefings/schedule/",
+      "type": "page",
+      "manifest_type": "conference-research",
+      "trust": "high",
+      "refresh": "stable",
+      "tags": [
+        "source-inventory",
+        "blackhat26",
+        "gcd",
+        "xpc"
+      ],
+      "cue_tags": [
+        "gcd",
+        "xpc",
+        "libdispatch",
+        "race",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_all": [
+        "when queues become vulnerabilities"
+      ],
+      "item_match_any": [
+        "gcd",
+        "xpc",
+        "macos",
+        "race"
+      ],
+      "min_score": 45,
+      "notes": "Black Hat schedule page; filter to the GCD/XPC race-condition talk title."
+    },
+    {
+      "id": "arxiv-too-private-apple-intelligence-feed",
+      "name": "Too Private to Tell Apple Intelligence paper",
+      "url": "https://arxiv.org/abs/2604.15637",
+      "type": "page",
+      "manifest_type": "public-research",
+      "trust": "high",
+      "refresh": "monthly",
+      "tags": [
+        "source-inventory",
+        "arxiv",
+        "apple-intelligence"
+      ],
+      "cue_tags": [
+        "pcc",
+        "apple-intelligence",
+        "token-replay",
+        "credential-leak",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_any": [
+        "apple intelligence",
+        "token",
+        "pcc",
+        "serpent"
+      ],
+      "min_score": 45,
+      "notes": "arXiv page for Apple Intelligence token theft/token binding research."
+    },
+    {
+      "id": "arxiv-protocol-prying-airdrop-feed",
+      "name": "Protocol Prying AirDrop paper",
+      "url": "https://arxiv.org/abs/2606.26967",
+      "type": "page",
+      "manifest_type": "public-research",
+      "trust": "high",
+      "refresh": "monthly",
+      "tags": [
+        "source-inventory",
+        "arxiv",
+        "airdrop"
+      ],
+      "cue_tags": [
+        "airdrop",
+        "sharingd",
+        "awdl",
+        "pre-auth",
+        "parser",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_any": [
+        "airdrop",
+        "sharingd",
+        "awdl",
+        "dvzip",
+        "ukey2",
+        "proximity"
+      ],
+      "min_score": 45,
+      "notes": "arXiv page for AirDrop protocol reverse-engineering and pre-auth issues."
+    },
+    {
+      "id": "arxiv-differentialprivacy-feed",
+      "name": "Auditing Apple's DifferentialPrivacy.framework paper",
+      "url": "https://arxiv.org/abs/2605.21378",
+      "type": "page",
+      "manifest_type": "public-research",
+      "trust": "high",
+      "refresh": "monthly",
+      "tags": [
+        "source-inventory",
+        "arxiv",
+        "differentialprivacy"
+      ],
+      "cue_tags": [
+        "differential-privacy",
+        "analyticsd",
+        "privacy",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_any": [
+        "differentialprivacy",
+        "differential privacy",
+        "secure aggregation",
+        "pre-aggregation"
+      ],
+      "min_score": 45,
+      "notes": "arXiv page for DifferentialPrivacy.framework implementation audit."
+    },
+    {
+      "id": "mysk-webkit-private-relay-feed",
+      "name": "Mysk WebKit proxy and Private Relay leak",
+      "url": "https://mysk.blog/2026/08/04/webkit-proxy-icloud-private-relay-ip-leak/",
+      "type": "page",
+      "manifest_type": "public-research",
+      "trust": "high",
+      "refresh": "weekly",
+      "tags": [
+        "source-inventory",
+        "mysk",
+        "webkit"
+      ],
+      "cue_tags": [
+        "webkit",
+        "safari",
+        "private-relay",
+        "privacy",
+        "network-policy",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_any": [
+        "webkit",
+        "private relay",
+        "webauthn",
+        "webtransport",
+        "dns prefetch",
+        "ip leak"
+      ],
+      "min_score": 45,
+      "notes": "Mysk writeup for Private Relay/proxy direct-path leaks."
+    },
+    {
+      "id": "mysk-archive-utility-feed",
+      "name": "Mysk Archive Utility TCC/App Sandbox bypass",
+      "url": "https://mysk.blog/2026/05/19/cve-2026-28910/",
+      "type": "page",
+      "manifest_type": "public-research",
+      "trust": "high",
+      "refresh": "stable",
+      "tags": [
+        "source-inventory",
+        "mysk",
+        "archiveutility"
+      ],
+      "cue_tags": [
+        "archiveutility",
+        "tcc",
+        "sandbox",
+        "drag-and-drop",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_any": [
+        "archive utility",
+        "sandbox",
+        "tcc",
+        "drag",
+        "container"
+      ],
+      "min_score": 45,
+      "notes": "Mysk writeup for Archive Utility delegated-access/TCC class."
+    },
+    {
+      "id": "apple-screen-sharing-26-6-1-feed",
+      "name": "Apple macOS 26.6.1 Screen Sharing advisory",
+      "url": "https://support.apple.com/en-us/148170",
+      "type": "page",
+      "manifest_type": "official-advisory",
+      "trust": "high",
+      "refresh": "stable",
+      "tags": [
+        "source-inventory",
+        "apple-advisory",
+        "screensharing"
+      ],
+      "cue_tags": [
+        "screensharing",
+        "rfb",
+        "vnc",
+        "srp",
+        "auth-bypass",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_any": [
+        "screen sharing",
+        "cve-2026-65400",
+        "authenticate",
+        "credentials"
+      ],
+      "min_score": 45,
+      "notes": "Official Apple advisory for Screen Sharing authentication state fix."
+    },
+    {
+      "id": "zdi-july26-apple-feed",
+      "name": "ZDI July 2026 Apple security update review",
+      "url": "https://www.thezdi.com/blog/2026/7/29/the-july-2026-apple-security-update-review",
+      "type": "page",
+      "manifest_type": "public-research",
+      "trust": "medium",
+      "refresh": "monthly",
+      "tags": [
+        "source-inventory",
+        "zdi",
+        "patch-diff"
+      ],
+      "cue_tags": [
+        "zdi",
+        "patch-diff",
+        "memory-corruption",
+        "runtime-proof",
+        "gate0"
+      ],
+      "item_match_any": [
+        "apple",
+        "imageio",
+        "avevideoencoder",
+        "afpfs",
+        "kernel",
+        "webkit"
+      ],
+      "min_score": 45,
+      "notes": "Patch-review feed item for prioritizing Apple CVE matrix variants."
+    },
+    {
+      "id": "github-search-sptm-kernelcache",
+      "name": "GitHub repository search: SPTM / kernelcache",
+      "url": "https://api.github.com/search/repositories?q=sptm+OR+kernelcache+in%3Aname%2Cdescription&sort=updated&order=desc&per_page=30",
+      "type": "github-search",
+      "manifest_type": "public-research-discovery",
+      "trust": "low",
+      "refresh": "feed-ingest",
+      "tags": [
+        "source-inventory",
+        "github-search",
+        "discovery"
+      ],
+      "cue_tags": [
+        "github-search",
+        "unvetted-external"
+      ],
+      "notes": "Discovery of new repositories from authors no curated source follows (2026-10-21 SPTM patch-diff repo was invisible). Unvetted third-party content: read only, never build or run repository code; a cue is a pointer to triage, not evidence."
+    },
+    {
+      "id": "github-search-ios-security-research",
+      "name": "GitHub repository search: iOS security research",
+      "url": "https://api.github.com/search/repositories?q=%22security+research%22+ios+in%3Aname%2Cdescription&sort=updated&order=desc&per_page=30",
+      "type": "github-search",
+      "manifest_type": "public-research-discovery",
+      "trust": "low",
+      "refresh": "feed-ingest",
+      "tags": [
+        "source-inventory",
+        "github-search",
+        "discovery"
+      ],
+      "cue_tags": [
+        "github-search",
+        "unvetted-external"
+      ],
+      "notes": "Discovery of new repositories from authors no curated source follows (2026-10-21 SPTM patch-diff repo was invisible). Unvetted third-party content: read only, never build or run repository code; a cue is a pointer to triage, not evidence."
+    },
+    {
+      "id": "github-search-macos-security-research",
+      "name": "GitHub repository search: macOS security research",
+      "url": "https://api.github.com/search/repositories?q=%22security+research%22+macos+in%3Aname%2Cdescription&sort=updated&order=desc&per_page=30",
+      "type": "github-search",
+      "manifest_type": "public-research-discovery",
+      "trust": "low",
+      "refresh": "feed-ingest",
+      "tags": [
+        "source-inventory",
+        "github-search",
+        "discovery"
+      ],
+      "cue_tags": [
+        "github-search",
+        "unvetted-external"
+      ],
+      "notes": "Discovery of new repositories from authors no curated source follows (2026-10-21 SPTM patch-diff repo was invisible). Unvetted third-party content: read only, never build or run repository code; a cue is a pointer to triage, not evidence."
+    },
+    {
+      "id": "upstream-brotli-decoder-commits",
+      "name": "google/brotli decoder commits (vendored in Apple images)",
+      "url": "https://github.com/google/brotli/commits/master/c/dec.atom",
+      "type": "atom",
+      "trust": "high",
+      "tags": [
+        "upstream-oss",
+        "vendored-copy",
+        "upstream-silent-fix",
+        "brotli"
+      ],
+      "notes": "Upstream silent-fix watch for brotli c/dec. Census (2026-11-19, 26C5035r/26C5047e) found brotli embedded in libcompression.dylib, JetEngine, BootabilityBrain, AppleJPEGXL, libramrod (HybridDatabase until 26C5035r). CVE-2026-111497 was upstream commit 0ed4268a (2026-02-27, no security wording), shipped unfixed by Apple until 2026-11-13. Fix-presence oracle per image: Brotli{Encoder,Decoder}Version constant (major<<24|minor<<12|patch) vs first fixed upstream release, or the new error constant the fix adds. Evidence: work/leads/yield_apple-cve-cve-2026-111497-tvos-27-2-1-brotli/evidence/MISS_REVIEW_CVE-2026-111497_retrospective_2026-11-19.md",
+      "manifest_type": "upstream-oss-commits",
+      "refresh": "weekly",
+      "cue_tags": [
+        "upstream-oss",
+        "vendored-copy",
+        "brotli",
+        "libcompression",
+        "memory-safety-codec"
+      ],
+      "item_match_any": [
+        "invalid",
+        "overflow",
+        "bound",
+        "out-of-bounds",
+        "oob",
+        "crash",
+        "fuzz",
+        "check",
+        "validat",
+        "detect",
+        "corrupt",
+        "harden",
+        "sanitiz"
+      ],
+      "min_score": 25
+    }
+  ]
+}

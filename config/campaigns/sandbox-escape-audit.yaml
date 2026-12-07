@@ -1,0 +1,107 @@
+id: sandbox-escape-audit
+description: Static audit of macOS App Sandbox escape surfaces — overly permissive SBPL rules, entitlement confusion, helper-tool deputies, and XPC/Mach paths that let a sandboxed app reach root or Full Disk Access.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/sandbox-tcc-bypass/SKILL.md
+strategy: sandbox-escape
+class: sandbox-escape
+coverage_class: sandbox-escape
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/sandbox-escape-audit
+
+known_severity_patterns:
+  - class: sandbox-escape
+    weight: critical
+    note: Direct App Sandbox escape to unsandboxed root or FDA-bearing process.
+  - keywords: ["genatsdb", "LaunchServices", "ScopedBookmarkAgent", "IconServices", "XPC", "entitlement"]
+    weight: high
+    note: High-value sandbox escape surface requiring disasm-anchored audit.
+
+targets:
+  - lead_key: sandbox-genatsdb-font-cache-helper
+    surface: /usr/sbin/genatsdb
+    strategy: sandbox-helper-no-sandbox
+    class: sandbox-escape
+    location: /usr/sbin/genatsdb
+    note: Reference class: CVE-2025-43330. Font-cache tool runs with no-sandbox; audit for polyglot file + shell-script execution from sandboxed app.
+
+  - lead_key: sandbox-launchservices-handler-confusion
+    surface: /System/Library/CoreServices/LaunchServices
+    strategy: launchservices-handler-confusion
+    class: sandbox-escape
+    location: /System/Library/CoreServices/LaunchServices
+    note: Handler decisions, app translocation, and URL-scheme confusion can break containment.
+
+  - lead_key: sandbox-scopedbookmarkagent-missing-entitlement
+    surface: /usr/libexec/ScopedBookmarkAgent
+    strategy: revocable-bookmark-entitlement-gap
+    class: sandbox-escape
+    location: /usr/libexec/ScopedBookmarkAgent
+    note: Historical missing entitlement check on revocable bookmark XPC; re-audit for regression.
+
+  - lead_key: sandbox-iconservices-fda-deputy
+    surface: /usr/libexec/iconservicesagent
+    strategy: fda-deputy-confusion
+    class: sandbox-escape
+    location: /usr/libexec/iconservicesagent
+    note: Full Disk Access holder; audit CFBundleIconFile confused-deputy paths that let sandboxed callers reach root file ops.
+
+  - lead_key: sandbox-printuitool-network-escape
+    surface: /usr/libexec/printuitool
+    strategy: sandbox-network-escape
+    class: sandbox-escape
+    location: /usr/libexec/printuitool
+    note: Historical PMQueueCreationTool sandbox network escape path; re-audit current build.
+
+  - lead_key: sandbox-helpd-app-sandbox-escape
+    surface: /usr/libexec/helpd
+    strategy: helpdata-framework-file-escape
+    class: sandbox-escape
+    location: /usr/libexec/helpd
+    note: HelpData Framework file App Sandbox escape; audit HelpData cache paths reachable from sandbox.
+
+  - lead_key: sandbox-remotepdeservice-bundle-traversal
+    surface: /System/Library/PrivateFrameworks/PrintingPrivate.framework/Resources/RemotePDEServiceARM
+    strategy: pde-bundle-load-path-traversal
+    class: sandbox-escape
+    location: /System/Library/PrivateFrameworks/PrintingPrivate.framework/Resources/RemotePDEServiceARM
+    note: LoadPDEBundle path traversal; sandbox escape via bundle load from attacker path.
+
+  - lead_key: sandbox-storekit-deputy-read
+    surface: /System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/ASOctaneSupportXPCService
+    strategy: storekit-deputy-read
+    class: sandbox-escape
+    location: /System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/ASOctaneSupportXPCService
+    note: StoreKit confused deputy read path; audit for residual ungated selectors.
+
+  - lead_key: sandbox-remotemanagementd-entitlement-bypass
+    surface: /usr/libexec/remotemanagementd
+    strategy: xpc-peer-declared-entitlement-bypass
+    class: sandbox-escape
+    location: /usr/libexec/remotemanagementd
+    note: Historical store XPC peer-declared entitlement bypass; re-audit current build.
+
+  - lead_key: safari-extensionhelper-sandbox-escape
+    surface: /System/Library/PrivateFrameworks/SafariShared.framework/Versions/A/XPCServices/ExtensionHelper.xpc
+    strategy: safari-extension-sandbox-escape
+    class: sandbox-escape
+    location: /System/Library/PrivateFrameworks/SafariShared.framework/Versions/A/XPCServices/ExtensionHelper.xpc
+    note: Safari extension helper sandbox escape path; audit XPC message handlers and entitlement checks.
+
+  - lead_key: sandbox-backupd-disk-image-attach
+    surface: /usr/libexec/backupd
+    strategy: fda-deputy-disk-image
+    class: sandbox-escape
+    location: /usr/libexec/backupd
+    note: Backup daemon holds FDA; audit XPC handlers that accept caller-supplied disk image paths and attach as root.
+
+  - lead_key: sandbox-app-bundle-entitlement-gap
+    surface: /System/Applications/*.app
+    strategy: app-bundle-entitlement-confusion
+    class: sandbox-escape
+    location: /System/Applications
+    note: Audit first-party Apple apps for URL schemes, extension points, and entitlement gaps that break sandbox containment.

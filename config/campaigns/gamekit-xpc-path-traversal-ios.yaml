@@ -1,0 +1,12 @@
+id: gamekit-xpc-path-traversal-ios
+description: Static-audit pass for GameKit/GameCenterServices (gamed) XPC path-traversal handlers on iOS
+method: static-audit
+runner: runner/gamekit-xpc-path-traversal.mjs
+
+platform: ios
+build: "23F84"
+
+dyld_cache_path: ../../work/ios_firmware/extracted/23F84/dyld_shared_cache_arm64e
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/gamekit-xpc-path-traversal

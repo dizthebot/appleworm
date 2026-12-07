@@ -1,0 +1,65 @@
+id: driverkit-dext-audit
+description: Static audit of macOS DriverKit / DEXT surfaces — user-space driver extensions that parse device descriptors and frames with high privilege, bridging to kernel-adjacent primitives.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/device-served-parser/SKILL.md
+strategy: driverkit-dext
+class: driverkit-dext-bypass
+coverage_class: kernel-memory-corruption
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/driverkit-dext-audit
+
+known_severity_patterns:
+  - class: driverkit-dext-bypass
+    weight: critical
+    note: DEXT memory corruption leading to kernel-adjacent primitive or SIP bypass.
+  - keywords: ["DriverKit", "DEXT", "USB", "HID", "serial", "network"]
+    weight: high
+    note: High-value device-served surface requiring descriptor/frame audit.
+
+targets:
+  - lead_key: dext-iousbserialdescriptor-parser
+    surface: /System/Library/DriverExtensions/*.dext
+    strategy: usb-serial-dext-parser
+    class: driverkit-dext-bypass
+    location: /System/Library/DriverExtensions
+    note: USB serial DEXTs; audit USB descriptor parsing for length/count/index bugs.
+
+  - lead_key: dext-iohid-dext-report
+    surface: /System/Library/DriverExtensions/*.dext
+    strategy: hid-dext-report-parser
+    class: driverkit-dext-bypass
+    location: /System/Library/DriverExtensions
+    note: HID DEXTs; audit HID report descriptor and report parsing.
+
+  - lead_key: dext-iousernetwork-dext-frame
+    surface: /System/Library/DriverExtensions/*.dext
+    strategy: network-dext-frame-parser
+    class: driverkit-dext-bypass
+    location: /System/Library/DriverExtensions
+    note: Network DEXTs; audit Ethernet/Wi-Fi frame parsing and offload descriptors.
+
+  - lead_key: dext-third-party-dext-sandbox
+    surface: /System/Library/DriverExtensions /Library/DriverExtensions
+    strategy: third-party-dext-entitlement
+    class: driverkit-dext-bypass
+    location: /Library/DriverExtensions
+    note: Third-party DEXTs from App Store; audit entitlement confusion and sandbox escape.
+
+  - lead_key: dext-usb-c-pd-dext
+    surface: /System/Library/DriverExtensions/*.dext
+    strategy: usb-c-pd-dext-parser
+    class: driverkit-dext-bypass
+    location: /System/Library/DriverExtensions
+    note: USB-C Power Delivery DEXTs; audit PD message parsing for memory-safety bugs.
+
+  - lead_key: dext-pci-thunderbolt-dext
+    surface: /System/Library/DriverExtensions/*.dext
+    strategy: pci-thunderbolt-dext-parser
+    class: driverkit-dext-bypass
+    location: /System/Library/DriverExtensions
+    note: PCIe/Thunderbolt DEXTs; audit hotplug and DMA descriptor parsing.

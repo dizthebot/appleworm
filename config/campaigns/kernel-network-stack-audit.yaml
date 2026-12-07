@@ -1,0 +1,79 @@
+id: kernel-network-stack-audit
+description: Static audit of XNU kernel network stack surfaces — socket options, sockops, TCP/IP options, IPv6 extension headers, NECP/content-filter, and packet-filter paths reachable from local apps or adjacent network attackers.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/network-daemon-parser/SKILL.md
+strategy: kernel-network-stack
+class: kernel-network-stack
+coverage_class: kernel-memory-corruption
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/kernel-network-stack-audit
+
+known_severity_patterns:
+  - class: kernel-network-stack
+    weight: critical
+    note: Kernel network stack parser bug leading to kernel code exec or info leak.
+  - keywords: ["sockopt", "sockops", "TCP", "IPv6", "NECP", "content filter", "packet filter", "dlil"]
+    weight: critical
+    note: High-value kernel surface; requires local/adjacent boundary and Target Flag proof.
+
+targets:
+  - lead_key: kernel-sockopt-parser
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: kernel-sockopt-parser
+    class: kernel-network-stack
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: XNU socket option parsing (setsockopt/getsockopt); audit option value bounds and type confusion.
+
+  - lead_key: kernel-tcp-options
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: kernel-tcp-options-parser
+    class: kernel-network-stack
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: TCP header and option parsing; audit option length and timestamp/SACK handling.
+
+  - lead_key: kernel-ipv6-extension-headers
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: kernel-ipv6-extension-parser
+    class: kernel-network-stack
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: IPv6 extension header chain parsing; audit length and next-header traversal bounds.
+
+  - lead_key: kernel-necp-content-filter
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: kernel-necp-content-filter-parser
+    class: kernel-network-stack
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: NECP and content-filter policy parsing; audit policy message parsing and privilege checks.
+
+  - lead_key: kernel-pf-packet-filter
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: kernel-pf-parser
+    class: kernel-network-stack
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: pf packet filter rule and state parsing; audit ioctl rule parsing and memory safety.
+
+  - lead_key: kernel-mcast-bonjour
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: kernel-multicast-bonjour-parser
+    class: kernel-network-stack
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: Multicast/Bonjour socket and routing paths; audit mDNS/Bonjour frame parsing in kernel.
+
+  - lead_key: kernel-interface-ioctl
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: kernel-ifnet-ioctl-parser
+    class: kernel-network-stack
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: Network interface ioctl handlers (SIOCSIF*); audit ifnet/media/address parsing bounds.
+
+  - lead_key: kernel-network-extension-flow
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: kernel-network-extension-flow-parser
+    class: kernel-network-stack
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: NetworkExtension kernel flow-divert / filter socket paths; audit flow key and control message parsing.

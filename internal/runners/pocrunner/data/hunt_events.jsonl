@@ -1,0 +1,6 @@
+{"seq":1,"ts":"2026-08-18T14:41:13Z","unix":1787064073,"type":"poc/started","payload":{"run_id":"","target_host":"127.0.0.1"}}
+{"seq":2,"ts":"2026-08-18T14:41:13Z","unix":1787064073,"type":"poc/completed","payload":{"run_id":"","target_host":"127.0.0.1","exit_code":0,"detail":"no new crash report appeared after trigger"}}
+{"seq":3,"ts":"2026-08-18T14:41:13Z","unix":1787064073,"type":"poc/started","payload":{"run_id":"","target_host":"127.0.0.1"}}
+{"seq":4,"ts":"2026-08-18T14:41:13Z","unix":1787064073,"type":"poc/completed","payload":{"run_id":"","target_host":"127.0.0.1","exit_code":0,"detail":"no new crash report appeared after trigger"}}
+{"seq":5,"ts":"2026-08-18T14:41:13Z","unix":1787064073,"type":"poc/started","payload":{"run_id":"","target_host":"127.0.0.1"}}
+{"seq":6,"ts":"2026-08-18T14:41:14Z","unix":1787064074,"type":"poc/completed","payload":{"run_id":"","target_host":"127.0.0.1","timed_out":true,"exit_code":137,"detail":"no new crash report appeared after trigger"}}

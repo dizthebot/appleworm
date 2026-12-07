@@ -1,0 +1,137 @@
+[
+  {
+    "id": "cd9660-kernel-memory-disclosure",
+    "cve_id": "CVE-2026-64698",
+    "component": "cd9660",
+    "impact": "An app may be able to cause unexpected system termination or read kernel memory",
+    "description": "A kernel memory disclosure issue was addressed with improved validation.",
+    "expected_category": "information_disclosure",
+    "expected_vuln_class": "kernel memory disclosure",
+    "expected_priority": 110,
+    "expected_target_images": [
+      "com.apple.filesystems.cd9660"
+    ],
+    "expected_skill": "filesystem-kext",
+    "expected_reward_ceiling_usd": 100000,
+    "expected_tier": "A",
+    "expected_target_flag_family": "kernel",
+    "expected_target_flag_applies": true,
+    "notes": "Filesystem kext parser bug that discloses kernel memory. Must route to filesystem-kext variant-diff and kernel Target Flag audit."
+  },
+  {
+    "id": "maps-sandbox-escape",
+    "cve_id": "CVE-2026-64738",
+    "component": "Maps",
+    "impact": "A malicious app may be able to break out of its sandbox",
+    "description": "A sandbox escape issue was addressed with improved validation.",
+    "expected_category": "sandbox_escape",
+    "expected_vuln_class": "sandbox escape",
+    "expected_priority": 85,
+    "expected_target_images": [
+      "/System/Applications/Maps.app/Contents/MacOS/Maps",
+      "/System/Library/Frameworks/MapKit.framework/MapKit",
+      "/System/Library/PrivateFrameworks/GeoServices.framework/GeoServices"
+    ],
+    "expected_skill": "app-bundle-sandbox-escape",
+    "expected_reward_ceiling_usd": 250000,
+    "expected_tier": "A",
+    "expected_target_flag_family": "not-applicable",
+    "expected_target_flag_applies": false,
+    "notes": "App-bundle confused deputy that escapes the App Sandbox. No Target Flag."
+  },
+  {
+    "id": "safari-reader-mathml-xss",
+    "cve_id": "CVE-2026-00001",
+    "component": "Safari",
+    "impact": "Visiting a malicious website may lead to cross-site scripting in Reader Mode",
+    "description": "A cross-site scripting issue was addressed with improved output encoding.",
+    "expected_category": "remote_code_execution",
+    "expected_vuln_class": "xss",
+    "expected_priority": 100,
+    "expected_target_images": [
+      "@webkit-family"
+    ],
+    "expected_skill": "browser-sandbox-chain",
+    "expected_reward_ceiling_usd": 100000,
+    "expected_tier": "A",
+    "expected_target_flag_family": "browser",
+    "expected_target_flag_applies": true,
+    "notes": "Confirmed Safari Reader Mode XSS. JSC, WebKit and WebCore are the concrete diff targets; Reader/DOM code lives in WebCore."
+  },
+  {
+    "id": "iohidfamily-kaslr-leak",
+    "cve_id": "CVE-2026-00002",
+    "component": "IOHIDFamily",
+    "impact": "An app may be able to determine kernel memory layout",
+    "description": "A kernel memory disclosure issue was addressed with improved validation.",
+    "expected_category": "information_disclosure",
+    "expected_vuln_class": "kernel memory disclosure",
+    "expected_priority": 110,
+    "expected_target_images": [
+      "com.apple.iokit.IOHIDFamily"
+    ],
+    "expected_skill": "info-leak-aslr",
+    "expected_reward_ceiling_usd": 100000,
+    "expected_tier": "A",
+    "expected_target_flag_family": "kernel",
+    "expected_target_flag_applies": true,
+    "notes": "IOHIDFamily kernel information disclosure used to defeat KASLR."
+  },
+  {
+    "id": "webkit-fontface-memory-corruption",
+    "cve_id": "CVE-2026-00003",
+    "component": "WebKit",
+    "impact": "Processing maliciously crafted web content may lead to arbitrary code execution",
+    "description": "A memory corruption issue was addressed with improved checks.",
+    "expected_category": "remote_code_execution",
+    "expected_vuln_class": "memory corruption",
+    "expected_priority": 115,
+    "expected_target_images": [
+      "@webkit-family"
+    ],
+    "expected_skill": "browser-sandbox-chain",
+    "expected_reward_ceiling_usd": 100000,
+    "expected_tier": "A",
+    "expected_target_flag_family": "browser",
+    "expected_target_flag_applies": true,
+    "notes": "Confirmed WebKit FontFace worker descriptor serialization memory corruption; the FontFace/CSS code lives in WebCore, which the target map previously omitted."
+  },
+  {
+    "id": "nehelper-vpn-cache-leak",
+    "cve_id": "CVE-2026-00004",
+    "component": "nehelper",
+    "impact": "An app may be able to access sensitive user data",
+    "description": "A sandboxed app may be able to read private VPN cache data through the nehelper daemon.",
+    "expected_category": "privacy_bypass",
+    "expected_vuln_class": "privacy bypass",
+    "expected_priority": 70,
+    "expected_target_images": [
+      "/usr/libexec/nehelper"
+    ],
+    "expected_skill": "sandbox-tcc-bypass",
+    "expected_reward_ceiling_usd": 100000,
+    "expected_tier": "C",
+    "expected_target_flag_family": "not-applicable",
+    "expected_target_flag_applies": false,
+    "notes": "Confirmed sandboxed cross-app VPN configuration leak via nehelper."
+  },
+  {
+    "id": "packagekit-local-privilege-escalation",
+    "cve_id": "CVE-2026-00005",
+    "component": "PackageKit",
+    "impact": "A local attacker may be able to elevate their privileges",
+    "description": "A privilege escalation issue was addressed with improved authorization checks.",
+    "expected_category": "privilege_escalation",
+    "expected_vuln_class": "auth bypass",
+    "expected_priority": 85,
+    "expected_target_images": [
+      "/System/Library/PrivateFrameworks/PackageKit.framework/PackageKit"
+    ],
+    "expected_skill": "auth-bypass",
+    "expected_reward_ceiling_usd": 150000,
+    "expected_tier": "B",
+    "expected_target_flag_family": "commpage-user",
+    "expected_target_flag_applies": true,
+    "notes": "Confirmed local root via PackageKit authorization boundary."
+  }
+]

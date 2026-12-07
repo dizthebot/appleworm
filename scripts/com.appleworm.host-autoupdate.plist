@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Keep the APPLEWORM runtime host on the newest build its enrolled macOS seed offers.
+     Operator policy 2026-11-12: the runtime host always tracks the latest seed; the Tart SIP
+     bases follow via com.appleworm.tart-base-refresh. Hourly + RunAtLoad so a host that rebooted onto
+     a current build re-checks immediately and a newly dropped seed lands within the hour. The
+     script no-ops when the host is current, is gated by APPLEWORM_HOST_AUTOUPDATE, and only reboots
+     when softwareupdate actually completes an install. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.appleworm.host-autoupdate</string>
+  <key>UserName</key><string>user</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/example/appleworm/scripts/host-seed-autoupdate.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/Users/example</string>
+    <key>PATH</key><string>/Users/example/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>APPLEWORM_HOST_AUTOUPDATE</key><string>1</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>3600</integer>
+  <key>StandardOutPath</key><string>/Users/example/appleworm/logs/host-autoupdate.launchd.out</string>
+  <key>StandardErrorPath</key><string>/Users/example/appleworm/logs/host-autoupdate.launchd.err</string>
+  <key>WorkingDirectory</key><string>/Users/example/appleworm</string>
+</dict>
+</plist>

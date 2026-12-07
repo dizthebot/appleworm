@@ -1,0 +1,79 @@
+id: xpc-privileged-daemon-audit
+description: Static audit of macOS privileged XPC daemons reachable via entitlements — locationd, tccd, biometrickitd, mobileassetd, softwareupdated, securityd, dumpd, and other system services for missing entitlement/authorization checks and confused deputy sinks.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/privileged-sink-gap/SKILL.md
+strategy: xpc-privileged-daemon
+class: xpc-privileged-daemon-bypass
+coverage_class: privileged-sink
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/xpc-privileged-daemon-audit
+
+known_severity_patterns:
+  - class: xpc-privileged-daemon-bypass
+    weight: high
+    note: Privileged XPC daemon missing entitlement/auth check leading to sandbox escape, data leak, or LPE.
+  - keywords: ["XPC", "entitlement", "locationd", "tccd", "biometrickitd", "mobileassetd", "securityd"]
+    weight: high
+    note: High-payout system-service surface; requires real caller boundary and Target Flag proof.
+
+targets:
+  - lead_key: xpc-locationd-client
+    surface: /usr/libexec/locationd
+    strategy: locationd-xpc-bypass
+    class: xpc-privileged-daemon-bypass
+    location: /usr/libexec/locationd
+    note: locationd XPC client registration and location delivery; audit entitlement confusion and spoofed client.
+
+  - lead_key: xpc-tccd-policy
+    surface: /usr/libexec/tccd
+    strategy: tccd-xpc-bypass
+    class: xpc-privileged-daemon-bypass
+    location: /usr/libexec/tccd
+    note: TCC daemon policy and client database; audit XPC messages that change decisions or read privacy data.
+
+  - lead_key: xpc-biometrickitd
+    surface: /usr/libexec/biometrickitd
+    strategy: biometrickitd-xpc-bypass
+    class: xpc-privileged-daemon-bypass
+    location: /usr/libexec/biometrickitd
+    note: BiometricKit daemon XPC; audit enrollment, match, and key-release paths for missing auth checks.
+
+  - lead_key: xpc-mobileassetd
+    surface: /usr/libexec/mobileassetd
+    strategy: mobileassetd-xpc-bypass
+    class: xpc-privileged-daemon-bypass
+    location: /usr/libexec/mobileassetd
+    note: MobileAsset daemon XPC; audit asset download/install authorization and signature validation.
+
+  - lead_key: xpc-softwareupdated
+    surface: /usr/sbin/softwareupdated
+    strategy: softwareupdated-xpc-bypass
+    class: xpc-privileged-daemon-bypass
+    location: /usr/sbin/softwareupdated
+    note: Software Update daemon XPC; audit catalog/install authorization and path consumption.
+
+  - lead_key: xpc-securityd-keychain
+    surface: /usr/libexec/securityd
+    strategy: securityd-xpc-bypass
+    class: xpc-privileged-daemon-bypass
+    location: /usr/libexec/securityd
+    note: securityd XPC keychain operations; audit client identity and ACL enforcement confusion.
+
+  - lead_key: xpc-dumpd-diagnostics
+    surface: /usr/libexec/dumpd
+    strategy: dumpd-xpc-bypass
+    class: xpc-privileged-daemon-bypass
+    location: /usr/libexec/dumpd
+    note: Diagnostic daemon XPC; audit log/crash extraction authorization and path traversal.
+
+  - lead_key: xpc-photolibraryd
+    surface: /usr/libexec/photolibraryd
+    strategy: photolibraryd-xpc-bypass
+    class: xpc-privileged-daemon-bypass
+    location: /usr/libexec/photolibraryd
+    note: Photo Library daemon XPC; audit TCC-gated operations and cross-user data access.

@@ -1,0 +1,79 @@
+id: apple-neural-engine-ane-audit
+description: Static audit of Apple Neural Engine (ANE) and CoreML model parser surfaces — model serialization, weight buffers, graph compilation, IOKit user clients, and DEXT-compiled model parsers that could escape ANE sandbox or leak kernel memory.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/hardware-accelerator-kext/SKILL.md
+strategy: apple-neural-engine-ane
+class: ane-model-parser-bypass
+coverage_class: kernel-memory-corruption
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/apple-neural-engine-ane-audit
+
+known_severity_patterns:
+  - class: ane-model-parser-bypass
+    weight: critical
+    note: ANE/CoreML model parser or compiler bug leading to kernel code exec or info leak.
+  - keywords: ["ANE", "AppleNeuralEngine", "CoreML", "model", "compiler", "weight", "graph"]
+    weight: critical
+    note: High-value ML accelerator surface; requires model boundary and Target Flag proof.
+
+targets:
+  - lead_key: ane-coreml-model-deserialization
+    surface: /System/Library/Frameworks/CoreML.framework
+    strategy: coreml-model-deserialization
+    class: ane-model-parser-bypass
+    location: /System/Library/Frameworks/CoreML.framework
+    note: CoreML .mlmodelc deserialization; audit model protobuf/plist and weight tensor parsing.
+
+  - lead_key: ane-model-compiler
+    surface: /System/Library/PrivateFrameworks/ANECompiler.framework
+    strategy: ane-compiler-parser
+    class: ane-model-parser-bypass
+    location: /System/Library/PrivateFrameworks/ANECompiler.framework
+    note: ANE compiler graph/weight compilation; audit op fusion, tiling, and buffer-size computation.
+
+  - lead_key: ane-driver-iokit-user-client
+    surface: /System/Library/Extensions/AppleNeuralEngine.kext
+    strategy: ane-iokit-user-client-bypass
+    class: ane-model-parser-bypass
+    location: /System/Library/Extensions/AppleNeuralEngine.kext
+    note: ANE IOKit user client selectors; audit command buffer, task, and weight-buffer validation.
+
+  - lead_key: ane-inference-request
+    surface: /System/Library/PrivateFrameworks/ANEServices.framework
+    strategy: ane-inference-request-bypass
+    class: ane-model-parser-bypass
+    location: /System/Library/PrivateFrameworks/ANEServices.framework
+    note: ANE inference request scheduling; audit input/output buffer bounds and priority manipulation.
+
+  - lead_key: ane-program-mem-copy
+    surface: /System/Library/PrivateFrameworks/ANEServices.framework
+    strategy: ane-program-mem-copy-bypass
+    class: ane-model-parser-bypass
+    location: /System/Library/PrivateFrameworks/ANEServices.framework
+    note: ANE program memory copy and tiling; audit source/destination/length validation in kernel driver.
+
+  - lead_key: ane-espresso-net
+    surface: /System/Library/PrivateFrameworks/Espresso.framework
+    strategy: espresso-net-parser
+    class: ane-model-parser-bypass
+    location: /System/Library/PrivateFrameworks/Espresso.framework
+    note: Espresso network description parser; audit layer parameters, blobs, and shape inference.
+
+  - lead_key: ane-mlmodel-encrypted
+    surface: /System/Library/Frameworks/CoreML.framework
+    strategy: coreml-encrypted-model-bypass
+    class: ane-model-parser-bypass
+    location: /System/Library/Frameworks/CoreML.framework
+    note: Encrypted CoreML model loading; audit key derivation and decrypted buffer handling.
+
+  - lead_key: ane-vision-framework
+    surface: /System/Library/Frameworks/Vision.framework
+    strategy: vision-framework-ane-bypass
+    class: ane-model-parser-bypass
+    location: /System/Library/Frameworks/Vision.framework
+    note: Vision framework model-loading pipeline; audit image preprocessing and model input binding.

@@ -1,0 +1,79 @@
+id: network-filesystem-client-audit
+description: Static audit of macOS network filesystem client parsers — NFSv2/v3/v4, SMB, AFP, and WebDAV reply parsers in the kernel and mount helpers that consume attacker-controlled server data during mount and I/O.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/network-filesystem-client/SKILL.md
+strategy: network-filesystem-client
+class: network-filesystem-client
+coverage_class: kernel-memory-corruption
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/network-filesystem-client-audit
+
+known_severity_patterns:
+  - class: network-filesystem-client
+    weight: critical
+    note: Network filesystem client parser bug reachable from sandboxed app via hostile server, yielding kernel code exec or info leak.
+  - keywords: ["NFS", "SMB", "AFP", "WebDAV", "mount_nfs", "mount_smbfs", "nfsm_subs"]
+    weight: critical
+    note: Top-tier kernel network-client surface; requires hostile server and Target Flag proof (CVE-2026-28931 anchor).
+
+targets:
+  - lead_key: nfs-client-reply-parser
+    surface: /System/Library/Extensions/nfsclnt.kext
+    strategy: nfs-reply-parser
+    class: network-filesystem-client
+    location: /System/Library/Extensions/nfsclnt.kext
+    note: NFS client reply parser (bsd/nfs/); audit xdr/nfsm_subs bounds and attribute parsing for OOB read/write.
+
+  - lead_key: smb-client-reply-parser
+    surface: /System/Library/Extensions/smbfs.kext
+    strategy: smb-reply-parser
+    class: network-filesystem-client
+    location: /System/Library/Extensions/smbfs.kext
+    note: SMB client reply parser; audit compound response, credit, and read/write bounds.
+
+  - lead_key: afp-client-reply-parser
+    surface: /System/Library/Extensions/afpfs.kext
+    strategy: afp-reply-parser
+    class: network-filesystem-client
+    location: /System/Library/Extensions/afpfs.kext
+    note: AFP client reply parser (if present); audit DSI/AFP header and volume/file reply parsing.
+
+  - lead_key: webdav-client-reply-parser
+    surface: /System/Library/Extensions/webdav_fs.kext
+    strategy: webdav-reply-parser
+    class: network-filesystem-client
+    location: /System/Library/Extensions/webdav_fs.kext
+    note: WebDAV filesystem client reply parser; audit XML/HTTP response parsing and property mapping.
+
+  - lead_key: nfs-mount-helper
+    surface: /sbin/mount_nfs
+    strategy: nfs-mount-helper-parser
+    class: network-filesystem-client
+    location: /sbin/mount_nfs
+    note: mount_nfs option and URL parsing; audit option injection and privilege separation.
+
+  - lead_key: smb-mount-helper
+    surface: /sbin/mount_smbfs
+    strategy: smb-mount-helper-parser
+    class: network-filesystem-client
+    location: /sbin/mount_smbfs
+    note: mount_smbfs URL and option parsing; audit credential-path and negotiation option handling.
+
+  - lead_key: netfs-loader-url-parser
+    surface: /System/Library/PrivateFrameworks/NetFS.framework
+    strategy: netfs-url-parser
+    class: network-filesystem-client
+    location: /System/Library/PrivateFrameworks/NetFS.framework
+    note: NetFS URL and plugin loader; audit URL parsing and plugin selection that reaches network filesystems.
+
+  - lead_key: diskarbitration-network-mount
+    surface: /usr/libexec/diskarbitrationd
+    strategy: diskarbitration-network-mount-bypass
+    class: network-filesystem-client
+    location: /usr/libexec/diskarbitrationd
+    note: Disk Arbitration network mount coordination; audit mount approval and sandbox escape via network volume.

@@ -1,0 +1,187 @@
+{
+  "id": "imageio-etc-xpc",
+  "description": "Managed AFL XPC campaign for ImageIO ETCReadPlugin trusted-length OOB read in com.apple.ImageIOXPCService.",
+  "method": "parser-jackalope",
+  "runner": "scripts/run-afl-frida-parser.sh",
+  "instrumentation": "source",
+  "launchd_label": "com.appleworm.jackalope",
+  "work_dir": "work/coverage-fuzz/imageio-etc-xpc",
+  "asset_dir": "campaigns/imageio-etc-xpc",
+  "harness_source": "campaigns/imageio-etc-xpc/harness.c",
+  "structure_doc": "campaigns/imageio-etc-xpc/STRUCTURE.md",
+  "seed_generator": "campaigns/imageio-etc-xpc/seed_corpus.py",
+  "llm_steering_doc": "campaigns/imageio-etc-xpc/LLM_DISASM_STEERING.md",
+  "seeds_dir": "work/coverage-fuzz/imageio-etc-xpc/seeds",
+  "out_dir": "work/coverage-fuzz/imageio-etc-xpc/out",
+  "micro_out_dir": "work/coverage-fuzz/imageio-etc-xpc/micro-out",
+  "harness": "work/coverage-fuzz/imageio-etc-xpc/harness",
+  "build": {
+    "compiler": "afl-clang-fast",
+    "cflags": [
+      "-O2",
+      "-g",
+      "-Wall",
+      "-Wextra"
+    ],
+    "ldflags": [
+      "-framework",
+      "CoreFoundation",
+      "-framework",
+      "IOSurface"
+    ]
+  },
+  "tier_policy": {
+    "stage": {
+      "description": "Create scratch, copy tracked assets, generate seeds, compile harness with afl-clang-fast."
+    },
+    "smoke": {
+      "description": "Run the compiled harness once over every generated seed before any sustained fuzzing.",
+      "seed_timeout_sec": 30
+    },
+    "micro": {
+      "description": "Run a short AFL source-instrumented gate and require at least one ImageIOXPCService crash reproduction before sustained launchd fuzzing.",
+      "duration_sec": 120,
+      "min_execs": 10,
+      "min_crashes": 1,
+      "min_free_disk_gb": 25,
+      "min_free_memory_gb": 2.5,
+      "max_load_per_core": 6.0,
+      "max_output_gb": 2,
+      "min_edges": 4
+    },
+    "sustained": {
+      "description": "Only launch after stage+smoke+micro pass and resource guard accepts current host pressure.",
+      "min_free_disk_gb": 25,
+      "min_free_memory_gb": 2.5,
+      "max_load_per_core": 6.0,
+      "max_output_gb": 12
+    }
+  },
+  "cleanup_policy": {
+    "archive_dir": "work/campaign-archives/imageio-etc-xpc",
+    "keep_archives": 5,
+    "max_out_gb": 12,
+    "min_free_disk_gb": 25,
+    "max_queue_files": 50000,
+    "max_queue_gb": 4,
+    "cmin_enabled": false,
+    "preserve_globs": [
+      "out/default/crashes",
+      "out/default/hangs",
+      "out/default/fuzzer_stats",
+      "out/default/plot_data"
+    ]
+  },
+  "steering": {
+    "coverage_guided": true,
+    "structure_preserving": true,
+    "disasm_anchored": true,
+    "framework": "ImageIO.framework",
+    "target_symbols": [
+      "ETCReadPlugin::decodeImageImp",
+      "ETCReadPlugin::decodeETCtoRGBX",
+      "nv::DecompressETC_EAC"
+    ],
+    "disasm_anchor": {
+      "trusted_field": "lengths[0] in the XPC plugin imp blob",
+      "imp_blob_offset": "0x120",
+      "missing_clamp": "BCReadPlugin::decodeDXTCtoRGBX received min(len, fileSize - offsets[idx]) in 25G72; ETCReadPlugin::decodeETCtoRGBX did not.",
+      "leaf_check": "0x18e08f6e4 cmp x4, x11; b.lt err (len >= expected blocks size only)"
+    },
+    "reach_evidence": "Existing lead imageio-etc-current-build-replay-26a434 produced SIGSEGV in com.apple.ImageIOXPCService on 26A434 with FAR 0x101140000.",
+    "runtime_reach": "Attacker-controlled KTX file + XPC plugin imp blob delivered to com.apple.ImageIOXPCService via IIO_Reader::xpcDecodeImage.",
+    "mutation_fields": [
+      "XPC plugin base blob width (offset 0x6c)",
+      "XPC plugin base blob height (offset 0x70)",
+      "XPC plugin base blob rowBytes (offset 0x74)",
+      "XPC plugin etc blob glInternalFormat (offset 0x0c)",
+      "XPC plugin src image type",
+      "XPC plugin imp blob offsets[0] (offset 0x20)",
+      "XPC plugin imp blob lengths[0] (offset 0x120)"
+    ],
+    "mutation_scope": "Keep the KTX source bytes and all other XPC plugin state bytes identical to the server-captured template; mutate only the documented width/height/format/type/rowBytes/offset/length fields."
+  },
+  "llm_disasm_steering": {
+    "required": true,
+    "analysis_artifact": "campaigns/imageio-etc-xpc/LLM_DISASM_STEERING.md",
+    "model_policy": {
+      "planning": {
+        "profile": "heavy",
+        "purpose": "disassembly and caller review around ETCReadPlugin::decodeETCtoRGBX, seed boundary design, mutation hypothesis generation"
+      },
+      "monitoring": {
+        "profile": "light",
+        "purpose": "fuzzer_stats summaries, ImageIOXPCService crash/hang routing, confirming live execution matches the steering artifact"
+      },
+      "refresh": {
+        "profile": "heavy",
+        "purpose": "stop_or_rotate review, new ImageIO/ETC build review, low-novelty root-cause analysis"
+      }
+    },
+    "llm_role": "Use disassembly and runtime crash feedback to keep the campaign on the single trusted lengths[0] field in the ETCReadPlugin XPC path.",
+    "disassembly_sources": [
+      "ImageIO.framework dyld shared cache disassembly around ETCReadPlugin::decodeImageImp, ETCReadPlugin::decodeETCtoRGBX, and nv::DecompressETC_EAC",
+      "BC sibling comparison BCReadPlugin::decodeDXTCtoRGBX showing the missing min(len, fileSize - offset) clamp",
+      "AFL fuzzer_stats and ImageIOXPCService crash reports from work/coverage-fuzz/imageio-etc-xpc/out/default"
+    ],
+    "target_functions": [
+      "ETCReadPlugin::decodeImageImp",
+      "ETCReadPlugin::decodeETCtoRGBX",
+      "nv::DecompressETC_EAC"
+    ],
+    "input_grammar": "32-byte little-endian mutation record driving a fixed valid KTX file through the ImageIO XPC decode path; only width/height/format/image_type/rowBytes/offset/length are mutated.",
+    "mutation_hypotheses": [
+      "bias lengths[0] to the exact source boundary, expected ETC block size, and small/large extremes",
+      "preserve all other XPC plugin state bytes from the server-captured template",
+      "explore itype==1 IOSurface destination only after the read primitive is stable"
+    ],
+    "coverage_objectives": [
+      "AFL crash reproduction in ImageIOXPCService at least once per micro tier",
+      "fresh ImageIOXPCService-*.ips artifacts for unique crashing inputs",
+      "no blind byte-level mutation; every mutation maps to a documented XPC blob field"
+    ],
+    "stop_or_rotate": [
+      "if sustained fuzzing produces no ImageIOXPCService crash for 30 minutes, refresh by verifying the unclamped lengths[idx] path still exists",
+      "if fuzzer_stats shows execution but no crashes, verify lengths[0] is substituted at imp blob offset 0x120",
+      "do not accept light-model dead/exhausted verdicts without a fresh disasm slice"
+    ],
+    "refresh_triggers": [
+      "new macOS/ImageIO build or dyld shared cache change",
+      "Apple patch to ETCReadPlugin or nv::DecompressETC_EAC",
+      "AFL cycles_wo_finds/time_wo_finds exceeding the campaign window"
+    ],
+    "decision_challenge": {
+      "required": true,
+      "reviewer_profile": "heavy",
+      "challenged_decisions": [
+        "target function or decoder leaf selection",
+        "seed family addition or removal",
+        "mutation field priority changes",
+        "stop, rotate, no-novelty, or dead-campaign conclusions"
+      ],
+      "evidence_required": [
+        "deterministic disasm or symbol slice for ETCReadPlugin::decodeETCtoRGBX and nv::DecompressETC_EAC",
+        "runtime crash evidence from ImageIOXPCService IPS artifacts",
+        "seed grammar and mutation field rationale tied to the XPC plugin blob layout",
+        "failed hypothesis notes before declaring no-novelty or rotating away"
+      ],
+      "push_triggers": [
+        "light monitor observes sustained execution without ImageIOXPCService crashes",
+        "planner proposes stopping without a fresh disasm-backed alternate target or seed grammar",
+        "new crash appears without an attached distinct-victim IPS artifact"
+      ],
+      "rejection_rules": [
+        "do not accept light-model dead or exhausted verdicts",
+        "do not accept fuzzing time alone as proof that the surface is barren",
+        "do not accept target or mutation changes without disasm/runtime evidence"
+      ],
+      "escalation_actions": [
+        "ask heavy reviewer for an alternate ImageIO XPC plugin leaf",
+        "request a narrower disassembly slice around the lengths[idx] load",
+        "yield the intensive fuzzing lease while preserving corpus and steering notes",
+        "record the challenged decision and outcome in campaign history before relaunch"
+      ]
+    }
+  },
+  "retired": false
+}

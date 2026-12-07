@@ -1,0 +1,72 @@
+id: network-extensions-vpn-audit
+description: Static audit of macOS Network Extension, VPN, and content-filter surfaces — NEHelper, NEVPNManager, content-filter providers, and packet-tunnel providers that parse network configs and traffic with elevated privileges.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/network-daemon-parser/SKILL.md
+strategy: network-extensions-vpn
+class: network-extension-bypass
+coverage_class: privileged-sink
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/network-extensions-vpn-audit
+
+known_severity_patterns:
+  - class: network-extension-bypass
+    weight: high
+    note: VPN / network extension bypass leading to traffic interception or privileged code execution.
+  - keywords: ["NetworkExtension", "VPN", "NEHelper", "content filter", "packet tunnel"]
+    weight: high
+    note: High-value network surface requiring config and protocol audit.
+
+targets:
+  - lead_key: ne-nehelper-cachemanager
+    surface: /usr/libexec/nehelper
+    strategy: nehelper-cachemanager-disclosure
+    class: network-extension-bypass
+    location: /usr/libexec/nehelper
+    note: NEHelper CacheManager command1 historically disclosed VPN config/routes; audit current build.
+
+  - lead_key: ne-nevpnmanager-config
+    surface: /System/Library/PrivateFrameworks/NetworkExtension.framework
+    strategy: nevpnmanager-config-bypass
+    class: network-extension-bypass
+    location: /System/Library/PrivateFrameworks/NetworkExtension.framework
+    note: NEVPNManager configuration APIs; audit for unauthorized VPN installation or route injection.
+
+  - lead_key: ne-content-filter-provider
+    surface: /System/Library/PrivateFrameworks/NetworkExtension.framework
+    strategy: content-filter-provider-bypass
+    class: network-extension-bypass
+    location: /System/Library/PrivateFrameworks/NetworkExtension.framework
+    note: Content filter provider APIs; audit for traffic interception without proper entitlement/consent.
+
+  - lead_key: ne-packet-tunnel-provider
+    surface: /System/Library/PrivateFrameworks/NetworkExtension.framework
+    strategy: packet-tunnel-provider-bypass
+    class: network-extension-bypass
+    location: /System/Library/PrivateFrameworks/NetworkExtension.framework
+    note: Packet tunnel provider; audit for privileged network position and config parsing bugs.
+
+  - lead_key: ne-racoon-ike-parser
+    surface: /usr/sbin/racoon
+    strategy: racoon-ike-parser
+    class: network-extension-bypass
+    location: /usr/sbin/racoon
+    note: IKE/IPSec parser; audit for pre-auth memory-safety and auth-state confusion.
+
+  - lead_key: ne-captiveportald
+    surface: /usr/libexec/captiveportald
+    strategy: captive-portal-parser
+    class: network-extension-bypass
+    location: /usr/libexec/captiveportald
+    note: Captive portal HTTP/TLS/policy parser; audit for MITM and credential capture.
+
+  - lead_key: ne-dns-proxy-provider
+    surface: /System/Library/PrivateFrameworks/NetworkExtension.framework
+    strategy: dns-proxy-provider-bypass
+    class: network-extension-bypass
+    location: /System/Library/PrivateFrameworks/NetworkExtension.framework
+    note: DNS proxy provider; audit for DNS hijacking and entitlement confusion.

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- APPLEWORM self-audit. Periodic one-shot LaunchDaemon that refreshes data/self_audit_summary.json for hunt prompts and alerts on liveness/resource/methodology drift. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.appleworm.selfaudit</string>
+  <key>UserName</key><string>user</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>/Users/example/appleworm/scripts/self_audit.py</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/Users/example</string>
+    <key>APPLEWORM_ROOT</key><string>/Users/example/appleworm</string>
+    <key>APPLEWORM_SELF_AUDIT_SLACK</key><string>0</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>1500</integer>
+  <key>StandardOutPath</key><string>/Users/example/appleworm/logs/self-audit.out</string>
+  <key>StandardErrorPath</key><string>/Users/example/appleworm/logs/self-audit.err</string>
+  <key>WorkingDirectory</key><string>/Users/example/appleworm</string>
+</dict>
+</plist>

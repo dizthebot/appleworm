@@ -1,0 +1,615 @@
+package fuzzrunner
+
+import (
+	"crypto/sha1"
+	"encoding/base64"
+	"encoding/binary"
+	"fmt"
+	"math/rand"
+	"regexp"
+	"sort"
+	"strings"
+
+	"github.com/hazcod/appleworm/internal/types"
+)
+
+// --- mutation engine --------------------------------------------------------
+
+var interesting32 = []uint32{0, 1, 0xFFFFFFFF, 0x7FFFFFFF, 0x80000000, 0x0000FFFF, 0x00000100, 0x00010000, 0x00FFFFFF, 0x41414141, 0xFFFFFFFE, 0x7FFFFFFE}
+
+// MutateBinary clones the seed and applies a handful of random edits. The first 8
+// bytes (format magic) are preserved with high probability so the decoder gets
+// past its signature check and into the parser body where the bugs live.
+func MutateBinary(seed []byte, rng *rand.Rand) []byte {
+	b := make([]byte, len(seed))
+	copy(b, seed)
+	n := 1 + rng.Intn(8)
+	for i := 0; i < n; i++ {
+		if len(b) == 0 {
+			break
+		}
+		switch rng.Intn(7) {
+		case 0: // single bit flip
+			p := PickOffset(b, rng)
+			b[p] ^= 1 << uint(rng.Intn(8))
+		case 1: // random byte
+			b[PickOffset(b, rng)] = byte(rng.Intn(256))
+		case 2: // block fill with an extreme value
+			p := PickOffset(b, rng)
+			fillb := []byte{0x00, 0xFF, 0x7F, 0x80}[rng.Intn(4)]
+			for j := p; j < len(b) && j < p+1+rng.Intn(16); j++ {
+				b[j] = fillb
+			}
+		case 3: // write an interesting 32-bit int (LE) over a length/count field
+			v := interesting32[rng.Intn(len(interesting32))]
+			p := PickOffset(b, rng)
+			for k := 0; k < 4 && p+k < len(b); k++ {
+				b[p+k] = byte(v >> uint(8*k))
+			}
+		case 4: // same, big-endian (PNG/most chunked formats are BE)
+			v := interesting32[rng.Intn(len(interesting32))]
+			p := PickOffset(b, rng)
+			for k := 0; k < 4 && p+k < len(b); k++ {
+				b[p+k] = byte(v >> uint(8*(3-k)))
+			}
+		case 5: // truncate
+			if len(b) > 16 {
+				b = b[:8+rng.Intn(len(b)-8)]
+			}
+		case 6: // extend with random bytes
+			ext := make([]byte, 1+rng.Intn(64))
+			for j := range ext {
+				ext[j] = byte(rng.Intn(256))
+			}
+			b = append(b, ext...)
+		}
+	}
+	return b
+}
+
+var digitRun = regexp.MustCompile(`-?\d+`)
+var textInteresting = []string{"999999999", "4294967295", "2147483648", "2147483647", "-1", "0", "65536", "16777216", "-2147483648", "4294967296"}
+
+// MutateText targets the numeric tokens in a text format (USDA face counts,
+// vertex indices, array sizes) by swapping them for boundary/overflow values, and
+// occasionally a byte-level edit. This drives the index-computation OOB paths
+// (HdMeshUtil ComputeTriangleIndices / ComputeQuadIndices) far more efficiently
+// than random bitflips, which would just make the text unparseable.
+func MutateText(seed []byte, rng *rand.Rand) []byte {
+	s := string(seed)
+	locs := digitRun.FindAllStringIndex(s, -1)
+	if len(locs) > 0 && rng.Intn(10) < 8 {
+		swaps := 1 + rng.Intn(3)
+		for i := 0; i < swaps; i++ {
+			l := locs[rng.Intn(len(locs))]
+			repl := textInteresting[rng.Intn(len(textInteresting))]
+			s = s[:l[0]] + repl + s[l[1]:]
+			locs = digitRun.FindAllStringIndex(s, -1) // offsets shifted; refind
+			if len(locs) == 0 {
+				break
+			}
+		}
+		return []byte(s)
+	}
+	// fall back to a light binary edit (keeps the header line intact)
+	return MutateBinary(seed, rng)
+}
+
+// PickOffset returns a random offset biased past the 8-byte magic.
+func PickOffset(b []byte, rng *rand.Rand) int {
+	if len(b) <= 8 {
+		return rng.Intn(len(b))
+	}
+	// 85% of edits land past the 8-byte magic so the signature check still passes
+	if rng.Intn(100) < 85 {
+		return 8 + rng.Intn(len(b)-8)
+	}
+	return rng.Intn(len(b))
+}
+
+// --- helpers ----------------------------------------------------------------
+
+func fnv(s string) uint32 {
+	var h uint32 = 2166136261
+	for i := 0; i < len(s); i++ {
+		h ^= uint32(s[i])
+		h *= 16777619
+	}
+	return h
+}
+
+// newRand returns a deterministic rand.Rand for the supplied seed.
+func newRand(seed int64) *rand.Rand {
+	return rand.New(rand.NewSource(seed))
+}
+
+func fuzzShortHash(s string) string {
+	sum := sha1.Sum([]byte(s))
+	return fmt.Sprintf("%x", sum[:6])
+}
+
+func sanitizeKey(s string) string {
+	return strings.Map(func(r rune) rune {
+		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '_' || r == '-' || r == '.' {
+			return r
+		}
+		return '_'
+	}, s)
+}
+
+func orNA(s string) string {
+	if s == "" {
+		return "n/a"
+	}
+	return s
+}
+
+// Tail returns the last n bytes of s, with a prefix ellipsis if truncated.
+func Tail(s string, n int) string {
+	if n <= 0 {
+		return ""
+	}
+	b := []byte(s)
+	if len(b) <= n {
+		return string(b)
+	}
+	return "..." + string(b[len(b)-n:])
+}
+
+// LastFuzzInput extracts the last "FZ <filename>" line from harness stdout.
+func LastFuzzInput(stdout string) string {
+	last := ""
+	for _, ln := range strings.Split(stdout, "\n") {
+		if strings.HasPrefix(ln, "FZ ") {
+			last = strings.TrimSpace(strings.TrimPrefix(ln, "FZ "))
+		}
+	}
+	return last
+}
+
+// --- seed corpus + harnesses ------------------------------------------------
+
+// FuzzFamily describes one format surface: its label, file extension, harness,
+// and seed corpus.
+type FuzzFamily struct {
+	Label       string
+	Ext         string
+	Text        bool
+	HarnessName string
+	HarnessSrc  string
+	SeedsB64    []string // base64 exploration seeds (binary formats) — mutated
+	SeedsRaw    []string // raw exploration seeds (text formats) — mutated
+	// ControlSeedsB64/Raw are KNOWN crashers run UNMUTATED as positive controls
+	// (validate the harness for this surface). A control crash is a regression-guard
+	// PASS, never a new finding — they are already submitted bugs.
+	ControlSeedsB64 []string
+	ControlSeedsRaw []string
+}
+
+// Controls returns the unmutated known-crasher seeds for this family.
+func (f FuzzFamily) Controls() []string {
+	if f.Text {
+		return f.ControlSeedsRaw
+	}
+	out := make([]string, 0, len(f.ControlSeedsB64))
+	for _, s := range f.ControlSeedsB64 {
+		if dec, err := base64.StdEncoding.DecodeString(s); err == nil {
+			out = append(out, string(dec))
+		}
+	}
+	return out
+}
+
+// Seeds returns the exploration seeds for this family, decoded if binary.
+func (f FuzzFamily) Seeds() []string {
+	if f.Text {
+		return f.SeedsRaw
+	}
+	out := make([]string, 0, len(f.SeedsB64))
+	for _, s := range f.SeedsB64 {
+		if dec, err := base64.StdEncoding.DecodeString(s); err == nil {
+			out = append(out, string(dec))
+		}
+	}
+	if len(out) == 0 {
+		out = []string{""} // never empty
+	}
+	return out
+}
+
+// FuzzFormats returns every format the fuzzer can run, sorted. The campaign
+// launcher uses this so a format added to FuzzFamilies (by the daemon's own
+// capability-build) is fanned out automatically — no second edit needed.
+func FuzzFormats() []string {
+	out := make([]string, 0, len(FuzzFamilies))
+	for k := range FuzzFamilies {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// ImageHarness FORCES a full pixel decode. CreateImageAtIndex alone returns a
+// DEFERRED image and never runs the codec body — the lazy-decode mistake that made
+// a real, confirmed-on-26.5 EXR crash look "clean" until CGDataProviderCopyData was
+// added. We pass kCGImageSourceDecodeToSDR (the option the EXR repro needs) and pull
+// the bytes via CGDataProviderCopyData so the vulnerable SIMD writer actually runs.
+const ImageHarness = `#include <CoreFoundation/CoreFoundation.h>
+#include <ImageIO/ImageIO.h>
+#include <CoreGraphics/CoreGraphics.h>
+#include <stdio.h>
+int main(int argc, char** argv){
+  setbuf(stdout, NULL);
+  const void* keys[1] = { kCGImageSourceDecodeRequest };
+  const void* vals[1] = { kCGImageSourceDecodeToSDR };
+  CFDictionaryRef opts = CFDictionaryCreate(NULL, keys, vals, 1,
+      &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+  for(int i=1;i<argc;i++){
+    printf("FZ %s\n", argv[i]);
+    CFStringRef p = CFStringCreateWithCString(NULL, argv[i], kCFStringEncodingUTF8);
+    CFURLRef u = CFURLCreateWithFileSystemPath(NULL, p, kCFURLPOSIXPathStyle, false);
+    CGImageSourceRef s = CGImageSourceCreateWithURL(u, opts);
+    if(s){
+      size_t n = CGImageSourceGetCount(s);
+      if(n>4) n=4;
+      for(size_t k=0;k<n;k++){
+        CGImageRef img = CGImageSourceCreateImageAtIndex(s, k, opts);
+        if(img){
+          CGDataProviderRef dp = CGImageGetDataProvider(img); // FORCE decode
+          if(dp){ CFDataRef raw = CGDataProviderCopyData(dp); if(raw) CFRelease(raw); }
+          CGImageRelease(img);
+        }
+        CFDictionaryRef pr = CGImageSourceCopyPropertiesAtIndex(s, k, NULL);
+        if(pr) CFRelease(pr);
+      }
+      CFRelease(s);
+    }
+    if(u) CFRelease(u);
+    if(p) CFRelease(p);
+  }
+  printf("DONE\n");
+  return 0;
+}
+`
+
+const ModelHarness = `#import <Foundation/Foundation.h>
+#import <ModelIO/ModelIO.h>
+#include <stdio.h>
+static void touchBuffer(id<MDLMeshBuffer> buffer){
+  if(!buffer) return;
+  @try {
+    NSUInteger len = [buffer length];
+    MDLMeshBufferMap* map = [buffer map];
+    volatile unsigned char sink = 0;
+    if(map && [map bytes] && len > 0){
+      unsigned char* bytes = (unsigned char*)[map bytes];
+      sink ^= bytes[0];
+      sink ^= bytes[len-1];
+    }
+    if([buffer isKindOfClass:[MDLMeshBufferData class]]){
+      NSData* data = [(MDLMeshBufferData*)buffer data];
+      if(data && [data length] > 0 && [data bytes]){
+        const unsigned char* bytes = (const unsigned char*)[data bytes];
+        NSUInteger dataLen = [data length];
+        sink ^= bytes[0];
+        sink ^= bytes[dataLen-1];
+      }
+    }
+    (void)sink;
+  } @catch(NSException* e) { }
+}
+static void walkObject(MDLObject* o, NSUInteger depth){
+  if(!o || depth > 16) return;
+  @try {
+    if([o isKindOfClass:[MDLMesh class]]){
+      MDLMesh* m = (MDLMesh*)o;
+      (void)[m vertexCount];
+      (void)[m vertexDescriptor];
+      NSArray* vertexBuffers = [m vertexBuffers];
+      for(NSUInteger j=0;j<[vertexBuffers count] && j<16;j++){
+        id<MDLMeshBuffer> buffer = [vertexBuffers objectAtIndex:j];
+        touchBuffer(buffer);
+      }
+      NSArray* submeshes = [m submeshes];
+      for(NSUInteger j=0;j<[submeshes count] && j<32;j++){
+        MDLSubmesh* sm = [submeshes objectAtIndex:j];
+        (void)[sm indexCount];
+        (void)[sm indexType];
+        (void)[sm geometryType];
+        touchBuffer([sm indexBuffer]);
+        touchBuffer([sm indexBufferAsIndexType:MDLIndexBitDepthUInt8]);
+        touchBuffer([sm indexBufferAsIndexType:MDLIndexBitDepthUInt16]);
+        touchBuffer([sm indexBufferAsIndexType:MDLIndexBitDepthUInt32]);
+        MDLSubmeshTopology* topo = [sm topology];
+        if(topo){
+          (void)[topo faceCount];
+          touchBuffer([topo faceTopology]);
+          touchBuffer([topo vertexCreaseIndices]);
+          touchBuffer([topo edgeCreaseIndices]);
+          touchBuffer([topo holes]);
+        }
+      }
+    }
+    NSArray<MDLObject*>* kids = [[o children] objects];
+    for(NSUInteger j=0;j<[kids count] && j<64;j++){
+      walkObject([kids objectAtIndex:j], depth+1);
+    }
+  } @catch(NSException* e) { }
+}
+int main(int argc, char** argv){
+  setbuf(stdout, NULL);
+  for(int i=1;i<argc;i++){
+    @autoreleasepool{ // drain per input so 1500 USD loads don't balloon into an OOM
+      printf("FZ %s\n", argv[i]);
+      NSURL* u = [NSURL fileURLWithPath:[NSString stringWithUTF8String:argv[i]]];
+      @try {
+        MDLAsset* asset = [[MDLAsset alloc] initWithURL:u];
+        NSUInteger c = [asset count];
+        for(NSUInteger k=0;k<c && k<32;k++){
+          walkObject([asset objectAtIndex:k], 0);
+        }
+      } @catch(NSException* e) { /* ObjC exceptions are benign; signals still propagate */ }
+    }
+  }
+  printf("DONE\n");
+  return 0;
+}
+`
+
+const usdaTri = `#usda 1.0
+def Mesh "tri"
+{
+    int[] faceVertexCounts = [3]
+    int[] faceVertexIndices = [0, 1, 2]
+    point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+    normal3f[] normals = [(0, 0, 1), (0, 0, 1), (0, 0, 1)]
+}
+`
+
+const usdaQuad = `#usda 1.0
+def Mesh "quad"
+{
+    int[] faceVertexCounts = [4]
+    int[] faceVertexIndices = [0, 1, 2, 3]
+    point3f[] points = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)]
+}
+`
+
+// FuzzFamilies maps a format key to its seed corpus + parser harness. New formats
+// = add an entry (a valid seed + the right framework harness); the campaign
+// launcher fans a continuous loop over every key here.
+var FuzzFamilies = map[string]FuzzFamily{
+	"usd": {
+		Label: "ModelIO USD/USDZ (HdMeshUtil index computation)", Ext: "usda", Text: true,
+		HarnessName: "harness.m", HarnessSrc: ModelHarness,
+		SeedsRaw: []string{usdaTri, usdaQuad},
+	},
+	"png": {
+		Label: "ImageIO PNG (libPng)", Ext: "png", HarnessName: "harness.c", HarnessSrc: ImageHarness,
+		SeedsB64: []string{"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII="},
+	},
+	"gif": {
+		Label: "ImageIO GIF (libGIF)", Ext: "gif", HarnessName: "harness.c", HarnessSrc: ImageHarness,
+		SeedsB64: []string{"R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"},
+	},
+	"exr": {
+		Label: "ImageIO AppleEXR (CompressedInterleave4 class)", Ext: "exr", HarnessName: "harness.c", HarnessSrc: ImageHarness,
+		SeedsB64:        []string{"di8xAQIAAABjaGFubmVscwBjaGxpc3QASQAAAEEAAQAAAAAAAAABAAAAAQAAAEIAAQAAAAAAAAABAAAAAQAAAEcAAQAAAAAAAAABAAAAAQAAAFIAAQAAAAAAAAABAAAAAQAAAABjb21wcmVzc2lvbgBjb21wcmVzc2lvbgABAAAAA2RhdGFXaW5kb3cAYm94MmkAEAAAAAAAAAAAAAAABwAAAAcAAABkaXNwbGF5V2luZG93AGJveDJpABAAAAAAAAAAAAAAAAcAAAAHAAAAbGluZU9yZGVyAGxpbmVPcmRlcgABAAAAAHBpeGVsQXNwZWN0UmF0aW8AZmxvYXQABAAAAAAAgD9zY3JlZW5XaW5kb3dDZW50ZXIAdjJmAAgAAAAAAGBAAABgQHNjcmVlbldpbmRvd1dpZHRoAGZsb2F0AAQAAAAAAABBeERlbnNpdHkAZmxvYXQABAAAAAAAkEIAagEAAAAAAAAAAAAAIwAAAHheY2iAgANQWgNKz2hABcNVfg+UzoHSXWg0DAxXeQDPcf+9"},
+		ControlSeedsB64: []string{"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"},
+	},
+	"tiff": {
+		Label: "ImageIO TIFF (multi-compression: LZW/PackBits/OJPEG/CCITT; tag offset parser)", Ext: "tiff", HarnessName: "harness.c", HarnessSrc: ImageHarness,
+		SeedsB64: []string{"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"},
+	},
+	"jp2": {
+		Label: "ImageIO JPEG 2000 (JP2/JPC bitstream; tile/packet header parser)", Ext: "jp2", HarnessName: "harness.c", HarnessSrc: ImageHarness,
+		SeedsB64: []string{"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"},
+	},
+	"heic": {
+		Label: "ImageIO HEIC/HEIF (AppleHEVC hvcC+VPS/SPS/PPS parameter set + slice decoder)", Ext: "heic", HarnessName: "harness.c", HarnessSrc: ImageHarness,
+		SeedsB64: []string{"AAAAJGZ0eXBoZWljAAAAAG1pZjFNaVBybWlhZk1pSEJoZWljAAABhm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAHBpY3QAAAAAAAAAAAAAAAAAAAAAJGRpbmYAAAAcZHJlZgAAAAAAAAABAAAADHVybCAAAAABAAAADnBpdG0AAAAAAAEAAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABodmMxAAAAAOZpcHJwAAAAxWlwY28AAAATY29scm5jbHgAAgACAAaAAAAADGNsbGkAywBAAAAAFGlzcGUAAAAAAAAACAAAAAgAAAAJaXJvdAAAAAAQcGl4aQAAAAADCAgIAAAAcWh2Y0MBA3AAAACwAAAAAAAe8AD8/fj4AAALA6AAAQAXQAEMAf//A3AAAAMAsAAAAwAAAwAecCShAAEAI0IBAQNwAAADALAAAAMAAAMAHqAUIEHAmw7iHuRZVNwICBgCogABAAlEAcBhcshEU2QAAAAZaXBtYQAAAAAAAAABAAEGgQIDBYaEAAAAHmlsb2MAAAAARAAAAQABAAAAAQAAAboAAACRAAAAAW1kYXQAAAAAAAAAoQAAAI0oAa+j9YAaYUG3/ccuy8jNjDzwvSzJodo3VXf5f6fxY6CRPrnoWIAUCBS1Vtccf3H7yHpPgKsrZHe8hnmz6v8feKs+ffH3ih7MBn//7jw1q0W3XD4eBmTtWjVq+Vig3xPWUbAd8MC+T07p90t7y7zCcyf/8dDmX31/9ChAOMBfrj35qaYpJvlG2Spp2sA="},
+	},
+	"dds": {
+		Label: "ImageIO DDS/BC (Apple-written BCReadPlugin; BC1-BC7/DXT1/DXT5/ETC via at_encoder_decompress_texels)", Ext: "dds", HarnessName: "harness.c", HarnessSrc: ImageHarness,
+		SeedsB64: []string{
+			"RERTIHwAAAAPEAIACAAAAAgAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAEAAAARFhUMQAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAA+OAHqqqqqgD44AeqqqqqAPjgB6qqqqoA+OAHqqqqqg==",
+			"RERTIHwAAAAPEAIACAAAAAgAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAEAAAARFgxMAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAABfAAAAAwAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+			"RERTIHwAAAAPEAIACAAAAAgAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAEAAAARFgxMAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAABiAAAAAwAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+			"RERTIHwAAAAPEAIABQAAAAUAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAEAAAARFgxMAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAABiAAAAAwAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+			"RERTIHwAAAAPEAIABQAAAAUAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAEAAAARFhUMQAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAA+OAHqqqqqgD44AeqqqqqAPjgB6qqqqoA+OAHqqqqqg==",
+		},
+	},
+	"jxl": {
+		Label: "ImageIO JPEG XL (AppleJPEGXL 0.10.5; libjxl frame/tile/extra-channel parser)", Ext: "jxl", HarnessName: "harness.c", HarnessSrc: ImageHarness,
+		SeedsB64: []string{
+			"/wpBBgATiAIAwAC1nyAAABUqo4wbvJzr+fJDh8W0jesMbbVtYQljs70wSEg4go2LvN2c5pB9AxKikgQ=",
+			"/wpBwEoIEBAA4ARLKDHdjL0jMX/PFBQUlFIUFBTmYQFiDJaMQYiNiI51hVp0A2IMJiDGiIgIWFwXECBAKKQAYHaWo4tiGlxJ94kER4Q3sjrhCpfZCFe4ssWdW0l5oZhwRHhoEtzgSgUJV7hCyNXBFa4whm6DG+YLjJNDt9SV3uSMwYlcBz9wJ3tH11dlOid78iJA8vHppLET0juRQ4rzZPWGkCs8FJDo8MFD9eoO8YgPAaYyJmaTbUUpZVnVljOnWmmXCzZ1o6NSK1TixCQ90xglkmwDWdQUFXWPkzfcwyOlzORG+IrRtyLonHxwJ9etHaiO9Qd0Yj0vwdhbeTfXd9+NdQU4qc/oxN9TumL+15Xu2A2STE6kM5jXkVo1eZ8kajzc+SmO9AgB6jVkgP2Jok3vGz9kefBMf1FeYHnuWTlajjc=",
+		},
+	},
+	"usdc": {
+		Label: "ModelIO USD binary crate (PXR-USDC; _ReadTokens / HdMeshUtil)", Ext: "usdc", HarnessName: "harness.m", HarnessSrc: ModelHarness,
+		SeedsB64: []string{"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"},
+	},
+}
+
+// BuildWitnessCorpus turns a symbolic/concolic witness into a structure-preserving
+// seed corpus. It mutates ONLY the disasm-anchored trusted fields while keeping the
+// rest of the witness intact, satisfying CLAUDE.md Gate 1 (structure-preserving +
+// disasm-anchored fuzzing).
+func BuildWitnessCorpus(witness []byte, fields []types.WitnessField, preserveLead int, count int, rng *rand.Rand) [][]byte {
+	if len(witness) == 0 || count <= 0 {
+		return nil
+	}
+	if preserveLead < 0 {
+		preserveLead = 0
+	}
+	if preserveLead > len(witness) {
+		preserveLead = len(witness)
+	}
+
+	// Normalize fields: clamp offsets/lengths and skip anything that would touch the
+	// preserved magic/header bytes.
+	var usable []types.WitnessField
+	for _, f := range fields {
+		if f.Offset < preserveLead {
+			continue
+		}
+		if f.Length != 1 && f.Length != 2 && f.Length != 4 && f.Length != 8 {
+			continue
+		}
+		if f.Offset+f.Length > len(witness) {
+			continue
+		}
+		if f.Endian != "be" {
+			f.Endian = "le"
+		}
+		usable = append(usable, f)
+	}
+	if len(usable) == 0 {
+		// No usable fields: return the unmutated witness as a single seed so the batch
+		// can still exercise the raw violation input.
+		out := make([]byte, len(witness))
+		copy(out, witness)
+		return [][]byte{out}
+	}
+
+	// Precompute interesting value pools per field.
+	pools := make([][]uint64, len(usable))
+	for i, f := range usable {
+		pools[i] = witnessInterestingValues(f.Length, f.Signed, f.Hint)
+	}
+
+	corpus := make([][]byte, 0, count)
+	seen := make(map[string]bool)
+	for len(corpus) < count {
+		out := make([]byte, len(witness))
+		copy(out, witness)
+
+		// Decide how many fields to mutate this iteration: usually one, sometimes two.
+		nFields := 1
+		if len(usable) > 1 && rng.Intn(4) == 0 {
+			nFields = 2
+		}
+
+		for k := 0; k < nFields; k++ {
+			fi := rng.Intn(len(usable))
+			f := usable[fi]
+			pool := pools[fi]
+			val := pool[rng.Intn(len(pool))]
+			// Occasionally add a randomized nearby value to explore just past the boundary.
+			if rng.Intn(8) == 0 {
+				delta := uint64(rng.Intn(16))
+				var maxVal uint64
+				if f.Length == 8 {
+					maxVal = ^uint64(0)
+				} else {
+					maxVal = (uint64(1) << (f.Length * 8)) - 1
+				}
+				if val+delta <= maxVal {
+					val += delta
+				}
+			}
+			clone := writeUintAt(out, f.Offset, f.Length, f.Endian, val)
+			if clone == nil {
+				continue
+			}
+			out = clone
+		}
+
+		key := string(out)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		corpus = append(corpus, out)
+	}
+	return corpus
+}
+
+// witnessInterestingValues returns boundary values tailored to the field hint.
+func witnessInterestingValues(length int, signed bool, hint string) []uint64 {
+	var vals []uint64
+	switch length {
+	case 1:
+		vals = []uint64{0, 1, 0x7f, 0x80, 0xff}
+	case 2:
+		vals = []uint64{0, 1, 0x7fff, 0x8000, 0xffff}
+	case 4:
+		vals = []uint64{0, 1, 0x7fffffff, 0x80000000, 0xffffffff,
+			0x0000ffff, 0x00010000, 0x00ffffff, 0x01000000,
+			0x40000000, 0x7ffffffe, 0xfffffffe}
+	case 8:
+		vals = []uint64{0, 1, 0x7fffffffffffffff, 0x8000000000000000, 0xffffffffffffffff,
+			0x00000000ffffffff, 0x0000000100000000, 0x00000000fffffffe, 0x0000000100000001,
+			0x4000000000000000, 0x7ffffffffffffffe, 0xfffffffffffffffe}
+	default:
+		vals = []uint64{0, 1, 0xff}
+	}
+
+	if signed {
+		// Add signed-boundary reinterpretations as unsigned bit patterns.
+		signedExtras := []uint64{}
+		for _, v := range vals {
+			signedExtras = append(signedExtras, v)
+			if length == 4 && v == 0x80000000 {
+				signedExtras = append(signedExtras, 0xffffffff) // -1
+			}
+			if length == 8 && v == 0x8000000000000000 {
+				signedExtras = append(signedExtras, 0xffffffffffffffff) // -1
+			}
+		}
+		vals = signedExtras
+	}
+
+	// Hint-specific values: dimension products, tile counts, large but not insane.
+	switch hint {
+	case "width", "height", "tile", "size":
+		if length >= 4 {
+			vals = append(vals, 0x00020000, 0x00008000, 0x00010000, 0x20000000)
+		}
+		if length == 8 {
+			vals = append(vals, 0x0000000080000000, 0x0000000100000000)
+		}
+	case "count", "index", "num":
+		if length >= 4 {
+			vals = append(vals, 0x00001000, 0x00100000, 0x01000000, 0x10000000)
+		}
+	}
+	return vals
+}
+
+// writeUintAt overwrites length bytes at offset in b with val using the requested
+// endianness. It returns a fresh clone and leaves the original untouched.
+func writeUintAt(src []byte, offset, length int, endian string, val uint64) []byte {
+	if offset < 0 || offset+length > len(src) {
+		return nil
+	}
+	out := make([]byte, len(src))
+	copy(out, src)
+	buf := out[offset : offset+length]
+	switch endian {
+	case "be":
+		switch length {
+		case 1:
+			buf[0] = byte(val)
+		case 2:
+			binary.BigEndian.PutUint16(buf, uint16(val))
+		case 4:
+			binary.BigEndian.PutUint32(buf, uint32(val))
+		case 8:
+			binary.BigEndian.PutUint64(buf, val)
+		}
+	default: // "le"
+		switch length {
+		case 1:
+			buf[0] = byte(val)
+		case 2:
+			binary.LittleEndian.PutUint16(buf, uint16(val))
+		case 4:
+			binary.LittleEndian.PutUint32(buf, uint32(val))
+		case 8:
+			binary.LittleEndian.PutUint64(buf, val)
+		}
+	}
+	return out
+}

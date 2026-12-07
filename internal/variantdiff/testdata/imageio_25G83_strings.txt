@@ -1,0 +1,24 @@
+[__TEXT.__cstring]
+------------------
+0x18d946a6b: "*** ERROR: Integer overflow in buffer size calculation (blockDim: %ux%u)\n"
+0x18d911226: "*** ERROR: CG fallback rowBytes overflow rounding up: product=%u\n"
+0x18d9111e5: "*** ERROR: CG fallback rowBytes overflow: dstWidth=%zu * bpp=%u\n"
+0x18d9111a9: "*** ERROR: dstRowBytes overflow: dstWidth=%zu * (bpp/8)=%u\n"
+0x18d957081: "*** ERROR: lumaPlaneSize overflow [%ld * %ld]\n"
+0x18d9570b0: "*** ERROR: chromaPlaneSize overflow [%ld * %ld]\n"
+0x18d943ddd: "    GIF-ERROR: frame[0] has no codeBlocks\n"
+0x18d94d9f9: "*** failed to write GIF frame #%d\n"
+0x18d965977: "Invaild GIF Block"
+0x18d9680fc: "giff"
+0x18d94d81d: "IMAGEIO_USE_LIBJPEG"
+0x18d935b6b: "ImageIO_Use_AppleJPEG"
+0x18d921008: "IncidentAngle"
+0x18d9169f2: "Allergies"
+
+[__TEXT.__objc_methname]
+------------------
+0x18d979ec7: "gainMapColorSpace"
+0x18d97b4a6: "useBaseColor"
+0x18d978adb: "library"
+0x18d97af06: "removeAllObjects"
+0x18d978da4: "dealloc"

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- APPLEWORM admission watch. Runs a lightweight inventory of peer/session, signing/profile,
+     victim-candidate, and build/mediator admission deltas every 15 minutes. When a delta
+     appears it records a paired feedback action/observation so yield-plan next can retry
+     blocked high-reward rows. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.appleworm.admission-watch</string>
+  <key>UserName</key><string>user</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/example/appleworm/bin/appleworm-mem</string>
+    <string>admission-watch</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/Users/example</string>
+    <key>APPLEWORM_ROOT</key><string>/Users/example/appleworm</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>900</integer>
+  <key>StandardOutPath</key><string>/Users/example/appleworm/logs/admission-watch.out</string>
+  <key>StandardErrorPath</key><string>/Users/example/appleworm/logs/admission-watch.err</string>
+  <key>WorkingDirectory</key><string>/Users/example/appleworm</string>
+</dict>
+</plist>

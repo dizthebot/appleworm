@@ -1,0 +1,79 @@
+id: apfs-filesystem-audit
+description: Static audit of Apple APFS filesystem parser surfaces — container superblock, space-manager B-tree, volume-manager callbacks, snapshot, seal, and fsck_apfs paths that parse attacker-controlled on-disk metadata in kernel context.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/filesystem-kext/SKILL.md
+strategy: apfs-filesystem
+class: apfs-filesystem
+coverage_class: kernel-memory-corruption
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/apfs-filesystem-audit
+
+known_severity_patterns:
+  - class: apfs-filesystem
+    weight: critical
+    note: APFS filesystem parser bug leading to kernel code exec or info leak from crafted container/image.
+  - keywords: ["APFS", "container", "space manager", "B-tree", "snapshot", "seal", "fsck_apfs"]
+    weight: critical
+    note: Top-tier kernel filesystem surface; requires crafted image and Target Flag proof.
+
+targets:
+  - lead_key: apfs-container-superblock
+    surface: /System/Library/Extensions/apfs.kext
+    strategy: apfs-container-superblock-parser
+    class: apfs-filesystem
+    location: /System/Library/Extensions/apfs.kext
+    note: APFS container superblock parsing; audit block count, checkpoint, and omap bounds.
+
+  - lead_key: apfs-volume-superblock
+    surface: /System/Library/Extensions/apfs.kext
+    strategy: apfs-volume-superblock-parser
+    class: apfs-filesystem
+    location: /System/Library/Extensions/apfs.kext
+    note: APFS volume superblock and volume flags; audit volume count, role, and root bounds.
+
+  - lead_key: apfs-btree-node
+    surface: /System/Library/Extensions/apfs.kext
+    strategy: apfs-btree-node-parser
+    class: apfs-filesystem
+    location: /System/Library/Extensions/apfs.kext
+    note: APFS B-tree node record parsing; audit key/value lengths, sibling pointers, and tree traversal.
+
+  - lead_key: apfs-space-manager
+    surface: /System/Library/Extensions/apfs.kext
+    strategy: apfs-space-manager-parser
+    class: apfs-filesystem
+    location: /System/Library/Extensions/apfs.kext
+    note: APFS space-manager bitmap and allocation; audit chunk count, address, and free-space bounds.
+
+  - lead_key: apfs-snapshot-metadata
+    surface: /System/Library/Extensions/apfs.kext
+    strategy: apfs-snapshot-metadata-parser
+    class: apfs-filesystem
+    location: /System/Library/Extensions/apfs.kext
+    note: APFS snapshot metadata and name parsing; audit snapshot list and revert paths.
+
+  - lead_key: apfs-seal-validation
+    surface: /System/Library/Extensions/apfs.kext
+    strategy: apfs-seal-validation-bypass
+    class: apfs-filesystem
+    location: /System/Library/Extensions/apfs.kext
+    note: Signed System Volume seal validation; audit hash tree and metadata seal parsing for integrity bypass.
+
+  - lead_key: apfs-fsck-repair
+    surface: /sbin/fsck_apfs
+    strategy: fsck-apfs-parser
+    class: apfs-filesystem
+    location: /sbin/fsck_apfs
+    note: fsck_apfs repair paths; audit repair decision logic and on-disk structure mutation.
+
+  - lead_key: apfs-fusion-drive
+    surface: /System/Library/Extensions/apfs.kext
+    strategy: apfs-fusion-drive-parser
+    class: apfs-filesystem
+    location: /System/Library/Extensions/apfs.kext
+    note: APFS Fusion Drive tiering; audit block cache and physical address mapping bounds.

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>WebKit race probe</title>
+<style>
+  body { font-family: monospace; margin: 20px; }
+  #status { white-space: pre-wrap; margin-top: 10px; }
+</style>
+</head>
+<body>
+<h2>WebKit race probe</h2>
+<p id="config"></p>
+<div id="status">Initializing...</div>
+
+<svg id="targetSvg" width="1600" height="600" xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <g id="targetGroup">
+    <path id="targetPath"
+          d="M10,10 C200,300 400,50 600,200 S1000,500 1400,50 Q800,500 200,150 T10,10 Z"
+          fill="none"
+          stroke="black"
+          stroke-width="96"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-dasharray="20,10,5,10" />
+  </g>
+</svg>
+
+<script>
+const params = new URLSearchParams(location.search);
+const target = params.get('target') || 'isPointInStroke';
+const workerCount = Math.max(1, parseInt(params.get('workers'), 10) || 4);
+const pathPoints = Math.max(10, parseInt(params.get('pathPoints'), 10) || 1000);
+const mainBurstMs = Math.max(1, parseInt(params.get('mainBurstMs'), 10) || 16);
+const workerChunk = Math.max(1, parseInt(params.get('workerChunk'), 10) || 1000);
+const useSvg = params.get('svg') !== 'false';
+const timeout = parseInt(params.get('timeout'), 10) || 0;
+
+const statusEl = document.getElementById('status');
+const configEl = document.getElementById('config');
+configEl.textContent = `target=${target} workers=${workerCount} pathPoints=${pathPoints} mainBurstMs=${mainBurstMs} workerChunk=${workerChunk} svg=${useSvg}`;
+
+let mainIterations = 0;
+let workerIterations = 0;
+let startTime = performance.now();
+
+function log(msg) {
+    statusEl.textContent = msg + '\nmain=' + mainIterations + ' worker=' + workerIterations;
+}
+
+// Build a long Path2D to keep the target function busy.
+let pathData = 'M0,0 ';
+for (let i = 0; i < pathPoints; i++) {
+    const t = i * 0.1;
+    const x = 800 + 700 * Math.cos(t) * Math.sin(t * 0.3);
+    const y = 300 + 250 * Math.sin(t * 1.3);
+    pathData += `L${x.toFixed(1)},${y.toFixed(1)} `;
+}
+pathData += 'Z';
+
+const targetPath = document.getElementById('targetPath');
+const targetSvg = document.getElementById('targetSvg');
+const targetGroup = document.getElementById('targetGroup');
+if (useSvg) targetSvg.style.display = 'block';
+
+// Worker source races the same target on an OffscreenCanvas context.
+const workerSource = `
+const target = ${JSON.stringify(target)};
+const pathData = ${JSON.stringify(pathData)};
+const testPath = new Path2D(pathData);
+
+function work() {
+    const c = new OffscreenCanvas(1024, 1024);
+    const ctx = c.getContext('2d');
+    ctx.lineWidth = 96;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    let count = 0;
+    while (true) {
+        for (let i = 0; i < ${workerChunk}; i++) {
+            const x = Math.random() * 1600;
+            const y = Math.random() * 600;
+            switch (target) {
+                case 'isPointInStroke':
+                    ctx.isPointInStroke(testPath, x, y);
+                    break;
+                case 'stroke':
+                    ctx.stroke(testPath);
+                    break;
+                case 'fill':
+                    ctx.fill(testPath);
+                    break;
+                case 'drawImage':
+                    ctx.drawImage(c, x % 512, y % 512);
+                    break;
+                case 'getImageData':
+                    ctx.getImageData(x % 512, y % 512, 16, 16);
+                    break;
+                default:
+                    ctx.isPointInStroke(testPath, x, y);
+            }
+        }
+        count += ${workerChunk};
+        self.postMessage({workerIterations: count});
+    }
+}
+work();
+`;
+
+const workerBlob = new Blob([workerSource], { type: 'text/javascript' });
+const workerUrl = URL.createObjectURL(workerBlob);
+
+for (let i = 0; i < workerCount; i++) {
+    const w = new Worker(workerUrl);
+    w.onmessage = (e) => {
+        if (e.data && e.data.workerIterations) workerIterations = e.data.workerIterations;
+    };
+    w.onerror = (err) => log('Worker error: ' + err.message);
+}
+
+function layoutBurst() {
+    if (timeout && (performance.now() - startTime) / 1000 > timeout) {
+        log('timeout reached');
+        return;
+    }
+
+    const burstStart = performance.now();
+    while (performance.now() - burstStart < mainBurstMs) {
+        if (useSvg) {
+            targetSvg.getBoundingClientRect();
+            targetPath.getBoundingClientRect();
+            targetGroup.getBoundingClientRect();
+            targetPath.setAttribute('stroke-width', 48 + (mainIterations % 96));
+            targetPath.setAttribute('stroke-dashoffset', mainIterations % 100);
+            targetSvg.style.transform = `translateX(${(mainIterations % 4)}px)`;
+            void targetSvg.offsetWidth;
+        }
+        mainIterations++;
+    }
+
+    if (mainIterations % 50 === 0) {
+        log('racing ' + target + '... main=' + mainIterations + ' worker=' + workerIterations);
+    }
+    requestAnimationFrame(layoutBurst);
+}
+
+log('Starting race: ' + target);
+requestAnimationFrame(layoutBurst);
+</script>
+</body>
+</html>

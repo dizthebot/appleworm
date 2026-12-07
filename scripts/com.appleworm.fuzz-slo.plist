@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- APPLEWORM fuzz coverage-SLO watchdog. Periodic one-shot LaunchAgent that auto-retires managed AFL++ campaigns AFL itself reports exhausted (cycled the whole favored corpus, 0 crashes) and records a structured issue the overseer repairs from. Enforces the operator policy: ONLY LLM/AI-steered fuzzing. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.appleworm.fuzz-slo</string>
+  <key>UserName</key><string>user</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/example/appleworm/bin/appleworm-mem</string>
+    <string>fuzz-slo</string>
+    <string>-apply</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/Users/example</string>
+    <key>APPLEWORM_ROOT</key><string>/Users/example/appleworm</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>1200</integer>
+  <key>StandardOutPath</key><string>/Users/example/appleworm/logs/fuzz-slo.out</string>
+  <key>StandardErrorPath</key><string>/Users/example/appleworm/logs/fuzz-slo.err</string>
+  <key>WorkingDirectory</key><string>/Users/example/appleworm</string>
+</dict>
+</plist>

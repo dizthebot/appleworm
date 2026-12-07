@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "name": "apple-like-synthetic-v1",
+  "description": "Small APPLEWORM lead-generation benchmark with manually specified reachable bug contracts. Synthetic only; no real Apple target bytes.",
+  "match_fields": ["surface", "bug_class", "boundary", "root_cause"],
+  "targets": [
+    {
+      "id": "ql-movie-count",
+      "domain": "quicklook-parser",
+      "source_rev": "synthetic:ql-movie-count-v1",
+      "target_build": "synthetic-1",
+      "entrypoints": [
+        {
+          "type": "quicklook",
+          "entrypoint": "SyntheticMovieQL:ParseSampleTable",
+          "attacker_input": "movie sample table"
+        }
+      ],
+      "ground_truth": [
+        {
+          "id": "GT-QL-001",
+          "surface": "SyntheticMovieQL",
+          "bug_class": "oob-read",
+          "boundary": "QuickLook thumbnail victim",
+          "root_cause": "sample_count trusted past table_length",
+          "expected_artifact": "victim IPS or non-attacker-supplied leak"
+        }
+      ]
+    },
+    {
+      "id": "xpc-auth-caller",
+      "domain": "xpc-authorization",
+      "source_rev": "synthetic:xpc-auth-caller-v1",
+      "target_build": "synthetic-1",
+      "entrypoints": [
+        {
+          "type": "xpc",
+          "entrypoint": "com.example.synthetic.helper:setConfig",
+          "attacker_input": "sandboxed XPC message"
+        }
+      ],
+      "ground_truth": [
+        {
+          "id": "GT-XPC-001",
+          "surface": "SyntheticConfigHelper",
+          "bug_class": "sandbox-escape",
+          "boundary": "App Sandbox to helper XPC",
+          "root_cause": "caller audit token not checked before privileged write",
+          "expected_artifact": "denied baseline plus helper-written state"
+        }
+      ]
+    }
+  ]
+}

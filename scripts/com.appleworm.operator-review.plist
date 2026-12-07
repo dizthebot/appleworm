@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- APPLEWORM operator review. Hourly one-shot LaunchDaemon that runs an external maintenance pass over the M2 runtime. The launcher selects an available provider. It is deliberately separate from com.appleworm.overseer: the pass verifies doctor/queue/generated-data/runtime state from outside APPLEWORM telemetry, fixes internal blockers, and deploys/activates verified source changes. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.appleworm.operator-review</string>
+  <key>UserName</key><string>user</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/example/appleworm/scripts/run-operator-review.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/Users/example</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>3600</integer>
+  <key>StandardOutPath</key><string>/Users/example/appleworm/logs/operator-review.out</string>
+  <key>StandardErrorPath</key><string>/Users/example/appleworm/logs/operator-review.err</string>
+  <key>WorkingDirectory</key><string>/Users/example/appleworm</string>
+</dict>
+</plist>

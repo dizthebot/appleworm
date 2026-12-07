@@ -1,0 +1,65 @@
+id: accessibility-voiceover-audit
+description: Static audit of macOS Accessibility and VoiceOver surfaces — VoiceOver, Switch Control, AssistiveTouch, and screen-reader APIs that may bypass TCC, read protected UI, or perform privileged actions on behalf of the user.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/sandbox-tcc-bypass/SKILL.md
+strategy: accessibility-voiceover
+class: accessibility-bypass
+coverage_class: tcc/sandbox-data
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/accessibility-voiceover-audit
+
+known_severity_patterns:
+  - class: accessibility-bypass
+    weight: high
+    note: Accessibility tool bypassing TCC or performing privileged UI actions.
+  - keywords: ["VoiceOver", "Switch Control", "Accessibility", "screen reader", "TCC"]
+    weight: high
+    note: High-value TCC-bypass surface; reference CVE-2025-43530 class.
+
+targets:
+  - lead_key: a11y-voiceover-screen-reader
+    surface: /System/Library/PrivateFrameworks/ScreenReader.framework
+    strategy: voiceover-screen-reader-bypass
+    class: accessibility-bypass
+    location: /System/Library/PrivateFrameworks/ScreenReader.framework
+    note: VoiceOver screen reader access to UI; audit for reading protected content without TCC.
+
+  - lead_key: a11y-switch-control-lock-screen
+    surface: /System/Library/PrivateFrameworks/Accessibility.framework
+    strategy: switch-control-lock-screen
+    class: accessibility-bypass
+    location: /System/Library/PrivateFrameworks/Accessibility.framework
+    note: Switch Control on lock screen; audit for passcode bypass or privileged actions.
+
+  - lead_key: a11y-scrod-automation-trust
+    surface: /System/Library/PrivateFrameworks/ScreenReader.framework
+    strategy: scrod-automation-trust-bypass
+    class: accessibility-bypass
+    location: /System/Library/PrivateFrameworks/ScreenReader.framework
+    note: ScreenReader.framework / scrod trust of Apple-signed XPC clients; reference CVE-2025-43530.
+
+  - lead_key: a11y-assistivetouch-events
+    surface: /System/Library/PrivateFrameworks/Accessibility.framework
+    strategy: assistivetouch-event-injection
+    class: accessibility-bypass
+    location: /System/Library/PrivateFrameworks/Accessibility.framework
+    note: AssistiveTouch event injection; audit for unauthorized touch/key events.
+
+  - lead_key: a11y-accessibility-api-tcc
+    surface: /usr/libexec/tccd
+    strategy: accessibility-api-tcc-bypass
+    class: accessibility-bypass
+    location: /usr/libexec/tccd
+    note: Accessibility API entitlement/TCC interaction; audit for bypass of user consent.
+
+  - lead_key: a11y-pointer-control-head
+    surface: /System/Library/PrivateFrameworks/Accessibility.framework
+    strategy: pointer-control-head-tracking
+    class: accessibility-bypass
+    location: /System/Library/PrivateFrameworks/Accessibility.framework
+    note: Head pointer control and gaze tracking; audit for unauthorized input or data access.

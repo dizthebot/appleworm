@@ -1,0 +1,6 @@
+webcodecs_run/
+observer.log
+producer.log
+__pycache__/
+*.pyc
+/tmp/webcodecs_harness_server.log

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>AFL_AUTORESUME</key>
+		<string>1</string>
+		<key>AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES</key>
+		<string>1</string>
+		<key>AFL_NO_AFFINITY</key>
+		<string>1</string>
+		<key>AFL_NO_UI</key>
+		<string>1</string>
+		<key>AFL_PATH</key>
+		<string>/Users/example/appleworm/tools/afl-frida</string>
+		<key>AFL_SKIP_CPUFREQ</key>
+		<string>1</string>
+		<key>APPLEWORM_RESOURCE_COOLDOWN_SEC</key>
+		<string>900</string>
+		<key>APPLEWORM_RESOURCE_MAX_LOAD_PER_CORE</key>
+		<string>6.0</string>
+		<key>APPLEWORM_RESOURCE_MAX_PATH_GB</key>
+		<string>12</string>
+		<key>APPLEWORM_RESOURCE_MAX_PROCESS_RSS_GB</key>
+		<string>6</string>
+		<key>APPLEWORM_RESOURCE_MAX_PROCESS_TREE_RSS_GB</key>
+		<string>6</string>
+		<key>APPLEWORM_RESOURCE_MIN_DISK_GB</key>
+		<string>25</string>
+		<key>APPLEWORM_RESOURCE_MIN_FREE_MEM_GB</key>
+		<string>2.5</string>
+		<key>APPLEWORM_ROOT</key>
+		<string>/Users/example/appleworm</string>
+		<key>HOME</key>
+		<string>/Users/example</string>
+	</dict>
+	<key>KeepAlive</key>
+	<true/>
+	<key>Label</key>
+	<string>com.appleworm.jackalope</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/nice</string>
+		<string>-n</string>
+		<string>10</string>
+		<string>/bin/zsh</string>
+		<string>/Users/example/appleworm/scripts/run-active-parser-campaign.sh</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/Users/example/appleworm/logs/afl-active-parser.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/example/appleworm/logs/afl-active-parser.log</string>
+	<key>ThrottleInterval</key>
+	<integer>300</integer>
+	<key>UserName</key>
+	<string>user</string>
+	<key>WorkingDirectory</key>
+	<string>/Users/example/appleworm</string>
+</dict>
+</plist>

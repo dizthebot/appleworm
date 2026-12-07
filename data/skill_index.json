@@ -1,0 +1,977 @@
+{
+  "schema_version": 1,
+  "source": "skills/*/SKILL.md",
+  "skills": [
+    {
+      "name": "airdrop-sharingd",
+      "path": "skills/airdrop-sharingd/SKILL.md",
+      "description": "Component dossier for AirDrop / sharingd receive parsing. The hard-won reachability nugget that saves hours — the incoming-transfer parser is SDAirDropConnection, NOT SDAirDropHandler. Seed for an AirDrop receive-path hunt; pre-accept metadata is the 0-click sliver, accepted file content (1-click) decodes via ImageIO. Expand from the source memories.",
+      "sha256": "7b3c35555a739d61f750e4834f8092436b148512f64576127c571b0d08930891"
+    },
+    {
+      "name": "app-bundle-sandbox-escape",
+      "path": "skills/app-bundle-sandbox-escape/SKILL.md",
+      "description": "Hunt sandbox escapes where a first-party Apple app bundle (Maps, Mail, Messages, Notes, Safari, etc.) exposes a privileged XPC/entitlement/URL/scheme surface that a malicious sandboxed app can abuse to act outside its container.",
+      "sha256": "82b5650a49a7f62fb8c08dffd9f66522c182c7515bfa830f5424ec95a29358e5"
+    },
+    {
+      "name": "apple-intelligence-agentic",
+      "path": "skills/apple-intelligence-agentic/SKILL.md",
+      "description": "Map and attack Apple Intelligence, Siri, App Intents, Shortcuts, and Core ML / Neural Engine surfaces on macOS/iOS. Use when a lead touches model-driven tool use, intent parsing, model file parsing, or any boundary where an LLM/agent influences an Apple daemon or app.",
+      "sha256": "644cd4b71f1a4c67c24d07735aeb7b41479ff5a1a77c0ca0e27fa3fd31440893"
+    },
+    {
+      "name": "apple-red-team",
+      "path": "skills/apple-red-team/SKILL.md",
+      "description": "Rejection-first red-team of an Apple Security Bounty finding before you call it submittable. Role-play an Apple analyst trying to REJECT: the 15 rejection angles, the counter-argument survived/unsurvived rule, the named anti-pattern traps, and the loop's real false-positive taxonomy. Use before packaging ANY finding, and whenever a subagent/loop says \"EXPLOITABLE\" or \"NEG\" (both verdicts are untrusted until you verify the addresses yourself).",
+      "phase": [
+        "expert-validation"
+      ],
+      "prerequisites": [
+        "validation_packet",
+        "runtime_artifact",
+        "appleworm_pass_provenance"
+      ],
+      "chains_with": [
+        "apple-submission-report",
+        "apple-verify-gates",
+        "apple-target-flags"
+      ],
+      "gate_artifacts": [
+        "redteam_verdict",
+        "evidence_claim_map"
+      ],
+      "default_oracle": "rejection-angle-review",
+      "validator_roles": [
+        "independent-redteam",
+        "duplicate-checker",
+        "impact-calibration-checker"
+      ],
+      "negative_policy_traps": [
+        "weak-boundary",
+        "theoretical-chain",
+        "inflated-severity",
+        "loopback-leak"
+      ],
+      "sha256": "185c3ad7f92d00b9a872d49b9db6de5274b6537217edea5ca1dac18d927518bc"
+    },
+    {
+      "name": "apple-submission-report",
+      "path": "skills/apple-submission-report/SKILL.md",
+      "description": "Write, finish, review, and package an Apple Security Bounty submission after the finding survives red-team: Apple-facing REPORT.md, portal reply copy, ZIP, Xcode App-Sandbox project, evidence-to-claim mapping, file audit, cadence, resubmission, PoC standards, cleanup, and pre-submission QA. Load for any submission-report task, even when the operator does not say package or ZIP.",
+      "phase": [
+        "packaging"
+      ],
+      "prerequisites": [
+        "redteam_verdict",
+        "runtime_artifact",
+        "evidence_claim_map",
+        "appleworm_pass_provenance"
+      ],
+      "chains_with": [
+        "apple-red-team",
+        "apple-target-flags",
+        "appleworm-submission-lifecycle"
+      ],
+      "gate_artifacts": [
+        "package_lint",
+        "evidence_manifest",
+        "report_md",
+        "package_status"
+      ],
+      "default_oracle": "package-lint",
+      "validator_roles": [
+        "package-checker",
+        "evidence-map-checker",
+        "portal-copy-checker"
+      ],
+      "negative_policy_traps": [
+        "missing-artifact",
+        "non-bijective-evidence",
+        "stale-package",
+        "over-5000-char-reply"
+      ],
+      "sha256": "f06317d00e6bf51acc39f3664cad611f7a2d92f9022104430d8540b130cfedd5"
+    },
+    {
+      "name": "apple-target-flags",
+      "path": "skills/apple-target-flags/SKILL.md",
+      "description": "Apple Target Flags — classify applicability (commpage-user/kernel, tcc, not_applicable), build the harness that drives the real bug toward the flag, and VALIDATE a claimed capture (full 64-bit match, no loopback bits, real provenance, distinct-victim capture run) before ever writing FLAG_CAPTURED. Use when a finding reaches register control / arbitrary read-write / code execution / TCC-database modification, or to decide a flag is not applicable. Source: https://security.apple.com/bounty/target-flags/",
+      "sha256": "aedf8f161922a77dbb59e1724805da3c51e3874e4ccf4e5f4c9a6efc9bc66d13"
+    },
+    {
+      "name": "apple-verify-gates",
+      "path": "skills/apple-verify-gates/SKILL.md",
+      "description": "The Gate-2 VERIFY checklist (§1–§12) for an Apple finding — return-code≠proof, SIP-on target-version, MTE→reproduce-on-non-MTE-M2, default runtime, zero assumptions, end-to-end + double-verify, confirmation bias, public-API differential, static-reach≠reach, oracle validity. Load BEFORE calling any finding verified / ready; memory-safety claims also load apple-verify-memsafety. Lifted verbatim from AGENTS.md Gate 2 so the always-on core stays lean.",
+      "phase": [
+        "hypothesis-validation",
+        "expert-validation"
+      ],
+      "prerequisites": [
+        "hypothesis_packet",
+        "context_enrichment_packet",
+        "appleworm_pass_provenance"
+      ],
+      "chains_with": [
+        "apple-verify-memsafety",
+        "apple-red-team",
+        "appleworm-pass-provenance"
+      ],
+      "gate_artifacts": [
+        "runtime_artifact",
+        "denied_baseline",
+        "public_api_differential",
+        "validation_packet"
+      ],
+      "default_oracle": "verify-gate",
+      "validator_roles": [
+        "gate0-checker",
+        "boundary-checker",
+        "provenance-checker"
+      ],
+      "negative_policy_traps": [
+        "return-code-proof",
+        "static-reach",
+        "self-harness",
+        "sip-off-artifact"
+      ],
+      "sha256": "730849a8989298e3597acbcb865982ac15c20942f95eb11645b70d31dcbf6083"
+    },
+    {
+      "name": "apple-verify-memsafety",
+      "path": "skills/apple-verify-memsafety/SKILL.md",
+      "description": "Memory-safety verification procedures for an Apple finding — caller trace (2+ frames), malloc_size OOB check, ObjC msgSend caller trace, NULL-deref vs controlled write, the IOKit IOExternalMethodArguments descriptor ABI table, and decoding the faulting instruction (read vs write). Use BEFORE claiming any OOB / UAF / heap / stack / type-confusion primitive, and before titling anything \"OOB write\" / \"controlled write\" / \"write-what-where\".",
+      "sha256": "0f3e66e6d73459c08a88469801de4c9947291f64413ae714892a58f0acf72446"
+    },
+    {
+      "name": "applejpegxl",
+      "path": "skills/applejpegxl/SKILL.md",
+      "description": "Component dossier for AppleJPEGXL.framework (= libjxl 0.10.5) — the .jxl 0-click box-UAF surface (CVE-2026-28956 class). Load when hunting JPEG-XL or re-diffing it. 0-click reach is CONFIRMED; the parent UAF is patched but candidate sibling frees are unaudited. Records reach + offsets so you go straight to the unproven siblings.",
+      "sha256": "0088f985975f6f20eff0c664a98975e349716e6817e163019316054f68755372"
+    },
+    {
+      "name": "appleworm-completeness-audit",
+      "path": "skills/appleworm-completeness-audit/SKILL.md",
+      "description": "Use to make APPLEWORM holistically complete by dynamically auditing surface × bug-class × method coverage, exposing gaps, and evolving skills or heuristics to close them.",
+      "sha256": "1e96ea4063a3f12ffb069ac4c98241f88faf9543854bba98b9f460331af70076"
+    },
+    {
+      "name": "appleworm-cross-build-variant-scan",
+      "path": "skills/appleworm-cross-build-variant-scan/SKILL.md",
+      "description": "When Apple patches a bug, automatically scan for unpatched siblings using the same bug shape across kernelcache, dylib, kext, and on-disk bundle images. Use after a CVE diff or when a patched function reveals the exact check that was missing.",
+      "sha256": "610245b678b25480e2f4052160629bbecac9a46ccec0c30de9e966a80f22af5e"
+    },
+    {
+      "name": "appleworm-exploit-cost-estimator",
+      "path": "skills/appleworm-exploit-cost-estimator/SKILL.md",
+      "description": "Estimate the token/cycle cost to convert a lead to a target flag or packageable finding, and rank the queue by reward-per-cost. Use during lead selection and when deciding whether to keep iterating on a stalled primitive.",
+      "sha256": "c1bac7a2ece479c22f7aef133f0ba75462a901ca9914ad41d6be6f61749a3aee"
+    },
+    {
+      "name": "appleworm-exploit-pattern-templates",
+      "path": "skills/appleworm-exploit-pattern-templates/SKILL.md",
+      "description": "Match new primitives to reusable Apple exploit-shape templates. Use during lead generation, escalation, and when a primitive stalls to find the next conversion step from known patterns.",
+      "sha256": "66abbfb09e03f7f691e7d9016d3eb6b16aeb2cb55f65949504117043229d4a74"
+    },
+    {
+      "name": "appleworm-external-research-synthesis",
+      "path": "skills/appleworm-external-research-synthesis/SKILL.md",
+      "description": "Synthesize recent external research (AFW-to-RCE, LLM/agentic red teaming, mitigation economics) into Apple-specific hunt tactics. Load when a lead involves file-write primitives, Apple Intelligence / Siri / App Intents / agentic boundaries, or when evaluating a primitive against Apple's mitigation stack (MIE, PAC, CFI, chaotic type, guard objects).",
+      "sha256": "81095b21a30f19c2de45e28f835c9f82254f508f01c364e88937dc472bdedfc0"
+    },
+    {
+      "name": "appleworm-falsifier",
+      "path": "skills/appleworm-falsifier/SKILL.md",
+      "description": "Load before leasing a high-priority lead or running expensive verification when no Gate-0 artifact exists yet; run an adversarial disproof pass and emit a typed falsifier verdict.",
+      "phase": [
+        "hypothesis-validation"
+      ],
+      "prerequisites": [
+        "feedback-loop-optimizer",
+        "appleworm-pass-provenance"
+      ],
+      "chains_with": [
+        "feedback-loop-optimizer",
+        "apple-verify-gates",
+        "apple-red-team"
+      ],
+      "gate_artifacts": [
+        "falsifier_verdict"
+      ],
+      "default_oracle": "source/disasm/ledger check",
+      "validator_roles": [
+        "disprover",
+        "hold-gate"
+      ],
+      "negative_policy_traps": [
+        "model-self-verification",
+        "vague-stop-rule",
+        "static-reach-as-reach"
+      ],
+      "sha256": "a4ab409be777321d46dfef972043b7af7ac40ad7aa6e340b8bafb9a92e68ad40"
+    },
+    {
+      "name": "appleworm-firmware-leads",
+      "path": "skills/appleworm-firmware-leads/SKILL.md",
+      "description": "Generate APPLEWORM leads from a newly-staged Apple IPSW by extracting/decrypting firmware artifacts (dyld_shared_cache, kernelcache, iBoot, SEP, SPTM/TXM, RestoreRamDisk, selected daemons) and scanning for hardcoded private keys, dev/test/local trust roots, and high-value trust-boundary symbols.  Static secrets are HOLD until a runtime artifact proves the trust path is still reachable.",
+      "sha256": "59823461fb0b0bd25ebe875ca009b689f6b3be1119f3e128af54fe0ae629ff8a"
+    },
+    {
+      "name": "appleworm-fuzzing-anchor-gate",
+      "path": "skills/appleworm-fuzzing-anchor-gate/SKILL.md",
+      "description": "Mandatory gate before any structure-preserving fuzz campaign. Ensures the campaign has a disassembly anchor, a documented attacker-controlled field, a coverage-gap target, and a structure-preserving mutator strategy. Use whenever the hunter plans to fuzz a parser leaf.",
+      "sha256": "e7cef5fe5dfba948cae3f18bcba3dcace667a16c436297e56b644221bf1fd008"
+    },
+    {
+      "name": "appleworm-llm-reverser",
+      "path": "skills/appleworm-llm-reverser/SKILL.md",
+      "description": "Use LLMs plus disassembly/decompilation tools to recover source-like structure from Apple binaries. Use when you need to understand a closed-source parser, daemon, or framework leaf and manual reversing would be slow.",
+      "sha256": "6d94fe81d58b2ac05e5c3b088eb7a522f11252df5db7b313271c569b31b33afd"
+    },
+    {
+      "name": "appleworm-mitigation-aware-scoring",
+      "path": "skills/appleworm-mitigation-aware-scoring/SKILL.md",
+      "description": "Score and rank APPLEWORM leads by the degree of freedom they exploit and whether Apple's mitigation stack removes that degree of freedom. Use during lead generation, lease selection, and when deciding whether to keep iterating on a memory-corruption primitive.",
+      "sha256": "f3a8cd28b66ca8e7239dc1f98d54e18bf4cb0dbb5bf073aa96b0c94b4f5b6249"
+    },
+    {
+      "name": "appleworm-oracle-builder",
+      "path": "skills/appleworm-oracle-builder/SKILL.md",
+      "description": "Turn arbitrary file writes, network-daemon probes, and other black-box sinks into environment fingerprinting oracles. Use when you have a write primitive or a parser that returns error differentials and need to map the target filesystem, runtime, or reachable sinks.",
+      "sha256": "0334a8e0119e83a12aadfca695ebf91135d5e06dca283b7c395d752bc5458c42"
+    },
+    {
+      "name": "appleworm-pass-provenance",
+      "path": "skills/appleworm-pass-provenance/SKILL.md",
+      "description": "Use at APPLEWORM hunt/self-improvement pass start, and before trusting cross-pass evidence, source diffs, duplicate suppression, stale negative verdicts, generated repros, or package readiness. Pins source/build/artifact provenance so stale evidence becomes HOLD/retry, not a finding or a wall.",
+      "sha256": "dae031b7dd87cffdc75e59ccb89604c222a99d54fc4e8db872cb53fafa6d4625"
+    },
+    {
+      "name": "appleworm-re",
+      "path": "skills/appleworm-re/SKILL.md",
+      "description": "Structured reverse-engineering seam for Apple binaries. Use when you need a disassembly anchor, candidate trusted fields, and cached RE output without repeating manual otool/ipsw slicing.",
+      "sha256": "cce70d9807b1b31ab4e17ed72c4ce796310f19568e38112c3ca1cc85c8a9a538"
+    },
+    {
+      "name": "appleworm-rulebook-eval",
+      "path": "skills/appleworm-rulebook-eval/SKILL.md",
+      "description": "Evaluation-driven rulebook discipline for APPLEWORM. Load before editing AGENTS.md, CLAUDE.md, or any skill file, and after any rule change. Provides scenario-based tests that prove a rule's text actually instructs an independent agent, not just reads well. Mirrors the discipline in bugbountyrules but scoped to Apple/binary bounty hunting.",
+      "sha256": "dc27bbf39dcd8caec47611f552f46be4d672b4d768cb0b83ddf10aec985c3187"
+    },
+    {
+      "name": "appleworm-submission-lifecycle",
+      "path": "skills/appleworm-submission-lifecycle/SKILL.md",
+      "description": "Manage, update, and archive Apple Security Bounty submissions inside the M2 APPLEWORM staging checkout (`/Users/example/appleworm`). Covers package status transitions, lint/zip refresh, portal-reply handling, archiving, research-intel state updates, and the local↔M2 sync/commit/push workflow.",
+      "sha256": "427c9136b04c38bf00b0cf876fc57ac0c473ecb6a493414f0346d6da7f637686"
+    },
+    {
+      "name": "attack-surface-map",
+      "path": "skills/attack-surface-map/SKILL.md",
+      "description": "Use at the START of a hunt to choose WHAT to attack by mapping the reachable attack surface at runtime — prioritizing 0-click delivery boundaries (QuickLook/Spotlight/BlastDoor/Mail/AirDrop) but keeping non-0-click classes (privesc, sandbox escape, TCC, races) in scope — then mapping the parser behind each boundary (ANY format, ANY location, dyld cache OR on-disk bundle) and handing it to the matching deep-dive skill. Flexible: nothing hardcoded, discover boundaries + parsers live. Counters two failure modes — a fixed framework target list, and over-focusing on what CHANGED.",
+      "phase": [
+        "threat-model",
+        "entrypoint-discovery"
+      ],
+      "entrypoint_types": [
+        "quicklook",
+        "spotlight",
+        "blastdoor",
+        "mail-preview",
+        "airdrop",
+        "notificationcenter",
+        "icon-service",
+        "xpc",
+        "mach",
+        "iokit",
+        "hardware-descriptor",
+        "network-daemon",
+        "app-bundle",
+        "profile-mdm",
+        "apple-intelligence"
+      ],
+      "prerequisites": [
+        "appleworm_pass_provenance"
+      ],
+      "chains_with": [
+        "lead-brainstorm",
+        "feedback-loop-optimizer",
+        "appleworm-completeness-audit"
+      ],
+      "gate_artifacts": [
+        "threat_model_packet",
+        "entrypoint_packet"
+      ],
+      "default_oracle": "runtime-enumeration",
+      "validator_roles": [
+        "scope-checker",
+        "reachability-checker"
+      ],
+      "negative_policy_traps": [
+        "fixed-target-list",
+        "changed-surface-only",
+        "no-distinct-victim"
+      ],
+      "sha256": "9981494a9f154add3a15a976512f2e8ebc0819acf5519ef83b44f18adfcb3018"
+    },
+    {
+      "name": "auth-bypass",
+      "path": "skills/auth-bypass/SKILL.md",
+      "description": "Audit macOS authentication AND authorization boundaries for paths that accept arbitrary credentials, skip credential verification, confuse session state for identity, mishandle crypto-handshake state, or never evaluate an object's access-control list against the caller. Covers local Aqua/session-state auth, keychain ACL / partition-list / securityd ucsp authorization objects, AND network-facing authentication protocols.",
+      "sha256": "c9f296ad648f5f569d9c2d1849c50fcf7e1d3782059ac21d2431d5e9dd6eea8d"
+    },
+    {
+      "name": "beta-lockdown-differential",
+      "path": "skills/beta-lockdown-differential/SKILL.md",
+      "description": "Use to attach Apple beta, regression, or Lockdown Mode multiplier evidence to an already real remote, browser, attachment, or proximity vulnerability.",
+      "sha256": "ba199f52f6f07fd232449b9eb9801a4e15c868805d20c25d4afde0e69faa4f33"
+    },
+    {
+      "name": "bounty-tier-upgrade",
+      "path": "skills/bounty-tier-upgrade/SKILL.md",
+      "description": "Use for every candidate before packaging, folding, or spending another cycle. Maps the current artifact to the highest provable Apple bounty class and the next concrete upgrade artifact.",
+      "sha256": "f9d2894179d04478d0cfacd5c1868763fd00cf064ae321f3e0808583eaa44cd0"
+    },
+    {
+      "name": "browser-sandbox-chain",
+      "path": "skills/browser-sandbox-chain/SKILL.md",
+      "description": "Use for Safari, WebKit, WebContent, JavaScriptCore, GPU process, browser broker, or browser sandbox escape leads.",
+      "sha256": "fe3118158be548002dd60310670719471710a355807601de1ec3e497350d9156"
+    },
+    {
+      "name": "confirmed-lead-push",
+      "path": "skills/confirmed-lead-push/SKILL.md",
+      "description": "Convert static leads with a concrete disasm anchor into packaged, submission-ready Apple bug reports. Enforces boundary-crossing reproduction, artifact capture, and parallel packaging tracks so concrete primitives do not rot in memory files.",
+      "sha256": "85512e903242c140c01efa295ea6aeb481750aca7a74ca9878c63798f78b2cc9"
+    },
+    {
+      "name": "coreaudio-hal-setpropertydata",
+      "path": "skills/coreaudio-hal-setpropertydata/SKILL.md",
+      "description": "Use when hunting a memory-safety bug in the CoreAudio HAL SetPropertyData MIG path (App-Sandbox -\u003e coreaudiod, uid=0) — records the reached leaf, the guarded paths already burned, and the sibling-handler variant analysis that is the live lead.",
+      "sha256": "bd1ab334298be546f483be667589aab142ce6213d9ed748096abb2cab46950cb"
+    },
+    {
+      "name": "crash-to-controlled-primitive",
+      "path": "skills/crash-to-controlled-primitive/SKILL.md",
+      "description": "Use when a finding is crash-only, null-FAR, MTE tag-fault, parser crash, service crash, or memory-safety lead before deciding DoS/NEG. Forces instruction decode, input-control proof, non-MTE reproduction when needed, and conversion attempts.",
+      "sha256": "379068efe6ab8b3a13b99072ca59219a0a7f6676e16540dec7e6c6cafee00028"
+    },
+    {
+      "name": "crypto-deserialize-underflow",
+      "path": "skills/crypto-deserialize-underflow/SKILL.md",
+      "description": "Hunt the corecrypto FHE/cche attacker-count underflow class. A 32-bit subtract on an attacker-controlled count or per-element array value (nmoduli, skip_lsbs[]) with no bound check on the deserialize/decompose entry, while a sibling compose entry HAS the gate. The asymmetry is the bug. Yields arbitrary heap read, controlled-pointer write, and an ASLR-slide leak. Reach is CryptoKitPrivate -\u003e CipherML -\u003e Apple Intelligence / PCC consumers.",
+      "sha256": "5596172a32c73c61dec2ed547b03053fa1edefaa278a79f45a22326a175e338b"
+    },
+    {
+      "name": "cynthion-usb",
+      "path": "skills/cynthion-usb/SKILL.md",
+      "description": "Drive the Cynthion r1.4 on the live M2 to serve mutated USB descriptors and endpoint bytes to macOS USB parsers. Use for USB device-served parser Gate-0 work when the Cynthion preflight passes. Covers autonomous hardware rules, backend setup, same-host reliability, loopback traps, and evidence requirements.",
+      "sha256": "56f5e4a333118ef31c2f3f12a90ce1b7a3c592e3d687f5dc636a9448f54e4f74"
+    },
+    {
+      "name": "deferred-metadata-trust-inversion",
+      "path": "skills/deferred-metadata-trust-inversion/SKILL.md",
+      "description": "Use when an offset, start/stuff pair, fixup, or length backpatch that authorizes a LATER write is validated before a transform (header strip or push, decapsulation, re-framing, copy between buffer pools, headroom change) and applied after it. Check and use are separated by pipeline stages, not a thread race, so race-toctou does not cover it. Grounded in the Linux virtio checksum fix 6785011f8b16.",
+      "phase": [
+        "hypothesis-generation",
+        "hypothesis-validation"
+      ],
+      "win_class": [
+        "deferred-metadata-trust-inversion"
+      ],
+      "trusted_fields": [
+        "offset",
+        "length",
+        "index"
+      ],
+      "chains_with": [
+        "xnu-source-audit",
+        "info-leak-aslr",
+        "apple-verify-memsafety"
+      ],
+      "gate_artifacts": [
+        "panic IPS with the deferred writer on the faulting thread",
+        "network-egress capture with LEAK_ORACLE_VALID=1"
+      ],
+      "default_oracle": "shipping-binary disassembly of the validator and every consumer, then a distinct-sender runtime artifact",
+      "negative_policy_traps": [
+        "assert-only guard",
+        "writer confined to sender-owned bytes",
+        "code Apple does not ship"
+      ],
+      "sha256": "2ec38f4619965e73f5005d2ead344b9120ab27ccafce6930baf0c6d6ae4d8aa7"
+    },
+    {
+      "name": "device-served-parser",
+      "path": "skills/device-served-parser/SKILL.md",
+      "description": "Use when hunting the device-served attacker-length-field parser class: DriverKit (DEXT) RX handlers, USB/Thunderbolt descriptor walkers, and 802.11/NAN wireless attribute parsers that subtract or strip a header from an attacker-supplied length with no minimum-length check. This is the ONE attacker channel that bypasses the DriverKit userclient-access entitlement gate, so it is the only DEXT surface worth memory-safety effort. Counters chasing kernel-gated DEXT user clients, calling a leaf strip a bug without the caller trace, and printing the attacker's own device bytes as a \"leak\" (loopback trap).",
+      "sha256": "41d6bdab59b7e3c534a03e330a25b8e62793da8f7e1f871dc4b38ea0fdc09afe"
+    },
+    {
+      "name": "feedback-loop-optimizer",
+      "path": "skills/feedback-loop-optimizer/SKILL.md",
+      "description": "Use at the start of every APPLEWORM hunt or self-improvement cycle, and whenever writing outcomes to memory. Turns lead selection, PoC attempts, fuzz mutations, Target Flag conversion, packaging, and meta-evolution into typed action-observation loops with cheap filters, external oracles, exact failure classes, and durable memory updates. Prevents reward-only learning, repeated walls, early stopping after a partial win, and unverifiable self-improvement.",
+      "phase": [
+        "orchestration",
+        "validation"
+      ],
+      "prerequisites": [
+        "appleworm_pass_provenance"
+      ],
+      "chains_with": [
+        "appleworm-pass-provenance",
+        "apple-verify-gates",
+        "apple-red-team"
+      ],
+      "gate_artifacts": [
+        "feedback_action",
+        "feedback_observation",
+        "review_lane_packet"
+      ],
+      "default_oracle": "external-checker",
+      "validator_roles": [
+        "cheap-filter",
+        "maker-checker-split",
+        "gate0-checker"
+      ],
+      "negative_policy_traps": [
+        "model-self-verification",
+        "vague-stop-rule",
+        "parallel-host-mutation",
+        "memory-only-change"
+      ],
+      "sha256": "8024ca4f8443fccbcc90c36bc273848a4a93246279f9aee7d17dd562de166eab"
+    },
+    {
+      "name": "filesystem-kext",
+      "path": "skills/filesystem-kext/SKILL.md",
+      "description": "Hunt kernel memory corruption and info leaks in legacy macOS filesystem kexts (cd9660, hfs, msdos, udf, webdav, afpfs, smb, apfs) and kernel network filesystem clients (nfs, smb client, afpfs, webdav) reached by mounting a malformed disk image, filesystem, or remote share.",
+      "sha256": "54be4e353f81d117de63f1246d5c9560eceac5d6c3c97800067fa576a63a60c0"
+    },
+    {
+      "name": "firmware-static-leads",
+      "path": "skills/firmware-static-leads/SKILL.md",
+      "description": "Generate APPLEWORM leads from decrypted Apple firmware (IPSW, SystemCryptex, RecoveryOS, iBoot, SEP, SPTM, TXM) by scanning for hardcoded private keys, suspicious certificates, dev/test/local trust roots, and high-value trust-boundary symbols. Use when a new iOS/iPadOS/macOS firmware lands or when a decrypted firmware tree is available. Static secrets are HOLD until a runtime artifact proves a trust path still accepts them.",
+      "sha256": "54c7d85e549d12e9e0916f84493840368d1d1a6dcd5a3e8995c8d6f28c8238b9"
+    },
+    {
+      "name": "font-parser-table-index",
+      "path": "skills/font-parser-table-index/SKILL.md",
+      "description": "Hunt out-of-bounds reads/writes in Apple font parsers where the code indexes a fixed-size lookup table using an attacker-controlled byte or count without validating the table size first.",
+      "sha256": "51c79a712bdca57bd009685cba5bd323c0ee98dd43c2d5bea107323fd44e1a76"
+    },
+    {
+      "name": "gamekit-xpc-path-traversal",
+      "path": "skills/gamekit-xpc-path-traversal/SKILL.md",
+      "description": "Static-audit pass for GameKit/GameCenterServices (gamed) XPC handlers that accept caller-supplied path or URL arguments and open/write/delete them from a privileged daemon. Based on CVE-2026-64740: the read/load path may check for \"..\" while the cache/write/delete paths do not, letting a sandboxed caller traverse out of its container. Gate-0 requires captured bytes from a file the caller cannot otherwise read.",
+      "sha256": "0d74e63237150752376bdf0ebd7f3d4d29392a2468f74e79542af9755b38f3ca"
+    },
+    {
+      "name": "gatekeeper-complete-bypass",
+      "path": "skills/gatekeeper-complete-bypass/SKILL.md",
+      "description": "Use for Gatekeeper, quarantine, LaunchServices, notarization, translocation, archive, disk image, or installer leads where the goal is Apple's complete Safari-download Gatekeeper bypass reward class.",
+      "sha256": "5de5ea5bf79f29a7593654ce7d93e6ac3719a2bd0ce571738209882ddced871e"
+    },
+    {
+      "name": "hardening-bypass-hunter",
+      "path": "skills/hardening-bypass-hunter/SKILL.md",
+      "description": "Route Apple hardening bypass hunts by deriving the current-build protection, gate, protected asset, attacker boundary, and same-run gated-vs-ungated oracle for Lockdown Mode, SIP/rootless, MIE/PAC/MTE/kalloc_type, AMFI/Gatekeeper, and TCC before handing off to the specialist skill.",
+      "phase": [
+        "threat-model",
+        "entrypoint-discovery",
+        "hypothesis-generation",
+        "hypothesis-validation"
+      ],
+      "win_class": [
+        "hardening-bypass"
+      ],
+      "entrypoint_types": [
+        "xpc",
+        "mach",
+        "quicklook",
+        "spotlight",
+        "browser",
+        "app-bundle",
+        "profile-mdm",
+        "iokit"
+      ],
+      "prerequisites": [
+        "appleworm_pass_provenance"
+      ],
+      "chains_with": [
+        "mie-bypass",
+        "sandbox-tcc-bypass",
+        "privileged-sink-gap",
+        "gatekeeper-complete-bypass",
+        "apple-target-flags",
+        "verify-on-target",
+        "beta-lockdown-differential"
+      ],
+      "gate_artifacts": [
+        "protection_map",
+        "gated_vs_ungated_matrix",
+        "runtime_artifact"
+      ],
+      "target_flag_applicability": [
+        "commpage-user",
+        "commpage-kernel",
+        "tcc",
+        "not_applicable"
+      ],
+      "default_oracle": "gated-vs-ungated-runtime-differential",
+      "validator_roles": [
+        "protection-router",
+        "boundary-checker",
+        "gate0-checker"
+      ],
+      "negative_policy_traps": [
+        "static-only",
+        "same-process",
+        "sip-off-artifact",
+        "empty-result",
+        "duplicate-tcc-workflow"
+      ],
+      "sha256": "4bd29346fe6d286acf84e1bf274cfc338f36e96ce49fe200a12160eede65af17"
+    },
+    {
+      "name": "hardware-accelerator-kext",
+      "path": "skills/hardware-accelerator-kext/SKILL.md",
+      "description": "Hunt kernel memory-corruption / code-execution bugs in Apple hardware-accelerator kexts (AppleAVE2, AppleAVD, AppleM2ScalerCSCDriver, H11ANEIn, AGX, AppleJPEGDriver, etc.). Targets command-buffer lifecycle, IOMemoryDescriptor/IOSurface/DART desync, state-machine confusion, and race between user-client methods and hardware completion — NOT dispatch-size overflows.",
+      "sha256": "7283af5bd76893bf31070d6e01208b1f4b71586c8f0f6f4eb6db3144317ff690"
+    },
+    {
+      "name": "harness-build",
+      "path": "skills/harness-build/SKILL.md",
+      "description": "The GENERAL build-your-own-harness playbook — hunt ANY parser memory-safety bug without a per-format skill. Use when a 0-click boundary path is too stochastic to reach a deep parser, when the leaf lives in an on-disk bundle the dyld cache can't reach, or when you need register/FAR control the boundary victim won't expose. Teaches: reach the leaf headless via its framework software path, dlopen the bundle and call its factory export for an in-process lab, write a format-structure-aware mutator for whatever container you face, and capture FAR/registers in-process on the non-MTE M2. Parser-agnostic and nothing hardcoded; the per-format skills (video-codec, image-codec-overflow, usd-mesh-bounds, device-served-parser) are conveniences layered on top of this.",
+      "sha256": "4032d86494b6f4dace20f00d1105ab66b51d708d5a5991073099d62b68001c33"
+    },
+    {
+      "name": "high-reward-recovery",
+      "path": "skills/high-reward-recovery/SKILL.md",
+      "description": "Use when the APPLEWORM queue serves a high-reward-recovery lead (especially blocked-bounty). Converts cooled $500K+ research-intel / bounty rows into a concrete, surface-specific hunt rather than retreading the same no-progress blocker.",
+      "sha256": "374b3fc40ea708b1330e16d836df72d5019bd942f72ae0e072d9bf0ea3f9924c"
+    },
+    {
+      "name": "i-have-adhd",
+      "path": "skills/i-have-adhd/SKILL.md",
+      "description": "Shape output for an operator with ADHD so operator-facing chat leads with the next action, numbers steps, restates state, and suppresses preamble/recap.",
+      "sha256": "d2d0e35dda20add66cb4a87abf81b1ebbde50eea8cb31ad77cd7fc5f6865b2a8"
+    },
+    {
+      "name": "image-codec-overflow",
+      "path": "skills/image-codec-overflow/SKILL.md",
+      "description": "Use when hunting Apple image-codec memory-corruption on a fresh macOS release. Finds dimension-product integer-overflow OOB-write bugs in ImageIO/libAppleEXR-class decoders by diffing N-1 vs N for a multiply that gained a 64-bit guard, then deriving and testing the unfixed siblings.",
+      "sha256": "f5d5d95444f1b77caac40477345a31a3b4d9b2f588073de2af10a20673c3a4d1"
+    },
+    {
+      "name": "imk-xpc",
+      "path": "skills/imk-xpc/SKILL.md",
+      "description": "Component dossier for the IMK (InputMethodKit) XPC endpoint-registry hijack — a RUNTIME-PROVEN system-wide keylogging primitive. Load when working this lead toward submission, or when auditing inputmethodkit / imklaunchagent. The bug is proven end-to-end; the residual is packaging (real App-Sandbox .app + denied baseline). Also records the loop's fabricated-victim FP so it is never resubmitted.",
+      "sha256": "819fe734d77f753aea209c7485bd34753159f9b911b1d086eb36b91ade681dd9"
+    },
+    {
+      "name": "info-leak-aslr",
+      "path": "skills/info-leak-aslr/SKILL.md",
+      "description": "Hunt information disclosure that defeats ASLR/kASLR or leaks heap/other-process/kernel bytes: an uninitialized buffer, an over-long read (length \u003e populated), a struct with padding/handle/pointer fields copied out, or a size desync that returns slack memory to a less-privileged reader. The leaked bytes the attacker provably could NOT supply (a pointer, a slide, another process's or the kernel's data) ARE the artifact and a chain enabler. Grounded in the USDC _ReadTokens uninit-heap read and the device-served-data anti-pattern (attacker's own bytes are NOT a leak).",
+      "sha256": "c817f5f73ca428a8e7a6dbe91f7de7304d913c8ba8f409a65b9617f964316eab"
+    },
+    {
+      "name": "integer-overflow-alloc",
+      "path": "skills/integer-overflow-alloc/SKILL.md",
+      "description": "Hunt size/length/count arithmetic that TRUNCATES (32-bit mul/add wrap) or UNDERFLOWS (unsigned subtract below zero) before an allocation or copy, so the buffer is sized from the wrapped value but written from the real one → heap OOB. The generalization of the EXR CompressedInterleave4 dimprod bug (width*height*bpc*4 truncated to 32-bit → undersized alloc → interleave writes past it) and the corecrypto cche deserialize nmoduli underflow (attacker count → wild ctx pointer). Find the wrapping expression, trace the multiplicands/operands to attacker-controlled fields, confirm the product is the alloc/copy size and the loop writes the untruncated count.",
+      "sha256": "e203509092123e30077c07ff0c20379add5088c76c682011cd34571d4901bf4f"
+    },
+    {
+      "name": "iokit-userclient-reach",
+      "path": "skills/iokit-userclient-reach/SKILL.md",
+      "description": "Use when reaching a CLASSIC in-kernel IOKit user client (IOServiceOpen + IOConnectCallMethod selectors) and deciding whether a selector is genuinely walled or just needs setup — the return-code decoder, gate characterization (entitlement wall vs state-gate vs single-opener), the state-gated init sequence, and the reachable-selector bitmap. Counters folding a reachable IOKit bug at the first kIOReturn error (GATE 0c). NOT for DriverKit DEXT user clients — those are AMFI-gated, see device-served-parser.",
+      "sha256": "bcb9865ad7c8ef562c0d10713fe1c89cbc0581e4ec13f1c82f9f58ea9fa6ae53"
+    },
+    {
+      "name": "kernel-groom-matrix",
+      "path": "skills/kernel-groom-matrix/SKILL.md",
+      "description": "Use for XNU/IOKit UAF/OOB/type-confusion primitives that are crash-only, zone/lifetime known, heap-layout controlled, MTE/MIE blocked, Target Flag-adjacent, or when an Apple Kernel/File System CVE variant-map row is still unmapped.",
+      "sha256": "efd88a0a44761503a16fa0b5b6720209abbd8cf8227306c234cc89a1b36756cd"
+    },
+    {
+      "name": "known-walls",
+      "path": "skills/known-walls/SKILL.md",
+      "description": "Use BEFORE committing effort to any lead. The hard-won list of Apple-rejected classes, proven-dead leads, and policy boundaries from our own submissions. Skipping a known wall is the cheapest win there is.",
+      "sha256": "43919b34d62d0e62bb7c07822054f96881c6b67ebee48a77e06d92f8a0f5e255"
+    },
+    {
+      "name": "lead-brainstorm",
+      "path": "skills/lead-brainstorm/SKILL.md",
+      "description": "Use at the START of every hunt to generate several diverse, grounded leads instead of one narrow guess or a hardcoded target. Reads prior learnings from memory first, then brainstorms hypotheses from the live binary diff + corpus. Counters the base model's habit of picking one obvious target and stopping.",
+      "phase": [
+        "hypothesis-generation"
+      ],
+      "prerequisites": [
+        "threat_model_packet",
+        "entrypoint_packet",
+        "context_enrichment_packet"
+      ],
+      "chains_with": [
+        "attack-surface-map",
+        "feedback-loop-optimizer",
+        "appleworm-exploit-cost-estimator",
+        "appleworm-mitigation-aware-scoring"
+      ],
+      "gate_artifacts": [
+        "hypothesis_packet"
+      ],
+      "default_oracle": "yield-plan-score",
+      "validator_roles": [
+        "confidence-filter",
+        "duplicate-checker",
+        "known-wall-checker"
+      ],
+      "negative_policy_traps": [
+        "static-only",
+        "submitted-duplicate",
+        "prose-confidence",
+        "hardcoded-target"
+      ],
+      "sha256": "644a1c9c1d4e957d0e710763794b210064266740670d34505257ab8e1215dff1"
+    },
+    {
+      "name": "lead-combiner",
+      "path": "skills/lead-combiner/SKILL.md",
+      "description": "Use for combined-vicinity lead clusters that share a boundary or victim pipeline. Composes one shared conversion plan, prevents re-leasing CLOSED leads, and parks sibling leads once a hard wall or tier ceiling is proven.",
+      "sha256": "dc2e611025fb3caf245504923e1476e9fce00a1ca8e52416822ae4f64e5449cc"
+    },
+    {
+      "name": "macos-internals-redteam",
+      "path": "skills/macos-internals-redteam/SKILL.md",
+      "description": "Use for macOS internals, red-team, reverse-engineering, exploitation, and vulnerability-research surface selection. Converts source-backed Apple/MITRE/Objective-See/Microsoft/Project Zero learnings into APPLEWORM hunt heuristics while preserving Gate-0 evidence discipline.",
+      "sha256": "9eafb1bbed1a76547251cf2a64187a5786727649540804d1bf61406134c12baf"
+    },
+    {
+      "name": "macos-re-proof-workflow",
+      "path": "skills/macos-re-proof-workflow/SKILL.md",
+      "description": "Use when reversing a macOS app, helper, framework, XPC service, parser, or crash before claiming reachability or impact. Builds compact target profiles from bundle/Mach-O/signature evidence, maps ObjC/Swift/ARM64 behavior, proves hypotheses with LLDB/runtime telemetry, and turns .ips crashes into caller/leaf evidence. Inspired by MacSec Labs macOS RE workflow; it is methodology, not proof by itself.",
+      "sha256": "0114b7981409f8b6449c374e9b09b731a60fa79de194b3ba044e8a6cff66ccb7"
+    },
+    {
+      "name": "memory-unsafe-radar",
+      "path": "skills/memory-unsafe-radar/SKILL.md",
+      "description": "Use when APPLEWORM needs an autonomous local macOS scan for boundary, trusted-field, and sink clusters without online LLM disassembly.",
+      "sha256": "8da8fcb344d438f89713ca810a1e1a08e6feb0f4a2319231fb86175607c78197"
+    },
+    {
+      "name": "meta-evolve",
+      "path": "skills/meta-evolve/SKILL.md",
+      "description": "Use when the reward trend (appleworm-mem recall) shows the hunt is flat or stuck: mean reward \u003c= 0 over a window, or a surface is a repeated WALL. Improves the SYSTEM in the right medium (refine or author a skill, write a learned heuristic), never by rewriting Go mid-session. Self-improvement gated by the outcome signal, not on a timer.",
+      "sha256": "1a200f7749e4e4936c8ad10a6c78eed26b50865bf3690a19290e4623132c0286"
+    },
+    {
+      "name": "mie-bypass",
+      "path": "skills/mie-bypass/SKILL.md",
+      "description": "Hunt Apple Memory Integrity Enforcement bypasses — PAC, CFI, MTE, kalloc_type, and kernel/userland cast-guard gaps that let a constrained memory bug become a real read/write/exec primitive.",
+      "sha256": "394b512edb4beafb6ea6c80a4f4ebefa9d5935da10ce8c288e73e5b7813750dd"
+    },
+    {
+      "name": "modelio-gltf-state",
+      "path": "skills/modelio-gltf-state/SKILL.md",
+      "description": "Use when auditing Model I/O/libusd_ms glTF import/export paths for accessor-index OOB reads and poisoned animation state that downstream code trusts.",
+      "sha256": "00c55948131862be2c227bd7f0d3e5c1d4c3d2afde650971148672cf0e7ce2e5"
+    },
+    {
+      "name": "network-daemon-parser",
+      "path": "skills/network-daemon-parser/SKILL.md",
+      "description": "Audit macOS/iOS network daemons (mDNSResponder, configd, IDS, racoon, wirelessd) for missing rdlength/size validation on fixed-length record parser arms.",
+      "sha256": "803dc667de0523ddfbc3d5dfba7fa36faa22a0c0a6fe3cd0639a6a8f6e0b188f"
+    },
+    {
+      "name": "network-filesystem-client",
+      "path": "skills/network-filesystem-client/SKILL.md",
+      "description": "Hunt kernel memory corruption in macOS/iOS network filesystem clients (NFS, SMB, AFP, WebDAV) by presenting hostile or impersonated server replies.",
+      "sha256": "7fed8b9a65f89bf294890ea96aa61e992defc4b30f85b74440fd37afc84639f2"
+    },
+    {
+      "name": "pac-dataonly-escalation",
+      "path": "skills/pac-dataonly-escalation/SKILL.md",
+      "description": "Use after arm64e/PAC-adjacent memory corruption, R/W, PC control, authenticated-pointer crash, or control-flow claim. Forces concrete PAC context mapping, authenticated-use proof, data-only target search, and Target Flag escalation before claiming code execution or folding.",
+      "sha256": "2ad2fee807149674314b5650f659d47d4616335258e0932703e38238c4e0a745"
+    },
+    {
+      "name": "parser-dead-code-gate",
+      "path": "skills/parser-dead-code-gate/SKILL.md",
+      "description": "Use when a lead depends on a parser function that changed between builds or lives in a codec/framework. Gate on real inbound callers before burning reachability cycles.",
+      "sha256": "fa165fb1c6d4a91536f352d07450079ddd7d8ec8f7db62cfa6fb0b1c8b0f9a60"
+    },
+    {
+      "name": "path-traversal-file-read",
+      "path": "skills/path-traversal-file-read/SKILL.md",
+      "description": "Hunt arbitrary / out-of-sandbox FILE READ (and the write variant): an attacker-controlled path reaches a file open performed with MORE privilege than the attacker has — via `..` traversal, an unresolved symlink, a missing realpath/containment check, or a confused-deputy daemon that opens a caller-supplied path with its own FDA/root. The captured contents of a file the caller cannot otherwise read (other user's file, TCC-protected store, /var/db, another container) IS the Gate-0 artifact. Includes TOCTOU symlink swaps at privileged file ops.",
+      "sha256": "3a336574284791e8d1061bc7cdaea4123cf8c98c0cb48a8165086146ec297cb0"
+    },
+    {
+      "name": "pcc-service-safety",
+      "path": "skills/pcc-service-safety/SKILL.md",
+      "description": "Use for Private Cloud Compute, iCloud, CloudKit, server-side Apple service, or VRE-modeled service leads where safe request construction and authorization proof matter.",
+      "sha256": "844075ca60f99e33fe002862c7c411a9b110ef26f7e81cbf7b89bb9e94e53ebc"
+    },
+    {
+      "name": "privilege-gated-iokit-selector-audit",
+      "path": "skills/privilege-gated-iokit-selector-audit/SKILL.md",
+      "description": "Audit root/entitlement-gated IOKit user-client selector handlers for memory-safety bugs reachable via entitled root daemons or confused-deputy paths.",
+      "sha256": "991bd8147fdf6184ebbaa8b0e871a759ffcc2fc9b3da4a64f53510f50b800180"
+    },
+    {
+      "name": "privileged-sink-gap",
+      "path": "skills/privileged-sink-gap/SKILL.md",
+      "description": "Hunt the LOGIC class where an attacker-controlled field reaches a privileged sink (URL open / LaunchServices dispatch, PDF/font/image parser, hasEntitlement check) on a path that LACKS the gate a hardened sibling path has. Same security decision (show-alert? allow-scheme? parse-under-Lockdown? has-entitlement?) is made WITH the gate on the main/blessed path and WITHOUT it on a sibling (XPC helper, alternate scheme handler, nil-fallthrough, default-YES, alternate auth_data field). The observable side-effect (the outbound request, the dispatched URI, the returned escrow record, the parsed-under-Lockdown render) IS the Gate-0 artifact. Grounded in: CalendarUI EKUIVirtualConference nil-fallthrough, DiskImages2 AEA URL injection, Lockdown-Mode CGPDFService entitlement gap, cdpd hasEntitlement defaults-YES, rapportd setupBrowseHandlers missing checkPid:hasEntitlement:.",
+      "sha256": "4581ed007fe428d713d405f3a1ecb488b5d80bd30a6c3eb6bfa39d2868499ec6"
+    },
+    {
+      "name": "push-harder",
+      "path": "skills/push-harder/SKILL.md",
+      "description": "Use whenever you are tempted to conclude \"no bug / patched / dead\" after one or two tries. Forces a method-challenge and budgeted iteration before any dead verdict. Counters the base model's single biggest failure — quitting too early.",
+      "sha256": "6ed5a601736997f1a0e3f21759be99cd3faf41474e1c68b5b58679073f798dc1"
+    },
+    {
+      "name": "race-toctou",
+      "path": "skills/race-toctou/SKILL.md",
+      "description": "Hunt time-of-check/time-of-use and concurrency races at privilege transitions: a privileged component validates a resource (path, fd, signature, size, ownership) then re-resolves/uses it, letting an attacker swap the resource in the window — symlink flips at installers/updaters/backup, fd reuse, double-fetch of a shared/mapped buffer the attacker mutates between fetches, and setuid/launchd staging races. The observed mutation of state the attacker cannot otherwise change (or a controlled OOB from a double-fetched size) IS the artifact.",
+      "sha256": "15173d3f63a65377a353b805c0f7bd4933e48677c6d2fc00f79ac845e846e2b9"
+    },
+    {
+      "name": "rapportd",
+      "path": "skills/rapportd/SKILL.md",
+      "description": "Component dossier for rapportd / Continuity / Rapport.framework — the unauth-reachable pairing+OPACK 0-click surface. Load when hunting rapportd or re-diffing it after a build bump. Records what's already audited clean and the one residual, so you resume instead of cold-starting. NEG so far, but the pairing parser IS pre-auth-reachable on root, so it stays worth re-diffing.",
+      "sha256": "3390f2fe0762ac9fc46a65b3b8c78506d002ce12b28f0d1462f18c1624adf6ab"
+    },
+    {
+      "name": "reachability-harness-generator",
+      "path": "skills/reachability-harness-generator/SKILL.md",
+      "description": "Use when a static or library lead needs conversion into a stock target runtime artifact through QuickLook, Spotlight, XPC, Mach, LaunchServices, TCC, daemon, or parser reachability.",
+      "sha256": "203ac1dc99611f3cb30102973b16208d0c4523480eb3f76c02f1d5b8b8e30f95"
+    },
+    {
+      "name": "render-materialization",
+      "path": "skills/render-materialization/SKILL.md",
+      "description": "Use when attacker-controlled content parses successfully but suspected bug lives in post-parse rendering, rasterization, thumbnailing, glyph drawing, scaling, compositing, or mesh/frame materialization.",
+      "phase": [
+        "hypothesis-generation",
+        "hypothesis-validation"
+      ],
+      "win_class": [
+        "render-materialization"
+      ],
+      "entrypoint_types": [
+        "quicklook",
+        "spotlight",
+        "browser-renderer",
+        "thumbnail",
+        "font-render",
+        "video-thumbnail"
+      ],
+      "trusted_fields": [
+        "geometry",
+        "transform",
+        "count",
+        "bounds",
+        "stride"
+      ],
+      "chains_with": [
+        "reachability-harness-generator",
+        "apple-verify-memsafety",
+        "image-codec-overflow",
+        "font-parser-table-index",
+        "modelio-gltf-state",
+        "video-codec"
+      ],
+      "gate_artifacts": [
+        "render_harness",
+        "distinct_victim_artifact",
+        "materialization_trace"
+      ],
+      "target_flag_applicability": [
+        "commpage-user"
+      ],
+      "default_oracle": "materialization-runtime-artifact",
+      "validator_roles": [
+        "reachability-checker",
+        "memsafety-checker"
+      ],
+      "negative_policy_traps": [
+        "parse-only-coverage",
+        "lazy-render",
+        "same-process-only",
+        "null-deref-only"
+      ],
+      "sha256": "51ef2ee7c9e7435b5fc3e1301a45a748c7968ac93f2af10669cbf3d28a19e94d"
+    },
+    {
+      "name": "sandbox-tcc-bypass",
+      "path": "skills/sandbox-tcc-bypass/SKILL.md",
+      "description": "Hunt App-Sandbox and App-Store-class paths where a system API or daemon returns TCC- or privacy-protected data without enforcing the caller's per-app permission. Require populated, non-attacker-supplied data plus a same-process denied front-door baseline as the Gate-0 artifact; reject public-capability, empty-result, loopback, and custom-profile false positives. Use for Spotlight/MDQuery, SystemConfiguration, FSEvents, recent-items, recentsd, nehelper, and sibling privacy side channels. This is a logic/privacy class, not a memory-corruption workflow.",
+      "sha256": "91765c144cce00c9ad8e9aa3b1881b2574aa5092a051d0a10ca9c94caa175dc4"
+    },
+    {
+      "name": "sideeffect-to-impact-upgrade",
+      "path": "skills/sideeffect-to-impact-upgrade/SKILL.md",
+      "description": "Use for sandbox/TCC side effects, denied-baseline leaks, metadata-only disclosures, icon/thumbnail/FSEvents/CoreWLAN style findings, and draft packages that need stronger impact before red-team or packaging.",
+      "sha256": "b72669937f282cbc52a3f75ba94e1e85a07629dc123e4d8a914338c1faca1acb"
+    },
+    {
+      "name": "signature-scan",
+      "path": "skills/signature-scan/SKILL.md",
+      "description": "Use to hunt a bug SHAPE across a whole image (kernelcache / dyld-cache dylib / kext) when you have a pattern but no single target — encode the shape as a masked instruction signature (value+mask over opcode bits, register fields zeroed), anchor the scan on the SINK not the operation, then cheap-triage each hit by SINK/BOUND/GATE/REACH and read the verdict-COLUMN shape. Complements the N-1↔N diff and guided fuzzing; a scan hit earns a read, never proves a bug.",
+      "sha256": "c613fb7b9229e491fd30e5868b6bba49ac65c7b628a9df3edf60df20abd02bcf"
+    },
+    {
+      "name": "spoofed-injection",
+      "path": "skills/spoofed-injection/SKILL.md",
+      "description": "Hunt the trust-boundary class where a component accepts a SPOOFABLE identifier or attacker-authored frame/message as authoritative: PID / audit-token / mach_host_self / SecTaskCreateFromSelf-based auth, spoofed wireless/BT/USB frames parsed as trusted, XPC message source spoofing, and format/command/scheme/header INJECTION where attacker bytes become control (a dispatched URI, a smuggled header, an injected argv/SQL/format string). The observable effect — the privileged action firing on spoofed input, or the injected command/URI taking effect — IS the artifact. Grounded in the NAN/AWDL frame-injection surface and the CLAUDE.md self-assessed-auth flags.",
+      "sha256": "433074b1ceb66a058a930dad78459d9ba587fb8d9c0ae04eecbc46ab233497e3"
+    },
+    {
+      "name": "spotlight-importer-infoleak",
+      "path": "skills/spotlight-importer-infoleak/SKILL.md",
+      "description": "Audit shipping Apple Spotlight importers for heap info leaks where an unbounded linear scan crosses a fixed-size buffer and the resulting bytes are persisted as Spotlight metadata.",
+      "sha256": "66d87eda2183d535a269b724ec5ea09384ffa1e85023d5a112b5b779a5485da3"
+    },
+    {
+      "name": "srd-ios-device-lane",
+      "path": "skills/srd-ios-device-lane/SKILL.md",
+      "description": "Use for SRD/iPhone/iOS/device-class leads, especially remote, wireless, browser, kernel, Target Flag, beta, or Lockdown Mode paths.",
+      "sha256": "c865d7fd27ae72a4aa7cc9f2e17bcd2facf700434c2a8d0b48c80bf61873af2d"
+    },
+    {
+      "name": "superpowers",
+      "path": "skills/superpowers/SKILL.md",
+      "description": "Use at the start of every overseer/self-improvement pass and before any fix, test, plan, review, or done-claim. Routes APPLEWORM control-plane work through the vendored superpowers engineering skills (systematic debugging, TDD, verification-before-completion, plans, parallel agents, code review), adapted for an unattended loop with no human in it.",
+      "phase": [
+        "orchestration"
+      ],
+      "chains_with": [
+        "systematic-debug",
+        "feedback-loop-optimizer",
+        "appleworm-rulebook-eval",
+        "push-harder",
+        "skill-standard"
+      ],
+      "default_oracle": "the exact command that reported the WARN/ERROR, re-run green after the fix",
+      "validator_roles": [
+        "maker-checker"
+      ],
+      "sha256": "c3af26e64371cd90c65c859852076b2c0f37366cbaebf6232466b53675207130"
+    },
+    {
+      "name": "systematic-debug",
+      "path": "skills/systematic-debug/SKILL.md",
+      "description": "Use when root-causing a health/loop/pipeline bug whose cause is not obvious from the summary line — instrument the real runtime values, reproduce deterministically, and verify the fix end-to-end instead of patching a guessed hypothesis.",
+      "sha256": "10648787dfa45e58a9c7a5a9d60edf4c187327460883df8cb5bb0373c412b739"
+    },
+    {
+      "name": "target-flag-harness-factory",
+      "path": "skills/target-flag-harness-factory/SKILL.md",
+      "description": "Use when a lead reaches register control, arbitrary read/write, TCC.db mutation, browser sandbox escape, kernel primitive, or any Apple Target Flag-applicable primitive.",
+      "sha256": "b52ea6dc6b883d7965126caa063a88b0f0eba43f84c9f386523bae5d0784bc7d"
+    },
+    {
+      "name": "tart-vm-isolation",
+      "path": "skills/tart-vm-isolation/SKILL.md",
+      "description": "Run any kernel / IOKit / driver / panic-class PoC inside a throwaway tart VM so a panic isolates to the VM instead of rebooting the headless host. Use whenever a lead could crash the kernel or wedge the box — never run panic-class triggers on the bare host. Covers the `${MEM} verify-vm` one-shot wrapper, the base image + what a VM crash does (and does not) prove, the SIP-off caveat, cleanup of orphan clones (now automatic), and manual tart for an interactive VM.",
+      "sha256": "3a1b5e69b3886a3ed4af7f2dbe90467666e3d3c4a9fd8362062585d2ba0afd34"
+    },
+    {
+      "name": "type-confusion-deserialize",
+      "path": "skills/type-confusion-deserialize/SKILL.md",
+      "description": "Hunt type confusion in deserialization / dynamic dispatch: an object's CLASS or TYPE is taken from attacker-controlled input and trusted, so a value of one type is used through code expecting another (different ivar layout, vtable, or union member) → controlled read/write or call. Covers NSKeyedUnarchiver / NSSecureCoding decode paths that downcast without isKindOfClass, plist/archive decoders that honor an attacker class tag, ObjC isa confusion, C union/tag confusion, and CF/NS bridging where a CFTypeID is assumed. Grounded in the BlastDoor / sharingd initWithCoder surface and the plist-UID/object-graph hardening in 26.x.",
+      "sha256": "f384cdb03e4ae2de17d5af5cf7f6e7c00ee25565c48fd0a698e6b1d3f21b7e1b"
+    },
+    {
+      "name": "usd-mesh-bounds",
+      "path": "skills/usd-mesh-bounds/SKILL.md",
+      "description": "Hunt the USD/ModelIO mesh-tessellation and crate-parser class in libusd_ms.dylib. Use when auditing .usd/.usdc/.usda/.usdz (or ModelIO MDLAsset / QuickLook 3D thumbnails) for OOB writes driven by faceVertexCounts/faceVertexIndices desync, or crate token/section-count uninit reads. Teaches deriving the sibling un-bounded index/tessellation routines (not a fixed list), the 26.4.1-\u003e26.5 differential, the ModelIO CPU trigger that reaches the leaf without wedging the headless host, the GATE-0 runtime artifact, and the known walls (happly PLY value-init, NULL-deref-from-failed-resize).",
+      "sha256": "b859baa91668dd618f96d51e6fee91089ea94cc4c60658b48b8a73019d1ead8a"
+    },
+    {
+      "name": "verify-on-target",
+      "path": "skills/verify-on-target/SKILL.md",
+      "description": "Use to RUN a candidate PoC on the real SIP-on target and judge it honestly with the Gate-0 runtime-artifact rule, then write the outcome back to memory so the hunt compounds. Counters the base model's habit of claiming a finding from static reasoning alone.",
+      "sha256": "4137d4c12f04a6a1605bfbee89b52cad45c2d52d069719ad6dd2c9ba22c67c6c"
+    },
+    {
+      "name": "video-codec",
+      "path": "skills/video-codec/SKILL.md",
+      "description": "Hunt the macOS video demux/decode memory-corruption class — software video decoders (AppleH264SW / AppleHEVC / AV1 bundles under /System/Library/Video/Plug-Ins), CoreMedia / VideoToolbox / AVFoundation demuxers and sample parsers — reached 0-click via .mp4/.mov QuickLook MOVIE thumbnails (AudiovisualThumbnailExtension -\u003e VTDecoderXPCService). Use when auditing video containers/codecs for OOB writes driven by an attacker syntax-element COUNT/SIZE that bounds a counted store by the parsed value instead of the destination capacity. Grounded in the confirmed AppleH264SW unbounded-count OOB write.",
+      "sha256": "478c65c203d0d926ef667305eb9d82232614c7b5b3d4be9a9904141683297ed2"
+    },
+    {
+      "name": "webkit-proxy-privacy-leak",
+      "path": "skills/webkit-proxy-privacy-leak/SKILL.md",
+      "description": "Use when auditing Safari/WKWebView/WebKit paths that bypass Private Relay or WKWebsiteDataStore proxy settings and leak real IP/DNS metadata.",
+      "sha256": "56e1818c1f81f06d168fe1b0145f63b7d27a59086123b32351d95450cb2eb410"
+    },
+    {
+      "name": "webkit-source-hunt",
+      "path": "skills/webkit-source-hunt/SKILL.md",
+      "description": "Hunt memory-safety bugs, races, type confusions, and logic flaws in WebKit, JavaScriptCore, WebContent, GPU process, and related browser internals from source-level analysis through reproducible runtime artifact.",
+      "sha256": "e82d0e16454781a7464b9efc43d7da4b2c37b384316171ff60d1c9665be3f147"
+    },
+    {
+      "name": "wireless-proximity-chain",
+      "path": "skills/wireless-proximity-chain/SKILL.md",
+      "description": "Use for AWDL, AirDrop, BLE, Wi-Fi, Continuity, sharingd, wirelessproxd, rapportd, bluetoothd, or other proximity-triggered Apple daemon/parser leads targeting the high-value wireless proximity reward class.",
+      "sha256": "572559bb77cb0fef7ef0aec00a34ea7a63439f37e789faede5f8378c03339dbf"
+    },
+    {
+      "name": "xnu-source-audit",
+      "path": "skills/xnu-source-audit/SKILL.md",
+      "description": "Use when a lead, coverage gap, wall record, or advisory names open-source kernel code (XNU bsd/, osfmk/, iokit/, libkern/, skywalk, netinet). Materialize the newest published XNU source, reason about invariants in source, and confirm every claim on the shipping kernelcache before any verdict.",
+      "phase": [
+        "context-enrichment",
+        "hypothesis-generation"
+      ],
+      "entrypoint_types": [
+        "syscall",
+        "mach",
+        "iokit",
+        "network-stack"
+      ],
+      "chains_with": [
+        "deferred-metadata-trust-inversion",
+        "integer-overflow-alloc",
+        "race-toctou",
+        "appleworm-pass-provenance"
+      ],
+      "gate_artifacts": [
+        "shipping-kernelcache address for every guard or guard absence claimed"
+      ],
+      "default_oracle": "shipping kernelcache disassembly",
+      "negative_policy_traps": [
+        "source-only verdict",
+        "hardcoded tag",
+        "stale-provenance guard"
+      ],
+      "sha256": "8c8bbdb4898c8cab1b08ca784c8c23f05b132b353a0091918dce7cb7a4db4b13"
+    },
+    {
+      "name": "xpc-entitlement-audit",
+      "path": "skills/xpc-entitlement-audit/SKILL.md",
+      "description": "Audit XPC/NSXPC entitlement helpers for coarse-reuse bugs where an operation-label parameter is decorative and multiple protected methods collapse to a single entitlement.",
+      "sha256": "e77e0566e06b0906218d8659939ef23ed7b6037749a42790c3b438b756489ea6"
+    },
+    {
+      "name": "xpc-lifetime-confusion",
+      "path": "skills/xpc-lifetime-confusion/SKILL.md",
+      "description": "Use for XPC/Mach service sandbox pivots, lifetime bugs, shared-memory TOCTOU, audit-token/PID auth, privileged-FD returns, or daemon-mediated operations. Requires denied baseline, service reach proof, victim artifact, and useful side effect.",
+      "sha256": "b8d2e583a8e31a703950bdc11b6b3770beaffd5e36d3618c0b0b85e91727b16a"
+    },
+    {
+      "name": "xpc-path-traversal-asymmetry",
+      "path": "skills/xpc-path-traversal-asymmetry/SKILL.md",
+      "description": "Audit XPC/NSXPC services that accept file-path components and write/delete caches using attacker-supplied subdirectory/filename strings, where the read path checks for traversal but the write/delete paths do not.",
+      "sha256": "acd9871c2907e695e4935d8ba2c41088935c20326fa6a098aefb06eddbfba82b"
+    },
+    {
+      "name": "zero-click-scout",
+      "path": "skills/zero-click-scout/SKILL.md",
+      "description": "Use for bounded plain-LLM scout passes that seek new 0-click or no-user-interaction Apple leads from existing APPLEWORM intel, active leads, and submission history before committing to RE, fuzzing, or packaging.",
+      "sha256": "44fc2970efd1a87a5032a8f2d8a9876188b8f94b15399a7557a2cc2cba9fc2b3"
+    }
+  ]
+}

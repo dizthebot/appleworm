@@ -1,0 +1,79 @@
+id: coretext-font-parser-audit
+description: Static audit of macOS/iOS CoreText, ATS, and font parser memory-safety surfaces — TrueType/OpenType tables, CFF, CFF2, variable fonts, morx/GSUB/GPOS, and font descriptor parsing in privileged text-rendering paths.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/font-parser-table-index/SKILL.md
+strategy: coretext-font-parser
+class: font-parser-memory-safety
+coverage_class: zero-click
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/coretext-font-parser-audit
+
+known_severity_patterns:
+  - class: font-parser-memory-safety
+    weight: critical
+    note: CoreText font parser memory corruption or info leak triggered by rendering attacker font.
+  - keywords: ["CoreText", "TrueType", "OpenType", "CFF", "morx", "GSUB", "GPOS", "font"]
+    weight: critical
+    note: 0-click payout surface; requires real font boundary and Target Flag proof.
+
+targets:
+  - lead_key: coretext-truetype-tables
+    surface: /System/Library/Frameworks/CoreText.framework
+    strategy: truetype-table-parser
+    class: font-parser-memory-safety
+    location: /System/Library/Frameworks/CoreText.framework
+    note: TrueType table directory and record parsing; audit table offset, length, and checksum bounds.
+
+  - lead_key: coretext-cff-charstrings
+    surface: /System/Library/Frameworks/CoreText.framework
+    strategy: cff-charstring-parser
+    class: font-parser-memory-safety
+    location: /System/Library/Frameworks/CoreText.framework
+    note: CFF/CFF2 charstring and DICT parsing; audit operand stack and subroutine bounds.
+
+  - lead_key: coretext-variable-font
+    surface: /System/Library/Frameworks/CoreText.framework
+    strategy: variable-font-parser
+    class: font-parser-memory-safety
+    location: /System/Library/Frameworks/CoreText.framework
+    note: OpenType variable font (fvar, avar, gvar, HVAR, MVAR); audit tuple and delta parsing.
+
+  - lead_key: coretext-morx-glyph-processing
+    surface: /System/Library/Frameworks/CoreText.framework
+    strategy: morx-glyph-processing
+    class: font-parser-memory-safety
+    location: /System/Library/Frameworks/CoreText.framework
+    note: AAT morx metamorphosis table; audit state machine, ligature, and insertion bounds.
+
+  - lead_key: coretext-gpos-gsub
+    surface: /System/Library/Frameworks/CoreText.framework
+    strategy: gpos-gsub-parser
+    class: font-parser-memory-safety
+    location: /System/Library/Frameworks/CoreText.framework
+    note: OpenType GPOS/GSUB layout tables; audit lookup, coverage, and device table bounds.
+
+  - lead_key: coretext-font-descriptor
+    surface: /System/Library/Frameworks/CoreText.framework
+    strategy: font-descriptor-parser
+    class: font-parser-memory-safety
+    location: /System/Library/Frameworks/CoreText.framework
+    note: CTFontDescriptor / ATSFont parsing; audit URL/collection/attribute validation.
+
+  - lead_key: coretext-ats-activation
+    surface: /System/Library/Frameworks/ApplicationServices.framework
+    strategy: ats-font-activation
+    class: font-parser-memory-safety
+    location: /System/Library/Frameworks/ApplicationServices.framework
+    note: ATS font activation and font manager; audit activation record and sandbox escape paths.
+
+  - lead_key: coretext-webfont-download
+    surface: /System/Library/Frameworks/WebKit.framework
+    strategy: webfont-download-parser
+    class: font-parser-memory-safety
+    location: /System/Library/Frameworks/WebKit.framework
+    note: WebKit @font-face download and parsing; audit WOFF2/OTF decode and cross-origin policy.

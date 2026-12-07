@@ -1,0 +1,65 @@
+id: screen-sharing-remote-management-audit
+description: Static audit of macOS Screen Sharing and Remote Management surfaces — screensharingd, AppleVNCServer, ARDAgent, RFB/VNC/SRP auth-state, file-copy helpers, and remote management XPC that may retain root authority or confuse authentication state.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/auth-bypass/SKILL.md
+strategy: screen-sharing-remote-management
+class: screen-sharing-bypass
+coverage_class: privileged-sink
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/screen-sharing-remote-management-audit
+
+known_severity_patterns:
+  - class: screen-sharing-bypass
+    weight: high
+    note: Screen Sharing / Remote Management auth bypass or root authority retention.
+  - keywords: ["screensharingd", "AppleVNCServer", "ARD", "VNC", "SRP", "Remote Management"]
+    weight: high
+    note: High-value network-auth surface requiring state-machine audit.
+
+targets:
+  - lead_key: ss-screensharingd-srp-state
+    surface: /System/Library/CoreServices/RemoteManagement/AppleVNCServer/screensharingd
+    strategy: screen-sharing-srp-state
+    class: screen-sharing-bypass
+    location: /System/Library/CoreServices/RemoteManagement/AppleVNCServer/screensharingd
+    note: SRP/RFB/VNC auth-state machine; audit native-auth UID baseline vs legacy helper UID/GID/effect.
+
+  - lead_key: ss-ardagent-file-copy-helper
+    surface: /System/Library/CoreServices/RemoteManagement/ARDAgent.app
+    strategy: ard-file-copy-helper-authority
+    class: screen-sharing-bypass
+    location: /System/Library/CoreServices/RemoteManagement/ARDAgent.app
+    note: ARD file-copy helpers retaining root authority; audit credential-class vs helper-authority differential.
+
+  - lead_key: ss-applevncserver-plain-auth
+    surface: /System/Library/CoreServices/RemoteManagement/AppleVNCServer/AppleVNCServer
+    strategy: vnc-plain-auth-bypass
+    class: screen-sharing-bypass
+    location: /System/Library/CoreServices/RemoteManagement/AppleVNCServer/AppleVNCServer
+    note: Legacy VNC plain-auth and helper authority; audit for auth bypass or root file ops.
+
+  - lead_key: ss-remotemanagementd-entitlement
+    surface: /usr/libexec/remotemanagementd
+    strategy: remote-management-entitlement-bypass
+    class: screen-sharing-bypass
+    location: /usr/libexec/remotemanagementd
+    note: Remote Management daemon XPC; audit peer-declared entitlement confusion.
+
+  - lead_key: ss-screensharingd-mig-subsystem
+    surface: /System/Library/CoreServices/RemoteManagement/AppleVNCServer/screensharingd
+    strategy: screensharing-mig-subsystem
+    class: screen-sharing-bypass
+    location: /System/Library/CoreServices/RemoteManagement/AppleVNCServer/screensharingd
+    note: Raw MIG subsystem reachable without entitlement; historical finding area.
+
+  - lead_key: ss-remote-desktop-client
+    surface: /System/Library/CoreServices/RemoteManagement/AppleVNCServer/screensharingd
+    strategy: remote-desktop-client-parser
+    class: screen-sharing-bypass
+    location: /System/Library/CoreServices/RemoteManagement/AppleVNCServer/screensharingd
+    note: Remote desktop client/server message parsing; audit for memory-safety and auth confusion.

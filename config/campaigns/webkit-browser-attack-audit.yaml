@@ -1,0 +1,79 @@
+id: webkit-browser-attack-audit
+description: Static audit of WebKit / Safari attack surfaces — JavaScriptCore JIT/GC, WebContent sandbox escape, browser → kernel chains, service workers, extensions, WebRTC, and media streaming parsers reachable from a malicious webpage.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/webkit-source-hunt/SKILL.md
+strategy: webkit-browser-attack
+class: webkit-browser-attack
+coverage_class: browser-sandbox-escape
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/webkit-browser-attack-audit
+
+known_severity_patterns:
+  - class: webkit-browser-attack
+    weight: critical
+    note: Browser attack path with payout up to $1M for kernel and $300K for sandbox escape.
+  - keywords: ["WebKit", "JavaScriptCore", "WebContent", "JIT", "GC", "service worker", "extension"]
+    weight: high
+    note: High-value browser surface requiring source-level audit.
+
+targets:
+  - lead_key: webkit-jsc-jit-type-confusion
+    surface: /System/Library/Frameworks/JavaScriptCore.framework
+    strategy: jsc-jit-type-confusion
+    class: webkit-browser-attack
+    location: /System/Library/Frameworks/JavaScriptCore.framework
+    note: JSC JIT/DFF/DFG type confusion and GC bugs; historically the entry point for browser → kernel chains.
+
+  - lead_key: webkit-webcontent-sandbox-escape
+    surface: /System/Library/Frameworks/WebKit.framework
+    strategy: webcontent-sandbox-escape
+    class: webkit-browser-attack
+    location: /System/Library/Frameworks/WebKit.framework
+    note: IPC/XPC surface between WebContent and UIProcess/NetworkProcess; audit for missing entitlement checks and confused deputies.
+
+  - lead_key: webkit-extension-parser
+    surface: /System/Library/PrivateFrameworks/WebExtensionsFramework.framework
+    strategy: webextension-parser
+    class: webkit-browser-attack
+    location: /System/Library/PrivateFrameworks/WebExtensionsFramework.framework
+    note: Safari extension / WebExtension manifest and content-script parsing; audit for excessive permissions and injection paths.
+
+  - lead_key: webkit-webrtc-media-stream
+    surface: /System/Library/Frameworks/WebKit.framework
+    strategy: webrtc-media-stream-parser
+    class: webkit-browser-attack
+    location: /System/Library/Frameworks/WebKit.framework
+    note: WebRTC, media capture, and streaming parsers reachable from JS; audit memory-safety and permission gating.
+
+  - lead_key: webkit-service-worker-cache
+    surface: /System/Library/Frameworks/WebKit.framework
+    strategy: service-worker-cache-parser
+    class: webkit-browser-attack
+    location: /System/Library/Frameworks/WebKit.framework
+    note: Service worker registration, cache storage, and fetch interception; audit for origin confusion and persistent code execution.
+
+  - lead_key: webkit-pdf-in-browser
+    surface: /System/Library/Frameworks/WebKit.framework
+    strategy: pdf-in-browser-parser
+    class: webkit-browser-attack
+    location: /System/Library/Frameworks/WebKit.framework
+    note: PDF rendered inside WebKit (not QuickLook path); audit CGPDF integration for sandbox-escape primitives.
+
+  - lead_key: webkit-reader-mode-parser
+    surface: /System/Library/PrivateFrameworks/SafariReader.framework
+    strategy: reader-mode-parser
+    class: webkit-browser-attack
+    location: /System/Library/PrivateFrameworks/SafariReader.framework
+    note: Safari Reader content extraction and styling; audit for XSS-like injection into privileged UI.
+
+  - lead_key: webkit-autofill-passwords
+    surface: /System/Library/PrivateFrameworks/SafariPasswordAutoFill.framework
+    strategy: autofill-credential-leak
+    class: webkit-browser-attack
+    location: /System/Library/PrivateFrameworks/SafariPasswordAutoFill.framework
+    note: AutoFill credential selection and injection; audit for origin/spoofing confusion leading to credential leak.

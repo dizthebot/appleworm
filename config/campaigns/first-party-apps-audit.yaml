@@ -1,0 +1,86 @@
+id: first-party-apps-audit
+description: Static audit of Apple's first-party apps — Mail, Calendar, Contacts, Photos, Maps, Notes, Reminders, Messages, FaceTime, Safari, Books, Podcasts, Music, Finder, and System Settings for URL-scheme, extension-point, entitlement, and sandbox-policy bugs.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/app-bundle-sandbox-escape/SKILL.md
+strategy: first-party-apps
+class: first-party-app-bypass
+coverage_class: app-bundle-sandbox-escape
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/first-party-apps-audit
+
+known_severity_patterns:
+  - class: first-party-app-bypass
+    weight: high
+    note: First-party app sandbox escape, TCC bypass, or sensitive-data access.
+  - keywords: ["Mail", "Calendar", "Contacts", "Photos", "Maps", "Messages", "FaceTime", "Finder"]
+    weight: high
+    note: High-value app surface requiring URL-scheme and extension-point audit.
+
+targets:
+  - lead_key: app-mail-attachment-parser
+    surface: /System/Applications/Mail.app
+    strategy: mail-attachment-parser
+    class: first-party-app-bypass
+    location: /System/Applications/Mail.app
+    note: Mail attachment and message body parsing; audit for sandbox escape via attachment handlers.
+
+  - lead_key: app-calendar-event-url
+    surface: /System/Applications/Calendar.app
+    strategy: calendar-event-url-handler
+    class: first-party-app-bypass
+    location: /System/Applications/Calendar.app
+    note: Calendar event URLs and invite actions; audit for URL-scheme confusion and data leak.
+
+  - lead_key: app-contacts-vcard-import
+    surface: /System/Applications/Contacts.app
+    strategy: contacts-vcard-import
+    class: first-party-app-bypass
+    location: /System/Applications/Contacts.app
+    note: vCard import and contact sharing; audit for parser bugs and unauthorized contact access.
+
+  - lead_key: app-photos-import-parser
+    surface: /System/Applications/Photos.app
+    strategy: photos-import-parser
+    class: first-party-app-bypass
+    location: /System/Applications/Photos.app
+    note: Photo/video import and project/file-format parsers; audit for TCC bypass via extension or shared album.
+
+  - lead_key: app-maps-url-scheme
+    surface: /System/Applications/Maps.app
+    strategy: maps-url-scheme
+    class: first-party-app-bypass
+    location: /System/Applications/Maps.app
+    note: Maps URL scheme and extension handling; reference CVE-2026-64738 miss pattern.
+
+  - lead_key: app-messages-facetime-handoff
+    surface: /System/Applications/Messages.app
+    strategy: messages-facetime-handoff
+    class: first-party-app-bypass
+    location: /System/Applications/Messages.app
+    note: Message/FaceTime URL handlers, link previews, and handoff; audit for sandbox escape or 0-click paths.
+
+  - lead_key: app-notes-reminders-share
+    surface: /System/Applications/Notes.app
+    strategy: notes-reminders-share-extension
+    class: first-party-app-bypass
+    location: /System/Applications/Notes.app
+    note: Share extensions and iCloud sync; audit for cross-app data injection and TCC confusion.
+
+  - lead_key: app-finder-quarantine-handler
+    surface: /System/Library/CoreServices/Finder.app
+    strategy: finder-quarantine-handler
+    class: first-party-app-bypass
+    location: /System/Library/CoreServices/Finder.app
+    note: Finder file operations, quarantine decisions, and extension handling; audit for Gatekeeper/sandbox bypass.
+
+  - lead_key: app-system-settings-profile
+    surface: /System/Applications/System Settings.app
+    strategy: system-settings-profile-handler
+    class: first-party-app-bypass
+    location: /System/Applications/System Settings.app
+    note: Profile/privacy settings UI; audit for consent bypass and unauthorized configuration changes.

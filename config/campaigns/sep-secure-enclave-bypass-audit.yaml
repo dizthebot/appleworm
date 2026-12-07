@@ -1,0 +1,79 @@
+id: sep-secure-enclave-bypass-audit
+description: Static audit of Apple Secure Enclave / SEP bypass surfaces — SEPManager user clients, SEPOS firmware, biometric key store, passcode derivation, and SEP-AOP/SEP-AP communication that could leak keys or bypass Secure Enclave protections.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/hardening-bypass-hunter/SKILL.md
+strategy: sep-secure-enclave-bypass
+class: sep-bypass
+coverage_class: kernel-memory-corruption
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/sep-secure-enclave-bypass-audit
+
+known_severity_patterns:
+  - class: sep-bypass
+    weight: critical
+    note: Secure Enclave / SEP bypass allowing key extraction or protected-operation forgery.
+  - keywords: ["SEP", "SecureEnclave", "AppleSEPManager", "SEPOS", "passcode", "biometrickit", "AES"]
+    weight: critical
+    note: Top-tier hardware-backed security bypass; requires SRD/Target Flag proof.
+
+targets:
+  - lead_key: sep-sepmanager-user-client
+    surface: /System/Library/Extensions/AppleSEPManager.kext
+    strategy: sepmanager-user-client-bypass
+    class: sep-bypass
+    location: /System/Library/Extensions/AppleSEPManager.kext
+    note: SEPManager IOUserClient selectors; audit missing entitlement/entangled checks and command parsing.
+
+  - lead_key: sep-sepos-firmware-update
+    surface: /usr/standalone/firmware/sep*
+    strategy: sepos-firmware-bypass
+    class: sep-bypass
+    location: /usr/standalone/firmware
+    note: SEPOS firmware update and verification; audit downgrade and signature bypass paths (hardware/SRD dependent).
+
+  - lead_key: sep-biometrickitd-matching
+    surface: /usr/libexec/biometrickitd
+    strategy: biometric-matching-bypass
+    class: sep-bypass
+    location: /usr/libexec/biometrickitd
+    note: Biometric match / no-match decision and SEP binding; audit state confusion that unlocks without valid biometric.
+
+  - lead_key: sep-passcode-derivation
+    surface: /System/Library/PrivateFrameworks/CoreDaemon.framework
+    strategy: passcode-derivation-bypass
+    class: sep-bypass
+    location: /System/Library/PrivateFrameworks/CoreDaemon.framework
+    note: Passcode-to-SEP key derivation; audit rate-limit bypass or derivation oracle.
+
+  - lead_key: sep-applepay-secure-element
+    surface: /usr/libexec/passd
+    strategy: secure-element-payment-bypass
+    class: sep-bypass
+    location: /usr/libexec/passd
+    note: Apple Pay Secure Element payment authorization; audit cryptogram / transaction signing bypass.
+
+  - lead_key: sep-keybag-unlock
+    surface: /System/Library/PrivateFrameworks/MobileKeyBag.framework
+    strategy: keybag-unlock-bypass
+    class: sep-bypass
+    location: /System/Library/PrivateFrameworks/MobileKeyBag.framework
+    note: MobileKeyBag keybag unlock and passcode state; audit keybag migration and escrow paths.
+
+  - lead_key: sep-aop-audio-message
+    surface: /System/Library/Extensions/AppleAOPAudio.kext
+    strategy: sep-aop-message-bypass
+    class: sep-bypass
+    location: /System/Library/Extensions/AppleAOPAudio.kext
+    note: SEP-AOP / audio subsystem messages that reach SEP; audit untrusted message parsing and command injection.
+
+  - lead_key: sep-uid-hardware-id
+    surface: /System/Library/Extensions/AppleMobileApNonce.kext
+    strategy: sep-uid-leak
+    class: sep-bypass
+    location: /System/Library/Extensions/AppleMobileApNonce.kext
+    note: Unique device ID / SEP-backed nonce generation; audit leaks that break device-binding guarantees.

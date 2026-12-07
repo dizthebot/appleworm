@@ -1,0 +1,79 @@
+id: trusted-cloud-compute-audit
+description: Static audit of Apple trusted cloud compute surfaces — iCloud Advanced Data Protection, Apple Private Relay, iCloud Keychain escrow, secure cloud HSM/key-vault clients, and end-to-end encrypted sync protocols that could leak user data or bypass cryptographic guarantees from a software client.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/pcc-service-safety/SKILL.md
+strategy: trusted-cloud-compute
+class: trusted-cloud-compute-bypass
+coverage_class: network-daemon-parser
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/trusted-cloud-compute-audit
+
+known_severity_patterns:
+  - class: trusted-cloud-compute-bypass
+    weight: critical
+    note: Bypass of Apple trusted cloud crypto or key-escrow guarantees leading to user data exposure.
+  - keywords: ["iCloud", "Advanced Data Protection", "Private Relay", "HSM", "escrow", "E2EE", "key vault"]
+    weight: critical
+    note: High-value cloud-crypto surface; requires client-side boundary and Target Flag proof.
+
+targets:
+  - lead_key: trustedcloud-icloud-adp
+    surface: /System/Library/PrivateFrameworks/AppleAccount.framework
+    strategy: icloud-adp-bypass
+    class: trusted-cloud-compute-bypass
+    location: /System/Library/PrivateFrameworks/AppleAccount.framework
+    note: iCloud Advanced Data Protection key hierarchy; audit escrow recovery, device key enrollment, and HSM-backed access control.
+
+  - lead_key: trustedcloud-private-relay-client
+    surface: /usr/libexec/relayd
+    strategy: private-relay-client-bypass
+    class: trusted-cloud-compute-bypass
+    location: /usr/libexec/relayd
+    note: Apple Private Relay client; audit ingress/egress relay selection, token validation, and traffic-leak paths.
+
+  - lead_key: trustedcloud-icloud-keychain-escrow
+    surface: /usr/libexec/secd
+    strategy: icloud-keychain-escrow-bypass
+    class: trusted-cloud-compute-bypass
+    location: /usr/libexec/secd
+    note: iCloud Keychain secure escrow and recovery; audit recovery contact, iCloud account, and HSM policy validation.
+
+  - lead_key: trustedcloud-secure-icloud-keyvault
+    surface: /System/Library/PrivateFrameworks/CloudKitKeychainSyncing.framework
+    strategy: cloudkit-keyvault-bypass
+    class: trusted-cloud-compute-bypass
+    location: /System/Library/PrivateFrameworks/CloudKitKeychainSyncing.framework
+    note: CloudKit key-value / record encryption; audit client-side unwrap and server-trust assumptions.
+
+  - lead_key: trustedcloud-messages-e2ee
+    surface: /System/Library/PrivateFrameworks/IDSFoundation.framework
+    strategy: messages-e2ee-bypass
+    class: trusted-cloud-compute-bypass
+    location: /System/Library/PrivateFrameworks/IDSFoundation.framework
+    note: Messages E2EE key distribution; audit identity key registration and man-in-the-middle insertion paths.
+
+  - lead_key: trustedcloud-health-data-encryption
+    surface: /System/Library/PrivateFrameworks/HealthKit.framework
+    strategy: health-data-encryption-bypass
+    class: trusted-cloud-compute-bypass
+    location: /System/Library/PrivateFrameworks/HealthKit.framework
+    note: HealthKit E2EE sync; audit key enrollment, cloud backup, and recovery paths.
+
+  - lead_key: trustedcloud-apple-pay-server-crypto
+    surface: /usr/libexec/passd
+    strategy: apple-pay-server-crypto-bypass
+    class: trusted-cloud-compute-bypass
+    location: /usr/libexec/passd
+    note: Apple Pay server-side cryptography and device attestation; audit client-side token handling and replay.
+
+  - lead_key: trustedcloud-findmy-encryption
+    surface: /System/Library/PrivateFrameworks/FindMyDevice.framework
+    strategy: findmy-encryption-bypass
+    class: trusted-cloud-compute-bypass
+    location: /System/Library/PrivateFrameworks/FindMyDevice.framework
+    note: Find My end-to-end encrypted location reports; audit decryption key distribution and report validation.

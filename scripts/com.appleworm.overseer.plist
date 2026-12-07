@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- APPLEWORM Overseer. LaunchDAEMON (/Library/LaunchDaemons) so it runs at boot, as user (reads
+     ~/claude.txt, homebrew, the lean tree). overseer.mjs loops internally on
+     APPLEWORM_OVERSEER_INTERVAL_MS; KeepAlive restarts it if it ever exits. This REPLACES the old
+     Temporal self-improvement: after installing this, unload + remove com.appleworm.improver (the
+     embedded-Temporal improver_loop.sh) and com.appleworm.daemon. Install:
+       sudo cp scripts/com.appleworm.overseer.plist /Library/LaunchDaemons/
+       sudo launchctl bootout system/com.appleworm.improver 2>/dev/null || true
+       sudo launchctl bootout system/com.appleworm.daemon   2>/dev/null || true
+       sudo launchctl bootstrap system /Library/LaunchDaemons/com.appleworm.overseer.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.appleworm.overseer</string>
+  <key>UserName</key><string>user</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/example/appleworm/scripts/run-overseer.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/Users/example</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <key>StandardOutPath</key><string>/Users/example/appleworm/logs/overseer.out</string>
+  <key>StandardErrorPath</key><string>/Users/example/appleworm/logs/overseer.err</string>
+  <key>WorkingDirectory</key><string>/Users/example/appleworm</string>
+</dict>
+</plist>

@@ -1,0 +1,54 @@
+{
+  "_comment": "SINGLE SOURCE OF TRUTH for the fleet win-class FOCUS ROTATION (which classes a worker is assigned to hunt). Read by runner/hunt-orchestrator.mjs (WIN_CLASSES, MEMCORRUPT_CLASSES), runner/mlx-ondemand.mjs (WIN_CLASSES), and scripts/self_audit.py (FRAME_ROTATION_WIN_CLASSES, FRAME_ROTATION_DROPPED, FRAME_FOCUS_SEQUENCE). Do NOT re-type these lists in any language -- edit here only. This is a CURATED allocation list, distinct from internal/huntstrategy/learning.FlagCapableClasses() (the flag-capability CLASSIFIER) and from CoverageClassNames() (the full coverage taxonomy); every focus_class must be a CoverageClassNames() member or a meta_classes entry. Drift guards: TestFocusClassesSingleSource (Go), test_self_audit.py, runner/win-classes-single-source.test.mjs. paid_floor names the Apple-accepted/paid classes (2026-11-11 reward loop) that MUST stay focusable. History: before 2026-11-12 this list was hand-copied across the three files and drifted -- mlx-ondemand.mjs sat at the old 10-class set, missing 8 classes (see 2026-10-23 drift audit cluster #5).",
+  "focus_classes": [
+    "tcc/sandbox-data",
+    "target-flag-conversion",
+    "integer-overflow",
+    "type-confusion",
+    "file-read/traversal",
+    "spoofed-injection",
+    "race-toctou",
+    "info-leak/aslr",
+    "privileged-sink",
+    "memory-safety-codec",
+    "auth-bypass",
+    "mie-bypass",
+    "deferred-metadata-trust-inversion",
+    "kernel-memory-corruption",
+    "sandbox-escape",
+    "lifetime-uaf",
+    "browser-sandbox-escape",
+    "wireless-proximity-0click"
+  ],
+  "memcorrupt_classes": [
+    "memory-safety-codec",
+    "integer-overflow",
+    "type-confusion"
+  ],
+  "rotation_dropped": [
+    "file-read/traversal",
+    "race-toctou"
+  ],
+  "focus_frames": [
+    "prefer-memory",
+    "kernel-memory-corruption,lifetime-uaf,target-flag-conversion",
+    "memory-safety-codec,type-confusion,integer-overflow",
+    "sandbox-escape,browser-sandbox-escape,target-flag-conversion",
+    "info-leak/aslr,type-confusion,memory-safety-codec",
+    "auth-bypass,mie-bypass,target-flag-conversion",
+    "tcc/sandbox-data,info-leak/aslr,privileged-sink",
+    "wireless-proximity-0click,kernel-memory-corruption,target-flag-conversion",
+    "tcc/sandbox-data,privileged-sink,spoofed-injection",
+    "memory-safety-codec,deferred-metadata-trust-inversion,integer-overflow"
+  ],
+  "meta_classes": [
+    "target-flag-conversion"
+  ],
+  "paid_floor": [
+    "tcc/sandbox-data",
+    "spoofed-injection",
+    "sandbox-escape",
+    "browser-sandbox-escape",
+    "wireless-proximity-0click"
+  ]
+}

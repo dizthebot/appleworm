@@ -1,0 +1,79 @@
+id: filevault-bypass-audit
+description: Static audit of macOS FileVault bypass surfaces — CoreStorage/AppleRAID/APFS volume encryption, authd/user login key unwrap, recovery key handling, and fdesetup/firmware paths that could decrypt protected data without valid credentials.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/hardening-bypass-hunter/SKILL.md
+strategy: filevault-bypass
+class: filevault-bypass
+coverage_class: kernel-memory-corruption
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/filevault-bypass-audit
+
+known_severity_patterns:
+  - class: filevault-bypass
+    weight: critical
+    note: FileVault bypass allowing decryption of protected user data without credentials.
+  - keywords: ["FileVault", "CoreStorage", "AppleRAID", "fde", "recovery key", "unlock", "decrypt"]
+    weight: critical
+    note: Top-tier physical-access payout surface; requires Target Flag proof.
+
+targets:
+  - lead_key: filevault-corestorage-key-unwrap
+    surface: /System/Library/Extensions/CoreStorage.kext
+    strategy: corestorage-key-unwrap-bypass
+    class: filevault-bypass
+    location: /System/Library/Extensions/CoreStorage.kext
+    note: CoreStorage volume key unwrap; audit user-password-to-volume-key derivation and recovery-key paths.
+
+  - lead_key: filevault-apfs-crypto-roles
+    surface: /System/Library/Filesystems/apfs.fs
+    strategy: apfs-crypto-role-bypass
+    class: filevault-bypass
+    location: /System/Library/Filesystems/apfs.fs
+    note: APFS per-key/user crypto roles and container keybag; audit role downgrade and keybag parsing bugs.
+
+  - lead_key: filevault-fdesetup-recovery-key
+    surface: /usr/bin/fdesetup
+    strategy: fdesetup-recovery-key-bypass
+    class: filevault-bypass
+    location: /usr/bin/fdesetup
+    note: fdesetup manages FileVault users and recovery keys; audit validation of recovery key and user list mutations.
+
+  - lead_key: filevault-loginwindow-keychain-binding
+    surface: /System/Library/CoreServices/loginwindow.app
+    strategy: filevault-login-keychain-binding-bypass
+    class: filevault-bypass
+    location: /System/Library/CoreServices/loginwindow.app
+    note: Loginwindow binds FileVault unlock to user session/keychain; audit mismatch that leaves volume unlocked for wrong user.
+
+  - lead_key: filevault-authd-unlock-right
+    surface: /usr/libexec/authd
+    strategy: authd-filevault-unlock-bypass
+    class: filevault-bypass
+    location: /usr/libexec/authd
+    note: Authorization rights that gate FileVault unlock; audit right evaluation and credential bypass.
+
+  - lead_key: filevault-efi-preboot-apfs
+    surface: /usr/standalone/firmware/iBoot*
+    strategy: efi-preboot-filevault-bypass
+    class: filevault-bypass
+    location: /usr/standalone/firmware
+    note: EFI/iBoot preboot APFS loader and FileVault unlock; audit preboot policy and key injection (hardware/SRD dependent).
+
+  - lead_key: filevault-icloud-recovery
+    surface: /usr/libexec/secd
+    strategy: icloud-recovery-key-leak
+    class: filevault-bypass
+    location: /usr/libexec/secd
+    note: iCloud recovery key escrow and retrieval; audit server-side or client validation bugs that leak recovery key.
+
+  - lead_key: filevault-tmutil-encrypted-backup
+    surface: /usr/bin/tmutil
+    strategy: encrypted-backup-key-bypass
+    class: filevault-bypass
+    location: /usr/bin/tmutil
+    note: Time Machine encrypted backup key management; audit key retrieval and destination binding bugs.

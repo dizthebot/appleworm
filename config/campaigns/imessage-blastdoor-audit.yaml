@@ -1,0 +1,79 @@
+id: imessage-blastdoor-audit
+description: Static audit of iMessage / BlastDoor zero-click and one-click attack surfaces — message parser, attachment decoding, URL preview, Tapbacks, reactions, and Messages daemon state that could escape BlastDoor sandbox and reach privileged consumers.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/zero-click-scout/SKILL.md
+strategy: imessage-blastdoor
+class: zero-click-messaging
+coverage_class: zero-click
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/imessage-blastdoor-audit
+
+known_severity_patterns:
+  - class: zero-click-messaging
+    weight: critical
+    note: iMessage / BlastDoor zero-click RCE or sandbox escape.
+  - keywords: ["BlastDoor", "iMessage", "IDS", "apsd", "IMCore", "message", "attachment"]
+    weight: critical
+    note: Top-tier 0-click payout surface; requires real delivery boundary and Target Flag proof.
+
+targets:
+  - lead_key: imessage-blastdoor-parser
+    surface: /System/Library/PrivateFrameworks/BlastDoor.framework
+    strategy: blastdoor-parser-bypass
+    class: zero-click-messaging
+    location: /System/Library/PrivateFrameworks/BlastDoor.framework
+    note: BlastDoor message/attachment parser and sandbox; audit memory safety and sandbox escape to SpringBoard/IMCore.
+
+  - lead_key: imessage-imcore-attachment-decode
+    surface: /System/Library/PrivateFrameworks/IMCore.framework
+    strategy: imcore-attachment-decode-bypass
+    class: zero-click-messaging
+    location: /System/Library/PrivateFrameworks/IMCore.framework
+    note: IMCore attachment decoding and persistence; audit path traversal and unsafe decode into privileged locations.
+
+  - lead_key: imessage-url-preview-render
+    surface: /System/Library/PrivateFrameworks/IMCore.framework
+    strategy: imessage-url-preview-bypass
+    class: zero-click-messaging
+    location: /System/Library/PrivateFrameworks/IMCore.framework
+    note: iMessage URL preview fetch and render; audit network fetch policy and privileged render process escape.
+
+  - lead_key: imessage-tapback-reaction-state
+    surface: /System/Library/PrivateFrameworks/IMCore.framework
+    strategy: imessage-reaction-state-bypass
+    class: zero-click-messaging
+    location: /System/Library/PrivateFrameworks/IMCore.framework
+    note: Tapbacks / reactions message type; audit state confusion and retransmission that reaches unexpected handlers.
+
+  - lead_key: imessage-ids-foundation
+    surface: /System/Library/PrivateFrameworks/IDSFoundation.framework
+    strategy: ids-foundation-parser-bypass
+    class: zero-click-messaging
+    location: /System/Library/PrivateFrameworks/IDSFoundation.framework
+    note: IDS (Identity Services) message framing and encryption; audit parser bugs before BlastDoor entry.
+
+  - lead_key: imessage-apsd-delivery
+    surface: /usr/sbin/apsd
+    strategy: apsd-delivery-bypass
+    class: zero-click-messaging
+    location: /usr/sbin/apsd
+    note: Apple Push Service delivery to Messages; audit APS payload parsing and daemon state confusion.
+
+  - lead_key: imessage-shareplay-invite
+    surface: /System/Library/PrivateFrameworks/ShareSheet.framework
+    strategy: shareplay-invite-bypass
+    class: zero-click-messaging
+    location: /System/Library/PrivateFrameworks/ShareSheet.framework
+    note: SharePlay / FaceTime invites through Messages; audit invite payload parsing and privileged app launch.
+
+  - lead_key: imessage-business-chat
+    surface: /System/Library/PrivateFrameworks/BusinessChat.framework
+    strategy: business-chat-bypass
+    class: zero-click-messaging
+    location: /System/Library/PrivateFrameworks/BusinessChat.framework
+    note: Business Chat / Messages for Business rich content; audit rich card / app-extension launch paths.

@@ -1,0 +1,93 @@
+id: zero-click-expansion-audit
+description: Static audit of additional 0-click RCE surfaces beyond iMessage BlastDoor — AirDrop/AWDL, Shortcuts, Mail MIME/IMAP, Calendar/Contacts sync, Siri intents, and HomeKit invitations that parse attacker-controlled data without user interaction.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/zero-click-scout/SKILL.md
+strategy: zero-click-expansion
+class: zero-click-rce
+coverage_class: 0-click-victim-artifact-template
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/zero-click-expansion-audit
+
+known_severity_patterns:
+  - class: zero-click-rce
+    weight: critical
+    note: Network-delivered 0-click RCE path with no user interaction beyond receipt.
+  - keywords: ["AirDrop", "AWDL", "Shortcuts", "Mail", "Calendar", "Siri", "HomeKit"]
+    weight: high
+    note: High-value 0-click surface requiring parser reach proof.
+
+targets:
+  - lead_key: zeroclick-airdrop-awdl-parser
+    surface: /usr/libexec/sharingd
+    strategy: airdrop-awdl-frame-parser
+    class: zero-click-rce
+    location: /usr/libexec/sharingd
+    note: AirDrop/AWDL proximity frames parsed without user interaction; audit length/count/index fields in sharingd/AWDL parser leaves.
+
+  - lead_key: zeroclick-shortcuts-intent-parser
+    surface: /System/Library/PrivateFrameworks/ShortcutsUI.framework
+    strategy: shortcuts-intent-deserialization
+    class: zero-click-rce
+    location: /System/Library/PrivateFrameworks/ShortcutsUI.framework
+    note: Shortcut files and intent dictionaries received via iCloud/Messages/AirDrop; audit plist/NSKeyedUnarchiver type confusion.
+
+  - lead_key: zeroclick-mail-mime-parser
+    surface: /System/Applications/Mail.app
+    strategy: mail-mime-body-parser
+    class: zero-click-rce
+    location: /System/Applications/Mail.app
+    note: MailMessage framework and MIME/S-MIME parser reached by malicious mail server; audit attachment and body parsing.
+
+  - lead_key: zeroclick-calendar-caldav-invite
+    surface: /System/Applications/Calendar.app
+    strategy: calendar-caldav-invite-parser
+    class: zero-click-rce
+    location: /System/Applications/Calendar.app
+    note: CalDAV/iTIP/ICS invite parsing; malicious calendar server or invite can trigger sync parser bugs.
+
+  - lead_key: zeroclick-contacts-carddav-vcard
+    surface: /System/Applications/Contacts.app
+    strategy: contacts-carddav-vcard-parser
+    class: zero-click-rce
+    location: /System/Applications/Contacts.app
+    note: CardDAV vCard parsing; malicious contacts server can deliver parser memory-safety bugs.
+
+  - lead_key: zeroclick-siri-intent-handler
+    surface: /usr/libexec/assistantd
+    strategy: siri-intent-deserialization
+    class: zero-click-rce
+    location: /usr/libexec/assistantd
+    note: Siri intents and spoken/handoff requests; audit INIntent/NSKeyedUnarchiver paths reachable without unlock.
+
+  - lead_key: zeroclick-homekit-invitation
+    surface: /usr/libexec/homed
+    strategy: homekit-invitation-parser
+    class: zero-click-rce
+    location: /usr/libexec/homed
+    note: HomeKit invitations and accessory pairing payloads; audit HAP/Thread/Matter parser leaves.
+
+  - lead_key: zeroclick-wallet-pass-invitation
+    surface: /usr/libexec/passd
+    strategy: passkit-pass-deserialization
+    class: zero-click-rce
+    location: /usr/libexec/passd
+    note: PassKit passes received via Mail/Message/AirDrop; audit pass bundle and PKCS#7 signature parser paths.
+
+  - lead_key: zeroclick-continuity-clipboard
+    surface: /usr/libexec/continuityd
+    strategy: universal-clipboard-parser
+    class: zero-click-rce
+    location: /usr/libexec/continuityd
+    note: Universal Clipboard / Handoff data received from nearby devices; audit deserialization of transferred content.
+
+  - lead_key: zeroclick-imessage-blastdoor-sibling
+    surface: /System/Library/PrivateFrameworks/IMCore.framework
+    strategy: imessage-blastdoor-sibling
+    class: zero-click-rce
+    location: /System/Library/PrivateFrameworks/IMCore.framework
+    note: BlastDoor-adjacent parsers (link previews, contact cards, tapbacks) that may not share the same sandbox/hardening.

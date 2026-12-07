@@ -1,0 +1,79 @@
+id: carplay-vehicle-audit
+description: Static audit of Apple CarPlay / vehicle integration security surfaces — CarPlay daemon, vehicle head-unit pairing, CarKey, Digital Car Keys, and automotive accessory protocols that could unlock or control a vehicle.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/wireless-proximity-chain/SKILL.md
+strategy: carplay-vehicle
+class: carplay-vehicle-bypass
+coverage_class: network-daemon-parser
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/carplay-vehicle-audit
+
+known_severity_patterns:
+  - class: carplay-vehicle-bypass
+    weight: high
+    note: CarPlay / Digital Car Key bypass yielding vehicle unlock, start, or unauthorized control.
+  - keywords: ["CarPlay", "CarKey", "Digital Car Key", "vehicle", "UWB", "NFC", "automotive"]
+    weight: high
+    note: High-payout physical-security surface; requires vehicle/head-unit boundary proof.
+
+targets:
+  - lead_key: carplay-pairing-headunit
+    surface: /System/Library/PrivateFrameworks/CarPlay.framework
+    strategy: carplay-headunit-pairing-bypass
+    class: carplay-vehicle-bypass
+    location: /System/Library/PrivateFrameworks/CarPlay.framework
+    note: CarPlay wireless pairing with vehicle head-unit; audit Wi-Fi/BT pairing and certificate validation.
+
+  - lead_key: carplay-usb-accessory
+    surface: /System/Library/PrivateFrameworks/CarPlay.framework
+    strategy: carplay-usb-accessory-bypass
+    class: carplay-vehicle-bypass
+    location: /System/Library/PrivateFrameworks/CarPlay.framework
+    note: CarPlay USB/iAP2 accessory protocol; audit authentication and data message parsing.
+
+  - lead_key: carkey-digital-car-key
+    surface: /System/Library/PrivateFrameworks/CarKey.framework
+    strategy: digital-car-key-bypass
+    class: carplay-vehicle-bypass
+    location: /System/Library/PrivateFrameworks/CarKey.framework
+    note: Digital Car Key NFC/UWB transaction; audit reader-auth, distance-bounding, and key release.
+
+  - lead_key: carkey-express-mode
+    surface: /usr/libexec/nfcd
+    strategy: carkey-express-mode-bypass
+    class: carplay-vehicle-bypass
+    location: /usr/libexec/nfcd
+    note: CarKey Express Mode power-reserve transaction; audit transaction signing without biometric.
+
+  - lead_key: carplay-vehicle-data-share
+    surface: /System/Library/PrivateFrameworks/VehicleData.framework
+    strategy: vehicle-data-share-bypass
+    class: carplay-vehicle-bypass
+    location: /System/Library/PrivateFrameworks/VehicleData.framework
+    note: Vehicle data sharing with apps; audit entitlement and user-consent enforcement.
+
+  - lead_key: carplay-audio-video-stream
+    surface: /System/Library/PrivateFrameworks/CarPlay.framework
+    strategy: carplay-av-stream-bypass
+    class: carplay-vehicle-bypass
+    location: /System/Library/PrivateFrameworks/CarPlay.framework
+    note: CarPlay audio/video stream and control channel; audit parser bugs in stream metadata.
+
+  - lead_key: carplay-siri-vehicle-commands
+    surface: /usr/libexec/siriknowledged
+    strategy: carplay-siri-command-bypass
+    class: carplay-vehicle-bypass
+    location: /usr/libexec/siriknowledged
+    note: Siri vehicle commands through CarPlay; audit command authorization and intent parsing.
+
+  - lead_key: carplay-third-party-app
+    surface: /System/Library/PrivateFrameworks/CarPlay.framework
+    strategy: carplay-third-party-app-bypass
+    class: carplay-vehicle-bypass
+    location: /System/Library/PrivateFrameworks/CarPlay.framework
+    note: Third-party CarPlay app entitlement and template processing; audit template injection and privilege escape.

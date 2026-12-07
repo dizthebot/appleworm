@@ -1,0 +1,7 @@
+# Example only. Keep the populated config/runtime.yaml untracked.
+submission_staging:
+  slack_webhook: ""
+
+resources:
+  min_free_gb_soft: 140
+  min_free_gb_hard: 80

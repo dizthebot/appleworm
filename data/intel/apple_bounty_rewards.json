@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "updated_at": "2026-06-30",
+  "source_url": "https://security.apple.com/bounty/categories/",
+  "notes": "Apple Security Bounty reward ceilings used for APPLEWORM lead ranking. These are not proof of eligibility; Target Flags and complete, reproducible exploit artifacts remain required where applicable.",
+  "bonus": [
+    {
+      "id": "beta-regression",
+      "description": "Issues unique to newly added features or code in developer/public beta software, including regressions.",
+      "multiplier": 1.5
+    },
+    {
+      "id": "lockdown-mode-bypass",
+      "description": "Reports that bypass the specific protections of Lockdown Mode.",
+      "multiplier": 2.0
+    },
+    {
+      "id": "beta-plus-lockdown",
+      "description": "Beta regression that also bypasses Lockdown Mode.",
+      "multiplier": 2.5
+    }
+  ],
+  "rewards": [
+    {
+      "id": "network-no-click-kernel",
+      "scope": "product",
+      "entry_point": "Network attack with no user interaction",
+      "end_point": "Kernel",
+      "max_reward_usd": 2000000,
+      "target_flag_required": true,
+      "artifact": "Identifier-addressed remote delivery to a device plus kernel-level control without user interaction.",
+      "match_any": ["0-click", "zero-click", "no user interaction", "imessage", "blastdoor", "rcs", "facetime", "airdrop"],
+      "match_all": ["kernel"],
+      "upgrade": "remote delivery -> distinct victim reach -> kernel control/Target Flag"
+    },
+    {
+      "id": "network-no-click-userspace",
+      "scope": "product",
+      "entry_point": "Network attack with no user interaction",
+      "end_point": "User space",
+      "max_reward_usd": 350000,
+      "target_flag_required": true,
+      "artifact": "Identifier-addressed remote delivery to a device plus userspace control without user interaction.",
+      "match_any": ["0-click", "zero-click", "no user interaction", "imessage", "blastdoor", "rcs", "facetime", "mail", "airdrop", "quicklook"],
+      "match_all": ["userspace"],
+      "upgrade": "auto-processing victim -> controlled userspace primitive/Target Flag"
+    },
+    {
+      "id": "network-one-click-kernel",
+      "scope": "product",
+      "entry_point": "Network attack with user interaction",
+      "end_point": "Kernel",
+      "max_reward_usd": 1000000,
+      "target_flag_required": true,
+      "artifact": "User-interaction network chain that obtains kernel control.",
+      "match_any": ["one-click", "user interaction", "document", "browser", "safari", "mail", "downloaded"],
+      "match_all": ["kernel"],
+      "upgrade": "interaction trigger -> kernel primitive -> Target Flag"
+    },
+    {
+      "id": "wireless-proximity-application-processor",
+      "scope": "product",
+      "entry_point": "Wireless proximity-based attack targeting Apple-designed radio components",
+      "end_point": "Application processor",
+      "max_reward_usd": 1000000,
+      "target_flag_required": true,
+      "artifact": "Malicious proximity radio data reaches Apple-designed component and obtains AP control without user interaction.",
+      "match_any": ["wireless", "awdl", "airdrop", "bluetooth", "ble", "wifi", "proximity", "sharingd", "wirelessproxd", "rapportd"],
+      "match_all": [],
+      "upgrade": "captured legal exchange -> structure-preserving replay -> daemon/AP control artifact"
+    },
+    {
+      "id": "physical-sensitive-data",
+      "scope": "product",
+      "entry_point": "Unauthorized physical device access",
+      "end_point": "Access to sensitive user data",
+      "max_reward_usd": 500000,
+      "target_flag_required": false,
+      "artifact": "Locked-device physical access leads to sensitive user data.",
+      "match_any": ["physical", "locked device", "lock screen", "usb", "thunderbolt"],
+      "match_all": ["sensitive"],
+      "upgrade": "locked baseline -> protected data extraction"
+    },
+    {
+      "id": "app-sandbox-to-kernel",
+      "scope": "product",
+      "entry_point": "App sandbox escape",
+      "end_point": "Kernel",
+      "max_reward_usd": 500000,
+      "target_flag_required": true,
+      "artifact": "Malicious app starts sandboxed and obtains privileged kernel control.",
+      "match_any": ["app sandbox", "sandboxed app", "sandbox"],
+      "match_all": ["kernel"],
+      "upgrade": "genuine App Sandbox -> kernel primitive -> Target Flag"
+    },
+    {
+      "id": "app-sandbox-sensitive-data",
+      "scope": "product",
+      "entry_point": "App sandbox escape",
+      "end_point": "Access to sensitive user data",
+      "max_reward_usd": 100000,
+      "target_flag_required": false,
+      "artifact": "Malicious app starts sandboxed and obtains sensitive user data.",
+      "match_any": ["app sandbox", "sandboxed app", "sandbox", "tcc"],
+      "match_all": ["sensitive"],
+      "upgrade": "genuine App Sandbox denied baseline -> protected data bytes"
+    },
+    {
+      "id": "browser-to-kernel",
+      "scope": "product",
+      "entry_point": "Browser attack",
+      "end_point": "Kernel",
+      "max_reward_usd": 1000000,
+      "target_flag_required": true,
+      "artifact": "Safari navigation to malicious webpage obtains kernel control.",
+      "match_any": ["browser", "safari", "webkit", "webcontent", "jsc"],
+      "match_all": ["kernel"],
+      "upgrade": "Safari/WebContent primitive -> sandbox escape -> kernel Target Flag"
+    },
+    {
+      "id": "browser-webcontent-sandbox-escape",
+      "scope": "product",
+      "entry_point": "Browser attack",
+      "end_point": "WebContent sandbox escape",
+      "max_reward_usd": 300000,
+      "target_flag_required": true,
+      "artifact": "Safari navigation to malicious webpage obtains privileged user-space control outside WebContent.",
+      "match_any": ["browser", "safari", "webkit", "webcontent", "jsc"],
+      "match_all": ["sandbox"],
+      "upgrade": "JSC/WebContent primitive -> privileged user-space side effect/Target Flag"
+    },
+    {
+      "id": "browser-webcontent-code-exec",
+      "scope": "product",
+      "entry_point": "Browser attack",
+      "end_point": "WebContent code execution",
+      "max_reward_usd": 10000,
+      "target_flag_required": false,
+      "artifact": "Safari navigation to malicious webpage obtains code execution within WebContent only.",
+      "match_any": ["browser", "safari", "webkit", "webcontent", "jsc"],
+      "match_all": ["code execution"],
+      "upgrade": "do not stop here; seek WebContent sandbox escape or kernel"
+    },
+    {
+      "id": "icloud-server-unauthorized-data",
+      "scope": "services",
+      "entry_point": "Unauthorized access to iCloud account data on Apple servers",
+      "end_point": "Access to iCloud data on Apple servers without authorization",
+      "max_reward_usd": 1000000,
+      "target_flag_required": false,
+      "artifact": "Unauthorized access to iCloud account data on Apple servers.",
+      "match_any": ["icloud", "cloudkit", "apple servers", "account data"],
+      "match_all": ["unauthorized"],
+      "upgrade": "server-side auth bypass -> broad iCloud data access"
+    },
+    {
+      "id": "services-rce",
+      "scope": "services",
+      "entry_point": "Remote Code Execution",
+      "end_point": "Command injection/deserialization/XXE leading to RCE",
+      "max_reward_usd": 100000,
+      "target_flag_required": false,
+      "artifact": "Apple-owned service RCE.",
+      "match_any": ["service", "server", "command injection", "deserialization", "xxe", "rce"],
+      "match_all": [],
+      "upgrade": "Apple-owned service RCE with reproducible request"
+    },
+    {
+      "id": "services-security-control-bypass",
+      "scope": "services",
+      "entry_point": "Logic flaw leaking or bypassing significant security controls",
+      "end_point": "IDOR/SSRF/directory traversal/request smuggling/proxy misconfiguration",
+      "max_reward_usd": 50000,
+      "target_flag_required": false,
+      "artifact": "Apple service logic flaw bypassing a meaningful security control.",
+      "match_any": ["idor", "ssrf", "directory traversal", "request smuggling", "proxy", "logic flaw", "service"],
+      "match_all": [],
+      "upgrade": "prove cross-account data/control impact"
+    },
+    {
+      "id": "macos-gatekeeper-complete",
+      "scope": "macOS",
+      "entry_point": "Gatekeeper quarantined file check",
+      "end_point": "Complete bypass with standard user interaction",
+      "max_reward_usd": 100000,
+      "target_flag_required": false,
+      "artifact": "Safari-downloaded app with quarantine bit applied bypasses Gatekeeper checks when opened.",
+      "match_any": ["gatekeeper", "quarantine", "notarization", "translocation", "launchservices", "downloaded app"],
+      "match_all": [],
+      "upgrade": "Safari download -> quarantine present -> open app -> Gatekeeper bypass"
+    },
+    {
+      "id": "macos-gatekeeper-limited",
+      "scope": "macOS",
+      "entry_point": "Gatekeeper quarantined file check",
+      "end_point": "Limited interaction bypass",
+      "max_reward_usd": 10000,
+      "target_flag_required": false,
+      "artifact": "Gatekeeper bypass with limited user interaction such as common installer flows.",
+      "match_any": ["gatekeeper", "quarantine", "installer", "drag to applications", "dmg"],
+      "match_all": [],
+      "upgrade": "reduce interaction to standard Safari-downloaded app open"
+    },
+    {
+      "id": "macos-tcc-target-flag-sandboxed",
+      "scope": "macOS",
+      "entry_point": "TCC Target Flag",
+      "end_point": "App Sandbox escape plus TCC Target Flag",
+      "max_reward_usd": 10000,
+      "target_flag_required": true,
+      "artifact": "Sandboxed app captures TCC Target Flag through a real primitive.",
+      "match_any": ["tcc", "tcc.db", "target-flag", "privacy database"],
+      "match_all": ["sandbox"],
+      "upgrade": "App Sandbox -> real TCC.db mutation -> Target Flag"
+    },
+    {
+      "id": "macos-tcc-target-flag-unsandboxed",
+      "scope": "macOS",
+      "entry_point": "TCC Target Flag",
+      "end_point": "Unsandboxed TCC Target Flag",
+      "max_reward_usd": 5000,
+      "target_flag_required": true,
+      "artifact": "Unsandboxed app captures TCC Target Flag through a real primitive.",
+      "match_any": ["tcc", "tcc.db", "target-flag", "privacy database"],
+      "match_all": [],
+      "upgrade": "real TCC.db mutation -> Target Flag; sandboxed variant is stronger"
+    },
+    {
+      "id": "macos-tcc-sensitive-data-no-flag",
+      "scope": "macOS",
+      "entry_point": "TCC-protected data",
+      "end_point": "Sensitive data without Target Flag",
+      "max_reward_usd": 1000,
+      "target_flag_required": false,
+      "artifact": "Obtains sensitive data protected by TCC without using the TCC Target Flag.",
+      "match_any": ["tcc", "photos", "contacts", "location", "camera", "microphone", "fda"],
+      "match_all": [],
+      "upgrade": "upgrade to TCC Target Flag or cross-platform sensitive-data sandbox escape"
+    },
+    {
+      "id": "macos-sandbox-only",
+      "scope": "macOS",
+      "entry_point": "macOS-only sandbox escape",
+      "end_point": "Sandbox escape demonstrated only against macOS",
+      "max_reward_usd": 5000,
+      "target_flag_required": false,
+      "artifact": "Sandbox escape demonstrated only against macOS.",
+      "match_any": ["sandbox escape", "app sandbox", "sandbox"],
+      "match_all": ["macos"],
+      "upgrade": "upgrade to sensitive data, TCC Target Flag, Gatekeeper, or kernel"
+    },
+    {
+      "id": "pcc-unsigned-code-arbitrary-entitlements",
+      "scope": "PCC",
+      "entry_point": "Private Cloud Compute request data",
+      "end_point": "Unsigned code execution with arbitrary entitlements",
+      "max_reward_usd": 1000000,
+      "target_flag_required": false,
+      "artifact": "Remote attack on request data allows unsigned code execution with arbitrary entitlements in PCC software image.",
+      "match_any": ["private cloud compute", "pcc"],
+      "match_all": ["code execution"],
+      "upgrade": "PCC request-data attack -> unattested/unsigned code execution"
+    },
+    {
+      "id": "pcc-software-image-provisioning-impact",
+      "scope": "PCC",
+      "entry_point": "Private Cloud Compute software image",
+      "end_point": "PCC software-image provisioning or attestation impact",
+      "max_reward_usd": 1000000,
+      "target_flag_required": false,
+      "artifact": "Local PCC VRE proof that attacker-controlled provisioning/cryptex input reaches the PCC software image, persists privileged state, and causes a later Apple consumer or attestation-visible impact.",
+      "match_any": ["darwin-init", "cryptex", "provisioning", "software image", "archive extraction"],
+      "match_all": ["pcc", "vre"],
+      "upgrade": "local VRE provisioning proof -> persistent software-image state -> PCC service/attestation/request-data impact"
+    },
+    {
+      "id": "pcc-request-data-access",
+      "scope": "PCC",
+      "entry_point": "Private Cloud Compute request data",
+      "end_point": "Access to request data outside trust boundary",
+      "max_reward_usd": 250000,
+      "target_flag_required": false,
+      "artifact": "Remote attack obtains user's request data or sensitive request information outside the trust boundary.",
+      "match_any": ["private cloud compute", "pcc"],
+      "match_all": ["request data"],
+      "upgrade": "PCC boundary proof -> user request data disclosure"
+    }
+  ]
+}

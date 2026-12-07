@@ -1,0 +1,73 @@
+id: apple-cloud-services-audit
+description: Static audit of Apple cloud / web service attack surfaces — iCloud web, Apple ID management, App Store backend, developer portals, and Apple-hosted APIs for RCE, SQLi, IDOR, SSRF, auth bypass, and domain takeover. Note: this is the Apple Services bounty tier, distinct from on-device macOS/iOS attacks.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: web
+build: "production"
+
+skill_path: ../../skills/network-daemon-parser/SKILL.md
+strategy: apple-cloud-services
+class: cloud-service-bypass
+coverage_class: cloud-service-bypass
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/apple-cloud-services-audit
+
+known_severity_patterns:
+  - class: cloud-service-bypass
+    weight: critical
+    note: Apple cloud service RCE or account takeover; payout up to $1M.
+  - keywords: ["iCloud", "Apple ID", "App Store", "domain takeover", "SSRF", "IDOR", "SQLi"]
+    weight: high
+    note: High-value cloud surface requiring web/API recon.
+
+targets:
+  - lead_key: cloud-icloud-account-takeover
+    surface: https://www.icloud.com / Apple ID auth endpoints
+    strategy: icloud-web-ato
+    class: cloud-service-bypass
+    location: https://www.icloud.com
+    note: Apple ID / iCloud web authentication flow; audit for session fixation, 2FA bypass, and OAuth confusion.
+
+  - lead_key: cloud-app-store-backend-rce
+    surface: App Store / iTunes Store backend APIs
+    strategy: app-store-backend-rce
+    class: cloud-service-bypass
+    location: https://search.itunes.apple.com / App Store Connect
+    note: App Store search/purchase/backend APIs; audit for injection, deserialization, or unauthorized action.
+
+  - lead_key: cloud-developer-portal-privesc
+    surface: https://developer.apple.com / Apple Developer portal
+    strategy: developer-portal-privesc
+    class: cloud-service-bypass
+    location: https://developer.apple.com
+    note: Developer portal team/membership/certificate management; audit for IDOR and privilege escalation.
+
+  - lead_key: cloud-apple-subdomain-takeover
+    surface: *.apple.com / *.icloud.com / *.itunes.com
+    strategy: subdomain-takeover
+    class: cloud-service-bypass
+    location: Apple public DNS zones
+    note: Dangling CNAMEs or unclaimed Apple subdomains; payout $5K per takeover.
+
+  - lead_key: cloud-icloud-drive-share
+    surface: https://www.icloud.com/iclouddrive
+    strategy: icloud-drive-share-bypass
+    class: cloud-service-bypass
+    location: https://www.icloud.com/iclouddrive
+    note: iCloud Drive sharing links and permissions; audit for unauthorized file/folder access.
+
+  - lead_key: cloud-apple-business-manager
+    surface: https://business.apple.com
+    strategy: abm-device-enrollment-bypass
+    class: cloud-service-bypass
+    location: https://business.apple.com
+    note: Apple Business Manager / School Manager device enrollment; audit for unauthorized device assignment.
+
+  - lead_key: cloud-siri-server-request
+    surface: Siri cloud inference endpoints
+    strategy: siri-cloud-request-injection
+    class: cloud-service-bypass
+    location: Siri backend
+    note: Siri server-side request handling; audit for injection or cross-user data access.

@@ -1,0 +1,72 @@
+id: wireless-proximity-audit
+description: Static audit of wireless proximity surfaces — Bluetooth, NFC, AWDL, UWB, AirDrop, AirPlay, and continuity protocols that parse attacker-controlled radio frames without user interaction or from physical proximity.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/wireless-proximity-chain/SKILL.md
+strategy: wireless-proximity
+class: wireless-proximity-attack
+coverage_class: 0-click-proximity-parser
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/wireless-proximity-audit
+
+known_severity_patterns:
+  - class: wireless-proximity-attack
+    weight: critical
+    note: Wireless proximity attack reaching application processor; payout up to $1M.
+  - keywords: ["Bluetooth", "NFC", "AWDL", "UWB", "AirDrop", "AirPlay", "continuity"]
+    weight: high
+    note: High-value radio-proximity surface requiring frame-parsing audit.
+
+targets:
+  - lead_key: wireless-bluetoothd-l2cap-sdp
+    surface: /usr/sbin/bluetoothd
+    strategy: bluetooth-frame-parser
+    class: wireless-proximity-attack
+    location: /usr/sbin/bluetoothd
+    note: Bluetooth L2CAP/SDP/HID profile parsers; audit length/count fields in descriptors and connection setup.
+
+  - lead_key: wireless-nfcd-reader-writer
+    surface: /usr/libexec/nfcd
+    strategy: nfc-frame-parser
+    class: wireless-proximity-attack
+    location: /usr/libexec/nfcd
+    note: NFC tag/reader-writer and payment frame parsing; audit memory-safety and user-consent gating.
+
+  - lead_key: wireless-awdl-sharingd
+    surface: /usr/libexec/sharingd
+    strategy: awdl-frame-parser
+    class: wireless-proximity-attack
+    location: /usr/libexec/sharingd
+    note: AWDL (Apple Wireless Direct Link) service discovery and data frames; audit for 0-click parser bugs.
+
+  - lead_key: wireless-uwb-nearby-interaction
+    surface: /System/Library/PrivateFrameworks/NearbyInteraction.framework
+    strategy: uwb-ni-parser
+    class: wireless-proximity-attack
+    location: /System/Library/PrivateFrameworks/NearbyInteraction.framework
+    note: UWB Nearby Interaction accessories; audit for pairing-token confusion and distance/location spoofing.
+
+  - lead_key: wireless-airplay-raop
+    surface: /usr/libexec/AirPlayXPCHelper
+    strategy: airplay-raop-parser
+    class: wireless-proximity-attack
+    location: /usr/libexec/AirPlayXPCHelper
+    note: AirPlay audio/video and Remote Audio Output Protocol; audit parser memory-safety and entitlement confusion.
+
+  - lead_key: wireless-carplay-usb-wifi
+    surface: /System/Library/PrivateFrameworks/CarPlaySupport.framework
+    strategy: carplay-wireless-parser
+    class: wireless-proximity-attack
+    location: /System/Library/PrivateFrameworks/CarPlaySupport.framework
+    note: Wireless CarPlay pairing and message parsing; audit for unauthorized head-unit trust or data leak.
+
+  - lead_key: wireless-continuity-camera-mic
+    surface: /usr/libexec/continuitycamerad
+    strategy: continuity-camera-mic
+    class: wireless-proximity-attack
+    location: /usr/libexec/continuitycamerad
+    note: Continuity Camera/Microphone stream setup; audit for TCC bypass or stream interception.

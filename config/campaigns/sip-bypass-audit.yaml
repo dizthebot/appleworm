@@ -1,0 +1,79 @@
+id: sip-bypass-audit
+description: Static audit of macOS System Integrity Protection (SIP) / rootless bypass surfaces — bless, nvram, installd, cryptexd, signed-system-volume, and kernel-manager paths that protect system volume writes and entitlement checks.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/hardening-bypass-hunter/SKILL.md
+strategy: sip-bypass
+class: sip-bypass
+coverage_class: kernel-memory-corruption
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/sip-bypass-audit
+
+known_severity_patterns:
+  - class: sip-bypass
+    weight: critical
+    note: SIP/rootless bypass allowing arbitrary protected-region write or entitlement mutation.
+  - keywords: ["SIP", "rootless", "SignedSystemVolume", "bless", "nvram", "cryptex", "KernelManagement"]
+    weight: critical
+    note: Top-tier macOS integrity bypass requiring Target Flag proof.
+
+targets:
+  - lead_key: sip-bless-nvram-mutation
+    surface: /usr/sbin/bless
+    strategy: bless-nvram-sip-bypass
+    class: sip-bypass
+    location: /usr/sbin/bless
+    note: bless sets boot/NVRAM variables and SIP-protected paths; audit for variable injection, path traversal, or SIP-affecting mutation.
+
+  - lead_key: sip-nvram-variable-injection
+    surface: /usr/sbin/nvram
+    strategy: nvram-variable-injection
+    class: sip-bypass
+    location: /usr/sbin/nvram
+    note: nvram writes firmware variables; audit name/value parsing and CSR/SIP-affecting variable injection.
+
+  - lead_key: sip-installd-protected-volume
+    surface: /usr/libexec/installd
+    strategy: installd-protected-volume-bypass
+    class: sip-bypass
+    location: /usr/libexec/installd
+    note: installd performs protected-volume operations; audit path handling and entitlement checks for SIP-region write.
+
+  - lead_key: sip-cryptexd-trusted-mount
+    surface: /usr/libexec/cryptexd
+    strategy: cryptexd-sip-bypass
+    class: sip-bypass
+    location: /usr/libexec/cryptexd
+    note: Cryptex trusted mount/update; audit signature downgrade and path traversal into SIP-protected mount.
+
+  - lead_key: sip-kernelmanagerd-svvd
+    surface: /usr/libexec/kernelmanagerd
+    strategy: kernelmanagerd-sip-bypass
+    class: sip-bypass
+    location: /usr/libexec/kernelmanagerd
+    note: Kernel extension / DriverKit management; audit client-supplied bundle metadata that bypasses SIP checks.
+
+  - lead_key: sip-signed-system-volume-apfs
+    surface: /System/Library/Filesystems/apfs.fs
+    strategy: signed-system-volume-bypass
+    class: sip-bypass
+    location: /System/Library/Filesystems/apfs.fs
+    note: Signed System Volume enforcement in APFS; audit metadata / snapshot / seal validation bypasses.
+
+  - lead_key: sip-authd-rights-privilege
+    surface: /usr/libexec/authd
+    strategy: authd-sip-rights-bypass
+    class: sip-bypass
+    location: /usr/libexec/authd
+    note: Authorization rights that gate SIP-affecting operations; audit right evaluation and credential bypass.
+
+  - lead_key: sip-efi-boot-policy
+    surface: /usr/standalone/firmware/iBoot*
+    strategy: efi-boot-policy-bypass
+    class: sip-bypass
+    location: /usr/standalone/firmware
+    note: EFI/iBoot boot policy and Secure Boot variables; audit policy downgrade paths (hardware/SRD dependent).

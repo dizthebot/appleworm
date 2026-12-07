@@ -1,0 +1,200 @@
+{
+ "id": "imageio-afl",
+ "description": "Managed AFL++/Frida ImageIO parser campaign for structure-preserving image container mutations.",
+ "method": "parser-jackalope",
+ "runner": "scripts/run-afl-frida-parser.sh",
+ "instrumentation": "frida",
+ "frida_runtime": "tools/afl-frida",
+ "launchd_label": "com.appleworm.jackalope",
+ "work_dir": "work/coverage-fuzz/imageio",
+ "asset_dir": "campaigns/imageio-afl",
+ "harness_source": "campaigns/imageio-afl/harness.c",
+ "structure_doc": "campaigns/imageio-afl/STRUCTURE.md",
+ "seed_generator": "campaigns/imageio-afl/seed_corpus.py",
+ "seeds_dir": "work/coverage-fuzz/imageio/seeds",
+ "out_dir": "work/coverage-fuzz/imageio/out",
+ "micro_out_dir": "work/coverage-fuzz/imageio/micro-out",
+ "harness": "work/coverage-fuzz/imageio/harness",
+ "build": {
+  "compiler": "clang",
+  "cflags": [
+   "-O2",
+   "-Wall",
+   "-Wextra"
+  ],
+  "ldflags": [
+   "-framework",
+   "ImageIO",
+   "-framework",
+   "CoreGraphics",
+   "-framework",
+   "CoreFoundation"
+  ]
+ },
+ "tier_policy": {
+  "stage": {
+   "description": "Create scratch, copy tracked assets, generate seeds, compile harness."
+  },
+  "smoke": {
+   "description": "Run the compiled harness once over every generated seed before any sustained fuzzing.",
+   "seed_timeout_sec": 5
+  },
+  "micro": {
+   "description": "Run a short AFL++/Frida gate and require execution plus edge movement before sustained launchd fuzzing.",
+   "duration_sec": 45,
+   "min_execs": 500,
+   "min_edges": 4,
+   "min_free_disk_gb": 25,
+   "min_free_memory_gb": 2.5,
+   "max_load_per_core": 6.0,
+   "max_output_gb": 2
+  },
+  "sustained": {
+   "description": "Only launch after stage+smoke pass and resource guard accepts current host pressure.",
+   "min_free_disk_gb": 25,
+   "min_free_memory_gb": 2.5,
+   "max_load_per_core": 6.0,
+   "max_output_gb": 12
+  }
+ },
+ "cleanup_policy": {
+  "archive_dir": "work/campaign-archives/imageio-afl",
+  "keep_archives": 5,
+  "max_out_gb": 12,
+  "min_free_disk_gb": 25,
+  "max_queue_files": 50000,
+  "max_queue_gb": 4,
+  "cmin_enabled": true,
+  "cmin_timeout_sec": 600,
+  "minimized_corpus_dir": "work/coverage-fuzz/imageio/corpus-min",
+  "preserve_globs": [
+   "out/default/crashes",
+   "out/default/hangs",
+   "out/default/fuzzer_stats",
+   "out/default/plot_data"
+  ]
+ },
+ "steering": {
+  "coverage_guided": true,
+  "structure_preserving": true,
+  "disasm_anchored": true,
+  "framework": "ImageIO.framework",
+  "target_symbols": [
+   "CGImageSourceCreateWithURL",
+   "CGImageSourceGetCount",
+   "CGImageSourceCopyPropertiesAtIndex",
+   "CGImageSourceCreateImageAtIndex"
+  ],
+  "reach_evidence": "The harness calls public ImageIO entrypoints on real files while AFL++/Frida traces shipped framework edges; fuzzer_stats edges_found must move in micro tier.",
+  "runtime_reach": "CGImageSourceCreateWithURL -> CGImageSourceCreateImageAtIndex against real ImageIO decoders.",
+  "mutation_fields": [
+   "container magic",
+   "image dimensions",
+   "chunk or table length",
+   "palette flags",
+   "compressed payload block size",
+   "frame index"
+  ],
+  "mutation_scope": "Seed formats expose container signatures, dimensions, chunk/table lengths, palette or raster sizes, codec block layout, and per-frame indexes while the harness rejects total parser failure as uninteresting."
+ },
+ "llm_disasm_steering": {
+  "required": true,
+  "analysis_artifact": "campaigns/imageio-afl/LLM_DISASM_STEERING.md",
+  "model_policy": {
+   "planning": {
+    "profile": "heavy",
+    "purpose": "disassembly and caller review, target leaf selection, seed grammar design, mutation hypothesis generation"
+   },
+   "monitoring": {
+    "profile": "light",
+    "purpose": "fuzzer_stats summaries, crash/hang triage routing, and checking whether live execution still matches the steering artifact"
+   },
+   "refresh": {
+    "profile": "heavy",
+    "purpose": "stop_or_rotate review, new ImageIO CVE or dyld build review, and low-novelty root-cause analysis"
+   }
+  },
+  "llm_role": "Use disassembly and runtime coverage feedback to choose ImageIO parser leaves, seed families, mutation fields, and rotate criteria before AFL++/Frida spends sustained time.",
+  "disassembly_sources": [
+   "ImageIO.framework symbols and dyld shared cache disassembly around CGImageSourceCreateWithURL, CGImageSourceGetCount, CGImageSourceCopyPropertiesAtIndex, and CGImageSourceCreateImageAtIndex",
+   "AFL++/Frida fuzzer_stats and plot_data from work/coverage-fuzz/imageio/out/default"
+  ],
+  "target_functions": [
+   "CGImageSourceCreateWithURL",
+   "CGImageSourceGetCount",
+   "CGImageSourceCopyPropertiesAtIndex",
+   "CGImageSourceCreateImageAtIndex"
+  ],
+  "input_grammar": "Real image containers that keep ImageIO dispatch and decoder state reachable: PNG chunks, GIF logical screen and global color table, BMP dimensions/stride/pixel array, and PPM header/raster sizes.",
+  "mutation_hypotheses": [
+   "bias length/count/index fields that reach per-frame property and image materialization paths",
+   "preserve container signatures and checksums unless the mutation intentionally tests format dispatch rejection",
+   "prefer dimensions, palette table flags, compressed block boundaries, and chunk size inconsistencies over blind byte noise"
+  ],
+  "coverage_objectives": [
+   "AFL++/Frida edge growth in fuzzer_stats.edges_found and corpus_found",
+   "queue entries that still pass CGImageSourceGetCount and reach property/image creation APIs",
+   "new edge clusters tied to a documented seed family or mutation hypothesis"
+  ],
+  "stop_or_rotate": [
+   "if sustained fuzzing keeps executing but produces no corpus/crash/edge novelty for the configured campaign window, pause and ask an LLM for a new disassembly-steered seed or mutation plan",
+   "if edges_found stays near the micro-tier floor, do not extend runtime; refresh target leaf, seed family, or harness reach first",
+   "if no crash or coverage novelty appears after the no-novelty window, yield the intensive lease so bounty-yield and variant work stay primary"
+  ],
+  "refresh_triggers": [
+   "new ImageIO-related Apple CVE, dyld shared cache build, or target symbol change",
+   "AFL fuzzer_stats cycles_wo_finds/time_wo_finds exceeding the campaign stop_or_rotate policy",
+   "LLM review identifies a deeper decoder leaf or more structure-preserving seed grammar"
+  ],
+  "decision_challenge": {
+   "required": true,
+   "reviewer_profile": "heavy",
+   "challenged_decisions": [
+    "target function or decoder leaf selection",
+    "seed family addition or removal",
+    "mutation field priority changes",
+    "stop, rotate, no-novelty, or dead-campaign conclusions"
+   ],
+   "evidence_required": [
+    "deterministic disassembly or symbol slice for the selected target leaf",
+    "runtime reach evidence from AFL++/Frida fuzzer_stats or plot_data",
+    "seed grammar and mutation field rationale tied to parser state",
+    "failed hypothesis notes before declaring no-novelty or rotating away"
+   ],
+   "push_triggers": [
+    "light monitor observes sustained execution without edge, corpus, crash, or hang novelty",
+    "planner proposes stopping without a fresh disassembly-backed alternate target or seed grammar",
+    "new crash or hang appears without an attached victim-boundary triage route",
+    "coverage is flat while parser entrypoints are still reachable"
+   ],
+   "rejection_rules": [
+    "do not accept light-model dead or exhausted verdicts",
+    "do not accept fuzzing time alone as proof that a target is barren",
+    "do not accept target or mutation changes without disassembly/runtime evidence"
+   ],
+   "escalation_actions": [
+    "ask heavy reviewer for an alternate decoder leaf and seed grammar",
+    "request a narrower disassembly slice around the suspected parser state transition",
+    "yield the intensive fuzzing lease while preserving corpus and steering notes",
+    "record the challenged decision and outcome in campaign history before relaunch"
+   ]
+  }
+ },
+ "retired": true,
+ "retired_reason": "2026-07-16: coverage-blind FRIDA shared-cache run, 73M execs / ~0.2% bitmap coverage / 0 crashes over ~21h on a saturated codec (PNG/GIF/BMP/PPM). Violated own edges-floor kill rule. Redirect memcorrupt compute to disasm-diff/CVE-variant on fresh distinct-victim surfaces (see STRUCTURAL_PLAN).",
+ "retired_scope_defect": "SCOPE DEFECT, distinct from the runtime verdict: target_symbols were the four decode entry points (CGImageSourceCreateWithURL / GetCount / CopyPropertiesAtIndex / CreateImageAtIndex) and mutation_scope was file-resident container fields only. A shipping ImageIO integer overflow built its destination row stride from a CALLER-SUPPLIED API PARAMETER (_CGImageCreateByScaling dstWidth), which is not present in the bytes this campaign mutated. No amount of runtime could have reached it. Do not copy this steering block into a successor campaign without the caller-parameter half below.",
+ "successor_requirements": {
+  "why": "See skills/image-codec-overflow section (3b). A size operand need not live in the file.",
+  "must_cover_operand_sources": [
+   "file-resident header fields (this campaign's original scope)",
+   "caller-supplied API parameters: destination width/height, output row-bytes, scale factor, crop rect",
+   "thumbnail and preview max-pixel-size / target-dimension parameters",
+   "surface and buffer creation with caller-chosen bytesPerRow, plane count, alignment",
+   "format-conversion destination bits-per-component and channel count"
+  ],
+  "harness_shape": "Append a fixed-size trailer after the image bytes (magic + little-endian u32 parameters); the harness splits it off and passes the values to the API directly. Container checksums stay valid because the trailer sits outside the parsed structure.",
+  "seed_requirement": "Seed the exact arithmetic boundaries, e.g. ceil(2^32 / bytesPerPixel) and its neighbours per bit depth. Mutation will not discover them by chance.",
+  "container_requirement": "Choose the seed container by the bit depth the vulnerable path needs. Formats that quantise to 8 bits per component never reach a wide-component code path.",
+  "derivation_rule": "Derive target symbols from exported symbols that take dimension-shaped parameters and reach an allocator; do not hardcode this list."
+ }
+}

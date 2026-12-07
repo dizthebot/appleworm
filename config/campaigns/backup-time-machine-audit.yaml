@@ -1,0 +1,65 @@
+id: backup-time-machine-audit
+description: Static audit of backup, Time Machine, migration, and restore surfaces — backupd, tmutil, Migration Assistant, and restore paths that run with Full Disk Access or root and may expose or overwrite protected data.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/privileged-sink-gap/SKILL.md
+strategy: backup-time-machine
+class: backup-bypass
+coverage_class: privileged-sink
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/backup-time-machine-audit
+
+known_severity_patterns:
+  - class: backup-bypass
+    weight: high
+    note: Unauthorized backup restore, migration bypass, or protected-data access via backup tooling.
+  - keywords: ["backupd", "tmutil", "Migration Assistant", "restore", "Time Machine"]
+    weight: high
+    note: High-value FDA/root surface requiring path and entitlement audit.
+
+targets:
+  - lead_key: backup-backupd-fda-deputy
+    surface: /usr/libexec/backupd
+    strategy: backupd-fda-deputy
+    class: backup-bypass
+    location: /usr/libexec/backupd
+    note: Full Disk Access backup daemon; audit XPC handlers that accept caller paths and read/write root-protected data.
+
+  - lead_key: backup-tmutil-destination-race
+    surface: /usr/bin/tmutil
+    strategy: tmutil-destination-race
+    class: backup-bypass
+    location: /usr/bin/tmutil
+    note: setdestination and other path-taking commands; audit for symlink races and root file ops.
+
+  - lead_key: backup-migration-assistant-import
+    surface: /System/Library/CoreServices/Migration Assistant.app
+    strategy: migration-assistant-import
+    class: backup-bypass
+    location: /System/Library/CoreServices/Migration Assistant.app
+    note: Migration from Time Machine/other Mac; audit for unauthorized user data import or app migration.
+
+  - lead_key: backup-system-restore-paths
+    surface: /usr/libexec/MobileBackup
+    strategy: mobile-backup-restore
+    class: backup-bypass
+    location: /usr/libexec/MobileBackup
+    note: iOS-style backup restore paths on macOS; audit for path traversal and unauthorized app data restore.
+
+  - lead_key: backup-tm-helper-exclusions
+    surface: /System/Library/PrivateFrameworks/TimeMachine.framework
+    strategy: tm-exclusion-bypass
+    class: backup-bypass
+    location: /System/Library/PrivateFrameworks/TimeMachine.framework
+    note: Time Machine exclusion lists and backup flags; audit for bypass that hides data from backup or forces inclusion.
+
+  - lead_key: backup-keychain-restore
+    surface: /usr/libexec/securityd
+    strategy: keychain-backup-restore
+    class: backup-bypass
+    location: /usr/libexec/securityd
+    note: Keychain restoration from backup; audit for cross-user or unauthorized keychain item recovery.

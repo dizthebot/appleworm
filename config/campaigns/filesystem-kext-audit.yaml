@@ -1,0 +1,79 @@
+id: filesystem-kext-audit
+description: Static audit of macOS local and network filesystem kernel extensions — cd9660, udf, msdosfs, hfs, smbfs, nfs, webdav, and apfs — for memory corruption in mount, metadata, and reply parsers.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/filesystem-kext/SKILL.md
+strategy: filesystem-kext
+class: filesystem-kext-bug
+coverage_class: kernel-memory-corruption
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/filesystem-kext-audit
+
+known_severity_patterns:
+  - class: filesystem-kext-bug
+    weight: critical
+    note: Kernel memory corruption via crafted filesystem image or network reply.
+  - keywords: ["cd9660", "udf", "msdosfs", "hfs", "smbfs", "nfs", "apfs", "webdav"]
+    weight: high
+    note: High-value kernel surface requiring structure-preserving image/reply mutation.
+
+targets:
+  - lead_key: fs-cd9660-rockridge-px
+    surface: /System/Library/Extensions/cd9660.kext
+    strategy: cd9660-rockridge-parser
+    class: filesystem-kext-bug
+    location: /System/Library/Extensions/cd9660.kext
+    note: ISO-9660 / Rock Ridge extension parsing; reference prior CD9660_RockRidge PX OOB work.
+
+  - lead_key: fs-udf-volume-descriptor
+    surface: /System/Library/Extensions/udf.kext
+    strategy: udf-volume-descriptor-parser
+    class: filesystem-kext-bug
+    location: /System/Library/Extensions/udf.kext
+    note: UDF volume descriptors and partition maps; audit length/count fields.
+
+  - lead_key: fs-msdosfs-boot-fat
+    surface: /System/Library/Extensions/msdosfs.kext
+    strategy: msdosfs-boot-fat-parser
+    class: filesystem-kext-bug
+    location: /System/Library/Extensions/msdosfs.kext
+    note: FAT boot sector and directory entry parsing; audit for OOB reads/writes.
+
+  - lead_key: fs-hfs-metadata-xattr
+    surface: /System/Library/Extensions/hfs.kext
+    strategy: hfs-metadata-xattr-parser
+    class: filesystem-kext-bug
+    location: /System/Library/Extensions/hfs.kext
+    note: HFS+ xattr, catalog, and B-tree parsing; audit metadata operations.
+
+  - lead_key: fs-apfs-container-btree
+    surface: /System/Library/Extensions/apfs.kext
+    strategy: apfs-container-btree-parser
+    class: filesystem-kext-bug
+    location: /System/Library/Extensions/apfs.kext
+    note: APFS container superblock, space-manager B-tree, and volume-manager callbacks.
+
+  - lead_key: fs-smbfs-client-reply
+    surface: /System/Library/Extensions/smbfs.kext
+    strategy: smbfs-reply-parser
+    class: filesystem-kext-bug
+    location: /System/Library/Extensions/smbfs.kext
+    note: SMB client reply parsing from hostile server; audit for OOB and type confusion.
+
+  - lead_key: fs-nfs-client-reply
+    surface: /System/Library/Extensions/nfs.kext
+    strategy: nfs-reply-parser
+    class: filesystem-kext-bug
+    location: /System/Library/Extensions/nfs.kext
+    note: NFS client reply parsing from hostile server; reference CVE-2026-28931 miss pattern.
+
+  - lead_key: fs-webdav-fs-reply
+    surface: /System/Library/Extensions/webdav_fs.kext
+    strategy: webdav-reply-parser
+    class: filesystem-kext-bug
+    location: /System/Library/Extensions/webdav_fs.kext
+    note: WebDAV filesystem reply parsing from hostile server.

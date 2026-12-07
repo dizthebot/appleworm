@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- APPLEWORM Tart VM health watchdog. LaunchDAEMON (root) so it can reboot the box
+     to recover a stuck host Virtualization.Framework state. Runs every 15 min
+     and runs `appleworm-mem verify-vm -smoke` against every configured protected
+     base (SIP-on and SIP-off), recording doctor-recognizable observations. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.appleworm.tart-vm-health-watchdog</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/example/appleworm/scripts/tart-vm-health-watchdog.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/Users/example</string>
+    <key>APPLEWORM_ROOT</key><string>/Users/example/appleworm</string>
+    <key>APPLEWORM_LAB_RESOURCES_CONFIG</key><string>/Users/example/appleworm/config/lab-resources.yaml</string>
+    <key>APPLEWORM_OWNER_USER</key><string>user</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>900</integer>
+  <key>ThrottleInterval</key><integer>60</integer>
+  <key>StandardOutPath</key><string>/Users/example/appleworm/logs/tart-vm-health-watchdog.log</string>
+  <key>StandardErrorPath</key><string>/Users/example/appleworm/logs/tart-vm-health-watchdog.log</string>
+</dict>
+</plist>

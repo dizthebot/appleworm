@@ -1,0 +1,79 @@
+id: activation-lock-bypass-audit
+description: Static audit of iOS/macOS Activation Lock bypass surfaces — Find My, iCloud account pairing, device attestation, setup.app, and recovery/DFU paths that could remove Activation Lock without valid Apple ID credentials.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/hardening-bypass-hunter/SKILL.md
+strategy: activation-lock-bypass
+class: activation-lock-bypass
+coverage_class: kernel-memory-corruption
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/activation-lock-bypass-audit
+
+known_severity_patterns:
+  - class: activation-lock-bypass
+    weight: critical
+    note: Activation Lock bypass allowing device unpairing or reuse without Apple ID credentials.
+  - keywords: ["Activation Lock", "Find My", "iCloud", "attestation", "DFU", "recovery", "setup"]
+    weight: critical
+    note: Top-tier device-security payout surface; requires hardware/SRD Target Flag proof.
+
+targets:
+  - lead_key: activationlock-setup-app
+    surface: /Applications/Setup.app
+    strategy: setup-app-activation-bypass
+    class: activation-lock-bypass
+    location: /Applications/Setup.app
+    note: iOS Setup.app activation flow; audit state machine, URL injection, and skip paths that bypass lock.
+
+  - lead_key: activationlock-findmy-pairing
+    surface: /System/Library/PrivateFrameworks/FindMyDevice.framework
+    strategy: findmy-pairing-bypass
+    class: activation-lock-bypass
+    location: /System/Library/PrivateFrameworks/FindMyDevice.framework
+    note: Find My device pairing and account binding; audit pairing token and state confusion.
+
+  - lead_key: activationlock-icloud-attestation
+    surface: /usr/libexec/akd
+    strategy: akd-attestation-bypass
+    class: activation-lock-bypass
+    location: /usr/libexec/akd
+    note: AuthKit daemon device attestation; audit attestation challenge/response and account-state validation.
+
+  - lead_key: activationlock-sep-secure-storage
+    surface: /System/Library/Extensions/AppleSEPManager.kext
+    strategy: sep-secure-storage-bypass
+    class: activation-lock-bypass
+    location: /System/Library/Extensions/AppleSEPManager.kext
+    note: SEP secure storage of activation state; audit read/write paths that could clear lock bits.
+
+  - lead_key: activationlock-recovery-mode
+    surface: /usr/standalone/firmware/iBoot*
+    strategy: recovery-mode-bypass
+    class: activation-lock-bypass
+    location: /usr/standalone/firmware
+    note: iBoot/Recovery mode update and pairing; audit downgrade and lock-state checks (hardware/SRD dependent).
+
+  - lead_key: activationlock-dfu-restore
+    surface: /System/Library/PrivateFrameworks/MobileDevice.framework
+    strategy: dfu-restore-bypass
+    class: activation-lock-bypass
+    location: /System/Library/PrivateFrameworks/MobileDevice.framework
+    note: DFU restore protocol and device pairing; audit restore-state validation and lock clearing.
+
+  - lead_key: activationlock-mdm-unlock
+    surface: /usr/libexec/mdmclient
+    strategy: mdm-activation-unlock-bypass
+    class: activation-lock-bypass
+    location: /usr/libexec/mdmclient
+    note: MDM Activation Lock bypass commands; audit authorization and token validation for legitimate bypass.
+
+  - lead_key: activationlock-apple-account-signin
+    surface: /System/Library/PrivateFrameworks/AppleAccount.framework
+    strategy: apple-account-signin-bypass
+    class: activation-lock-bypass
+    location: /System/Library/PrivateFrameworks/AppleAccount.framework
+    note: Apple Account sign-in and 2FA state; audit token/session confusion that unlocks device state.

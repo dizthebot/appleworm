@@ -1,0 +1,79 @@
+id: video-toolbox-media-parser-audit
+description: Static audit of macOS/iOS media codec parser surfaces — VideoToolbox, CoreMedia, AVFoundation, HLS, MP4/MOV, ProRes, H.264/HEVC/AV1 decoders, and media stream parsers that handle attacker-controlled content in privileged daemons.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/video-codec/SKILL.md
+strategy: video-toolbox-media-parser
+class: media-parser-memory-safety
+coverage_class: zero-click
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/video-toolbox-media-parser-audit
+
+known_severity_patterns:
+  - class: media-parser-memory-safety
+    weight: critical
+    note: Media codec/parser memory corruption or info leak triggered by audio/video content.
+  - keywords: ["VideoToolbox", "CoreMedia", "AVFoundation", "HLS", "MP4", "MOV", "ProRes", "HEVC", "AV1"]
+    weight: critical
+    note: 0-click payout surface; requires real media boundary and Target Flag proof.
+
+targets:
+  - lead_key: videotoolbox-mp4-mov-demux
+    surface: /System/Library/Frameworks/CoreMedia.framework
+    strategy: mp4-mov-demux-parser
+    class: media-parser-memory-safety
+    location: /System/Library/Frameworks/CoreMedia.framework
+    note: MP4/MOV container demux; audit atom size, nesting, sample table, and metadata parsing.
+
+  - lead_key: videotoolbox-hls-playlist
+    surface: /System/Library/Frameworks/CoreMedia.framework
+    strategy: hls-playlist-parser
+    class: media-parser-memory-safety
+    location: /System/Library/Frameworks/CoreMedia.framework
+    note: HLS master/media playlist parser; audit URI, key, and segment map parsing.
+
+  - lead_key: videotoolbox-h264-hevc-decoder
+    surface: /System/Library/Frameworks/VideoToolbox.framework
+    strategy: h264-hevc-decoder-parser
+    class: media-parser-memory-safety
+    location: /System/Library/Frameworks/VideoToolbox.framework
+    note: H.264/HEVC decoder; audit SPS/PPS/VPS NAL unit parsing and slice header bounds.
+
+  - lead_key: videotoolbox-prores-decoder
+    surface: /System/Library/Frameworks/VideoToolbox.framework
+    strategy: prores-decoder-parser
+    class: media-parser-memory-safety
+    location: /System/Library/Frameworks/VideoToolbox.framework
+    note: ProRes decoder frame parsing; audit frame header, slice, and quantization bounds.
+
+  - lead_key: videotoolbox-av1-decoder
+    surface: /System/Library/Frameworks/VideoToolbox.framework
+    strategy: av1-decoder-parser
+    class: media-parser-memory-safety
+    location: /System/Library/Frameworks/VideoToolbox.framework
+    note: AV1 decoder OBU and tile parsing; audit OBU size, tile list, and frame header bounds.
+
+  - lead_key: videotoolbox-audio-format
+    surface: /System/Library/Frameworks/CoreAudio.framework
+    strategy: audio-format-parser
+    class: media-parser-memory-safety
+    location: /System/Library/Frameworks/CoreAudio.framework
+    note: CoreAudio format description and magic cookie parsing; audit channel layout and codec private data.
+
+  - lead_key: videotoolbox-airplay-stream
+    surface: /System/Library/PrivateFrameworks/CoreMediaStream.framework
+    strategy: airplay-stream-parser
+    class: media-parser-memory-safety
+    location: /System/Library/PrivateFrameworks/CoreMediaStream.framework
+    note: AirPlay media stream framing; audit RTP/RTCP and stream metadata parsing.
+
+  - lead_key: videotoolbox-facetime-videostream
+    surface: /System/Library/PrivateFrameworks/VideoConference.framework
+    strategy: facetime-videostream-parser
+    class: media-parser-memory-safety
+    location: /System/Library/PrivateFrameworks/VideoConference.framework
+    note: FaceTime video stream framing; audit packet boundary and codec state parsing.

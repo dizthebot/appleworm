@@ -1,0 +1,95 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>WebCodecs H.264 decoder probe</title>
+<script>
+const send = value => {
+  if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.appleworm) {
+    webkit.messageHandlers.appleworm.postMessage(value);
+  }
+  console.log(value);
+};
+
+const params = new URLSearchParams(location.search);
+const dir = params.get("dir") || "webcodecs";
+const hw = params.get("hw") || "prefer-software";
+const flushTimeoutMs = parseInt(params.get("flushTimeout") || "30000", 10);
+
+(async () => {
+  send("PROBE_START dir=" + dir + " hw=" + hw);
+  if (typeof VideoDecoder === "undefined") {
+    send("COMPLETE:WEBCODECS_UNAVAILABLE");
+    return;
+  }
+
+  let decoder;
+  let frames = 0;
+  let errors = [];
+  let firstFrameTs = null;
+  let flushDeadline = null;
+
+  try {
+    const { meta, chunks } = await fetch(dir + "/manifest.json").then(r => r.json());
+    const description = await fetch(dir + "/config.bin").then(r => r.arrayBuffer());
+
+    send(`META=${JSON.stringify(meta)}`);
+
+    const support = await VideoDecoder.isConfigSupported({
+      codec: meta.codec,
+      codedWidth: meta.codedWidth,
+      codedHeight: meta.codedHeight,
+      hardwareAcceleration: hw,
+      description,
+      avc: { format: meta.avcFormat || "avc" }
+    });
+    send(`CONFIG_SUPPORTED=${support.supported}:hw=${support.config.hardwareAcceleration}:avc=${meta.avcFormat || "avc"}`);
+    if (!support.supported) {
+      send("COMPLETE:CONFIG_UNSUPPORTED");
+      return;
+    }
+
+    decoder = new VideoDecoder({
+      output(frame) {
+        frames++;
+        if (firstFrameTs === null) firstFrameTs = frame.timestamp;
+        if (frames === 1 || frames % 30 === 0) {
+          send(`DECODED_FRAME=${frames}:${frame.timestamp}:${frame.visibleRect?.width}x${frame.visibleRect?.height}`);
+        }
+        frame.close();
+      },
+      error(error) {
+        errors.push(`${error.name}:${error.message}`);
+        send(`DECODER_ERROR=${error.name}:${error.message}`);
+      }
+    });
+
+    decoder.configure({
+      codec: meta.codec,
+      codedWidth: meta.codedWidth,
+      codedHeight: meta.codedHeight,
+      description,
+      avc: { format: meta.avcFormat || "avc" },
+      hardwareAcceleration: hw,
+      optimizeForLatency: true
+    });
+    send(`DECODER_CONFIGURED=1:CHUNKS=${chunks.length}:HW=${hw}`);
+
+    for (const item of chunks) {
+      const data = await fetch(item.file).then(r => r.arrayBuffer());
+      decoder.decode(new EncodedVideoChunk({
+        type: item.type,
+        timestamp: item.timestamp,
+        duration: item.duration,
+        data
+      }));
+    }
+
+    flushDeadline = Date.now() + flushTimeoutMs;
+    await decoder.flush();
+    send(`COMPLETE:WEBCODECS_FRAMES=${frames}:ERRORS=${errors.length}:FIRST_TS=${firstFrameTs}:HW=${hw}`);
+  } catch (error) {
+    send(`ERROR:${error.name}:${error.message}`);
+    if (decoder && decoder.state !== "closed") decoder.close();
+    send(`COMPLETE:WEBCODECS_EXCEPTION:FRAMES=${frames}:ERRORS=${errors.length}:HW=${hw}`);
+  }
+})();
+</script>

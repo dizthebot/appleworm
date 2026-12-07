@@ -1,0 +1,18 @@
+id: gamekit-xpc-path-traversal
+description: Static-audit pass for GameKit/GameCenterServices (gamed) XPC path-traversal handlers
+method: static-audit
+runner: runner/gamekit-xpc-path-traversal.mjs
+
+# Platform and build to tag emitted leads.
+platform: macos
+build: "25G72"
+
+# dyld shared cache path. Resolved relative to this campaign file.
+# For a live macOS host, use:
+#   dyld_cache_path: /System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e
+# For an extracted IPSW tree, use the cache under work/<platform>_firmware/extracted/<build>.
+dyld_cache_path: ../../work/macos_firmware/extracted/25G72/dyld_shared_cache_arm64e
+
+# Output directories (resolved relative to the campaign file).
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/gamekit-xpc-path-traversal

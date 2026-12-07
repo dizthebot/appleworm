@@ -1,0 +1,79 @@
+id: homekit-iot-audit
+description: Static audit of Apple HomeKit / IoT security surfaces — HomeKit Accessory Protocol (HAP), Matter, homehubd, homed, and accessory pairing paths that could allow unauthorized home control, camera/mic access, or network pivot.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/network-daemon-parser/SKILL.md
+strategy: homekit-iot
+class: homekit-iot-bypass
+coverage_class: network-daemon-parser
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/homekit-iot-audit
+
+known_severity_patterns:
+  - class: homekit-iot-bypass
+    weight: high
+    note: HomeKit / IoT bypass yielding unauthorized home control, camera/mic access, or lateral movement.
+  - keywords: ["HomeKit", "HAP", "Matter", "homehubd", "homed", "accessory", "pairing"]
+    weight: high
+    note: High-payout privacy/physical-security surface; requires accessory or network boundary proof.
+
+targets:
+  - lead_key: homekit-hap-pairing
+    surface: /System/Library/PrivateFrameworks/HomeKit.framework
+    strategy: hap-pairing-bypass
+    class: homekit-iot-bypass
+    location: /System/Library/PrivateFrameworks/HomeKit.framework
+    note: HomeKit Accessory Protocol pairing (SRP, CHIP); audit pairing-state confusion and key derivation.
+
+  - lead_key: homekit-matter-commissioning
+    surface: /System/Library/PrivateFrameworks/Matter.framework
+    strategy: matter-commissioning-bypass
+    class: homekit-iot-bypass
+    location: /System/Library/PrivateFrameworks/Matter.framework
+    note: Matter commissioning and fabric management; audit passcode, certificate, and ACL parsing.
+
+  - lead_key: homekit-homed-accessory-message
+    surface: /usr/libexec/homed
+    strategy: homed-accessory-message-bypass
+    class: homekit-iot-bypass
+    location: /usr/libexec/homed
+    note: HomeKit daemon accessory message parsing; audit HAP/TLV8 and secure-message bounds.
+
+  - lead_key: homekit-homehubd-remote-access
+    surface: /usr/libexec/homehubd
+    strategy: homehubd-remote-access-bypass
+    class: homekit-iot-bypass
+    location: /usr/libexec/homehubd
+    note: Home hub remote access relay; audit authentication and access-control for remote users.
+
+  - lead_key: homekit-camera-stream
+    surface: /System/Library/PrivateFrameworks/HomeKit.framework
+    strategy: homekit-camera-stream-bypass
+    class: homekit-iot-bypass
+    location: /System/Library/PrivateFrameworks/HomeKit.framework
+    note: HomeKit Secure Video / camera stream; audit stream key and clip-access controls.
+
+  - lead_key: homekit-siri-voice-recognition
+    surface: /usr/libexec/siriknowledged
+    strategy: homekit-siri-voice-bypass
+    class: homekit-iot-bypass
+    location: /usr/libexec/siriknowledged
+    note: Siri voice recognition for HomeKit commands; audit speaker-recognition bypass and command injection.
+
+  - lead_key: homekit-thread-border-router
+    surface: /usr/libexec/threadnetworkd
+    strategy: thread-border-router-bypass
+    class: homekit-iot-bypass
+    location: /usr/libexec/threadnetworkd
+    note: Thread border router network join and routing; audit network-key and commissioning validation.
+
+  - lead_key: homekit-accessory-firmware-update
+    surface: /System/Library/PrivateFrameworks/HomeKit.framework
+    strategy: homekit-firmware-update-bypass
+    class: homekit-iot-bypass
+    location: /System/Library/PrivateFrameworks/HomeKit.framework
+    note: Accessory firmware update delivery; audit signature and downgrade checks for malicious firmware.

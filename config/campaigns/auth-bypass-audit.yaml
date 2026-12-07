@@ -1,0 +1,93 @@
+id: auth-bypass-audit
+description: Static audit of macOS authentication and authorization bypass surfaces — empty AuthorizationRefs, session-state confusion, biometric fallback abuse, keychain ACL/partition-list gaps, and smart-card/CryptoTokenKit deputies.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/auth-bypass/SKILL.md
+strategy: auth-bypass
+class: auth-bypass
+coverage_class: privileged-sink
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/auth-bypass-audit
+
+known_severity_patterns:
+  - class: auth-bypass
+    weight: critical
+    note: Authentication or authorization bypass leading to root rights or protected data.
+  - keywords: ["AuthorizationCreate", "userauthd", "keychain", "CryptoTokenKit", "LocalAuthentication", "sudo"]
+    weight: high
+    note: High-value auth surface requiring state-machine audit.
+
+targets:
+  - lead_key: auth-authd-empty-authorization-ref
+    surface: /usr/libexec/authd
+    strategy: authorization-ref-replay
+    class: auth-bypass
+    location: /usr/libexec/authd
+    note: Replay empty/external AuthorizationExternalForm; test whether authd grants rights like system.privilege.admin without credential check.
+
+  - lead_key: auth-userauthd-wrong-password-accepted
+    surface: /usr/libexec/userauthd
+    strategy: keychain-unlock-session-state
+    class: auth-bypass
+    location: /usr/libexec/userauthd
+    note: Drive SecKeychainUnlock with wrong password while Aqua session is unlocked; audit paths that skip password comparison.
+
+  - lead_key: auth-security-authtrampoline-rights-gap
+    surface: /usr/libexec/security_authtrampoline
+    strategy: authorization-rights-bypass
+    class: auth-bypass
+    location: /usr/libexec/security_authtrampoline
+    note: Helper resolving Authorization rights; audit for rights granted without server-side credential verification.
+
+  - lead_key: auth-localauthentication-cached-context
+    surface: /System/Library/Frameworks/LocalAuthentication.framework
+    strategy: biometric-cached-context-reuse
+    class: auth-bypass
+    location: /System/Library/Frameworks/LocalAuthentication.framework
+    note: LAContext fallback to cached auth or session state; call evaluatePolicy from different process/session without user interaction.
+
+  - lead_key: auth-keychain-acl-partition-list
+    surface: /usr/bin/security
+    strategy: keychain-acl-partition-list
+    class: auth-bypass
+    location: /usr/bin/security
+    note: set-key-partition-list and ACL changes; audit ucsp_server_changeAcl paths missed by prior passes (reference: CVE-2026-84556 gap).
+
+  - lead_key: auth-cryptotokenkit-smartcard-deputy
+    surface: /System/Library/Frameworks/CryptoTokenKit.framework
+    strategy: smartcard-auth-deputy
+    class: auth-bypass
+    location: /System/Library/Frameworks/CryptoTokenKit.framework
+    note: SmartCard/APDU auth delegation; audit for session-state confusion or unchecked A mod N == 0 in PAKE/SRP paths.
+
+  - lead_key: auth-sudo-timestamp-lecture-race
+    surface: /usr/bin/sudo
+    strategy: sudoers-timestamp-race
+    class: auth-bypass
+    location: /usr/bin/sudo
+    note: Race sudoers.d file replacement; test whether lecture/timestamp paths can be symlinked to root files.
+
+  - lead_key: auth-capability-deputy-system-keychain
+    surface: /usr/libexec/devicecheckd
+    strategy: capability-deputy-system-keychain
+    class: auth-bypass
+    location: /usr/libexec/devicecheckd
+    note: Confirmed CVE-2026-84612 class; audit remaining system-keychain deputies for authorization-state bugs.
+
+  - lead_key: auth-screensharing-srp-state
+    surface: /System/Library/CoreServices/RemoteManagement/AppleVNCServer/screensharingd
+    strategy: screen-sharing-auth-state
+    class: auth-bypass
+    location: /System/Library/CoreServices/RemoteManagement/AppleVNCServer/screensharingd
+    note: RFB/VNC/SRP auth-state machine and post-auth helper authority; audit native-auth UID baseline vs legacy helper UID/GID/effect.
+
+  - lead_key: auth-cups-per-object-acl
+    surface: /usr/sbin/cupsd
+    strategy: cups-per-object-acl
+    class: auth-bypass
+    location: /usr/sbin/cupsd
+    note: CUPS per-object ACLs; audit for missing credential verification on admin operations.

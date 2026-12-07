@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import { bashCommandAllowed, decideToolUse } from "./operator-review-policy.mjs";
+const R = "/r";
+for (const c of ["git status --short", "ls work | head -5", "./bin/appleworm-mem doctor", "grep -n x runner/a.mjs", "node --check runner/a.mjs", "sed -n '1,5p' f", "sed -n '1,20p' runner/a.mjs", "rg foo runner", "./bin/appleworm-mem research-intel list"]) assert.ok(bashCommandAllowed(c), c);
+for (const c of ["find . -delete", "/bin/rm x", "python3 -c 'x'", "git push origin +ref", "ls; rm x", "cat `x`", "echo a > f", "sed -i s/a/b/ f", "git -c core.pager=sh log", "node -e 1", "rm x", "ls && rm x", "rg --pre sh x .", "rg -z x", "node --test work/x.mjs", "node runner/a.mjs", "node --check runner/a.mjs work/b.mjs", "sed -n 'w /tmp/x' f", "sort -o f x", "sort --output=f x", "find . -fprint0 f", "./bin/appleworm-mem release -key k", "./bin/appleworm-mem research-intel mark", "python3 scripts/../x.py"]) assert.ok(!bashCommandAllowed(c), c);
+assert.equal(decideToolUse("Write", { file_path: "work/operator-review/a.md" }, R).behavior, "allow");
+assert.equal(decideToolUse("Write", { file_path: "runner/x.mjs" }, R).behavior, "deny");
+assert.equal(decideToolUse("Edit", { file_path: "work/operator-review/../../x" }, R).behavior, "deny");
+assert.equal(decideToolUse("Read", {}, R).behavior, "allow");
+assert.equal(decideToolUse("WebFetch", {}, R).behavior, "deny");
+console.log("ok");

@@ -1,0 +1,79 @@
+id: mie-integrity-bypass-audit
+description: Static audit of Apple Memory Integrity Extension (MIE), SPTM, TXM, PAC, AMFI, and SIP/rootless bypass surfaces on macOS — kernel integrity checks, code-signature validation, and system-volume protection that, if bypassed, yield arbitrary-entitlement kernel code execution.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/hardening-bypass-hunter/SKILL.md
+strategy: mie-integrity-bypass
+class: mie-integrity-bypass
+coverage_class: kernel-memory-corruption
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/mie-integrity-bypass-audit
+
+known_severity_patterns:
+  - class: mie-integrity-bypass
+    weight: critical
+    note: Bypass of kernel memory integrity, SPTM, TXM, PAC, or SIP leading to arbitrary-entitlement code execution.
+  - keywords: ["SPTM", "TXM", "PAC", "AMFI", "SIP", "rootless", "Memory Integrity", "kernel integrity"]
+    weight: critical
+    note: Top-tier payout surface requiring precise primitive and Target Flag proof.
+
+targets:
+  - lead_key: mie-sptm-txm-policy-bypass
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: sptm-txm-policy-bypass
+    class: mie-integrity-bypass
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: SPTM/TXM policy enforcement; audit for missed integrity checks or policy downgrade paths.
+
+  - lead_key: mie-pac-auth-data-bypass
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: pac-auth-data-bypass
+    class: mie-integrity-bypass
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: PAC signature generation/checking; audit for gadgets or type confusion that reuse signed pointers.
+
+  - lead_key: mie-amfi-signature-validation
+    surface: /usr/libexec/amfid
+    strategy: amfi-signature-bypass
+    class: mie-integrity-bypass
+    location: /usr/libexec/amfid
+    note: AMFI code-signature validation; audit for hash/CDHash/entitlement parsing bugs that allow unsigned code.
+
+  - lead_key: mie-sip-rootless-filesystem
+    surface: /System/Volumes/Data
+    strategy: sip-rootless-filesystem-bypass
+    class: mie-integrity-bypass
+    location: /System/Volumes/Data
+    note: SIP/rootless filesystem protection; audit bless/nvram/installd paths for unauthorized protected-region writes.
+
+  - lead_key: mie-kernelmanagerd-driverkit
+    surface: /usr/libexec/kernelmanagerd
+    strategy: driverkit-entitlement-bypass
+    class: mie-integrity-bypass
+    location: /usr/libexec/kernelmanagerd
+    note: DriverKit/system extension management; audit client-supplied bundle metadata, TeamID, and signature checks.
+
+  - lead_key: mie-kextload-signature-metadata
+    surface: /usr/bin/kextutil
+    strategy: kext-signature-metadata-bypass
+    class: mie-integrity-bypass
+    location: /usr/bin/kextutil
+    note: Kext loading path; audit bundle ID, Info.plist, code signature, and entitlement metadata for bypasses.
+
+  - lead_key: mie-iboot-sep-firmware
+    surface: /usr/standalone/firmware/iBoot*
+    strategy: iboot-sep-integrity-bypass
+    class: mie-integrity-bypass
+    location: /usr/standalone/firmware
+    note: iBoot/SEP firmware update and verification; audit downgrade and signature-bypass paths (hardware/SRD dependent).
+
+  - lead_key: mie-cryptexd-trusted-update
+    surface: /usr/libexec/cryptexd
+    strategy: cryptex-trusted-update-bypass
+    class: mie-integrity-bypass
+    location: /usr/libexec/cryptexd
+    note: Cryptex bundle trusted update payload; audit manifest/plist/version validation and path traversal.

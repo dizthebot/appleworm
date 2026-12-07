@@ -1,0 +1,79 @@
+id: gatekeeper-complete-bypass-audit
+description: Static audit of macOS Gatekeeper, quarantine, notarization, and translocation surfaces — paths that let a Safari-downloaded, quarantined app run without Gatekeeper checks or break out of app translocation.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/gatekeeper-complete-bypass/SKILL.md
+strategy: gatekeeper-complete-bypass
+class: gatekeeper-bypass
+coverage_class: gatekeeper-bypass
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/gatekeeper-complete-bypass-audit
+
+known_severity_patterns:
+  - class: gatekeeper-bypass
+    weight: critical
+    note: Complete Gatekeeper bypass with standard user interaction; payout $100K.
+  - keywords: ["Gatekeeper", "quarantine", "notarization", "translocation", "Archive Utility", "hdiutil"]
+    weight: high
+    note: High-value code-execution surface requiring path-handling and policy audit.
+
+targets:
+  - lead_key: gatekeeper-syspolicyd-ticket-register
+    surface: /usr/libexec/syspolicyd
+    strategy: syspolicyd-ticket-register
+    class: gatekeeper-bypass
+    location: /usr/libexec/syspolicyd
+    note: Notarization ticket registration and policy update; audit for unauthorized state changes or signature bypass.
+
+  - lead_key: gatekeeper-archive-utility-quarantine
+    surface: /System/Library/CoreServices/Archive Utility.app
+    strategy: archive-extraction-quarantine
+    class: gatekeeper-bypass
+    location: /System/Library/CoreServices/Archive Utility.app
+    note: Archive extraction quarantine application; audit for missing quarantine-bit propagation on symlinks/nested archives.
+
+  - lead_key: gatekeeper-diskimagemounter-translocation
+    surface: /System/Library/CoreServices/DiskImageMounter.app
+    strategy: diskimage-translocation-bypass
+    class: gatekeeper-bypass
+    location: /System/Library/CoreServices/DiskImageMounter.app
+    note: DMG mount and app translocation; audit for path confusion that launches app outside translocation.
+
+  - lead_key: gatekeeper-launchservices-handler
+    surface: /System/Library/CoreServices/LaunchServices
+    strategy: launchservices-gatekeeper-handler
+    class: gatekeeper-bypass
+    location: /System/Library/CoreServices/LaunchServices
+    note: LaunchServices handler and Gatekeeper decision path; audit for UTI/bundle confusion and quarantine-bit checks.
+
+  - lead_key: gatekeeper-smbd-quarantine-applier
+    surface: /usr/sbin/smbd
+    strategy: smb-quarantine-applier
+    class: gatekeeper-bypass
+    location: /usr/sbin/smbd
+    note: SMB/AFP/WebDAV quarantine applier; audit for early returns that skip _qtn_file_apply_to_path.
+
+  - lead_key: gatekeeper-installer-postscript
+    surface: /usr/sbin/installer
+    strategy: installer-gatekeeper-bypass
+    class: gatekeeper-bypass
+    location: /usr/sbin/installer
+    note: PKG installation and Gatekeeper interaction; audit for scripts/executables that bypass notarization/quarantine.
+
+  - lead_key: gatekeeper-xattr-quarantine-strip
+    surface: /usr/bin/xattr
+    strategy: quarantine-strip-bypass
+    class: gatekeeper-bypass
+    location: /usr/bin/xattr
+    note: Mechanisms that remove or fail to propagate com.apple.quarantine; audit for entitlement confusion.
+
+  - lead_key: gatekeeper-helper-tool-launch
+    surface: /System/Library/Frameworks/ServiceManagement.framework
+    strategy: helper-tool-launch-bypass
+    class: gatekeeper-bypass
+    location: /System/Library/Frameworks/ServiceManagement.framework
+    note: SMJobBless helper tool launch; audit for code-signature and entitlement validation bypasses.

@@ -1,0 +1,79 @@
+id: spotlight-importer-memory-safety-audit
+description: Static audit of macOS Spotlight importer memory-safety surfaces — mdimporter bundles for PostScript, PDF, RTF, iWork, archives, and exotic formats that are auto-indexed without user interaction and reach privileged mdworker processes.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/spotlight-importer-infoleak/SKILL.md
+strategy: spotlight-importer-memory-safety
+class: zero-click-spotlight
+coverage_class: zero-click
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/spotlight-importer-memory-safety-audit
+
+known_severity_patterns:
+  - class: zero-click-spotlight
+    weight: critical
+    note: Spotlight importer memory corruption or info leak triggered by indexing attacker file.
+  - keywords: ["mdimporter", "mdworker", "Spotlight", "PostScript", "PDF", "RTF", "iWork", "archive"]
+    weight: critical
+    note: 0-click payout surface; requires real file boundary and Target Flag proof.
+
+targets:
+  - lead_key: spotlight-ps-mdimporter
+    surface: /System/Library/Spotlight/PS.mdimporter
+    strategy: ps-mdimporter-memory-safety
+    class: zero-click-spotlight
+    location: /System/Library/Spotlight/PS.mdimporter
+    note: PostScript md importer (CVE-2026-43774 anchor); audit sibling PS operators and memory safety.
+
+  - lead_key: spotlight-pdf-mdimporter
+    surface: /System/Library/Spotlight/PDF.mdimporter
+    strategy: pdf-mdimporter-memory-safety
+    class: zero-click-spotlight
+    location: /System/Library/Spotlight/PDF.mdimporter
+    note: PDF md importer; audit parser bugs in font, image, structure tree, and metadata extraction.
+
+  - lead_key: spotlight-rtf-mdimporter
+    surface: /System/Library/Spotlight/RichText.mdimporter
+    strategy: rtf-mdimporter-memory-safety
+    class: zero-click-spotlight
+    location: /System/Library/Spotlight/RichText.mdimporter
+    note: Rich Text md importer; audit control-word parsing, font table, and embedded object handling.
+
+  - lead_key: spotlight-iwork-mdimporter
+    surface: /System/Library/Spotlight/iWork.mdimporter
+    strategy: iwork-mdimporter-memory-safety
+    class: zero-click-spotlight
+    location: /System/Library/Spotlight/iWork.mdimporter
+    note: Pages/Numbers/Keynote md importer; audit index.plist, object archive, and XML parsing.
+
+  - lead_key: spotlight-archive-mdimporter
+    surface: /System/Library/Spotlight/Archives.mdimporter
+    strategy: archive-mdimporter-memory-safety
+    class: zero-click-spotlight
+    location: /System/Library/Spotlight/Archives.mdimporter
+    note: Archive md importer (zip/tar/gz); audit header lengths, path traversal, and decompression bounds.
+
+  - lead_key: spotlight-mail-mdimporter
+    surface: /System/Library/Spotlight/Mail.mdimporter
+    strategy: mail-mdimporter-memory-safety
+    class: zero-click-spotlight
+    location: /System/Library/Spotlight/Mail.mdimporter
+    note: Mail md importer; audit MIME/EML parsing and attachment metadata extraction.
+
+  - lead_key: spotlight-image-mdimporter
+    surface: /System/Library/Spotlight/Image.mdimporter
+    strategy: image-mdimporter-memory-safety
+    class: zero-click-spotlight
+    location: /System/Library/Spotlight/Image.mdimporter
+    note: Image md importer; audit EXIF, ICC, thumbnail, and codec metadata parsing.
+
+  - lead_key: spotlight-application-mdimporter
+    surface: /System/Library/Spotlight/Application.mdimporter
+    strategy: application-mdimporter-memory-safety
+    class: zero-click-spotlight
+    location: /System/Library/Spotlight/Application.mdimporter
+    note: Application bundle md importer; audit Info.plist, code signature, and resource parsing.

@@ -1,0 +1,79 @@
+id: quicklook-preview-memory-safety-audit
+description: Static audit of macOS QuickLook preview memory-safety surfaces — preview generators, thumbnail decoders, QLThumbnailAgent, qlmanage, and QuickLookSatellite that render attacker-controlled files without user interaction.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/zero-click-scout/SKILL.md
+strategy: quicklook-preview-memory-safety
+class: zero-click-quicklook
+coverage_class: zero-click
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/quicklook-preview-memory-safety-audit
+
+known_severity_patterns:
+  - class: zero-click-quicklook
+    weight: critical
+    note: QuickLook preview generator memory corruption or info leak triggered by opening a folder or selecting a file.
+  - keywords: ["QuickLook", "QLThumbnail", "preview", "qlmanage", "generator", "thumbnail"]
+    weight: critical
+    note: 0-click payout surface; requires real file boundary and Target Flag proof.
+
+targets:
+  - lead_key: quicklook-pdf-generator
+    surface: /System/Library/QuickLook/PDF.qlgenerator
+    strategy: quicklook-pdf-generator
+    class: zero-click-quicklook
+    location: /System/Library/QuickLook/PDF.qlgenerator
+    note: PDF QuickLook generator; audit font, image, structure tree, and page rendering paths.
+
+  - lead_key: quicklook-office-generator
+    surface: /System/Library/QuickLook/Office.qlgenerator
+    strategy: quicklook-office-generator
+    class: zero-click-quicklook
+    location: /System/Library/QuickLook/Office.qlgenerator
+    note: Office (Word/Excel/PowerPoint) QuickLook generator; audit compound document and OLE parsing.
+
+  - lead_key: quicklook-image-generator
+    surface: /System/Library/QuickLook/Image.qlgenerator
+    strategy: quicklook-image-generator
+    class: zero-click-quicklook
+    location: /System/Library/QuickLook/Image.qlgenerator
+    note: Image QuickLook generator; audit EXIF, ICC, thumbnail, and codec decode bounds.
+
+  - lead_key: quicklook-audio-video-generator
+    surface: /System/Library/QuickLook/Movie.qlgenerator
+    strategy: quicklook-av-generator
+    class: zero-click-quicklook
+    location: /System/Library/QuickLook/Movie.qlgenerator
+    note: Audio/video QuickLook generator; audit container, codec, and metadata parsing.
+
+  - lead_key: quicklook-archive-generator
+    surface: /System/Library/QuickLook/Archive.qlgenerator
+    strategy: quicklook-archive-generator
+    class: zero-click-quicklook
+    location: /System/Library/QuickLook/Archive.qlgenerator
+    note: Archive QuickLook generator; audit archive header, path traversal, and decompression bounds.
+
+  - lead_key: quicklook-webarchive-generator
+    surface: /System/Library/QuickLook/Web.qlgenerator
+    strategy: quicklook-webarchive-generator
+    class: zero-click-quicklook
+    location: /System/Library/QuickLook/Web.qlgenerator
+    note: WebArchive / HTML QuickLook generator; audit DOM/XML parsing and resource loading policy.
+
+  - lead_key: quicklook-iwork-generator
+    surface: /System/Library/QuickLook/iWork.qlgenerator
+    strategy: quicklook-iwork-generator
+    class: zero-click-quicklook
+    location: /System/Library/QuickLook/iWork.qlgenerator
+    note: iWork QuickLook generator; audit index.xml, object archive, and media parsing.
+
+  - lead_key: quicklook-thumbnail-agent-sandbox
+    surface: /System/Library/Frameworks/QuickLookThumbnailing.framework
+    strategy: quicklook-thumbnail-agent-sandbox-escape
+    class: zero-click-quicklook
+    location: /System/Library/Frameworks/QuickLookThumbnailing.framework
+    note: QLThumbnailAgent sandbox and IPC; audit generator escape to agent and agent escape to system.

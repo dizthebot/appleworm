@@ -1,0 +1,65 @@
+id: printing-cups-audit
+description: Static audit of macOS printing and CUPS surfaces — cupsd, printuitool, CUPS filters, PostScript/PDF interpreters, and printer driver execution that runs with elevated privileges and parses attacker-controlled job files.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/auth-bypass/SKILL.md
+strategy: printing-cups
+class: printing-cups-bypass
+coverage_class: privileged-sink
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/printing-cups-audit
+
+known_severity_patterns:
+  - class: printing-cups-bypass
+    weight: high
+    note: CUPS/printing privilege escalation or sandbox escape via malicious print job.
+  - keywords: ["cupsd", "CUPS", "PostScript", "PDF", "printer", "filter"]
+    weight: high
+    note: Historically productive surface; audit filters and per-object ACLs.
+
+targets:
+  - lead_key: cups-cupsd-per-object-acl
+    surface: /usr/sbin/cupsd
+    strategy: cups-per-object-acl
+    class: printing-cups-bypass
+    location: /usr/sbin/cupsd
+    note: CUPS per-object ACLs and admin operations; audit for missing credential verification.
+
+  - lead_key: cups-postscript-filter-parser
+    surface: /usr/libexec/cups/filter/*
+    strategy: postscript-filter-parser
+    class: printing-cups-bypass
+    location: /usr/libexec/cups/filter
+    note: CUPS PostScript/PDF filter execution; audit for command injection and memory-safety bugs.
+
+  - lead_key: cups-printuitool-network-escape
+    surface: /usr/libexec/printuitool
+    strategy: printuitool-network-escape
+    class: printing-cups-bypass
+    location: /usr/libexec/printuitool
+    note: Print UI tool sandbox network escape path; re-audit current build.
+
+  - lead_key: cups-printer-driver-install
+    surface: /System/Library/Printers/PPDs/Contents/Resources
+    strategy: printer-driver-install-bypass
+    class: printing-cups-bypass
+    location: /System/Library/Printers
+    note: Printer driver/PDF interpreter installation; audit for signature and path validation.
+
+  - lead_key: cups-ipp-request-parser
+    surface: /usr/sbin/cupsd
+    strategy: ipp-request-parser
+    class: printing-cups-bypass
+    location: /usr/sbin/cupsd
+    note: IPP request parsing in cupsd; audit for length/count fields and attribute validation.
+
+  - lead_key: cups-airprint-bonjour
+    surface: /usr/sbin/cupsd
+    strategy: airprint-bonjour-spoof
+    class: printing-cups-bypass
+    location: /usr/sbin/cupsd
+    note: AirPrint/Bonjour printer discovery; audit for MITM/spoofing leading to malicious job processing.

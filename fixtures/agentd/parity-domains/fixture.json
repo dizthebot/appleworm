@@ -1,0 +1,122 @@
+{
+  "schema": "appleworm.agentd.parity_fixture/v1",
+  "source_root": "fixtures/agentd/parity-domains",
+  "source_rev": "sha256:parity-domains-fixture-v1",
+  "target_build": "26A999",
+  "domains": [
+    {
+      "domain": "packages",
+      "agent_id": "package-steward",
+      "source": "PACKAGE_STATUS.json + package-lint -structured-json",
+      "source_kind": "fixture",
+      "source_sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "command": "./bin/appleworm-mem package-lint -structured-json",
+      "present": true,
+      "changed": true,
+      "counters": {
+        "packages_total": 2,
+        "lint_blockers": 1,
+        "human_flag_audit_pending": 1
+      },
+      "progress_marker": "package_status_fixture_hash:v1",
+      "trace_key": "parity:packages",
+      "artifact_refs": ["fixtures/agentd/parity-domains/package-lint.json"],
+      "expected_artifact": "package lint/status parser row"
+    },
+    {
+      "domain": "escalation",
+      "agent_id": "escalation-driver",
+      "source": "escalate-list + chain suggest/list/compose",
+      "source_kind": "fixture",
+      "source_sha256": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "command": "./bin/appleworm-mem escalate-list -status open",
+      "present": true,
+      "changed": true,
+      "counters": {
+        "open_escalations": 3,
+        "stale_confirmed_primitives": 1,
+        "target_flag_pending": 1
+      },
+      "progress_marker": "escalation_fixture_hash:v1",
+      "trace_key": "parity:escalation",
+      "artifact_refs": ["fixtures/agentd/parity-domains/escalate-list.json"],
+      "expected_artifact": "hard-wall fields and Target Flag audit row"
+    },
+    {
+      "domain": "resources",
+      "agent_id": "resource-broker",
+      "source": "lab-resources -json",
+      "source_kind": "fixture",
+      "source_sha256": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "command": "./bin/appleworm-mem lab-resources -json",
+      "present": true,
+      "changed": true,
+      "counters": {
+        "resources_total": 5,
+        "missing_capabilities": 1,
+        "recovered_demands": 1
+      },
+      "progress_marker": "resources_fixture_hash:v1",
+      "trace_key": "parity:resources",
+      "artifact_refs": ["fixtures/agentd/parity-domains/lab-resources.json"],
+      "expected_artifact": "exact capability key match"
+    },
+    {
+      "domain": "providers",
+      "agent_id": "provider-model-broker",
+      "source": "provider guard state + model cooldown rows",
+      "source_kind": "fixture",
+      "source_sha256": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "command": "./bin/appleworm-mem provider-status -json",
+      "present": true,
+      "changed": false,
+      "counters": {
+        "frontier_available": 2,
+        "frontier_capped": 0,
+        "model_cooldowns": 0
+      },
+      "progress_marker": "providers_fixture_hash:v1",
+      "trace_key": "parity:providers",
+      "artifact_refs": ["fixtures/agentd/parity-domains/provider-status.json"],
+      "expected_artifact": "endpoint-vetting and backpressure status"
+    },
+    {
+      "domain": "coverage",
+      "agent_id": "coverage-corpus-curator",
+      "source": "coverage -gaps + seed manifest",
+      "source_kind": "fixture",
+      "source_sha256": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "command": "./bin/appleworm-mem coverage -gaps -json",
+      "present": true,
+      "changed": true,
+      "counters": {
+        "coverage_gaps": 4,
+        "blind_fuzz_denials": 1,
+        "anchored_campaigns": 2
+      },
+      "progress_marker": "coverage_fixture_hash:v1",
+      "trace_key": "parity:coverage",
+      "artifact_refs": ["fixtures/agentd/parity-domains/coverage-gaps.json"],
+      "expected_artifact": "fuzz anchor gate and seed hash"
+    },
+    {
+      "domain": "audits",
+      "agent_id": "crash-artifact-auditor",
+      "source": "crash-audit + ignored-audit + wall-audit",
+      "source_kind": "fixture",
+      "source_sha256": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+      "command": "./bin/appleworm-mem crash-audit -json",
+      "present": true,
+      "changed": true,
+      "counters": {
+        "audit_rows": 7,
+        "stale_evidence_rows": 1,
+        "killed_fp_compatible_rows": 2
+      },
+      "progress_marker": "audits_fixture_hash:v1",
+      "trace_key": "parity:audits",
+      "artifact_refs": ["fixtures/agentd/parity-domains/crash-audit.json"],
+      "expected_artifact": "same-bug predicate and KILLED-FP compatibility"
+    }
+  ]
+}

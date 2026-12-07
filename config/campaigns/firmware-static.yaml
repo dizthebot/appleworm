@@ -1,0 +1,41 @@
+id: firmware-static
+description: Static firmware lead generation for iPadOS/macOS variant hunting
+method: static-audit
+runner: runner/firmware-variant-hunt.mjs
+
+# Input firmware tree. The runner resolves this relative to the campaign file.
+# This may be an already-extracted tree (e.g. work/ipados_firmware/extracted/23F84)
+# or a tree produced by scripts/ingest-ipsw-for-appleworm.py.
+platform: ipados
+build: "23F84"
+firmware_path: ../../work/ipados_firmware/extracted/23F84
+
+# Output directories (resolved relative to the campaign file).
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/variant-firmware-static-leads
+
+# Do not extract/scan the decrypted filesystem DMG.
+skip_filesystem: false
+
+# Severity signal patterns used by the runner to score generated leads.
+# Each entry matches against the lead class and, for certificates/symbols,
+# against keywords in the lead facts/location.
+known_severity_patterns:
+  - class: key-material-leak
+    weight: critical
+    note: Private key material present in shipped firmware.
+  - class: encrypted-key-material
+    weight: high
+    note: "Password-protected PKCS#12 or encrypted key container."
+  - class: suspicious-certificate
+    keywords: ["FDR-LOCAL", "FDR-LOCAL-V1", "FDR-CA1-ROOT-LOCAL"]
+    weight: high
+    note: Factory/Device Recovery local trust anchor.
+  - class: trust-boundary-signal
+    keywords: ["AMFDRCrypto", "evaluateBAATrust", "parseDERCertificatesFromChain", "DeviceIdentityProcessVMRequest"]
+    weight: high
+    note: Trust-boundary symbol or string found in firmware.
+  - class: suspicious-certificate
+    keywords: ["TEST", "DEV", "LOCAL", "Raptor", "VMHost"]
+    weight: medium
+    note: Dev/test/internal certificate surface.

@@ -1,0 +1,103 @@
+{
+  "schema": "appleworm.agentd.review_fixture/v1",
+  "source_root": ".",
+  "source_rev": "fixture-review-lanes-v1",
+  "target_build": "26A999",
+  "cases": [
+    {
+      "case_id": "complete-usb-oob-read",
+      "agent_id": "review-lane-importer",
+      "proposal_id": "proposal:review-lane-importer:usb-billboard-short-descriptor-count",
+      "cue_id": "usb-billboard-short-descriptor-count",
+      "lead_key": "usb-billboard-short-descriptor-count",
+      "product": "macOS",
+      "component": "IOUSBHostFamily",
+      "surface": "usb",
+      "bug_class": "oob-read",
+      "method": "disasm-anchored descriptor reachability review",
+      "priority": 0.95,
+      "boundary": "attacker-controlled USB descriptor crosses into Apple kernel consumer",
+      "victim": "AppleUSBHostBillboardDevice",
+      "attacker_input": "short billboard capability descriptor with bNumberOfAlternateModes greater than descriptor-backed alternate-mode bytes",
+      "expected_gate0_artifact": "device-served capture showing Apple victim consumes descriptor across the USB boundary",
+      "entrypoint_id": "entry:AppleUSBHostBillboardDevice:billboard-descriptor-parse",
+      "entrypoint_type": "device-descriptor-parser",
+      "binary": "IOUSBHostFamily",
+      "function": "AppleUSBHostBillboardDevice::parseBillboardDescriptor",
+      "caller_chain": [
+        "IOUSBHostDevice::newDevice",
+        "AppleUSBHostBillboardDevice::start",
+        "AppleUSBHostBillboardDevice::parseBillboardDescriptor"
+      ],
+      "sink_candidates": [
+        "alternate mode descriptor indexed read",
+        "kernel-to-userspace property publication path"
+      ],
+      "disasm_anchors": [
+        {
+          "binary": "IOUSBHostFamily",
+          "function": "AppleUSBHostBillboardDevice::parseBillboardDescriptor",
+          "offset": "fixture+0x80",
+          "trusted_field": "bNumberOfAlternateModes",
+          "field_offset": "0x4",
+          "guard_status": "fixture-missing-cross-check"
+        }
+      ],
+      "hypothesis_id": "hyp:usb-billboard-short-descriptor-count",
+      "primitive_class": "device-served kernel oob-read",
+      "trusted_fields": [
+        {
+          "name": "bNumberOfAlternateModes",
+          "offset": "0x4",
+          "width": "u8",
+          "mutation": "increase count while keeping descriptor bLength short",
+          "feeds": "alternate mode parse loop bound",
+          "descriptor_gate": "bLength must still decode as billboard capability descriptor"
+        }
+      ],
+      "sink": "descriptor bytes read past allocation and exposed through Apple-owned consumer state",
+      "cheap_filter": "reject if bLength*count cross-check exists before the alternate-mode loop",
+      "oracle": "hardware/device-lane capture must show distinct Apple victim receives the malformed descriptor and publishes/crashes on the overrun",
+      "reject_if": [
+        "same-process harness constructs the object directly",
+        "SIP-off-only capture",
+        "no real USB delivery boundary"
+      ],
+      "validator_role": "independent-review-checker",
+      "validation_verdict": "admit-verification",
+      "validation_reason": "complete review-lane packet with boundary, parser entrypoint, disasm anchor, trusted field, cheap filter, and external oracle",
+      "evidence_refs": [
+        "fixtures/agentd/review-lanes/fixture.json#complete-usb-oob-read"
+      ],
+      "admits_verification": true,
+      "gate0_ready": false,
+      "required_next_action": "existing APPLEWORM queue schedules normal Gate-0 verification on a real USB/device lane"
+    },
+    {
+      "case_id": "stale-provenance-held",
+      "agent_id": "review-lane-importer",
+      "status": "held",
+      "proposal_id": "proposal:review-lane-importer:held-stale-provenance",
+      "cue_id": "held-stale-provenance",
+      "lead_key": "held-stale-provenance",
+      "product": "macOS",
+      "component": "FixtureOnly",
+      "surface": "fixture",
+      "bug_class": "unknown",
+      "method": "fixture hold path",
+      "priority": 0.1,
+      "boundary": "not admitted",
+      "victim": "not admitted",
+      "attacker_input": "not admitted",
+      "expected_gate0_artifact": "not admitted",
+      "entrypoint_id": "entry:held",
+      "entrypoint_type": "held",
+      "hypothesis_id": "hyp:held-stale-provenance",
+      "cheap_filter": "hold until current source/build provenance exists",
+      "oracle": "none",
+      "validator_role": "independent-review-checker",
+      "validation_verdict": "held",
+      "hold_reason": "review packet is intentionally held before queue admission"
+    }
+  ]
+}

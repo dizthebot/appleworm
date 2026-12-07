@@ -1,0 +1,270 @@
+package learning
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/hazcod/appleworm/internal/labresources"
+)
+
+func TestLabBaseAbsentObservationRequiresTypedGuest(t *testing.T) {
+	SetDataRoot(t.TempDir())
+	t.Cleanup(func() { SetDataRoot(defaultDataRoot) })
+	action, err := recordFeedbackForTest(t, FeedbackRecord{Kind: "action", Lead: "lead:missing-guest", ActionType: "verify", CheapFilter: "typed inventory checked", Oracle: "lab inventory"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = recordFeedbackForTest(t, FeedbackRecord{Kind: "observation", ID: action.ID, Lead: action.Lead, Outcome: "hold", OracleResult: "guest absent", FailureClass: "transient-infra", FailureSubtype: labBaseAbsentSubtype, NextAction: "retry-later", MemoryWrite: "appleworm-mem feedback observation -lead lead:missing-guest"})
+	if err == nil || !strings.Contains(err.Error(), "required-build") {
+		t.Fatalf("missing guest identity must be rejected with command hint: %v", err)
+	}
+}
+
+// writeLabInventory stages a typed lab inventory holding exactly one registered
+// base and points the gate at it.
+func writeLabInventory(t *testing.T) {
+	t.Helper()
+	dir := t.TempDir()
+	path := filepath.Join(dir, "lab-resources.yaml")
+	body := `version: 1
+runtime_host: test
+hosts: []
+tart:
+  clone_prefix: appleworm-vm-
+  sip_off_base: macos-27.0-26a5425a-sipoff
+  sip_on_base: macos-27.0-26a5425a-sipon
+  protected_bases:
+    - macos-27.0-26a5425a-sipoff
+    - macos-27.0-26a5425a-sipon
+  bases:
+    - name: macos-27.0-26a5425a-sipoff
+      macos_version: "27.0"
+      build: 26A5425a
+      sip: "off"
+      role: verify-sipoff
+      status: protected
+    - name: macos-27.0-26a5425a-sipon
+      macos_version: "27.0"
+      build: 26A5425a
+      sip: "on"
+      role: sip-dependent-verify
+      status: protected
+`
+	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+		t.Fatalf("write inventory: %v", err)
+	}
+	t.Setenv(labresources.EnvConfigPath, path)
+	ResetLabResourcesCache()
+	t.Cleanup(ResetLabResourcesCache)
+}
+
+func tartVMRow(required string) FeedbackRecord {
+	return FeedbackRecord{
+		Kind:           "observation",
+		Lead:           "lead:tart-subtype-gate",
+		Outcome:        "hold",
+		FailureClass:   "transient-infra",
+		FailureSubtype: "tart-vm",
+		RequiredBuild:  required,
+		NextAction:     "retry-later",
+	}
+}
+
+// FAILURE REPRO: a tart-vm row naming a build that is NOT in typed tart.bases is
+// an absent-historical-base blocker and must be retyped, with the original claim
+// preserved.
+func TestLabBaseAbsentRetypeFiresOnUnregisteredBuild(t *testing.T) {
+	writeLabInventory(t)
+	got := applyFeedbackLabBaseAbsentRetype(tartVMRow("25F84"))
+	if got.FailureSubtype != labBaseAbsentSubtype {
+		t.Fatalf("failure_subtype = %q, want %q", got.FailureSubtype, labBaseAbsentSubtype)
+	}
+	if got.FailureSubtypeRetyped != "tart-vm" {
+		t.Fatalf("failure_subtype_retyped = %q, want tart-vm", got.FailureSubtypeRetyped)
+	}
+	if got.FailureSubtypeRetypedBy != "25F84" {
+		t.Fatalf("failure_subtype_retyped_by = %q, want 25F84", got.FailureSubtypeRetypedBy)
+	}
+}
+
+func TestLabBaseAbsentRetypeFiresOnTypedPrerequisiteMissing(t *testing.T) {
+	writeLabInventory(t)
+	row := tartVMRow("25F84")
+	row.FailureSubtype = "prerequisite-missing"
+	got := applyFeedbackLabBaseAbsentRetype(row)
+	if got.FailureSubtype != labBaseAbsentSubtype || got.FailureSubtypeRetyped != "prerequisite-missing" {
+		t.Fatalf("missing exact guest must enter base demand: %+v", got)
+	}
+}
+
+func TestLabBaseAbsentRetypeLeavesOtherPrerequisites(t *testing.T) {
+	writeLabInventory(t)
+	for _, build := range []string{"", "26A5425a"} {
+		row := tartVMRow(build)
+		row.FailureSubtype = "prerequisite-missing"
+		got := applyFeedbackLabBaseAbsentRetype(row)
+		if got.FailureSubtype != "prerequisite-missing" || got.FailureSubtypeRetyped != "" {
+			t.Fatalf("unproven or registered prerequisite retyped: %+v", got)
+		}
+	}
+}
+
+// OPPOSITE EDGE 1: a registered build is genuine lane health. Retyping it would
+// break the fleet-delta release valve that legitimately unparks contention rows.
+func TestLabBaseAbsentRetypeLeavesRegisteredBuildAsTartVM(t *testing.T) {
+	writeLabInventory(t)
+	got := applyFeedbackLabBaseAbsentRetype(tartVMRow("26A5425a"))
+	if got.FailureSubtype != "tart-vm" {
+		t.Fatalf("failure_subtype = %q, want tart-vm for a registered build", got.FailureSubtype)
+	}
+	if got.FailureSubtypeRetyped != "" {
+		t.Fatalf("retyped a registered build: %q", got.FailureSubtypeRetyped)
+	}
+}
+
+// OPPOSITE EDGE 2: a row that declares NO required base/build carries no evidence
+// about its class. Guessing from prose is the substring gate this change removes,
+// so the row must be left exactly as written.
+func TestLabBaseAbsentRetypeIgnoresUndeclaredRow(t *testing.T) {
+	writeLabInventory(t)
+	got := applyFeedbackLabBaseAbsentRetype(tartVMRow(""))
+	if got.FailureSubtype != "tart-vm" || got.FailureSubtypeRetyped != "" {
+		t.Fatalf("undeclared row mutated: subtype=%q retyped=%q", got.FailureSubtype, got.FailureSubtypeRetyped)
+	}
+}
+
+// OPPOSITE EDGE 3: a resource_delta row is the broadcast that the resource
+// ARRIVED. Retyping it would repoint the release valve at a key nothing is
+// parked on, exactly as applyFeedbackCapabilityRefutation refuses to refute one.
+func TestLabBaseAbsentRetypeNeverTouchesResourceDelta(t *testing.T) {
+	writeLabInventory(t)
+	row := tartVMRow("25F84")
+	row.ResourceDelta = true
+	got := applyFeedbackLabBaseAbsentRetype(row)
+	if got.FailureSubtype != "tart-vm" {
+		t.Fatalf("resource_delta row retyped to %q", got.FailureSubtype)
+	}
+}
+
+// OPPOSITE EDGE 4: with no readable inventory the gate has no oracle and must not
+// manufacture an absence verdict.
+func TestLabBaseAbsentRetypeHoldsWithoutInventory(t *testing.T) {
+	t.Setenv(labresources.EnvConfigPath, filepath.Join(t.TempDir(), "missing.yaml"))
+	ResetLabResourcesCache()
+	t.Cleanup(ResetLabResourcesCache)
+	got := applyFeedbackLabBaseAbsentRetype(tartVMRow("25F84"))
+	if got.FailureSubtype != "tart-vm" {
+		t.Fatalf("manufactured absence verdict without an inventory: %q", got.FailureSubtype)
+	}
+}
+
+// An ABSENT base phrase in a legacy untyped row is class 2, not fleet contention.
+func TestLegacyTartBaseMissingPhraseTypesLabBaseAbsent(t *testing.T) {
+	got := normalizeFeedbackFailureSubtype(FeedbackRecord{
+		Kind:         "observation",
+		FailureClass: "transient-infra",
+		OracleResult: "verify-vm: tart base missing for 25F84",
+	})
+	if got != labBaseAbsentSubtype {
+		t.Fatalf("legacy subtype = %q, want %q", got, labBaseAbsentSubtype)
+	}
+}
+
+// ...while a genuine clone/boot failure on a registered base stays tart-vm.
+func TestLegacyCloneFailureStaysTartVM(t *testing.T) {
+	got := normalizeFeedbackFailureSubtype(FeedbackRecord{
+		Kind:         "observation",
+		FailureClass: "transient-infra",
+		OracleResult: "tart clone failed: utimes(2) Operation not permitted",
+	})
+	if got != "tart-vm" {
+		t.Fatalf("legacy subtype = %q, want tart-vm", got)
+	}
+}
+
+func TestLabBaseDemandQueueGroupsAndRanks(t *testing.T) {
+	writeLabInventory(t)
+	dir := t.TempDir()
+	SetDataRoot(dir)
+	t.Cleanup(func() { SetDataRoot(defaultDataRoot) })
+
+	write := func(lead, build string, delta bool, subtype string) {
+		r := FeedbackRecord{
+			Kind:           "observation",
+			Lead:           lead,
+			Outcome:        "hold",
+			OracleResult:   "absent",
+			Artifact:       "NONE",
+			FailureClass:   "transient-infra",
+			FailureSubtype: subtype,
+			RequiredBuild:  build,
+			NextAction:     "retry-later",
+			ResourceDelta:  delta,
+			MemoryWrite:    "none",
+		}
+		// Write the row straight to the ledger: this test exercises the demand
+		// AGGREGATOR, not action/observation pairing, and pairing every row would
+		// couple it to unrelated action-validation rules.
+		b, err := json.Marshal(r)
+		if err != nil {
+			t.Fatalf("marshal: %v", err)
+		}
+		f, err := os.OpenFile(feedbackFile(), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+		if err != nil {
+			t.Fatalf("open ledger: %v", err)
+		}
+		if _, err := f.Write(append(b, '\n')); err != nil {
+			t.Fatalf("write ledger: %v", err)
+		}
+		f.Close()
+	}
+	write("lead-a", "25F84", false, labBaseAbsentSubtype)
+	write("lead-b", "25F84", false, labBaseAbsentSubtype)
+	write("lead-c", "25G72", false, labBaseAbsentSubtype)
+	// A delta row ANNOUNCES arrival and is not demand.
+	write("lead-d", "25E253", true, labBaseAbsentSubtype)
+	// A build already in typed tart.bases is not demand.
+	write("lead-e", "26A5425a", false, labBaseAbsentSubtype)
+	// A different blocker class is not base demand.
+	write("lead-f", "", false, "gui-session")
+
+	got := LabBaseDemandQueue(0)
+	if len(got) != 2 {
+		t.Fatalf("demand groups = %d (%v), want 2", len(got), got)
+	}
+	if got[0].Build != "25F84" || got[0].LeadCount != 2 {
+		t.Fatalf("top demand = %+v, want 25F84 with 2 leads", got[0])
+	}
+	if got[1].Build != "25G72" || got[1].LeadCount != 1 {
+		t.Fatalf("second demand = %+v, want 25G72 with 1 lead", got[1])
+	}
+	for _, d := range got {
+		if !d.Typed {
+			t.Fatalf("typed demand reported untyped: %+v", d)
+		}
+	}
+}
+
+func TestTypedPrerequisiteMissingAppearsInLabBaseDemand(t *testing.T) {
+	writeLabInventory(t)
+	SetDataRoot(t.TempDir())
+	t.Cleanup(func() { SetDataRoot(defaultDataRoot) })
+	row := tartVMRow("25F84")
+	row.Lead = "ipsw-cross-version-diff:missing-guest"
+	row.FailureSubtype = "prerequisite-missing"
+	row = applyFeedbackLabBaseAbsentRetype(row)
+	b, err := json.Marshal(row)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(feedbackFile(), append(b, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got := LabBaseDemandQueue(0)
+	if len(got) != 1 || got[0].Build != "25F84" || got[0].LeadCount != 1 || got[0].Leads[0] != row.Lead {
+		t.Fatalf("typed guest demand missing: %+v", got)
+	}
+}

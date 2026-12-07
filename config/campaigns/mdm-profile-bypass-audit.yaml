@@ -1,0 +1,79 @@
+id: mdm-profile-bypass-audit
+description: Static audit of macOS MDM, configuration profile, and software-update catalog surfaces — unauthorized profile installation, malicious SCEP/PKCS#12 payloads, and MDM command XML parsing that installs root trust, LaunchDaemons, or TCC grants.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/privileged-sink-gap/SKILL.md
+strategy: mdm-profile-bypass
+class: mdm-profile-bypass
+coverage_class: privileged-sink
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/mdm-profile-bypass-audit
+
+known_severity_patterns:
+  - class: mdm-profile-bypass
+    weight: critical
+    note: Unauthorized profile/MDM command leading to root trust, TCC grants, or LaunchDaemon installation.
+  - keywords: ["mdmclient", "misagent", "mobileconfig", "SCEP", "PKCS#12", "softwareupdate"]
+    weight: high
+    note: High-value enterprise/policy surface requiring structured payload audit.
+
+targets:
+  - lead_key: mdm-mdmclient-install-profile-authz
+    surface: /usr/libexec/mdmclient
+    strategy: unauthorized-profile-install
+    class: mdm-profile-bypass
+    location: /usr/libexec/mdmclient
+    note: Audit InstallProfile/RemoveProfile XPC handlers for missing authorization or supervision checks.
+
+  - lead_key: mdm-misagent-unauthorized-management
+    surface: /usr/libexec/misagent
+    strategy: misagent-profile-management
+    class: mdm-profile-bypass
+    location: /usr/libexec/misagent
+    note: Reference backlog vuln35; audit unauthenticated or unentitled profile management operations.
+
+  - lead_key: mdm-mcxcompositor-payload-parser
+    surface: /usr/libexec/MCXCompositor
+    strategy: profile-payload-confused-deputy
+    class: mdm-profile-bypass
+    location: /usr/libexec/MCXCompositor
+    note: Profile payload parsing; audit paths that write TCC.db or install LaunchDaemons without proper gating.
+
+  - lead_key: mdm-configurationprofiles-trust-anchors
+    surface: /System/Library/PrivateFrameworks/ConfigurationProfiles.framework
+    strategy: profile-trust-anchor-install
+    class: mdm-profile-bypass
+    location: /System/Library/PrivateFrameworks/ConfigurationProfiles.framework
+    note: Root trust anchor installation from profile payloads; audit signature and entitlement checks.
+
+  - lead_key: mdm-scep-pkcs12-parser
+    surface: /usr/libexec/mdmclient
+    strategy: scep-pkcs12-parser
+    class: mdm-profile-bypass
+    location: /usr/libexec/mdmclient
+    note: Malicious SCEP/PKCS#12 profile payloads; audit parser memory-safety and trust evaluation.
+
+  - lead_key: mdm-softwareupdate-catalog-spoof
+    surface: /usr/sbin/softwareupdate
+    strategy: malicious-update-catalog
+    class: mdm-profile-bypass
+    location: /usr/sbin/softwareupdate
+    note: Software Update catalog/distribution XML consumed as root; audit URL injection and signature bypass.
+
+  - lead_key: mdm-dep-abm-bypass
+    surface: /usr/libexec/mdmclient
+    strategy: dep-abm-bypass
+    class: mdm-profile-bypass
+    location: /usr/libexec/mdmclient
+    note: Device Enrollment / Automated Device Enrollment bypass; audit authentication and token validation.
+
+  - lead_key: mdm-managed-preferences-bypass
+    surface: /usr/libexec/MCXCompositor
+    strategy: managed-preferences-bypass
+    class: mdm-profile-bypass
+    location: /usr/libexec/MCXCompositor
+    note: Managed preferences payload may enforce or bypass settings without proper supervision checks.

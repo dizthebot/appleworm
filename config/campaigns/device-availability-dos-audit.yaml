@@ -1,0 +1,79 @@
+id: device-availability-dos-audit
+description: Static audit of macOS/iOS device availability / persistent DoS surfaces — kernel panics from sandbox-reachable parsers, unrecoverable daemons, resource exhaustion, and boot loops that Apple pays for under device availability tiers.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/zero-click-scout/SKILL.md
+strategy: device-availability-dos
+class: device-availability
+coverage_class: zero-click
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/device-availability-dos-audit
+
+known_severity_patterns:
+  - class: device-availability
+    weight: medium
+    note: Persistent DoS or device availability impact from attacker-controlled input.
+  - keywords: ["panic", "boot loop", "resource exhaustion", "DoS", "availability", "unrecoverable"]
+    weight: medium
+    note: Lower-tier but valid payout surface; requires reproducible impact proof.
+
+targets:
+  - lead_key: avail-spotlight-index-panic
+    surface: /System/Library/CoreServices/Spotlight.app
+    strategy: spotlight-index-panic
+    class: device-availability
+    location: /System/Library/CoreServices/Spotlight.app
+    note: Crafted file placed where Spotlight auto-indexes causes recurring kernel panic or mdworker crash loop.
+
+  - lead_key: avail-quicklook-preview-panic
+    surface: /System/Library/Frameworks/QuickLook.framework
+    strategy: quicklook-preview-panic
+    class: device-availability
+    location: /System/Library/Frameworks/QuickLook.framework
+    note: QuickLook preview of crafted file causes previewd crash loop or system instability.
+
+  - lead_key: avail-notification-service-crash
+    surface: /usr/libexec/UserNotificationCenter
+    strategy: notification-service-crash
+    class: device-availability
+    location: /usr/libexec/UserNotificationCenter
+    note: Push/notification payload causes daemon crash loop or repeated user interruption.
+
+  - lead_key: avail-springboard-home-screen
+    surface: /System/Library/CoreServices/SpringBoard.app
+    strategy: springboard-home-screen-dos
+    class: device-availability
+    location: /System/Library/CoreServices/SpringBoard.app
+    note: iOS SpringBoard state confusion from notification/widget/web clip that renders home screen unusable.
+
+  - lead_key: avail-kernel-resource-exhaustion
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: kernel-resource-exhaustion
+    class: device-availability
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: Sandbox-reachable syscall/socketopt/file op causes kernel memory/CPU exhaustion and forced reboot.
+
+  - lead_key: avail-boot-recovery-loop
+    surface: /usr/standalone/firmware/iBoot*
+    strategy: boot-recovery-loop
+    class: device-availability
+    location: /usr/standalone/firmware
+    note: Malicious NVRAM/EFI/APFS state causes boot loop or recovery-required state (hardware dependent).
+
+  - lead_key: avail-apple-watch-pairing-dos
+    surface: /System/Library/PrivateFrameworks/NearbyInteraction.framework
+    strategy: apple-watch-pairing-dos
+    class: device-availability
+    location: /System/Library/PrivateFrameworks/NearbyInteraction.framework
+    note: Proximity/pairing payload prevents Apple Watch pairing or causes repeated disconnection.
+
+  - lead_key: avail-airdrop-flood
+    surface: /System/Library/PrivateFrameworks/AirDrop.framework
+    strategy: airdrop-flood-dos
+    class: device-availability
+    location: /System/Library/PrivateFrameworks/AirDrop.framework
+    note: AirDrop discovery/accept flood renders sharing UI unusable or drains battery persistently.

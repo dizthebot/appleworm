@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>APPLEWORM WebKit real-victim PoC scaffold</title>
+<style>
+  body { background: #050505; color: #d8f3dc; font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; margin: 20px; }
+  #status { white-space: pre-wrap; }
+</style>
+<body>
+<pre id="status">initializing</pre>
+<script>
+const params = new URLSearchParams(location.search);
+const run = params.get("appleworm_run") || "manual";
+const attempt = params.get("attempt") || "1";
+const statusEl = document.getElementById("status");
+
+async function mark(phase, extra = {}) {
+  const qs = new URLSearchParams({
+    run,
+    attempt,
+    phase,
+    href: location.href,
+    t: String(Date.now())
+  });
+  for (const [key, value] of Object.entries(extra))
+    qs.set(key, String(value));
+  await fetch(`/mark?${qs.toString()}`, { cache: "no-store" }).catch(() => {});
+}
+
+function setStatus(line) {
+  statusEl.textContent = `run=${run}\nattempt=${attempt}\n${line}`;
+}
+
+async function trigger() {
+  setStatus("attempt-start");
+  await mark("page-loaded", { userAgent: navigator.userAgent });
+  await mark("positive-control-script-executed", {
+    hasWorkers: "Worker" in window,
+    hasServiceWorker: "serviceWorker" in navigator
+  });
+
+  /*
+   * Replace this block with the lead-specific trigger.
+   * Keep the surrounding page parseable and keep marker calls before each
+   * state-machine step so a negative can be distinguished from a harness miss.
+   */
+  await mark("attempt-start", { trigger: "template-noop" });
+  await new Promise(resolve => setTimeout(resolve, 100));
+  await mark("attempt-end", { status: "template-noop" });
+  setStatus("template-noop complete");
+}
+
+trigger().catch(async error => {
+  setStatus(`trigger-error ${error && error.stack ? error.stack : error}`);
+  await mark("trigger-error", { message: error && error.message ? error.message : String(error) });
+});
+</script>
+</body>
+

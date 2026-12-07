@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Standing coverage-guided WebKit/JSC fuzzer. The wrapper records a mapped-leaf
+     active_methods marker so the self-audit treats this as a steered campaign,
+     not an unmapped generic fuzzer. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.appleworm.fuzzilli</string>
+  <key>UserName</key><string>user</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/nice</string>
+    <string>-n</string>
+    <string>10</string>
+    <string>/Users/example/appleworm/scripts/run-fuzzilli-appleworm.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/Users/example</string>
+    <key>APPLEWORM_ROOT</key><string>/Users/example/appleworm</string>
+    <key>APPLEWORM_FUZZILLI_ROOT</key><string>/Users/example/fuzzilli-m2</string>
+    <key>APPLEWORM_FUZZILLI_JOBS</key><string>2</string>
+    <key>APPLEWORM_FUZZILLI_TIMEOUT_MS</key><string>250</string>
+    <key>APPLEWORM_FUZZILLI_MARKER_REFRESH_SEC</key><string>300</string>
+    <key>APPLEWORM_FUZZILLI_WASM</key><string>1</string>
+    <key>APPLEWORM_FUZZILLI_STORAGE_SUFFIX</key><string>_wasm</string>
+    <key>PATH</key><string>/Users/example/fuzzilli-m2:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>300</integer>
+  <key>StandardOutPath</key><string>/Users/example/appleworm/logs/fuzzilli-appleworm.out</string>
+  <key>StandardErrorPath</key><string>/Users/example/appleworm/logs/fuzzilli-appleworm.err</string>
+  <key>WorkingDirectory</key><string>/Users/example/appleworm</string>
+</dict>
+</plist>

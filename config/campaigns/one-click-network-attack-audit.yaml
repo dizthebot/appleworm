@@ -1,0 +1,79 @@
+id: one-click-network-attack-audit
+description: Static audit of one-click / user-interaction network attack surfaces on macOS/iOS — Safari download handlers, Mail/Messages attachment parsers, URL schemes, and network daemons that require a single user action to reach privileged code.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/network-daemon-parser/SKILL.md
+strategy: one-click-network-attack
+class: network-attack-one-click
+coverage_class: network-daemon-parser
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/one-click-network-attack-audit
+
+known_severity_patterns:
+  - class: network-attack-one-click
+    weight: high
+    note: User-interaction network attack leading to sandbox escape, LPE, or kernel code execution.
+  - keywords: ["Safari", "Mail", "Messages", "download", "attachment", "URL scheme", "one-click"]
+    weight: high
+    note: High-payout network surface; requires real boundary and Target Flag proof.
+
+targets:
+  - lead_key: oneclick-safari-download-handler
+    surface: /System/Library/CoreServices/Safari.app
+    strategy: safari-download-handler-bypass
+    class: network-attack-one-click
+    location: /System/Library/CoreServices/Safari.app
+    note: Safari download quarantine, URL scheme, and safe-file handling; audit bypass of Gatekeeper/quarantine on downloaded content.
+
+  - lead_key: oneclick-mail-attachment-launch
+    surface: /System/Applications/Mail.app
+    strategy: mail-attachment-launch-bypass
+    class: network-attack-one-click
+    location: /System/Applications/Mail.app
+    note: Mail attachment preview and launch helper; audit path traversal, quarantine bypass, and unsafe helper invocation.
+
+  - lead_key: oneclick-messages-attachment-blastdoor
+    surface: /System/Library/PrivateFrameworks/BlastDoor.framework
+    strategy: messages-attachment-blastdoor-bypass
+    class: network-attack-one-click
+    location: /System/Library/PrivateFrameworks/BlastDoor.framework
+    note: Messages attachment handling and BlastDoor escaping paths; audit trampoline to privileged handlers.
+
+  - lead_key: oneclick-url-scheme-handler
+    surface: /System/Library/CoreServices/lsregister
+    strategy: url-scheme-handler-injection
+    class: network-attack-one-click
+    location: /System/Library/CoreServices/lsregister
+    note: URL scheme registration and handler selection; audit scheme confusion and handler injection from web/network content.
+
+  - lead_key: oneclick-airdrop-accept
+    surface: /System/Library/PrivateFrameworks/AirDrop.framework
+    strategy: airdrop-accept-bypass
+    class: network-attack-one-click
+    location: /System/Library/PrivateFrameworks/AirDrop.framework
+    note: AirDrop accept UI and file placement; audit consent bypass and quarantine/sandbox escape from accepted file.
+
+  - lead_key: oneclick-captive-portal
+    surface: /usr/libexec/captiveportald
+    strategy: captive-portal-one-click
+    class: network-attack-one-click
+    location: /usr/libexec/captiveportald
+    note: Captive portal helper and network policy; audit HTML/JS/native bridge that executes with elevated trust after one click.
+
+  - lead_key: oneclick-continuity-handoff
+    surface: /System/Library/PrivateFrameworks/Sharing.framework
+    strategy: continuity-handoff-bypass
+    class: network-attack-one-click
+    location: /System/Library/PrivateFrameworks/Sharing.framework
+    note: Handoff / Continuity activation from nearby device; audit auth token and activity payload parsing.
+
+  - lead_key: oneclick-spotlight-search-result
+    surface: /System/Library/CoreServices/Spotlight.app
+    strategy: spotlight-search-result-bypass
+    class: network-attack-one-click
+    location: /System/Library/CoreServices/Spotlight.app
+    note: Spotlight rich result handlers and web preview; audit network-fetched content that triggers local privileged action.

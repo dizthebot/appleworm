@@ -1,0 +1,134 @@
+schema: appleworm.tool_capsules.registry/v1
+capsules:
+  - id: appleworm.event.append.agent
+    owner: appleworm-mem
+    command: ["./bin/appleworm-mem", "agentd", "append-batch"]
+    mode: observe
+    data_class_out: local-public-derived
+    mutates: ["hunt-log-agent-events"]
+    requires: ["validated-result-batch", "idempotency-key", "registry-rev"]
+    returns_schema: appleworm.agentd.append_result/v1
+    failure_classes: ["schema-invalid", "permission-denied", "stale-provenance", "stale-registry", "idempotency-conflict"]
+    allowed_profiles: ["readonly-local", "readonly-public-net", "analysis-model", "admit-only"]
+    enabled: false
+  - id: appleworm.agentd.validate_result
+    owner: appleworm-mem
+    command: ["./bin/appleworm-mem", "agentd", "validate-result"]
+    mode: observe
+    data_class_out: local-public-derived
+    mutates: ["none"]
+    requires: ["result-json"]
+    returns_schema: appleworm.agentd.validation_result/v1
+    failure_classes: ["schema-invalid", "permission-denied", "stale-provenance", "stale-registry"]
+    allowed_profiles: ["readonly-local", "readonly-public-net", "analysis-model", "admit-only"]
+    enabled: true
+  - id: appleworm.agentd.trace
+    owner: appleworm-mem
+    command: ["./bin/appleworm-mem", "agentd", "trace"]
+    mode: observe
+    data_class_out: local-public-derived
+    mutates: ["none"]
+    requires: ["hunt-log"]
+    returns_schema: appleworm.agentd.trace/v1
+    failure_classes: ["invalid-command", "stale-provenance"]
+    allowed_profiles: ["readonly-local", "readonly-public-net", "analysis-model", "admit-only"]
+    enabled: true
+  - id: appleworm.apple_cves.index_lag
+    owner: appleworm-mem
+    command: ["./bin/appleworm-mem", "apple-cves", "index-lag", "-json"]
+    mode: observe
+    data_class_out: public
+    mutates: ["none"]
+    requires: ["source_rev"]
+    returns_schema: appleworm.apple_cves.index_lag/v1
+    failure_classes: ["invalid-command", "transient-infra", "stale-provenance"]
+    allowed_profiles: ["readonly-public-net"]
+    enabled: true
+  - id: appleworm.apple_cves.leads
+    owner: appleworm-mem
+    command: ["./bin/appleworm-mem", "apple-cves", "leads", "-json"]
+    mode: observe
+    data_class_out: public
+    mutates: ["none"]
+    requires: ["source_rev"]
+    returns_schema: appleworm.apple_cves.leads/v1
+    failure_classes: ["invalid-command", "transient-infra", "stale-provenance"]
+    allowed_profiles: ["readonly-public-net"]
+    enabled: true
+  - id: appleworm.yield.next
+    owner: appleworm-mem
+    command: ["./bin/appleworm-mem", "yield-plan", "next", "-json"]
+    mode: observe
+    data_class_out: local-public-derived
+    mutates: ["none"]
+    requires: ["source_rev"]
+    returns_schema: appleworm.yield.next/v1
+    failure_classes: ["invalid-command", "stale-provenance"]
+    allowed_profiles: ["readonly-local"]
+    enabled: true
+  - id: appleworm.coverage.gaps
+    owner: appleworm-mem
+    command: ["./bin/appleworm-mem", "coverage", "-gaps", "-json"]
+    mode: observe
+    data_class_out: local-public-derived
+    mutates: ["none"]
+    requires: ["source_rev"]
+    returns_schema: appleworm.coverage.gaps/v1
+    failure_classes: ["invalid-command", "stale-provenance"]
+    allowed_profiles: ["readonly-local"]
+    enabled: true
+  - id: appleworm.package.status
+    owner: appleworm-mem
+    command: ["./bin/appleworm-mem", "package-status", "-json"]
+    mode: observe
+    data_class_out: local-public-derived
+    mutates: ["none"]
+    requires: ["source_rev"]
+    returns_schema: appleworm.package.status/v1
+    failure_classes: ["invalid-command", "stale-provenance"]
+    allowed_profiles: ["readonly-local"]
+    enabled: true
+  - id: appleworm.package.lint.read
+    owner: appleworm-mem
+    command: ["./bin/appleworm-mem", "package-lint", "-structured-json"]
+    mode: observe
+    data_class_out: local-public-derived
+    mutates: ["none"]
+    requires: ["source_rev"]
+    returns_schema: appleworm.package.lint/v1
+    failure_classes: ["invalid-command", "stale-provenance"]
+    allowed_profiles: ["readonly-local"]
+    enabled: true
+  - id: appleworm.lab.resources.read
+    owner: appleworm-mem
+    command: ["./bin/appleworm-mem", "lab-resources", "-json"]
+    mode: observe
+    data_class_out: local-public-derived
+    mutates: ["none"]
+    requires: ["source_rev"]
+    returns_schema: appleworm.lab.resources/v1
+    failure_classes: ["invalid-command", "transient-infra", "stale-provenance"]
+    allowed_profiles: ["readonly-local"]
+    enabled: true
+  - id: appleworm.verify.request
+    owner: appleworm-mem
+    command: ["./bin/appleworm-mem", "verify-gate", "--"]
+    mode: verify
+    data_class_out: target-sensitive
+    mutates: ["target-host", "lab-state"]
+    requires: ["feedback_action_exists", "hypothesis_validated", "provenance_current", "cleanup_registered"]
+    returns_schema: appleworm.feedback.observation/v1
+    failure_classes: ["invalid-command", "transient-infra", "stale-provenance", "self-boundary"]
+    allowed_profiles: ["verification-adapter"]
+    enabled: false
+  - id: appleworm.fuzz.request
+    owner: appleworm-mem
+    command: ["./bin/appleworm-mem", "fuzz"]
+    mode: verify
+    data_class_out: target-sensitive
+    mutates: ["target-host", "corpus", "lab-state"]
+    requires: ["anchor_function", "field_offset", "mutation_strategy", "coverage_target", "replay_oracle", "seed_sha256"]
+    returns_schema: appleworm.fuzz.result/v1
+    failure_classes: ["invalid-command", "transient-infra", "stale-provenance", "blind-fuzz-denied"]
+    allowed_profiles: ["verification-adapter"]
+    enabled: false

@@ -1,0 +1,79 @@
+id: software-chip-level-attack-audit
+description: Static audit of software-reachable chip-level attack surfaces on Apple Silicon — DVFS/voltage/frequency manipulation, thermal fault injection, memory-controller timing, bootROM/iBoot software-exploitable paths, and CPU/GPU microarchitectural state reachable from an unprivileged app.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/hardening-bypass-hunter/SKILL.md
+strategy: software-chip-level-attack
+class: chip-level-software
+coverage_class: kernel-memory-corruption
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/software-chip-level-attack-audit
+
+known_severity_patterns:
+  - class: chip-level-software
+    weight: high
+    note: Software-reachable chip-level primitive leading to data corruption, key leak, or integrity bypass.
+  - keywords: ["DVFS", "voltage", "frequency", "thermal", "fault injection", "memory controller", "bootROM", "iBoot"]
+    weight: high
+    note: High-skill hardware-adjacent surface; requires Target Flag proof and often SRD/hardware access.
+
+targets:
+  - lead_key: chiplevel-dvfs-voltage-fault
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: dvfs-voltage-fault
+    class: chip-level-software
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: DVFS / voltage / frequency scaling interfaces; audit unprivileged or entitled access that induces computation faults.
+
+  - lead_key: chiplevel-thermal-throttle
+    surface: /System/Library/Extensions/AppleSmartBatteryManager.kext
+    strategy: thermal-fault-injection
+    class: chip-level-software
+    location: /System/Library/Extensions/AppleSmartBatteryManager.kext
+    note: Thermal/power management interfaces; audit rapid thermal state changes that could fault CPU/DRAM operations.
+
+  - lead_key: chiplevel-memory-controller-timing
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: memory-controller-timing
+    class: chip-level-software
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: Memory controller / DRAM refresh and timing controls; audit software-reachable timing parameters.
+
+  - lead_key: chiplevel-bootrom-iboot-software
+    surface: /usr/standalone/firmware/iBoot*
+    strategy: bootrom-iboot-software-exploit
+    class: chip-level-software
+    location: /usr/standalone/firmware
+    note: BootROM / iBoot USB/DFU/recovery parsers exploitable purely from software-delivered data (no physical probing).
+
+  - lead_key: chiplevel-sep-software-command
+    surface: /System/Library/Extensions/AppleSEPManager.kext
+    strategy: sep-software-command-exploit
+    class: chip-level-software
+    location: /System/Library/Extensions/AppleSEPManager.kext
+    note: SEP command interface reachable from software; audit command parsing and privilege separation.
+
+  - lead_key: chiplevel-gpu-microarchitectural
+    surface: /System/Library/Extensions/AppleM3.kext
+    strategy: gpu-microarchitectural-attack
+    class: chip-level-software
+    location: /System/Library/Extensions/AppleM3.kext
+    note: GPU memory/shared-state interfaces; audit unprivileged shader or Metal command that leaks cross-process data.
+
+  - lead_key: chiplevel-pmic-register
+    surface: /System/Library/Extensions/AppleSPU.kext
+    strategy: pmic-register-attack
+    class: chip-level-software
+    location: /System/Library/Extensions/AppleSPU.kext
+    note: Power-management IC / SPU register interfaces; audit unprivileged or entitled register access.
+
+  - lead_key: chiplevel-nvram-firmware-variable
+    surface: /System/Library/Extensions/AppleEFINVRAM.kext
+    strategy: nvram-firmware-variable-attack
+    class: chip-level-software
+    location: /System/Library/Extensions/AppleEFINVRAM.kext
+    note: NVRAM / firmware variable interfaces; audit variable parsing that affects boot or chip configuration.

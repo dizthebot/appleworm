@@ -1,0 +1,72 @@
+id: apple-pay-wallet-audit
+description: Static audit of Apple Pay, Wallet, and Secure Element surfaces — payment pass parsing, NFC transaction authorization, Secure Enclave/SEP command handling, and CryptoTokenKit deputies that bypass user consent.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/auth-bypass/SKILL.md
+strategy: apple-pay-wallet
+class: apple-pay-wallet-bypass
+coverage_class: privileged-sink
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/apple-pay-wallet-audit
+
+known_severity_patterns:
+  - class: apple-pay-wallet-bypass
+    weight: critical
+    note: Payment or Secure Element bypass leading to unauthorized transaction or key extraction.
+  - keywords: ["passd", "nfcd", "SecureElement", "SEP", "CryptoTokenKit", "ApplePay"]
+    weight: high
+    note: High-value payment surface requiring hardware-aware audit.
+
+targets:
+  - lead_key: payment-passd-pass-deserialization
+    surface: /usr/libexec/passd
+    strategy: passkit-pass-deserialization
+    class: apple-pay-wallet-bypass
+    location: /usr/libexec/passd
+    note: PassKit pass bundle and PKCS#7 signature parsing; audit for type confusion or signature bypass.
+
+  - lead_key: payment-nfcd-transaction-auth
+    surface: /usr/libexec/nfcd
+    strategy: nfc-transaction-authorization
+    class: apple-pay-wallet-bypass
+    location: /usr/libexec/nfcd
+    note: NFC payment transaction authorization; audit user-consent gating and relay/relay-resistance checks.
+
+  - lead_key: payment-cryptotokenkit-sep-deputy
+    surface: /System/Library/Frameworks/CryptoTokenKit.framework
+    strategy: cryptotokenkit-sep-deputy
+    class: apple-pay-wallet-bypass
+    location: /System/Library/Frameworks/CryptoTokenKit.framework
+    note: SEP key operations delegated via CryptoTokenKit; audit for missing authorization or key-extraction primitives.
+
+  - lead_key: payment-applesepkeystore-userclient
+    surface: /System/Library/Extensions/AppleSEPKeyStore.kext
+    strategy: sep-keystore-userclient
+    class: apple-pay-wallet-bypass
+    location: /System/Library/Extensions/AppleSEPKeyStore.kext
+    note: SEP key store IOKit user client; audit selector handlers for entitlement confusion and info leak.
+
+  - lead_key: payment-secure-element-apdu
+    surface: /System/Library/PrivateFrameworks/SecureElement.framework
+    strategy: secure-element-apdu-parser
+    class: apple-pay-wallet-bypass
+    location: /System/Library/PrivateFrameworks/SecureElement.framework
+    note: Secure Element APDU command parsing; audit length/count fields and access-control checks.
+
+  - lead_key: payment-wallet-add-card-flow
+    surface: /System/Library/PrivateFrameworks/PassKitUI.framework
+    strategy: wallet-add-card-auth-bypass
+    class: apple-pay-wallet-bypass
+    location: /System/Library/PrivateFrameworks/PassKitUI.framework
+    note: Add-card provisioning flow; audit identity/attestation validation and credential handling.
+
+  - lead_key: payment-express-transit-mode
+    surface: /usr/libexec/nfcd
+    strategy: express-transit-bypass
+    class: apple-pay-wallet-bypass
+    location: /usr/libexec/nfcd
+    note: Express Transit mode may skip biometric/Passcode for small payments; audit thresholds and card selection.

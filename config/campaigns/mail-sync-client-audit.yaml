@@ -1,0 +1,79 @@
+id: mail-sync-client-audit
+description: Static audit of macOS/iOS Mail, Calendar, Contacts, Reminders, and Notes network-client parsers — IMAP/POP/Exchange MIME, S/MIME, CalDAV, CardDAV, and CloudKit sync paths that process attacker-controlled server data in privileged daemons.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/network-daemon-parser/SKILL.md
+strategy: mail-sync-client
+class: network-client
+coverage_class: network-daemon-parser
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/mail-sync-client-audit
+
+known_severity_patterns:
+  - class: network-client
+    weight: high
+    note: Mail/Calendar/Contacts network client parser bug leading to info leak, sandbox escape, or LPE.
+  - keywords: ["Mail", "IMAP", "MIME", "S/MIME", "CalDAV", "CardDAV", "Exchange", "Notes"]
+    weight: high
+    note: High-payout network-client surface; requires malicious server boundary and Target Flag proof.
+
+targets:
+  - lead_key: mail-mime-parser
+    surface: /System/Applications/Mail.app
+    strategy: mail-mime-parser-bypass
+    class: network-client
+    location: /System/Applications/Mail.app
+    note: Mail MIME parser and attachment decoding; audit content-type, boundary, encoded-word, and multipart handling.
+
+  - lead_key: mail-smime-cms-parser
+    surface: /System/Library/PrivateFrameworks/Mail.framework
+    strategy: smime-cms-parser-bypass
+    class: network-client
+    location: /System/Library/PrivateFrameworks/Mail.framework
+    note: S/MIME / CMS signature and encryption parsing; audit ASN.1/DER/CMS decoder bugs.
+
+  - lead_key: mail-imap-protocol
+    surface: /System/Library/PrivateFrameworks/Mail.framework
+    strategy: imap-protocol-parser-bypass
+    class: network-client
+    location: /System/Library/PrivateFrameworks/Mail.framework
+    note: IMAP client protocol parser; audit response literals, flags, envelope, and bodystructure parsing.
+
+  - lead_key: calendar-caldav-ics
+    surface: /System/Applications/Calendar.app
+    strategy: caldav-ics-parser-bypass
+    class: network-client
+    location: /System/Applications/Calendar.app
+    note: Calendar CalDAV / iTIP / ICS parser; audit recurrence, timezone, attendee, and attachment parsing.
+
+  - lead_key: contacts-carddav-vcard
+    surface: /System/Applications/Contacts.app
+    strategy: carddav-vcard-parser-bypass
+    class: network-client
+    location: /System/Applications/Contacts.app
+    note: Contacts CardDAV / vCard parser; audit property encoding, photo, and URL handling.
+
+  - lead_key: reminders-sync-parser
+    surface: /System/Applications/Reminders.app
+    strategy: reminders-sync-parser-bypass
+    class: network-client
+    location: /System/Applications/Reminders.app
+    note: Reminders sync protocol parser; audit CalDAV/proprietary record parsing and privilege separation.
+
+  - lead_key: notes-sync-parser
+    surface: /System/Applications/Notes.app
+    strategy: notes-sync-parser-bypass
+    class: network-client
+    location: /System/Applications/Notes.app
+    note: Notes IMAP / CloudKit sync parser; audit attachment, encryption, and formatting decode paths.
+
+  - lead_key: exchange-web-services
+    surface: /System/Library/PrivateFrameworks/ExchangeWebServices.framework
+    strategy: ews-parser-bypass
+    class: network-client
+    location: /System/Library/PrivateFrameworks/ExchangeWebServices.framework
+    note: Exchange Web Services client parser; audit XML/SOAP response parsing and attachment handling.

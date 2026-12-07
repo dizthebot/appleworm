@@ -1,0 +1,79 @@
+id: lockscreen-bypass-audit
+description: Static audit of macOS/iOS lock-screen bypass surfaces — USB Restricted Mode, lock-screen notifications/actions, Siri on lock screen, and Accessibility switch control that expose sensitive data or accept unintended actions on a locked device.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/privileged-sink-gap/SKILL.md
+strategy: lockscreen-bypass
+class: lockscreen-bypass
+coverage_class: privileged-sink
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/lockscreen-bypass-audit
+
+known_severity_patterns:
+  - class: lockscreen-bypass
+    weight: critical
+    note: Locked device exposes sensitive user data or allows privileged actions without authentication.
+  - keywords: ["USB", "notification", "Siri", "Accessibility", "SwitchControl", "lockscreen"]
+    weight: high
+    note: High-value physical-access surface requiring state-machine audit.
+
+targets:
+  - lead_key: lockscreen-usb-restricted-mode-bypass
+    surface: /usr/libexec/usbd
+    strategy: usb-restricted-mode-bypass
+    class: lockscreen-bypass
+    location: /usr/libexec/usbd
+    note: Malicious USB accessory bypasses USB Restricted Mode on locked device; audit timing/reset/trust decisions.
+
+  - lead_key: lockscreen-notification-action-leak
+    surface: /System/Library/CoreServices/SpringBoard.app
+    strategy: lockscreen-notification-action
+    class: lockscreen-bypass
+    location: /System/Library/CoreServices/SpringBoard.app
+    note: Lock-screen notification actions may reveal message content or trigger privileged handlers without unlock.
+
+  - lead_key: lockscreen-siri-lock-screen-query
+    surface: /usr/libexec/assistantd
+    strategy: siri-lock-screen-query
+    class: lockscreen-bypass
+    location: /usr/libexec/assistantd
+    note: Siri responds to queries on lock screen; audit for disclosure of contacts/messages/notes/calendar without authentication.
+
+  - lead_key: lockscreen-accessibility-switch-control
+    surface: /System/Library/PrivateFrameworks/Accessibility.framework
+    strategy: accessibility-switch-control-bypass
+    class: lockscreen-bypass
+    location: /System/Library/PrivateFrameworks/Accessibility.framework
+    note: Switch Control and other accessibility services may perform UI actions on lock screen that bypass passcode.
+
+  - lead_key: lockscreen-wallet-pass-display
+    surface: /System/Library/PrivateFrameworks/PassKitUI.framework
+    strategy: lockscreen-pass-display
+    class: lockscreen-bypass
+    location: /System/Library/PrivateFrameworks/PassKitUI.framework
+    note: Wallet passes and boarding passes on lock screen; audit for unintended disclosure or actions.
+
+  - lead_key: lockscreen-carkey-nfc-locked
+    surface: /usr/libexec/nfcd
+    strategy: carkey-nfc-locked-device
+    class: lockscreen-bypass
+    location: /usr/libexec/nfcd
+    note: CarKey / NFC payment interactions on locked device; audit authorization gating.
+
+  - lead_key: lockscreen-medicalid-emergency-call
+    surface: /System/Library/PrivateFrameworks/MedicalIDFoundation.framework
+    strategy: medicalid-emergency-bypass
+    class: lockscreen-bypass
+    location: /System/Library/PrivateFrameworks/MedicalIDFoundation.framework
+    note: Medical ID and emergency-call surfaces on lock screen; audit for data disclosure or call restrictions.
+
+  - lead_key: lockscreen-control-center-toggle
+    surface: /System/Library/CoreServices/SpringBoard.app
+    strategy: control-center-locked-toggle
+    class: lockscreen-bypass
+    location: /System/Library/CoreServices/SpringBoard.app
+    note: Control Center toggles on lock screen may enable airplane mode, Bluetooth, or hotspot and affect security state.

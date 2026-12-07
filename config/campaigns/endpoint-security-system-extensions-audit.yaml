@@ -1,0 +1,65 @@
+id: endpoint-security-system-extensions-audit
+description: Static audit of macOS EndpointSecurity and System Extensions surfaces — endpointsecurityd, system extension activation/deactivation, and ES client lifecycle that could disable security tools or load malicious system extensions.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/privileged-sink-gap/SKILL.md
+strategy: endpoint-security-system-extensions
+class: endpoint-security-bypass
+coverage_class: privileged-sink
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/endpoint-security-system-extensions-audit
+
+known_severity_patterns:
+  - class: endpoint-security-bypass
+    weight: high
+    note: Bypass or disable EndpointSecurity / system extensions, impairing security tools.
+  - keywords: ["endpointsecurityd", "SystemExtensions", "ES client", "TeamID", "entitlement"]
+    weight: high
+    note: High-value defense-impairment surface requiring entitlement audit.
+
+targets:
+  - lead_key: es-endpointsecurityd-client-spoof
+    surface: /usr/libexec/endpointsecurityd
+    strategy: es-client-spoof
+    class: endpoint-security-bypass
+    location: /usr/libexec/endpointsecurityd
+    note: EndpointSecurity client registration; audit for TeamID/entitlement confusion that lets attacker register or deregister ES clients.
+
+  - lead_key: es-system-extension-activation
+    surface: /System/Library/PrivateFrameworks/SystemExtensions.framework
+    strategy: system-extension-activation-bypass
+    class: endpoint-security-bypass
+    location: /System/Library/PrivateFrameworks/SystemExtensions.framework
+    note: System extension activation/deactivation APIs; audit for unauthorized load of malicious system extension.
+
+  - lead_key: es-driverkit-dext-loading
+    surface: /usr/libexec/kernelmanagerd
+    strategy: driverkit-dext-loading-bypass
+    class: endpoint-security-bypass
+    location: /usr/libexec/kernelmanagerd
+    note: DriverKit dext loading; audit client-supplied bundle metadata, TeamID, and signature validation.
+
+  - lead_key: es-es-events-tamper
+    surface: /usr/libexec/endpointsecurityd
+    strategy: es-event-tamper
+    class: endpoint-security-bypass
+    location: /usr/libexec/endpointsecurityd
+    note: ES event delivery and auth/notify streams; audit for event suppression or selective delivery.
+
+  - lead_key: es-cryptexd-trusted-update
+    surface: /usr/libexec/cryptexd
+    strategy: cryptex-trusted-update-bypass
+    class: endpoint-security-bypass
+    location: /usr/libexec/cryptexd
+    note: Cryptex trusted update payload; audit manifest/version validation and path traversal.
+
+  - lead_key: es-tcc-es-client-data
+    surface: /usr/libexec/tccd
+    strategy: tcc-es-client-data-leak
+    class: endpoint-security-bypass
+    location: /usr/libexec/tccd
+    note: TCC interaction with ES clients; audit for privacy-data leak through security-tool notification streams.

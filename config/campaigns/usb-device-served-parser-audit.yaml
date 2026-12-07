@@ -1,0 +1,79 @@
+id: usb-device-served-parser-audit
+description: Static audit of macOS USB device-served parser surfaces — USB mass storage SCSI/UFI, CDC/NCM/ECM network, audio/video class descriptors, HID report descriptors, and third-party DEXTs that parse attacker-controlled device firmware data in kernel context.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/device-served-parser/SKILL.md
+strategy: usb-device-served-parser
+class: device-served
+coverage_class: device-served-parser
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/usb-device-served-parser-audit
+
+known_severity_patterns:
+  - class: device-served
+    weight: critical
+    note: USB device-served kernel parser bug leading to kernel code exec or info leak.
+  - keywords: ["USB", "IOUSB", "HID", "SCSI", "CDC", "NCM", "DEXT", "descriptor"]
+    weight: critical
+    note: Top-tier physical-access payout surface; requires Cynthion/hardware Target Flag proof.
+
+targets:
+  - lead_key: usb-mass-storage-scsi
+    surface: /System/Library/Extensions/IOUSBMassStorageClass.kext
+    strategy: usb-mass-storage-scsi-parser
+    class: device-served
+    location: /System/Library/Extensions/IOUSBMassStorageClass.kext
+    note: USB mass storage SCSI/UFI command parser; audit CDB, descriptor, and capacity parsing.
+
+  - lead_key: usb-cdc-ncm-descriptor
+    surface: /System/Library/Extensions/AppleUSBCDC.kext
+    strategy: usb-cdc-ncm-descriptor-parser
+    class: device-served
+    location: /System/Library/Extensions/AppleUSBCDC.kext
+    note: USB CDC/NCM/ECM network class descriptors; audit endpoint, interface, and functional descriptor parsing.
+
+  - lead_key: usb-hid-report-descriptor
+    surface: /System/Library/Extensions/IOUSBHIDDriver.kext
+    strategy: usb-hid-report-descriptor-parser
+    class: device-served
+    location: /System/Library/Extensions/IOUSBHIDDriver.kext
+    note: USB HID report descriptor parser; audit item count, usage, and report-size fields.
+
+  - lead_key: usb-audio-class
+    surface: /System/Library/Extensions/USBAudio.kext
+    strategy: usb-audio-class-parser
+    class: device-served
+    location: /System/Library/Extensions/USBAudio.kext
+    note: USB Audio class descriptor and control parser; audit format descriptor and isochronous endpoint handling.
+
+  - lead_key: usb-video-class
+    surface: /System/Library/Extensions/IOUSBVideo.kext
+    strategy: usb-video-class-parser
+    class: device-served
+    location: /System/Library/Extensions/IOUSBVideo.kext
+    note: USB Video class descriptor and payload parser; audit stream header and format descriptor parsing.
+
+  - lead_key: usb-thunderbolt-nhi
+    surface: /System/Library/Extensions/AppleThunderboltNHI.kext
+    strategy: thunderbolt-nhi-parser
+    class: device-served
+    location: /System/Library/Extensions/AppleThunderboltNHI.kext
+    note: Thunderbolt NHI hotplug and DMA descriptor parsing; audit descriptor chains and path routing.
+
+  - lead_key: usb-dext-third-party
+    surface: /Library/SystemExtensions
+    strategy: third-party-dext-parser
+    class: device-served
+    location: /Library/SystemExtensions
+    note: Third-party DriverKit DEXTs loaded for USB/other devices; audit popular DEXT parsers for memory safety.
+
+  - lead_key: usb-pciexpress-hotplug
+    surface: /System/Library/Extensions/IOPCIFamily.kext
+    strategy: pcie-hotplug-parser
+    class: device-served
+    location: /System/Library/Extensions/IOPCIFamily.kext
+    note: PCIe hotplug and Thunderbolt PCIe tunneling; audit config space and capability parsing.

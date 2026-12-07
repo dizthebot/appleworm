@@ -1,0 +1,107 @@
+id: tcc-privacy-bypass-audit
+description: Static audit of TCC and privacy-consent bypass surfaces on macOS — confused-deputy writers, side channels, and default-YES XPC paths that expose Camera/Mic/Location/Contacts/Photos/FDA without user consent.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/sandbox-tcc-bypass/SKILL.md
+strategy: tcc-privacy-bypass
+class: tcc-privacy-bypass
+coverage_class: tcc/sandbox-data
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/tcc-privacy-bypass-audit
+
+known_severity_patterns:
+  - class: tcc-privacy-bypass
+    weight: critical
+    note: Direct TCC database modification or privacy-protected data access without consent.
+  - keywords: ["tccd", "locationd", "contactsd", "biometrickitd", "privacyd", "FDA", "keychain"]
+    weight: high
+    note: High-value privacy surface requiring disasm-anchored audit.
+
+targets:
+  - lead_key: tcc-tccd-confused-deputy-write
+    surface: /usr/libexec/tccd
+    strategy: tcc-db-confused-deputy
+    class: tcc-privacy-bypass
+    location: /usr/libexec/tccd
+    note: Root daemon enforces privacy permissions. Hunt XPC/Mach handlers that accept caller-supplied bundle-id/path/row and write TCC.db without user consent.
+
+  - lead_key: tcc-locationd-entitlement-gap
+    surface: /usr/libexec/locationd
+    strategy: location-side-channel
+    class: tcc-privacy-bypass
+    location: /usr/libexec/locationd
+    note: Entitlement-gated but may have default-YES paths returning location without TCC re-check.
+
+  - lead_key: tcc-contactsd-unentitled-query
+    surface: /usr/libexec/contactsd
+    strategy: contacts-side-channel
+    class: tcc-privacy-bypass
+    location: /usr/libexec/contactsd
+    note: Query paths reachable from default application.sb that return populated contact data while the front-door API denies.
+
+  - lead_key: tcc-biometrickitd-cached-auth
+    surface: /usr/libexec/biometrickitd
+    strategy: biometric-state-bypass
+    class: tcc-privacy-bypass
+    location: /usr/libexec/biometrickitd
+    note: Biometric/passcode daemon; audit cached context reuse and fallback to session state.
+
+  - lead_key: tcc-privacyd-policy-leak
+    surface: /usr/libexec/privacyd
+    strategy: privacy-policy-side-channel
+    class: tcc-privacy-bypass
+    location: /usr/libexec/privacyd
+    note: Privacy policy daemon; audit for unauthorized disclosure of granted/denied state or policy records.
+
+  - lead_key: tcc-recentsd-recent-items
+    surface: /usr/libexec/recentsd
+    strategy: recent-items-side-channel
+    class: tcc-privacy-bypass
+    location: /usr/libexec/recentsd
+    note: Recent-items daemon may expose Contacts/Photos-derived metadata without the corresponding TCC grants.
+
+  - lead_key: tcc-nehelper-vpn-routes
+    surface: /usr/libexec/nehelper
+    strategy: network-state-side-channel
+    class: tcc-privacy-bypass
+    location: /usr/libexec/nehelper
+    note: CacheManager command1 historically disclosed VPN config/routes; audit current build for residual ungated paths.
+
+  - lead_key: tcc-mdquery-metadata-leak
+    surface: /usr/bin/mdquery
+    strategy: spotlight-metadata-side-channel
+    class: tcc-privacy-bypass
+    location: /usr/bin/mdquery
+    note: MDQuery/MDItem metadata side channels (GPS, kMDItemWhereFroms, kMDItemUsedDates) may leak protected data.
+
+  - lead_key: tcc-scdynamicstore-wifi-scan
+    surface: /usr/sbin/scdynamicstore
+    strategy: network-state-side-channel
+    class: tcc-privacy-bypass
+    location: /usr/sbin/scdynamicstore
+    note: SCDynamicStore CachedScanRecord / network-state may bypass location consent for Wi-Fi scan results.
+
+  - lead_key: tcc-fsevents-historical-replay
+    surface: /usr/bin/fseventsd
+    strategy: fsevents-side-channel
+    class: tcc-privacy-bypass
+    location: /usr/bin/fseventsd
+    note: FSEvents historical streams may reveal file activity across protected directories.
+
+  - lead_key: tcc-launchservices-recent-items
+    surface: /System/Library/CoreServices/LaunchServices
+    strategy: launchservices-side-channel
+    class: tcc-privacy-bypass
+    location: /System/Library/CoreServices/LaunchServices
+    note: LSSharedFileList / recent items may expose app/doc metadata without TCC.
+
+  - lead_key: tcc-keyboardservices-textreplacement
+    surface: /usr/libexec/KeyboardServices
+    strategy: keyboard-textreplacement-write
+    class: tcc-privacy-bypass
+    location: /usr/libexec/KeyboardServices
+    note: Historical unentitled XPC write path; re-audit on current build for regression.

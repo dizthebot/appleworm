@@ -1,0 +1,79 @@
+id: safari-webextension-audit
+description: Static audit of Safari WebExtension / app extension security surfaces — extension manifest, content script injection, native messaging, permissions, cross-origin requests, and extension-process sandbox escape paths.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/webkit-source-hunt/SKILL.md
+strategy: safari-webextension
+class: webextension-bypass
+coverage_class: network-daemon-parser
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/safari-webextension-audit
+
+known_severity_patterns:
+  - class: webextension-bypass
+    weight: high
+    note: Safari WebExtension bypass leading to cross-origin data leak, sandbox escape, or privileged code execution.
+  - keywords: ["WebExtension", "extension", "content script", "native messaging", "Safari extension"]
+    weight: high
+    note: Browser payout surface; requires real extension boundary and Target Flag proof.
+
+targets:
+  - lead_key: safari-webextension-manifest
+    surface: /System/Library/PrivateFrameworks/SafariServices.framework
+    strategy: webextension-manifest-bypass
+    class: webextension-bypass
+    location: /System/Library/PrivateFrameworks/SafariServices.framework
+    note: WebExtension manifest.json parsing; audit permission escalation and content-script matching.
+
+  - lead_key: safari-webextension-content-script
+    surface: /System/Library/PrivateFrameworks/SafariServices.framework
+    strategy: webextension-content-script-bypass
+    class: webextension-bypass
+    location: /System/Library/PrivateFrameworks/SafariServices.framework
+    note: Content script injection and world isolation; audit cross-origin DOM/JS access bypass.
+
+  - lead_key: safari-webextension-native-messaging
+    surface: /System/Library/PrivateFrameworks/SafariServices.framework
+    strategy: webextension-native-messaging-bypass
+    class: webextension-bypass
+    location: /System/Library/PrivateFrameworks/SafariServices.framework
+    note: Native messaging host invocation; audit host selection, message parsing, and privilege confusion.
+
+  - lead_key: safari-webextension-permissions
+    surface: /System/Library/PrivateFrameworks/SafariServices.framework
+    strategy: webextension-permissions-bypass
+    class: webextension-bypass
+    location: /System/Library/PrivateFrameworks/SafariServices.framework
+    note: Extension permission request/grant flow; audit user-consent bypass and permission expansion.
+
+  - lead_key: safari-webextension-storage-sync
+    surface: /System/Library/PrivateFrameworks/SafariServices.framework
+    strategy: webextension-storage-sync-bypass
+    class: webextension-bypass
+    location: /System/Library/PrivateFrameworks/SafariServices.framework
+    note: Extension storage.sync and iCloud sync; audit cross-extension or cross-user data leak.
+
+  - lead_key: safari-webextension-background-page
+    surface: /System/Library/PrivateFrameworks/SafariServices.framework
+    strategy: webextension-background-page-bypass
+    class: webextension-bypass
+    location: /System/Library/PrivateFrameworks/SafariServices.framework
+    note: Background / service worker page; audit fetch/API access and process isolation.
+
+  - lead_key: safari-legacy-extension-conversion
+    surface: /System/Library/PrivateFrameworks/SafariServices.framework
+    strategy: legacy-extension-conversion-bypass
+    class: webextension-bypass
+    location: /System/Library/PrivateFrameworks/SafariServices.framework
+    note: Legacy .safariextz to WebExtension conversion; audit converted manifest and injected script validation.
+
+  - lead_key: safari-extension-update
+    surface: /System/Library/PrivateFrameworks/SafariServices.framework
+    strategy: safari-extension-update-bypass
+    class: webextension-bypass
+    location: /System/Library/PrivateFrameworks/SafariServices.framework
+    note: Extension update delivery and signature validation; audit downgrade and malicious update install.

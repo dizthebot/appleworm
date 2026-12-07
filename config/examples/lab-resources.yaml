@@ -1,0 +1,29 @@
+# Example only. Keep the populated config/lab-resources.yaml untracked.
+version: 1
+runtime_host: runtime
+hosts:
+  - id: runtime
+    name: runtime-host.example
+    address: 192.0.2.10
+    role: appleworm-runtime
+    status: inactive
+    expected_sip: on
+    capabilities: []
+
+tart:
+  clone_prefix: appleworm-vm
+  managed_sip_bases:
+    source: live-host
+  protected_bases: []
+  profiles:
+    - id: headless-min
+      default: true
+      graphics: false
+      network: guest-agent-only
+      allowed_for: [cpu-parser]
+  bases: []
+
+host_reaper:
+  reclaim_roots: []
+
+hardware: []

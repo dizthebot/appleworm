@@ -1,0 +1,867 @@
+{
+  "version": 1,
+  "updated_at": "2026-07-29",
+  "sources": [
+    "https://security.apple.com/bounty/categories/",
+    "https://security.apple.com/bounty/guidelines/",
+    "https://security.apple.com/research-device/",
+    "https://security.apple.com/blog/pcc-security-research/"
+  ],
+  "lanes": [
+    {
+      "id": "srd-ios-device-lane",
+      "title": "SRD / iPhone and iPad device outcome lane",
+      "scope": "iOS / device",
+      "reward_ids": [
+        "network-no-click-kernel",
+        "network-no-click-userspace",
+        "network-one-click-kernel",
+        "physical-sensitive-data"
+      ],
+      "reward_ceiling_usd": 2000000,
+      "skill": "srd-ios-device-lane",
+      "target_flag_required": false,
+      "match_any": [
+        "srd",
+        "iphone",
+        "ipad",
+        "ipados",
+        "ios",
+        "imessage",
+        "blastdoor",
+        "lockdown-mode",
+        "mobile safari",
+        "iosurface"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "exact device model, OS version, build, Lockdown Mode state, and beta/public release state",
+        "device-side crash/sysdiagnose/log proving a real Apple victim processed attacker input",
+        "Target Flag capture or hard-wall conversion note when reward class requires it",
+        "production-device relevance statement if SRD-only tooling was used"
+      ],
+      "harness_steps": [
+        "deploy payload or trigger through the real delivery boundary, not a same-process helper",
+        "collect sysdiagnose, panic/crash logs, unified logs, and target flag output in one run directory",
+        "run public release and beta comparison when feasible",
+        "run Lockdown Mode off/on differential for remote, browser, attachment, and proximity surfaces"
+      ],
+      "reject_if": [
+        "SRD shell/custom entitlement is the only reason the primitive reaches Apple code",
+        "same-process harness crash with no real iOS victim",
+        "Target Flag read from helper rather than produced by vulnerable path"
+      ],
+      "next_upgrade": "move macOS footholds to device-equivalent delivery, Target Flag, beta, or Lockdown differential"
+    },
+    {
+      "id": "target-flag-harness-factory",
+      "title": "Target Flag harness factory",
+      "scope": "Target Flags",
+      "reward_ids": [
+        "network-no-click-kernel",
+        "browser-to-kernel",
+        "browser-webcontent-sandbox-escape",
+        "app-sandbox-to-kernel",
+        "macos-tcc-target-flag-sandboxed",
+        "macos-tcc-target-flag-unsandboxed"
+      ],
+      "reward_ceiling_usd": 2000000,
+      "skill": "target-flag-harness-factory",
+      "target_flag_required": true,
+      "match_any": [
+        "target-flag",
+        "target flag",
+        "flag_captured",
+        "flag captured",
+        "flag_not_captured",
+        "target_flag",
+        "asb target flag",
+        "integrity_flag",
+        "tcc.db",
+        "tcc database mutation"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "flag family, exact target, and real provenance",
+        "pre-state and denied baseline when applicable",
+        "capture run proving vulnerable primitive produced the flag",
+        "hard-wall note with primitive, target, failed conversion, alternate shaping, and root cause if not captured"
+      ],
+      "harness_steps": [
+        "classify primitive into kernel, browser/WebContent, TCC, remote userspace, or service flag family",
+        "run flag capture harness only after real boundary crossing",
+        "save raw output plus command transcript",
+        "never use commpage/synthetic/TCC.db edits as stand-ins"
+      ],
+      "reject_if": [
+        "same-process fake context produces the value",
+        "flag value is read directly by PoC instead of caused by the vulnerability",
+        "SIP-disabled or synthetic database run"
+      ],
+      "next_upgrade": "every RW/PC/TCC-db-adjacent primitive attempts flag capture before packaging"
+    },
+    {
+      "id": "gatekeeper-autolab",
+      "title": "Gatekeeper Safari quarantine autolab",
+      "scope": "macOS Gatekeeper",
+      "reward_ids": [
+        "macos-gatekeeper-complete",
+        "macos-gatekeeper-limited"
+      ],
+      "reward_ceiling_usd": 100000,
+      "skill": "gatekeeper-complete-bypass",
+      "target_flag_required": false,
+      "match_any": [
+        "gatekeeper",
+        "quarantine",
+        "notarization",
+        "translocation",
+        "launchservices",
+        "safari download",
+        "dmg",
+        "zip",
+        "pkg"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "Safari download transcript",
+        "com.apple.quarantine xattr before open",
+        "spctl and unified log expected-deny baseline",
+        "standard user open path that executes or loads prohibited content"
+      ],
+      "harness_steps": [
+        "start clean VM/user account",
+        "serve artifact locally and download through Safari",
+        "record xattr, spctl, lsregister, translocation path, and quarantine logs",
+        "test zip, dmg, pkg, app bundle, aliases, symlinks, nested helpers, detached signatures, and notarization tickets"
+      ],
+      "reject_if": [
+        "user explicitly overrides Gatekeeper warning",
+        "quarantine bit missing before open",
+        "third-party-only behavior with no Apple decision bug"
+      ],
+      "next_upgrade": "turn limited installer interaction into standard Safari-downloaded app open"
+    },
+    {
+      "id": "wireless-proximity-capture-rig",
+      "title": "Wireless proximity capture/replay rig",
+      "scope": "Wireless proximity",
+      "reward_ids": [
+        "wireless-proximity-application-processor"
+      ],
+      "reward_ceiling_usd": 1000000,
+      "skill": "wireless-proximity-chain",
+      "target_flag_required": false,
+      "match_any": [
+        "wireless",
+        "awdl",
+        "airdrop",
+        "bluetooth",
+        "ble",
+        "continuity",
+        "rapportd",
+        "sharingd",
+        "wirelessproxd",
+        "proximity"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "legal baseline exchange capture",
+        "structure-preserving replay/mutation command",
+        "Apple daemon crash/log/state side effect",
+        "packet capture tied to victim process evidence"
+      ],
+      "harness_steps": [
+        "capture known-good proximity exchange",
+        "preserve frame order, checksums, lengths, and pairing state",
+        "mutate only TLV/count/type/length/nested payload fields",
+        "watch sharingd, wirelessproxd, rapportd, bluetoothd, and crash logs"
+      ],
+      "reject_if": [
+        "passive discoverability only",
+        "third-party firmware only",
+        "random radio fuzzing with no valid baseline"
+      ],
+      "next_upgrade": "daemon crash -> controlled primitive -> AP control or Target Flag path"
+    },
+    {
+      "id": "browser-chain-lane",
+      "title": "Browser WebContent chain lane",
+      "scope": "Browser",
+      "reward_ids": [
+        "browser-to-kernel",
+        "browser-webcontent-sandbox-escape",
+        "browser-webcontent-code-exec"
+      ],
+      "reward_ceiling_usd": 1000000,
+      "skill": "browser-sandbox-chain",
+      "target_flag_required": false,
+      "match_any": [
+        "browser",
+        "safari",
+        "webkit",
+        "webcontent",
+        "jsc",
+        "javascriptcore",
+        "gpu",
+        "ui process"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "Safari/WebContent victim artifact, not shell-only JSC",
+        "primitive classification: addrof/fakeobj/RW/PC/logic side effect",
+        "broker/GPU/UIProcess pivot attempt",
+        "Target Flag or sandbox escape artifact for high reward"
+      ],
+      "harness_steps": [
+        "prove trigger in shipping Safari/WebContent default runtime",
+        "enumerate reachable broker/GPU/WebKit IPC services from WebContent",
+        "prefer protected side effect or sandbox escape before code execution-only packaging",
+        "attempt browser Target Flag before final tier call"
+      ],
+      "reject_if": [
+        "JSC shell only",
+        "WebContent code execution with no sandbox escape attempt",
+        "old WebKit variant without current Safari reach"
+      ],
+      "next_upgrade": "WebContent primitive -> sandbox escape -> kernel/Target Flag"
+    },
+    {
+      "id": "webkit-source-hunt-lane",
+      "title": "WebKit / JSC / WebContent source race and memory-safety lane",
+      "scope": "WebKit / Safari / WebContent / JSC",
+      "reward_ids": [
+        "browser-to-kernel",
+        "browser-webcontent-sandbox-escape",
+        "browser-webcontent-code-exec"
+      ],
+      "reward_ceiling_usd": 750000,
+      "skill": "webkit-source-hunt",
+      "target_flag_required": false,
+      "match_any": [
+        "webkit source",
+        "webcontent race",
+        "pathcg",
+        "shared scratch",
+        "cgcontext",
+        "jsc race",
+        "asan",
+        "tsan",
+        "fuzzilli",
+        "heap-use-after-free",
+        "use-after-free",
+        "data race",
+        "webcontent crash",
+        "gpu process crash",
+        "javascriptcore crash",
+        "webkit sanitizer",
+        "webkit uaf",
+        "double-free",
+        "webkit concurrency",
+        "source hunt"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "stock Safari/WebContent/GPU default-runtime crash/log/readback artifact on the current build (ASan/TSan/Fuzzilli evidence is candidate evidence only)",
+        "root-caused leaf function plus source/disassembly note naming the trusted length/count/index/type/lifetime/lock field",
+        "sibling variant audit: same pattern across nearby call sites, wrappers, or N-1/N guard diffs",
+        "for races: interleaved execution evidence or deterministic crash under probe",
+        "Target Flag or sandbox escape attempt for high-reward lanes"
+      ],
+      "harness_steps": [
+        "ingest local artifacts with appleworm-mem webkit-leads scan and work only from typed source/signal/victim/provenance rows",
+        "load skills/webkit-source-hunt/SKILL.md and map the vulnerable leaf",
+        "derive disassembly/source anchors before mutation; mutate only the trusted field while preserving HTML/JS/resource grammar",
+        "run sibling variant search around the anchored function before calling the lead exhausted",
+        "use runner/harnesses/webkit-race-probe/ template for concurrency leads",
+        "reproduce in Safari/WebContent; record crash log and trigger input",
+        "push to sandbox escape or Target Flag before packaging"
+      ],
+      "reject_if": [
+        "JSC shell-only reproduction",
+        "ASan-only or TSan-only artifact is promoted as proof",
+        "no source/disassembly trusted-field attribution",
+        "no sibling variant audit around the anchored function",
+        "blind coverage-guided fuzzing without disasm-anchored leaf",
+        "same-process harness self-corruption with no distinct WebContent victim"
+      ],
+      "next_upgrade": "WebContent memory-safety primitive -> sandbox escape -> kernel/Target Flag"
+    },
+    {
+      "id": "xpc-lifetime-confusion-lane",
+      "title": "XPC lifetime / audit-token confusion lane",
+      "scope": "macOS XPC / Mach services",
+      "reward_ids": [
+        "app-sandbox-sensitive-data",
+        "macos-sandbox-only"
+      ],
+      "reward_ceiling_usd": 100000,
+      "skill": "xpc-lifetime-confusion",
+      "target_flag_required": false,
+      "match_any": [
+        "xpc-lifetime",
+        "xpc lifetime",
+        "xpc-jop",
+        "xpc sandbox",
+        "audit token",
+        "audit-token",
+        "mach/xpc services",
+        "mach service",
+        "mach message",
+        "nsxpc",
+        "privileged-fd",
+        "launchd-routed",
+        "platform service",
+        "privilegedtaskservice",
+        "storeprivilegedtaskservice",
+        "limitedconnection",
+        "limited connection"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "real XPC/Mach service boundary with caller audit identity",
+        "lifetime, authorization, or object-confusion primitive across that boundary",
+        "denied baseline or sandbox/protected-data side effect",
+        "victim service logs/crash/readback tied to attacker-controlled request"
+      ],
+      "harness_steps": [
+        "enumerate service selectors, audit-token checks, and entitlement gates",
+        "exercise valid client and sandboxed-client baselines",
+        "mutate lifetime/order/object identity while preserving protocol shape",
+        "collect service logs, denied baseline, and post-condition readback"
+      ],
+      "reject_if": [
+        "same-process NSXPC mock only",
+        "no authorization or sandbox boundary changes",
+        "log-only spoofing with no protected side effect"
+      ],
+      "next_upgrade": "XPC primitive -> sandbox/protected-data impact -> Target Flag or privileged chain"
+    },
+    {
+      "id": "kernel-grammar-harness-lane",
+      "title": "Pre-primitive kernel grammar harness lane",
+      "scope": "Kernel parser reachability",
+      "reward_ids": [
+        "network-no-click-kernel",
+        "network-one-click-kernel",
+        "app-sandbox-to-kernel"
+      ],
+      "reward_ceiling_usd": 2000000,
+      "skill": "device-served-parser",
+      "target_flag_required": false,
+      "match_any": [
+        "grammar"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "retained protocol-valid producer and decoding baseline",
+        "current-build Apple kernel/parser reach evidence",
+        "one structure-preserving grammar mutation tied to a specific count, offset, or length relation",
+        "disposable SIP-on target crash/log/readback or exact parser rejection differential"
+      ],
+      "harness_steps": [
+        "identify the exact trusted count, offset, length, or nested-record relation before mutation",
+        "keep framing, checksums, and unrelated protocol fields valid",
+        "arm the disposable target observer before sending one bounded mutation",
+        "record cleanup and classify the result before any grooming or PAC escalation"
+      ],
+      "reject_if": [
+        "random or coverage-blind mutation without a valid protocol baseline",
+        "routes to PAC or heap grooming before a kernel parser primitive fires",
+        "host-risky panic-class trigger runs outside a disposable SIP-on target"
+      ],
+      "next_upgrade": "runtime parser differential -> controlled kernel primitive -> grooming/PAC lane"
+    },
+    {
+      "id": "kernel-pac-escalation-lane",
+      "title": "Kernel / PAC data-only escalation lane",
+      "scope": "Kernel / PAC",
+      "reward_ids": [
+        "network-no-click-kernel",
+        "network-one-click-kernel",
+        "browser-to-kernel",
+        "app-sandbox-to-kernel"
+      ],
+      "reward_ceiling_usd": 2000000,
+      "skill": "pac-dataonly-escalation",
+      "target_flag_required": false,
+      "match_any": [
+        "xnu",
+        "iokit",
+        "driverkit",
+        "kernel primitive",
+        "kernel memory",
+        "kernel panic",
+        "task-port",
+        "task port",
+        "pac",
+        "authenticated pointer",
+        "controlled-call",
+        "controlled call",
+        "apple-silicon",
+        "apple silicon",
+        "dram",
+        "memory-controller",
+        "memory controller",
+        "dart",
+        "sep",
+        "firmware carveout",
+        "protected-memory",
+        "protected memory",
+        "address-transform",
+        "address transform",
+        "aliasing state"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "stock kernel panic or controlled primitive evidence",
+        "primitive classification: controlled read/write, task port, PC, or data-only state",
+        "PAC-aware shaping or reason PAC is not in path",
+        "Target Flag capture or hard-wall conversion note for final tier"
+      ],
+      "harness_steps": [
+        "triage panic into null/read/write/control class",
+        "stabilize primitive on stock SIP-on hardware or VM",
+        "attempt data-only target before code-exec-only shaping",
+        "run Target Flag harness once primitive semantics are real"
+      ],
+      "reject_if": [
+        "panic is null/uncontrolled and no grooming path is shown",
+        "same-process fake kernel state",
+        "Target Flag claimed without primitive provenance"
+      ],
+      "next_upgrade": "kernel primitive -> PAC/data-only impact -> Target Flag"
+    },
+    {
+      "id": "kernel-groom-matrix-lane",
+      "title": "Kernel heap / Mach-port grooming lane",
+      "scope": "Kernel grooming",
+      "reward_ids": [
+        "network-no-click-kernel",
+        "network-one-click-kernel",
+        "browser-to-kernel",
+        "app-sandbox-to-kernel"
+      ],
+      "reward_ceiling_usd": 2000000,
+      "skill": "kernel-groom-matrix",
+      "target_flag_required": false,
+      "match_any": [
+        "heap-grooming",
+        "kernel-groom",
+        "kernel groom",
+        "mach-port",
+        "mach port",
+        "iosurface",
+        "iosurface-pipe",
+        "iosurface pipe",
+        "ool-memory",
+        "ool-ports",
+        "kalloc",
+        "ool ports",
+        "ipc voucher"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "allocation zone and object lifetime map",
+        "reclaim strategy with stock kernel evidence",
+        "controlled overlap/read/write proof or exact hard wall",
+        "handoff path to PAC/data-only or Target Flag lane"
+      ],
+      "harness_steps": [
+        "map object size, zone, lifetime, and spray/reclaim candidates",
+        "measure stability across repeated stock runs",
+        "record panic triage and controlled-field attempts",
+        "handoff successful primitive to kernel/PAC escalation"
+      ],
+      "reject_if": [
+        "spray is blind with no zone/lifetime map",
+        "panic only, no controlled overlap evidence",
+        "requires SIP-disabled or debug kernel state"
+      ],
+      "next_upgrade": "stable reclaim -> controlled kernel primitive -> PAC/Target Flag lane"
+    },
+    {
+      "id": "sandbox-tcc-sensitive-data-lane",
+      "title": "App Sandbox / TCC sensitive-data impact lane",
+      "scope": "macOS App Sandbox / TCC",
+      "reward_ids": [
+        "app-sandbox-sensitive-data",
+        "macos-tcc-target-flag-sandboxed",
+        "macos-tcc-target-flag-unsandboxed",
+        "macos-tcc-sensitive-data-no-flag",
+        "macos-sandbox-only"
+      ],
+      "reward_ceiling_usd": 100000,
+      "skill": "sandbox-tcc-bypass",
+      "target_flag_required": false,
+      "match_any": [
+        "app sandbox",
+        "sandboxed app",
+        "sandbox escape",
+        "security-scoped bookmark",
+        "scopedbookmark",
+        "powerbox",
+        "tcc",
+        "tcc.db",
+        "privacy database",
+        "sensitive",
+        "contacts",
+        "photos",
+        "location",
+        "camera",
+        "microphone",
+        "fda",
+        "full disk access",
+        "appdata",
+        "spotlight",
+        "mdworker",
+        "mdimporter",
+        "automation",
+        "appleevents"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "genuine App Sandbox or TCC denied baseline",
+        "protected bytes/readback or state mutation the caller cannot otherwise obtain",
+        "responsible Apple victim/helper process and logs",
+        "Target Flag capture or explicit no-flag tier statement when claiming TCC impact"
+      ],
+      "harness_steps": [
+        "run signed App-Sandbox helper with no relevant grants",
+        "capture direct denied baseline and TCC/sandbox logs",
+        "trigger Apple helper/importer/proxy boundary and collect protected readback or mutation",
+        "separate metadata-only observations from protected-content impact"
+      ],
+      "reject_if": [
+        "metadata/path/name only with no protected bytes or mutation",
+        "user-approved file picker, Automation prompt, or preexisting grant explains access",
+        "same-container or attacker-owned data only"
+      ],
+      "next_upgrade": "protected bytes or TCC.db mutation -> Target Flag or higher chain impact"
+    },
+    {
+      "id": "hardening-bypass-hunter-lane",
+      "title": "Platform hardening bypass hunter lane",
+      "scope": "MIE / SIP / Lockdown / TCC / AMFI / Gatekeeper",
+      "reward_ids": [
+        "app-sandbox-sensitive-data",
+        "macos-tcc-target-flag-sandboxed",
+        "macos-tcc-target-flag-unsandboxed",
+        "macos-gatekeeper-complete",
+        "browser-webcontent-sandbox-escape",
+        "app-sandbox-to-kernel"
+      ],
+      "reward_ceiling_usd": 1000000,
+      "skill": "hardening-bypass-hunter",
+      "target_flag_required": false,
+      "match_any": [
+        "hardening",
+        "hardening bypass",
+        "mitigation bypass",
+        "gated-vs-ungated",
+        "protection bypass",
+        "mie",
+        "memory integrity",
+        "mte",
+        "kalloc_type",
+        "cfi",
+        "lockdown-mode",
+        "entitlement gap",
+        "policy bypass"
+      ],
+      "match_all": [
+        "bypass"
+      ],
+      "required_artifacts": [
+        "current-build protection map naming protection, gate, protected asset, attacker object, boundary, and sibling path",
+        "same-run gated-vs-ungated runtime differential",
+        "distinct Apple victim/helper or kernel path proof",
+        "specialist skill handoff and Target Flag classification when applicable"
+      ],
+      "harness_steps": [
+        "derive current protection state before selecting target names",
+        "run cheap filters for Lockdown state, SIP-on state, MIE/non-MTE path, TCC denied baseline, or launch constraints",
+        "capture control path blocked and sibling path effect in one evidence directory",
+        "route concrete primitive to mie-bypass, sandbox-tcc-bypass, privileged-sink-gap, gatekeeper-complete-bypass, apple-target-flags, or verify-on-target"
+      ],
+      "reject_if": [
+        "external talk, string hit, entitlement diff, or disassembly-only reach is the only evidence",
+        "hardcoded stale target list with no current-build derivation",
+        "SIP-disabled-only, same-process, or empty-result artifact",
+        "duplicates existing TCC workflow instead of routing through sandbox-tcc-bypass"
+      ],
+      "next_upgrade": "gated-vs-ungated protection bypass -> specialist skill artifact -> Target Flag, Lockdown bonus, or SIP/TCC/Gatekeeper impact",
+      "bonus_ids": [
+        "lockdown-mode-bypass",
+        "beta-plus-lockdown"
+      ]
+    },
+    {
+      "id": "beta-lockdown-differential-lane",
+      "title": "Beta and Lockdown Mode bounty multiplier lane",
+      "scope": "Bonus multipliers",
+      "reward_ids": [],
+      "reward_ceiling_usd": 0,
+      "skill": "beta-lockdown-differential",
+      "target_flag_required": false,
+      "match_any": [
+        "beta",
+        "lockdown",
+        "lockdown-mode",
+        "messages",
+        "safari",
+        "attachment",
+        "font",
+        "image",
+        "pdf",
+        "wireless"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "public release versus beta repro matrix",
+        "Lockdown Mode off/on repro matrix when surface is protected",
+        "exact OS builds and setting screenshots/logs",
+        "base vulnerability Gate-0 artifact"
+      ],
+      "harness_steps": [
+        "run release and beta with same trigger and artifact collection",
+        "run Lockdown Mode disabled and enabled for remote/browser/attachment/proximity surfaces",
+        "store divergence as multiplier evidence only after base bug is real"
+      ],
+      "reject_if": [
+        "bonus chase without underlying valid bug",
+        "different payloads or environment between release/beta comparisons",
+        "Lockdown Mode not expected to affect the tested surface"
+      ],
+      "next_upgrade": "attach +50% beta or +100% Lockdown evidence to already high-ceiling bug"
+    },
+    {
+      "id": "pcc-provisioning-vre-lane",
+      "title": "PCC VRE cryptex provisioning lane",
+      "scope": "Services / PCC / VRE provisioning",
+      "reward_ids": [
+        "pcc-unsigned-code-arbitrary-entitlements",
+        "pcc-software-image-provisioning-impact",
+        "pcc-request-data-access",
+        "services-security-control-bypass"
+      ],
+      "reward_ceiling_usd": 1000000,
+      "skill": "pcc-service-safety",
+      "target_flag_required": false,
+      "match_any": [
+        "darwin-init",
+        "cryptex",
+        "pcc provisioning",
+        "private cloud compute provisioning",
+        "pcc vre",
+        "archive extraction",
+        "path traversal",
+        "splunkloggingd"
+      ],
+      "match_all": [
+        "pcc"
+      ],
+      "required_artifacts": [
+        "local VRE proof only before any production PCC interaction",
+        "darwin-init trace showing an attacker-controlled cryptex/provisioning artifact reached archive extraction or validation",
+        "boot or service-start proof plus persistent root-owned write outside the extraction directory",
+        "later distinct Apple consumer side effect such as splunkloggingd/CloudBoard/PCCAgent telemetry or equivalent attestation/config impact"
+      ],
+      "harness_steps": [
+        "enumerate current PCC releases with ipsw and fetch the matching VRE image",
+        "diff darwin-init extractor selection, path containment, manifest/digest validation, and install/USR checks",
+        "create a structure-valid cryptex/archive and mutate only path, manifest, digest, or config fields needed for the anchored primitive",
+        "boot the VRE with the candidate artifact and collect darwin-init logs, persistent-state readback, post-boot daemon behavior, and attestation comparison"
+      ],
+      "reject_if": [
+        "unsafe production PCC probing",
+        "same-process archive extractor harness without darwin-init/VRE delivery",
+        "raw file write only, with no clean boot/service start and no later Apple consumer side effect",
+        "duplicate CVE-2026-20685 proof on a fixed release with no current-release variant"
+      ],
+      "next_upgrade": "archive traversal -> root persistent write -> Apple daemon/config side effect -> PCC privacy, request-data, or attestation impact"
+    },
+    {
+      "id": "pcc-vre-service-lane",
+      "title": "PCC / iCloud safe service research lane",
+      "scope": "Services / PCC",
+      "reward_ids": [
+        "pcc-unsigned-code-arbitrary-entitlements",
+        "pcc-request-data-access",
+        "icloud-server-unauthorized-data",
+        "services-rce",
+        "services-security-control-bypass"
+      ],
+      "reward_ceiling_usd": 1000000,
+      "skill": "pcc-service-safety",
+      "target_flag_required": false,
+      "match_any": [
+        "pcc",
+        "private cloud compute",
+        "vre",
+        "icloud server",
+        "cloudkit",
+        "request data",
+        "cross-account",
+        "apple service logic",
+        "services-rce",
+        "server-side"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "local VRE or safe mock proof before any production interaction",
+        "request construction and authorization boundary trace",
+        "cross-account/request-data/control impact when applicable",
+        "clear Apple-owned service scope"
+      ],
+      "harness_steps": [
+        "model request locally or with Apple's VRE when available",
+        "avoid unsafe production probing",
+        "prove caller, controlled fields, and rejected/accepted authorization path",
+        "separate architecture speculation from runtime evidence"
+      ],
+      "reject_if": [
+        "third-party service only",
+        "unsafe production probing",
+        "endpoint string with no request construction proof"
+      ],
+      "next_upgrade": "safe request proof -> authorization/data boundary crossing -> service/PCC reward class"
+    },
+    {
+      "id": "privileged-sink-sip-lane",
+      "title": "Privileged installer / SIP sink lane",
+      "scope": "macOS privileged sinks",
+      "reward_ids": [],
+      "reward_ceiling_usd": 100000,
+      "skill": "privileged-sink-gap",
+      "target_flag_required": false,
+      "match_any": [
+        "packagekit",
+        "installer",
+        "system_installd",
+        "softwareupdate",
+        "storagekit",
+        "diskmanagementd",
+        "diskarbitrationd",
+        "userfs",
+        "mount",
+        "rootless",
+        "sip-protected",
+        "sip bypass",
+        "privileged path",
+        "privileged write",
+        "root-owned",
+        "root privilege",
+        "elevated privilege",
+        "privileged sink",
+        "task-port",
+        "task_for_pid",
+        "task_read_for_pid",
+        "process-memory",
+        "amfi",
+        "entitlement-overgrant"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "stock SIP-on denied direct baseline",
+        "Apple privileged helper/service performs write/readback/state change",
+        "root/SIP-protected path or policy impact transcript",
+        "non-root or sandboxed caller path, or explicit chain-component label if root-required"
+      ],
+      "harness_steps": [
+        "generate minimal pkg/archive/request payload with symlink, hardlink, BOM, traversal, and race variants",
+        "record direct-denied write/read before helper invocation",
+        "capture helper process logs and filesystem readback after operation",
+        "separate root-required SIP bypass add-ons from non-root privilege escalation"
+      ],
+      "reject_if": [
+        "SIP disabled",
+        "root-required only but packaged as user-to-root privesc",
+        "no Apple helper action in logs or process evidence"
+      ],
+      "next_upgrade": "privileged helper side effect -> sandbox/root chain or SIP-protected impact"
+    },
+    {
+      "id": "privileged-consumer-conversion-lane",
+      "title": "Runtime primitive to privileged/default Apple consumer lane",
+      "scope": "Gate-0 boundary conversion",
+      "reward_ids": [
+        "app-sandbox-sensitive-data",
+        "macos-sandbox-only"
+      ],
+      "reward_ceiling_usd": 100000,
+      "skill": "reachability-harness-generator",
+      "target_flag_required": false,
+      "match_any": [
+        "hold",
+        "runtime-positive",
+        "race-primitive",
+        "race",
+        "toctou",
+        "symlink",
+        "outside write",
+        "archive extraction",
+        "ditto",
+        "applearchive",
+        "privileged/default Apple consumer",
+        "protected denied-baseline target"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "runtime artifact showing primitive fired on stock SIP-on build",
+        "distinct Apple victim/default consumer trigger path or explicit privileged-service boundary",
+        "denied-baseline or protected-target proof showing caller cannot otherwise cause the effect",
+        "conversion note for why the primitive is packageable impact or still blocked"
+      ],
+      "harness_steps": [
+        "enumerate default Apple consumers and privileged daemons that ingest the attacker-controlled object",
+        "run a denied-baseline side-effect target before and after the primitive",
+        "capture unified logs, file/readback side effect, and victim process proof in one evidence directory",
+        "if no consumer exists, record HOLD with exact failed consumers instead of rejected"
+      ],
+      "reject_if": [
+        "same-process or same-uid toy harness is the only victim",
+        "effect only changes attacker-owned scratch state",
+        "no denied-baseline or protected target is identified"
+      ],
+      "next_upgrade": "turn HOLD primitive into distinct-victim/protected-side-effect Gate-0 artifact"
+    },
+    {
+      "id": "reachability-harness-generator",
+      "title": "Reachability harness generator",
+      "scope": "Gate-0 artifact production",
+      "reward_ids": [],
+      "reward_ceiling_usd": 0,
+      "skill": "reachability-harness-generator",
+      "target_flag_required": false,
+      "match_any": [
+        "quicklook",
+        "xpc",
+        "mach",
+        "thumbnailsagent",
+        "launchservices",
+        "parser",
+        "daemon"
+      ],
+      "match_all": [],
+      "required_artifacts": [
+        "trigger command",
+        "victim process proof",
+        "denied baseline when data/action boundary is claimed",
+        "evidence directory with logs/crash/sysdiagnose and build command"
+      ],
+      "harness_steps": [
+        "derive trigger from component and boundary",
+        "generate build/run/log collection checklist",
+        "include negative control and public API differential",
+        "map output files to claims"
+      ],
+      "reject_if": [
+        "static-only reach",
+        "harness process is the victim for boundary claim",
+        "no reproducible run command"
+      ],
+      "next_upgrade": "turn static lead into stock target runtime artifact"
+    }
+  ]
+}

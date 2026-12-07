@@ -1,0 +1,79 @@
+id: firewall-content-filter-audit
+description: Static audit of macOS application firewall, socket filter, content filter, and NetworkExtension flow surfaces — ALF, NKE successors, NEProvider / NEFilterDataProvider paths that parse network traffic and enforce policy in kernel or privileged daemon context.
+method: static-audit
+runner: runner/static-audit-skill-runner.mjs
+
+platform: macos
+
+skill_path: ../../skills/network-daemon-parser/SKILL.md
+strategy: firewall-content-filter
+class: firewall-content-filter-bypass
+coverage_class: network-daemon-parser
+
+output_lead_dir: ../../work/leads
+summary_dir: ../../work/firewall-content-filter-audit
+
+known_severity_patterns:
+  - class: firewall-content-filter-bypass
+    weight: high
+    note: Firewall, content filter, or socket-filter bypass allowing traffic to escape policy enforcement.
+  - keywords: ["ALF", "ApplicationFirewall", "NKE", "NEFilter", "content filter", "socket filter", "NECP"]
+    weight: high
+    note: High-payout network-policy surface; requires real traffic boundary and Target Flag proof.
+
+targets:
+  - lead_key: firewall-alf-rules
+    surface: /usr/libexec/ApplicationFirewall/socketfilterfw
+    strategy: alf-rules-bypass
+    class: firewall-content-filter-bypass
+    location: /usr/libexec/ApplicationFirewall/socketfilterfw
+    note: Application Firewall rule parsing and enforcement; audit rule state confusion and bypass.
+
+  - lead_key: firewall-socket-filter
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: socket-filter-bypass
+    class: firewall-content-filter-bypass
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: Kernel socket filter (NKE successor) packet/policy parsing; audit verdict and bypass paths.
+
+  - lead_key: firewall-nefilter-data-provider
+    surface: /System/Library/Extensions/NEProvider.framework
+    strategy: nefilter-data-provider-bypass
+    class: firewall-content-filter-bypass
+    location: /System/Library/Extensions/NEProvider.framework
+    note: NetworkExtension filter data provider; audit flow key and verdict parsing for policy escape.
+
+  - lead_key: firewall-necp-policy
+    surface: /System/Library/KernelCollections/BootKernelCollection.kc
+    strategy: necp-policy-bypass
+    class: firewall-content-filter-bypass
+    location: /System/Library/KernelCollections/BootKernelCollection.kc
+    note: NECP policy evaluation; audit policy UUID, route, and interface matching for bypass.
+
+  - lead_key: firewall-dns-proxy
+    surface: /usr/libexec/dnsextd
+    strategy: dns-proxy-bypass
+    class: firewall-content-filter-bypass
+    location: /usr/libexec/dnsextd
+    note: DNS proxy / content-filter DNS path; audit DNS record parsing and policy routing.
+
+  - lead_key: firewall-vpn-routing
+    surface: /System/Library/Extensions/NEProvider.framework
+    strategy: vpn-routing-bypass
+    class: firewall-content-filter-bypass
+    location: /System/Library/Extensions/NEProvider.framework
+    note: NetworkExtension VPN routing and exclude rules; audit split-tunnel and kill-switch bypass.
+
+  - lead_key: firewall-mdns-bonjour-filter
+    surface: /usr/sbin/mDNSResponder
+    strategy: mdns-bonjour-filter-bypass
+    class: firewall-content-filter-bypass
+    location: /usr/sbin/mDNSResponder
+    note: mDNS/Bonjour multicast firewall rules; audit multicast loopback and boundary handling.
+
+  - lead_key: firewall-icloud-private-relay
+    surface: /usr/libexec/relayd
+    strategy: private-relay-bypass
+    class: firewall-content-filter-bypass
+    location: /usr/libexec/relayd
+    note: iCloud Private Relay egress selection; audit routing exceptions that leak traffic outside relay.

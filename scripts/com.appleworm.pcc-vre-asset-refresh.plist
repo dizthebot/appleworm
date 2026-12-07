@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Out-of-cycle PCC VRE asset refresh. Keeps work/pcc-vre-assets populated for
+     the affected/fixed release pair used by the PCC darwin-init cryptex
+     provisioning lane. Hash-valid assets short-circuit, so the 6h tick is cheap. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.appleworm.pcc-vre-asset-refresh</string>
+  <key>UserName</key><string>user</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/example/appleworm/scripts/pcc-vre-asset-preflight.sh</string>
+    <string>37684</string>
+    <string>42442</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/Users/example</string>
+    <key>PATH</key><string>/Users/example/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>21600</integer>
+  <key>StandardOutPath</key><string>/Users/example/appleworm/logs/pcc-vre-asset-refresh.launchd.out</string>
+  <key>StandardErrorPath</key><string>/Users/example/appleworm/logs/pcc-vre-asset-refresh.launchd.err</string>
+  <key>WorkingDirectory</key><string>/Users/example/appleworm</string>
+</dict>
+</plist>
