@@ -14,4 +14,5 @@ appleworm_load_cloud_model_env() {
   export APPLEWORM_VENICE_HEAVY_MODEL="$(/usr/bin/plutil -extract venice.models.heavy raw -o - "$provider_catalog")" || return 1
   export APPLEWORM_VENICE_EXTRA_HEAVY_MODEL="$(/usr/bin/plutil -extract 'venice.models.extra-heavy' raw -o - "$provider_catalog")" || return 1
   export APPLEWORM_VENICE_SCRUBBED_CHAIN="${APPLEWORM_VENICE_SCRUBBED_CHAIN:-1}"
+  export APPLEWORM_VENICE_DISABLED="${APPLEWORM_VENICE_DISABLED:-1}"
 }

@@ -190,6 +190,7 @@ export async function runVeniceAgent({ profile = "heavy", ...options } = {}) {
 }
 
 export function veniceAvailable(profile = "heavy") {
+  if (process.env.APPLEWORM_VENICE_DISABLED === "1") return false; // operator 2026-12-07: venice disabled fleet-wide
   try { return veniceConfig(profile).hasAuth; } catch { return false; }
 }
 
