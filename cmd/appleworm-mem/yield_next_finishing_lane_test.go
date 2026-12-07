@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -355,6 +356,10 @@ func TestFinishingLaneRanksNamedVictimsFirstThenFreshest(t *testing.T) {
 // The held set is selected by TYPED runtime-positive signals, never by what a note says.
 func TestFinishingLaneSelectsByTypedRuntimePositiveSignal(t *testing.T) {
 	flFixture(t)
+	evFile := filepath.Join(t.TempDir(), "evidence.txt")
+	if err := os.WriteFile(evFile, []byte("crash"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	untyped := func(e *learning.Escalation) {
 		e.Primitive, e.Boundary = "", ""
 		e.Evidence = "RUNTIME-CONFIRMED primitive fired, controlled write reached victim"
@@ -366,7 +371,9 @@ func TestFinishingLaneSelectsByTypedRuntimePositiveSignal(t *testing.T) {
 		outcome *learning.OutcomeEvent
 		want    bool
 	}{
-		{"typed primitive on the row", func(e *learning.Escalation) { e.Boundary = "" }, nil, true},
+		{"typed primitive with on-disk evidence", func(e *learning.Escalation) { e.Boundary, e.Evidence = "", evFile }, nil, true},
+		{"typed primitive with missing evidence file is unevidenced", func(e *learning.Escalation) { e.Boundary, e.Evidence = "", "/nonexistent/ips.ips" }, nil, false},
+		{"typed primitive with no evidence is unevidenced", func(e *learning.Escalation) { e.Boundary, e.Evidence = "", "" }, nil, false},
 		{"typed boundary on the row", func(e *learning.Escalation) { e.Primitive = "" }, nil, true},
 		{"prose-only claim is not a signal", untyped, nil, false},
 		{"hold outcome with typed primitive and boundary", untyped, &learning.OutcomeEvent{Outcome: "hold", Primitive: "oob-read", Boundary: "xpc"}, true},

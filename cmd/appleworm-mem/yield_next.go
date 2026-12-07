@@ -8974,7 +8974,21 @@ func finishingLaneVictim(e learning.Escalation) string {
 // finishingLaneRuntimePositive reports whether the held primitive carries a typed runtime-positive
 // signal: a typed Primitive/Boundary on the escalation row itself, or one in the lead's outcome history.
 func finishingLaneRuntimePositive(e learning.Escalation, key string, positive map[string]bool) bool {
-	return strings.TrimSpace(e.Primitive) != "" || strings.TrimSpace(e.Boundary) != "" || positive[key]
+	if strings.TrimSpace(e.Boundary) != "" || positive[key] {
+		return true
+	}
+	// A typed Primitive alone is a model-writable claim (venice rows named symbols absent from the
+	// build). It admits the row only when its Evidence names a regular file that exists on disk.
+	return strings.TrimSpace(e.Primitive) != "" && finishingLaneEvidenceExists(e.Evidence)
+}
+
+func finishingLaneEvidenceExists(evidence string) bool {
+	evidence = strings.TrimSpace(evidence)
+	if evidence == "" || strings.EqualFold(evidence, "none") {
+		return false
+	}
+	st, err := os.Stat(evidence)
+	return err == nil && st.Mode().IsRegular()
 }
 
 // finishingLaneRuntimePositiveLeads indexes the leads whose outcome history carries a typed
