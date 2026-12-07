@@ -74,6 +74,7 @@ class RegisteredParserCoverageTest(unittest.TestCase):
             "collect_xpc_services",
             "collect_quicklook_generators",
             "collect_quicklook_extensions",
+            "collect_quicklook_searchable_item_extensions",
             "collect_spotlight_extensions",
             "collect_network_daemons",
         ]
@@ -490,6 +491,25 @@ class RegisteredParserCoverageTest(unittest.TestCase):
             key,
         )
         self.assertNotEqual("mapped", status)
+
+    def test_searchable_item_only_quicklook_is_not_a_file_parser_candidate(self):
+        bundle_id = "com.apple.reminders.quicklookextension"
+        self.write_bundle(
+            self.extension_root,
+            "RemindersQL",
+            ".appex",
+            {
+                "CFBundleIdentifier": bundle_id,
+                "NSExtension": {
+                    "NSExtensionPointIdentifier": "com.apple.quicklook.preview",
+                    "NSExtensionAttributes": {"QLSupportsSearchableItems": True},
+                },
+            },
+        )
+        roots = (self.extension_root,)
+        self.assertEqual([], discover_surfaces.collect_quicklook_extensions(roots))
+        visible = discover_surfaces.collect_quicklook_searchable_item_extensions(roots)
+        self.assertEqual([bundle_id], [row[0] for row in visible])
 
     def test_spotlight_import_extension_uses_cs_supported_content_types(self):
         bundle_id = "com.apple.ImageIO.imageimporter"

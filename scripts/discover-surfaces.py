@@ -372,12 +372,25 @@ def _extension_registration(
     return [(point, utis)]
 
 
+def _searchable_items_only(plist_data: object) -> bool:
+    """True when a Quick Look extension declares QLSupportsSearchableItems=true."""
+    if not isinstance(plist_data, dict):
+        return False
+    ns_extension = plist_data.get("NSExtension")
+    if not isinstance(ns_extension, dict):
+        return False
+    attributes = ns_extension.get("NSExtensionAttributes")
+    if not isinstance(attributes, dict):
+        attributes = ns_extension
+    return attributes.get("QLSupportsSearchableItems") is True
+
+
 def _extension_coverage_kind(point: str) -> str:
     return point.removeprefix("com.apple.").replace(".", "-")
 
 
 def collect_parser_extensions(
-    roots: Tuple[Path, ...], point_prefix: str
+    roots: Tuple[Path, ...], point_prefix: str, searchable_only: bool = False
 ) -> List[Tuple[str, str, str, Optional[str]]]:
     """Return one candidate per point-scoped UTI for registered parser extensions."""
     found = []
@@ -406,7 +419,9 @@ def collect_parser_extensions(
                             path,
                             registered_parser_coverage_key(kind, bundle_id, uti),
                         ))
-                else:
+                elif _searchable_items_only(plist_data) == searchable_only:
+                    # Searchable-item-only previews take no file URL: they are
+                    # kept visible under their own category, not as file parsers.
                     found.append((
                         bundle_id,
                         name,
@@ -421,6 +436,13 @@ def collect_quicklook_extensions(
 ) -> List[Tuple[str, str, str, Optional[str]]]:
     """Return registered modern Quick Look preview/thumbnail UTI facets."""
     return collect_parser_extensions(roots, "com.apple.quicklook.")
+
+
+def collect_quicklook_searchable_item_extensions(
+    roots: Tuple[Path, ...] = DEFAULT_QUICKLOOK_EXTENSION_ROOTS,
+) -> List[Tuple[str, str, str, Optional[str]]]:
+    """Return Quick Look extensions that only preview Spotlight searchable items."""
+    return collect_parser_extensions(roots, "com.apple.quicklook.", searchable_only=True)
 
 
 def collect_spotlight_extensions(
@@ -646,6 +668,7 @@ def discover(
         ("xpc_service", collect_xpc_services),
         ("qlgenerator", lambda: collect_quicklook_generators(quicklook_root)),
         ("quicklook_extension", lambda: collect_quicklook_extensions(quicklook_extension_roots)),
+        ("quicklook_searchable_item", lambda: collect_quicklook_searchable_item_extensions(quicklook_extension_roots)),
         ("mdimporter", lambda: collect_spotlight_importers(spotlight_root)),
         ("spotlight_extension", lambda: collect_spotlight_extensions(spotlight_extension_roots)),
         ("network_daemon", collect_network_daemons),
