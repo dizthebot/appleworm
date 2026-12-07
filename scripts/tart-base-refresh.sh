@@ -1248,6 +1248,19 @@ record_sipon_rung_failure() {
 # reintroduce the collapse.
 PACKER_INTERRUPT_SIGNATURE='Cancelling build after receiving (terminated|interrupt)|VM terminated by user action|Failed to run the boot command: write tcp .*use of closed network connection'
 
+# console_keybag_locked: VZ installs need the user keybag (HostKey keygen,
+# errSecInteractionNotAllowed -25308). After a reboot with nobody logged in,
+# /dev/console is owned by root (loginwindow) and every `tart create
+# --from-ipsw` fails in ~1s. That is a missing GUI session, not a Packer
+# template defect. APPLEWORM_TART_CONSOLE_USER overrides the probe for tests.
+console_keybag_locked() {
+	console_user="${APPLEWORM_TART_CONSOLE_USER:-$(stat -f %Su /dev/console 2>/dev/null || true)}"
+	case "$console_user" in
+		root|"") return 0 ;;
+	esac
+	return 1
+}
+
 # packer_failure_class <log> <durable-class> [rc]
 # -> <durable-class> with its trailing `-failed` swapped for `-interrupted`
 #    when the log shows an external cancellation or the bounded wrapper timed
@@ -1465,6 +1478,12 @@ build_sipon_candidate_rung() {
 		fi
 		log "CREATE_CANDIDATE: $tmp from $ipsw via Setup Assistant Packer"
 		packer_log="$ROOT/logs/tart-sipon-ipsw-${tmp//[^A-Za-z0-9_.-]/_}.$$.log"
+			if console_keybag_locked; then
+				record_sipon_rung_failure "sipon-host-keybag-locked" \
+					"no console user (session-absent): user keybag locked, VZ HostKey generation fails with errSecInteractionNotAllowed; packer not invoked for $tmp" \
+					"operator: log in once on the runtime host console to unlock the user keybag (gui-session prerequisite); the refresh retries automatically. Do NOT edit scripts/tart-sipon-ipsw.pkr.hcl"
+				return 1
+			fi
 			if [ ! -f "$sipon_bootstrap" ]; then
 				record_sipon_rung_failure "sipon-guest-bootstrap-missing" \
 					"version-controlled guest bootstrap missing at $sipon_bootstrap" \

@@ -102,6 +102,7 @@ run_case() {
     export PATH="$binpath:/usr/bin:/bin:/usr/sbin:/sbin"
     export APPLEWORM_ROOT="$TMP/root" APPLEWORM_MEM_BIN="$binpath/appleworm-mem"
     export APPLEWORM_TART_LOCK_ROOT="$TMP/locks"
+    export APPLEWORM_TART_CONSOLE_USER="${APPLEWORM_TEST_CONSOLE_USER:-tester}"
     export APPLEWORM_TART_BASE_REFRESH_ALLOW_IPSW_CREATE="$allow_create"
     export APPLEWORM_TART_BASE_REFRESH_IPSW_PACKER_TIMEOUT_SEC="${APPLEWORM_TEST_IPSW_PACKER_TIMEOUT_SEC:-7200}"
     # A packer rc of 1 is the common case, but the build-succeeds/verify-fails
@@ -242,6 +243,20 @@ unset APPLEWORM_TEST_PACKER_LOG_BODY
 case "$(blocker_field next_action)" in
   *repair*) : ;;
   *) fail "a real packer failure must still route a template repair: $(blocker_field next_action)" ;;
+esac
+
+# --- RED keybag: console owned by root (no GUI session) must classify as
+# session-absent and NOT spend Packer; a logged-in console keeps the packer path.
+export APPLEWORM_TEST_CONSOLE_USER=root
+run_case keybag-locked 1 0 1 ""
+unset APPLEWORM_TEST_CONSOLE_USER
+[ "$CASE_RC" -eq 1 ] || fail "keybag-locked expected rc=1, got $CASE_RC"
+[ "$(blocker_field class)" = "sipon-host-keybag-locked" ] \
+  || fail "root console must classify sipon-host-keybag-locked, got $(blocker_field class)"
+[ ! -s "$TMP/keybag-locked.packer.calls" ] || fail "packer must not be invoked when keybag is locked"
+case "$(blocker_field next_action)" in
+  *"log in"*) : ;;
+  *) fail "keybag-locked next_action must name console login: $(blocker_field next_action)" ;;
 esac
 
 # --- RED 1c: a packer build that SUCCEEDS but whose candidate fails verification

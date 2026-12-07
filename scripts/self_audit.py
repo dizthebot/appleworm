@@ -7519,6 +7519,9 @@ def deploy_gate_warn_is_nonblocking(line, maintenance_active=False):
 TART_BASE_BUILDER_GAP_BLOCKER_CLASSES = (
     "ipsw-created-guest-agent-verify-failed",
     "sipon-ipsw-packer-verify-failed",
+    # External gui-session prerequisite (no console login -> locked user keybag ->
+    # VZ HostKey failure). A source deploy cannot fix it and must not be gated on it.
+    "sipon-host-keybag-locked",
 )
 
 

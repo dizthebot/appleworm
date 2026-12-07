@@ -6909,6 +6909,13 @@ def test_warn_hysteresis_never_debounces_crit_or_fail():
     assert mod.apply_warn_hysteresis([("FAIL", "dead2", "x", "")], st)[0][0] == "FAIL"
 
 
+def test_keybag_locked_tart_blocker_does_not_block_deploy_but_other_tart_crit_does():
+    mod = load_self_audit()
+    base = "doctor FAIL: [FAIL] Tart VM health — host=27.3/26C5056a | routed blocker="
+    assert mod.deploy_gate_crit_is_nonblocking(base + "sipon-host-keybag-locked: no console user")
+    assert not mod.deploy_gate_crit_is_nonblocking(base + "sipon-ipsw-packer-failed: x")
+
+
 if __name__ == "__main__":
     collected = {name for name, fn in globals().items() if name.startswith("test_") and callable(fn)}
     uncollected = sorted(_declared_test_names() - collected)
@@ -6963,3 +6970,4 @@ def test_reward_loop_open_is_crit_when_verdict_signal_is_dead(tmp_path):
         assert mod.reward_loop_open_findings()[0] == "OK"
     finally:
         mod.ROOT, mod.LEARN = old_root, old_learn
+
