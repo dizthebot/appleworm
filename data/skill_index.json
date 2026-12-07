@@ -53,7 +53,7 @@
         "inflated-severity",
         "loopback-leak"
       ],
-      "sha256": "185c3ad7f92d00b9a872d49b9db6de5274b6537217edea5ca1dac18d927518bc"
+      "sha256": "a93eec92964bb2b1075c42ca00e92d1adaaeb592bd43ff9222408515593017f1"
     },
     {
       "name": "apple-submission-report",
@@ -97,7 +97,7 @@
       "name": "apple-target-flags",
       "path": "skills/apple-target-flags/SKILL.md",
       "description": "Apple Target Flags — classify applicability (commpage-user/kernel, tcc, not_applicable), build the harness that drives the real bug toward the flag, and VALIDATE a claimed capture (full 64-bit match, no loopback bits, real provenance, distinct-victim capture run) before ever writing FLAG_CAPTURED. Use when a finding reaches register control / arbitrary read-write / code execution / TCC-database modification, or to decide a flag is not applicable. Source: https://security.apple.com/bounty/target-flags/",
-      "sha256": "aedf8f161922a77dbb59e1724805da3c51e3874e4ccf4e5f4c9a6efc9bc66d13"
+      "sha256": "8841dead200668ab93d4d34299270ee5638f8ad9e332a4f24ff747578d877bae"
     },
     {
       "name": "apple-verify-gates",
@@ -135,13 +135,13 @@
         "self-harness",
         "sip-off-artifact"
       ],
-      "sha256": "730849a8989298e3597acbcb865982ac15c20942f95eb11645b70d31dcbf6083"
+      "sha256": "8b2cb6f99b4f4f5a701c7137f5cc184150de5d0a081709a17557559154ed020e"
     },
     {
       "name": "apple-verify-memsafety",
       "path": "skills/apple-verify-memsafety/SKILL.md",
       "description": "Memory-safety verification procedures for an Apple finding — caller trace (2+ frames), malloc_size OOB check, ObjC msgSend caller trace, NULL-deref vs controlled write, the IOKit IOExternalMethodArguments descriptor ABI table, and decoding the faulting instruction (read vs write). Use BEFORE claiming any OOB / UAF / heap / stack / type-confusion primitive, and before titling anything \"OOB write\" / \"controlled write\" / \"write-what-where\".",
-      "sha256": "0f3e66e6d73459c08a88469801de4c9947291f64413ae714892a58f0acf72446"
+      "sha256": "85b66f16d41909d3144d44615823c09a60d154a74918ed31ff41a8086f2be211"
     },
     {
       "name": "applejpegxl",
@@ -359,7 +359,7 @@
       "name": "crypto-deserialize-underflow",
       "path": "skills/crypto-deserialize-underflow/SKILL.md",
       "description": "Hunt the corecrypto FHE/cche attacker-count underflow class. A 32-bit subtract on an attacker-controlled count or per-element array value (nmoduli, skip_lsbs[]) with no bound check on the deserialize/decompose entry, while a sibling compose entry HAS the gate. The asymmetry is the bug. Yields arbitrary heap read, controlled-pointer write, and an ASLR-slide leak. Reach is CryptoKitPrivate -\u003e CipherML -\u003e Apple Intelligence / PCC consumers.",
-      "sha256": "5596172a32c73c61dec2ed547b03053fa1edefaa278a79f45a22326a175e338b"
+      "sha256": "97f2e7032c5543c937c5caeb6abcef343e17473c5b397ed5c7864936579906c9"
     },
     {
       "name": "cynthion-usb",
@@ -404,7 +404,7 @@
       "name": "device-served-parser",
       "path": "skills/device-served-parser/SKILL.md",
       "description": "Use when hunting the device-served attacker-length-field parser class: DriverKit (DEXT) RX handlers, USB/Thunderbolt descriptor walkers, and 802.11/NAN wireless attribute parsers that subtract or strip a header from an attacker-supplied length with no minimum-length check. This is the ONE attacker channel that bypasses the DriverKit userclient-access entitlement gate, so it is the only DEXT surface worth memory-safety effort. Counters chasing kernel-gated DEXT user clients, calling a leaf strip a bug without the caller trace, and printing the attacker's own device bytes as a \"leak\" (loopback trap).",
-      "sha256": "41d6bdab59b7e3c534a03e330a25b8e62793da8f7e1f871dc4b38ea0fdc09afe"
+      "sha256": "8f0c07d1a0e86da7c123dbae769987bc73307bda4ef72d90003b2290d6f13882"
     },
     {
       "name": "feedback-loop-optimizer",
@@ -596,7 +596,7 @@
       "name": "known-walls",
       "path": "skills/known-walls/SKILL.md",
       "description": "Use BEFORE committing effort to any lead. The hard-won list of Apple-rejected classes, proven-dead leads, and policy boundaries from our own submissions. Skipping a known wall is the cheapest win there is.",
-      "sha256": "43919b34d62d0e62bb7c07822054f96881c6b67ebee48a77e06d92f8a0f5e255"
+      "sha256": "713aa11549ffbd7b1550fb1f2e903d235b8c8779f6149894785843bfa19d9fdf"
     },
     {
       "name": "lead-brainstorm",
@@ -727,7 +727,7 @@
       "name": "push-harder",
       "path": "skills/push-harder/SKILL.md",
       "description": "Use whenever you are tempted to conclude \"no bug / patched / dead\" after one or two tries. Forces a method-challenge and budgeted iteration before any dead verdict. Counters the base model's single biggest failure — quitting too early.",
-      "sha256": "6ed5a601736997f1a0e3f21759be99cd3faf41474e1c68b5b58679073f798dc1"
+      "sha256": "f390b4393d82d29292fe3ce681010305066f6852017c2c472dfa0e7702bb00b4"
     },
     {
       "name": "race-toctou",
@@ -892,7 +892,7 @@
       "name": "verify-on-target",
       "path": "skills/verify-on-target/SKILL.md",
       "description": "Use to RUN a candidate PoC on the real SIP-on target and judge it honestly with the Gate-0 runtime-artifact rule, then write the outcome back to memory so the hunt compounds. Counters the base model's habit of claiming a finding from static reasoning alone.",
-      "sha256": "4137d4c12f04a6a1605bfbee89b52cad45c2d52d069719ad6dd2c9ba22c67c6c"
+      "sha256": "f344b2341d0ad67adcad2c1c90ffb604d2350e31e3a7f0facae6476aad8b7020"
     },
     {
       "name": "video-codec",
