@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-08T21:43:07Z",
+  "updated_at": "2026-12-08T23:04:19Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-08T21:43:07Z",
+      "last_fetched": "2026-12-08T22:37:26Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-miss-review-cve-2019-5598-ios-26-7-2-kernel",
@@ -9215,7 +9215,7 @@
     {
       "source_id": "mysk-webkit-private-relay-ip-dns-leak",
       "url": "https://mysk.blog/2026/08/04/webkit-proxy-icloud-private-relay-ip-leak/",
-      "last_fetched": "2026-11-30T22:18:40Z",
+      "last_fetched": "2026-12-08T23:04:18Z",
       "trust": "primary-research",
       "extracted_cues": [
         "webkit-private-relay-ip-dns-leak"
