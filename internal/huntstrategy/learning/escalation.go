@@ -8,6 +8,7 @@ package learning
 // (flag -> PC -> RCE) until the maximum impact is proven or honestly walled.
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -1491,6 +1492,30 @@ func BackfillEscalationsFromFindings() int {
 
 // OpenEscalation creates an open lead at stage=artifact if none exists for key. Idempotent: a re-fire
 // of an already-open lead does not reset its stage or progress.
+// evidenceFileSHA returns the sha256 of a regular evidence file, or "" when unreadable.
+func evidenceFileSHA(path string) string {
+	path = strings.TrimSpace(path)
+	if path == "" {
+		return ""
+	}
+	b, err := os.ReadFile(path)
+	if err != nil || len(b) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(b))
+}
+
+// walledTwinWithArtifact reports whether a different lead_key already holds a walled row
+// carrying the identical retained artifact sha (same-bug predicate: same crash bytes).
+func walledTwinWithArtifact(m map[string]Escalation, key, sha string) bool {
+	for k, e := range m {
+		if k != key && e.Status == StatusWalled && e.RetainedArtifactSHA == sha {
+			return true
+		}
+	}
+	return false
+}
+
 func OpenEscalation(key, surface, far, evidence string) {
 	key = strings.TrimSpace(key)
 	if !escalationActionable(Escalation{LeadKey: key, Surface: surface, Stage: StageArtifact}) {
@@ -1518,10 +1543,17 @@ func OpenEscalation(key, surface, far, evidence string) {
 			}
 			return
 		}
+		sha := evidenceFileSHA(evidence)
+		if sha != "" && walledTwinWithArtifact(m, key, sha) {
+			// Same crash artifact already walled under another lead_key alias: do not
+			// mint a parallel open row that the finishing lane would re-lease.
+			return
+		}
 		now := time.Now().Unix()
 		m[key] = Escalation{
 			LeadKey: key, Surface: surface, Stage: StageArtifact, Status: StatusOpen,
-			FAR: far, Evidence: evidence, OpenedUnix: now, LastProgressUnix: now, LastAttemptUnix: now,
+			RetainedArtifactSHA: sha,
+			FAR:                 far, Evidence: evidence, OpenedUnix: now, LastProgressUnix: now, LastAttemptUnix: now,
 		}
 		writeEscalations(m)
 	})
