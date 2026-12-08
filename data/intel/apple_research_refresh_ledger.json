@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-08T14:42:43Z",
+  "updated_at": "2026-12-08T15:36:50Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-08T14:42:43Z",
+      "last_fetched": "2026-12-08T15:36:50Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-miss-review-cve-2019-5598-ios-26-7-2-kernel",
