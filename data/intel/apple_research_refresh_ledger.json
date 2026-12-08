@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-08T23:07:15Z",
+  "updated_at": "2026-12-08T23:34:58Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-08T22:37:26Z",
+      "last_fetched": "2026-12-08T23:34:58Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-miss-review-cve-2019-5598-ios-26-7-2-kernel",
@@ -6663,7 +6663,9 @@
         "apple-cve-variant-cve-2026-28899-macos-27-webdav",
         "apple-cve-variant-cve-2026-28908-macos-26-5-kernel",
         "apple-cve-variant-cve-2026-28911-macos-26-6-metal",
+        "apple-cve-variant-cve-2026-28912-macos-14-8-7-packagekit",
         "apple-cve-variant-cve-2026-28912-macos-26-6-packagekit",
+        "apple-cve-variant-cve-2026-28923-macos-14-8-7-gpu-drivers",
         "apple-cve-variant-cve-2026-28928-macos-26-6-apple-neural-engine",
         "apple-cve-variant-cve-2026-28931-macos-26-6-kernel",
         "apple-cve-variant-cve-2026-28932-macos-26-6-xar",
@@ -6681,6 +6683,7 @@
         "apple-cve-variant-cve-2026-28968-macos-27-kernel",
         "apple-cve-variant-cve-2026-28969-macos-26-5-iokit",
         "apple-cve-variant-cve-2026-28969-macos-27-iokit",
+        "apple-cve-variant-cve-2026-28972-macos-14-8-7-kernel",
         "apple-cve-variant-cve-2026-28972-macos-26-5-kernel",
         "apple-cve-variant-cve-2026-28973-macos-26-6-libc",
         "apple-cve-variant-cve-2026-28979-macos-26-5-2-webrtc",
@@ -6699,6 +6702,7 @@
         "apple-cve-variant-cve-2026-43653-macos-14-8-7-mdnsresponder",
         "apple-cve-variant-cve-2026-43653-macos-15-7-8-mdnsresponder",
         "apple-cve-variant-cve-2026-43653-macos-26-5-mdnsresponder",
+        "apple-cve-variant-cve-2026-43654-macos-14-8-7-kernel",
         "apple-cve-variant-cve-2026-43654-macos-26-5-kernel",
         "apple-cve-variant-cve-2026-43663-macos-26-5-2-webkit",
         "apple-cve-variant-cve-2026-43663-safari-26-5-2-webkit",

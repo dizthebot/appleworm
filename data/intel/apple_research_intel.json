@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-08T23:07:15Z",
+  "updated_at": "2026-12-08T23:34:58Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-08T22:37:26Z"
+      "last_seen": "2026-12-08T23:34:58Z"
     },
     {
       "id": "apple-security-releases",
@@ -23680,10 +23680,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-deferred",
-        "substatus-below-chain-floor"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-08T23:34:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-43654-macos-15-7-7-kernel",
@@ -27654,6 +27654,38 @@
         "variant-hunt"
       ],
       "updated_at": "2026-10-15T07:09:15Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-43654-macos-14-8-7-kernel",
+      "title": "CVE-2026-43654 · macOS 14.8.7 · Kernel · variant hunt",
+      "status": "new",
+      "priority": 122,
+      "component": "Kernel",
+      "boundary": "unprivileged app to kernel information-disclosure boundary",
+      "bug_class": "information_disclosure/kernel memory disclosure",
+      "primitive": "kernel memory disclosure",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 14.8.7. Target images: com.apple.kernel. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/127117"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "information-disclosure",
+        "kernel",
+        "patch-diff",
+        "status-needs-diff",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-08T23:34:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-43654-macos-26-5-kernel",
@@ -65394,10 +65426,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-deferred",
-        "substatus-below-chain-floor"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-08T23:34:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28912-macos-15-7-8-packagekit",
@@ -66450,10 +66482,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-deferred",
-        "substatus-below-chain-floor"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-08T23:34:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28923-macos-15-7-7-gpu-drivers",
@@ -71414,10 +71446,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-deferred",
-        "substatus-below-chain-floor"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-08T23:34:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28972-macos-15-7-7-kernel",
@@ -162269,6 +162301,37 @@
       "updated_at": "2026-10-26T20:37:32Z"
     },
     {
+      "id": "apple-cve-variant-cve-2026-28923-macos-14-8-7-gpu-drivers",
+      "title": "CVE-2026-28923 · macOS 14.8.7 · GPU Drivers · variant hunt",
+      "status": "new",
+      "priority": 105,
+      "component": "GPU Drivers",
+      "boundary": "App Sandbox to user/system boundary",
+      "bug_class": "sandbox_escape/sandbox escape",
+      "primitive": "sandbox escape",
+      "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff GPU Drivers against the vulnerable predecessor for macOS 14.8.7. Target images: /System/Library/Extensions/IOGPUFamily.kext/Contents/MacOS/IOGPUFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/127117"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "patch-diff",
+        "sandbox",
+        "status-needs-diff",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-08T23:34:58Z"
+    },
+    {
       "id": "apple-cve-variant-cve-2026-28973-macos-26-6-libc",
       "title": "CVE-2026-28973 · macOS 26.6 · libc · variant hunt",
       "status": "new",
@@ -176160,6 +176223,40 @@
         "variant-hunt"
       ],
       "updated_at": "2026-10-26T20:37:32Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-28912-macos-14-8-7-packagekit",
+      "title": "CVE-2026-28912 · macOS 14.8.7 · PackageKit · variant hunt",
+      "status": "new",
+      "priority": 97,
+      "component": "PackageKit",
+      "boundary": "local app/user to higher-privileged Apple service",
+      "bug_class": "privilege_escalation/privilege escalation",
+      "primitive": "privilege escalation",
+      "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff PackageKit against the vulnerable predecessor for macOS 14.8.7. Target images: /System/Library/PrivateFrameworks/PackageKit.framework/PackageKit. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side; refresh the public PoC against the current target and record exact-fixed-CVE replay vs residual current-build variant before submission work",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://github.com/jvidhan/cve-2026-28912",
+        "https://support.apple.com/en-us/127117"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "patch-diff",
+        "privilege-escalation",
+        "public-poc",
+        "status-needs-diff",
+        "strong-public-poc",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-08T23:34:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-28912-macos-26-6-packagekit",
@@ -194970,6 +195067,37 @@
         "variant-hunt"
       ],
       "updated_at": "2026-10-15T07:09:15Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-28972-macos-14-8-7-kernel",
+      "title": "CVE-2026-28972 · macOS 14.8.7 · Kernel · variant hunt",
+      "status": "new",
+      "priority": 90,
+      "component": "Kernel",
+      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 14.8.7. Target images: com.apple.kernel. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/127117"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "memory-corruption",
+        "patch-diff",
+        "status-needs-diff",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-08T23:34:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-28972-macos-26-5-kernel",
