@@ -67,6 +67,7 @@ func TestPrimitiveStillWinsOverBoundary(t *testing.T) {
 		Surface:   "parser",
 		Boundary:  "uid-501 -> root",
 		Primitive: "oob-read length-trust",
+		Evidence:  "/tmp/ev.txt",
 		Note:      "primitive reached",
 	})
 	open := ListEscalations("open")

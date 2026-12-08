@@ -164,8 +164,8 @@ func TestNextEscalationSkipsKilledFPExactArmAndKeepsSibling(t *testing.T) {
 		// must name the same build, otherwise the row is a build-bounded HOLD.
 		build = "26A5416b"
 	)
-	Observe(AttemptResult{Lead: liveLead, Surface: "WebKit", Strategy: strategy, Build: build, Outcome: "hold", Note: "runtime-positive primitive reached"})
-	Observe(AttemptResult{Lead: deadLead, Surface: "WebKit", Strategy: strategy, Build: build, Outcome: "hold", Note: "runtime-positive primitive reached"})
+	Observe(AttemptResult{Lead: liveLead, Surface: "WebKit", Strategy: strategy, Build: build, Outcome: "hold", Primitive: "reached primitive", Evidence: "/tmp/ev.txt", Note: "runtime-positive primitive reached"})
+	Observe(AttemptResult{Lead: deadLead, Surface: "WebKit", Strategy: strategy, Build: build, Outcome: "hold", Primitive: "reached primitive", Evidence: "/tmp/ev.txt", Note: "runtime-positive primitive reached"})
 	withEscalationLock(func() {
 		m := readEscalations()
 		live := m[liveLead]

@@ -2764,10 +2764,11 @@ func holdHasPrimitiveEvidence(r AttemptResult) bool {
 	if r.PreTargetBlockedSet && r.PreTargetBlocked {
 		return false
 	}
-	if strings.TrimSpace(r.Primitive) != "" {
-		return true
-	}
-	return holdPrimitiveEvidenceRe.MatchString(r.Note)
+	// A primitive claim needs a typed Primitive AND recorded evidence. A model-written prose note
+	// or an evidence-free typed row (ckg-mds "OOB Read"/IOPCBALstate, netajl getnamedstream) must not
+	// open a StagePrimitive conversion lead: it was re-leased 10-16x on a fabricated primitive.
+	ev := strings.TrimSpace(r.Evidence)
+	return strings.TrimSpace(r.Primitive) != "" && ev != "" && !strings.EqualFold(ev, "none")
 }
 
 // escalationResourceLeadKeys is the exact-lead key set a typed resource

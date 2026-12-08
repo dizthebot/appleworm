@@ -16,7 +16,7 @@ func TestHoldOpensConversionLead(t *testing.T) {
 	if err := os.WriteFile(FindingsFile(), []byte(`{"unix":1,"surface":"other:surface","strategy":"s","kind":"leak","reward":5,"evidence":"x","sig":"sig1","lead":"other-surface"}`+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if rw := Observe(AttemptResult{Surface: "rapportd:nwpid", Strategy: "spoof", Outcome: "hold", Primitive: "zero audit-token check on this path", Note: "RUNTIME-CONFIRMED primitive; zero audit-token check on this path"}); rw != RewardHold {
+	if rw := Observe(AttemptResult{Surface: "rapportd:nwpid", Strategy: "spoof", Outcome: "hold", Primitive: "zero audit-token check on this path", Evidence: "/tmp/ev.txt", Note: "RUNTIME-CONFIRMED primitive; zero audit-token check on this path"}); rw != RewardHold {
 		t.Fatalf("proven-primitive hold must score RewardHold(%v), got %v", RewardHold, rw)
 	}
 	e, ok := NextEscalation("w1", 0)
@@ -216,7 +216,7 @@ func TestRepairPreTargetAggregateProgressPreservesUnrelatedSeeds(t *testing.T) {
 // once it produces a real Gate-0 artifact, rather than being stuck at "primitive" forever.
 func TestPrimitiveGraduatesToArtifact(t *testing.T) {
 	SetDataRoot(t.TempDir())
-	Observe(AttemptResult{Surface: "svc:x", Strategy: "s", Outcome: "hold", Note: "primitive PROVEN runtime-positive"})
+	Observe(AttemptResult{Surface: "svc:x", Strategy: "s", Outcome: "hold", Primitive: "proven", Evidence: "/tmp/ev.txt", Note: "primitive PROVEN runtime-positive"})
 	Observe(AttemptResult{Surface: "svc:x", Strategy: "s", Outcome: "crashed", Novel: true, FAR: "0x12340000", Evidence: writeCrashIPS(t)})
 	found := false
 	for _, e := range ListEscalations("open") {
@@ -240,7 +240,7 @@ func TestStaleLeadSunkBelowFreshPrimitive(t *testing.T) {
 	for i := 0; i < staleAttemptThreshold+2; i++ {
 		bumpAttempt("stale-lead")
 	}
-	Observe(AttemptResult{Surface: "fresh:primitive", Strategy: "s", Outcome: "hold", Note: "primitive PROVEN runtime-positive"})
+	Observe(AttemptResult{Surface: "fresh:primitive", Strategy: "s", Outcome: "hold", Primitive: "proven", Evidence: "/tmp/ev.txt", Note: "primitive PROVEN runtime-positive"})
 	e, ok := NextEscalation("w", 0)
 	if !ok || e.Surface != "fresh:primitive" {
 		t.Fatalf("a fresh proven primitive must outrank a stale stuck lead; got ok=%v surface=%q", ok, e.Surface)
