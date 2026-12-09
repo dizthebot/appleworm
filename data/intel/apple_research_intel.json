@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-09T22:42:41Z",
+  "updated_at": "2026-12-09T23:39:40Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-09T22:42:41Z"
+      "last_seen": "2026-12-09T23:39:40Z"
     },
     {
       "id": "apple-security-releases",
@@ -30882,9 +30882,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-missing-version-cache"
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-09T23:39:40Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-111497-tvos-27-2-1-brotli",
@@ -61380,9 +61380,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-missing-version-cache"
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-09T23:39:40Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113964-ios-18-7-12-coreutils",
@@ -152709,6 +152709,38 @@
       "updated_at": "2026-12-09T16:57:28Z"
     },
     {
+      "id": "apple-cve-variant-cve-2026-113961-other-27-2-messages",
+      "title": "CVE-2026-113961 · Other 27.2 · Messages · variant hunt",
+      "status": "new",
+      "priority": 117,
+      "component": "Messages",
+      "boundary": "App Sandbox to protected user data/TCC boundary",
+      "bug_class": "privacy_bypass/authorization bypass",
+      "primitive": "authorization bypass",
+      "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Messages against the vulnerable predecessor for Other 27.2. Target images: /System/Library/PrivateFrameworks/IMCore.framework/IMCore. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/149851"
+      ],
+      "tags": [
+        "apple-cve",
+        "auth-bypass",
+        "gate0",
+        "patch-diff",
+        "status-needs-diff",
+        "substatus-queued-diff",
+        "tcc",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-09T23:39:40Z"
+    },
+    {
       "id": "apple-cve-target-map-cve-2026-86898-ios-27-webkit",
       "title": "CVE-2026-86898 · iOS 27 · WebKit · target-map repair",
       "status": "needs-run",
@@ -174275,6 +174307,125 @@
         "variant-hunt"
       ],
       "updated_at": "2026-10-26T20:37:32Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-111497-other-27-2-brotli",
+      "title": "CVE-2026-111497 · Other 27.2 · brotli · variant hunt",
+      "status": "new",
+      "priority": 100,
+      "component": "brotli",
+      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
+      "bug_class": "memory_corruption/memory safety",
+      "primitive": "memory safety",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff brotli against the vulnerable predecessor for Other 27.2. Target images: /usr/lib/libcompression.dylib, /System/Library/PrivateFrameworks/AppleJPEGXL.framework/Versions/A/AppleJPEGXL, /System/Library/PrivateFrameworks/JetEngine.framework/Versions/A/JetEngine, /System/Library/PrivateFrameworks/Bootability.framework/Versions/A/Frameworks/BootabilityBrain.framework/Versions/A/BootabilityBrain, /System/Library/PrivateFrameworks/HybridDatabase.framework/Versions/A/HybridDatabase, /usr/lib/libramrod.dylib. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side; refresh the public PoC against the current target and record exact-fixed-CVE replay vs residual current-build variant before submission work",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://github.com/AdapptOnAzure/CVE-2026-111497-DotNetBrotliScan",
+        "https://github.com/AdapptOnAzure/cve-2026-111497-mitigation",
+        "https://github.com/AmanSin001/node-brotli-check",
+        "https://github.com/Arkango/CVE-2026-111497",
+        "https://github.com/Blackman99/lotstamp",
+        "https://github.com/CaterMaoZi/CVE-2026-111497-POC",
+        "https://github.com/Charlie-Netdevops/node-hostcheck",
+        "https://github.com/ChriSec7/CVE-2026-111497-POC",
+        "https://github.com/CompleteTech-Security/http2shell-check",
+        "https://github.com/CompleteTech-Security/node2shell-check",
+        "https://github.com/EQSTLab/CVE-2026-111497",
+        "https://github.com/FranklinF25/http2shell",
+        "https://github.com/Ghost-Bx1/DotNet-HTTP2Shell-CVE-2026-111497",
+        "https://github.com/Ghost-Bx1/Node2Shell-CVE-2026-111497",
+        "https://github.com/GlobularOne/HTTP2Shell-PoC",
+        "https://github.com/Hika-sec/http2shell-CVE-2026-111497",
+        "https://github.com/KarpelesLab/broccoli2shell",
+        "https://github.com/MchinaMd57764/CVE-2026-111497-PoC",
+        "https://github.com/Nucklear/CVE-2026-111497-working",
+        "https://github.com/Nyamort/brotli-pingback-lab",
+        "https://github.com/OhMyDitzzy/CVE-2026-111497",
+        "https://github.com/OrnisLab/2shell-advisories",
+        "https://github.com/Quaerendir/node2shell-audit",
+        "https://github.com/RedSideSecurity/node2shell",
+        "https://github.com/SYM01/cve-2026-111497",
+        "https://github.com/Sami-AlEsh/nodejs-security-check",
+        "https://github.com/Secragon/node2shell-radar",
+        "https://github.com/Sumit0x00/node2shell",
+        "https://github.com/TahuCryptsi/brotli-distro-check",
+        "https://github.com/TahuCryptsi/node-brotli-check",
+        "https://github.com/TheFool-TAROT/CVE-2026-111497-brotli-pwn",
+        "https://github.com/adachis/pillow-patched-brotli",
+        "https://github.com/akaihigurashi/brotli2scan",
+        "https://github.com/alequinterok/CVE-2026-111497",
+        "https://github.com/amier-ge/Node2Shell",
+        "https://github.com/amier-ge/node2shell-checker",
+        "https://github.com/apaonum/brotli-cve-check",
+        "https://github.com/ashrafzaryouh/CVE-2026-111497",
+        "https://github.com/avatarnewyork/brotli-check",
+        "https://github.com/axisops/CVE-2026-111497",
+        "https://github.com/aymenkmar/node2shell-check",
+        "https://github.com/bastet-ai/brotli-firing-range",
+        "https://github.com/caveeroo/cve-2026-111497-wordpress-poc",
+        "https://github.com/csakala-art/cbci-libbrotli-patch-25551",
+        "https://github.com/cveForge/CVE-2026-111497",
+        "https://github.com/dansaurabh/brotli2shell_Hunter",
+        "https://github.com/datmt/vulcheck",
+        "https://github.com/depuschm/brotli-k8s-scan",
+        "https://github.com/dimasma0305/CVE-2026-111497-POC",
+        "https://github.com/duytien241/nodejs-CVE-2026-111497",
+        "https://github.com/eduxcode/node2shell-lab",
+        "https://github.com/fbuff-tools/http2shell-checker",
+        "https://github.com/fieldse/http2shell-checker",
+        "https://github.com/fortbridge/cve-2026-111497-wordpress-pingback-brotli",
+        "https://github.com/fuzheado/n2s-buildpack-probe",
+        "https://github.com/gik2927/CVE-2026-111497-DOS-",
+        "https://github.com/googlesky/CVE-2026-111497",
+        "https://github.com/hayupisama/quarkus-brotli-audit",
+        "https://github.com/hypnguyen1209/CVE-2026-111497",
+        "https://github.com/ikow/brotli2crash",
+        "https://github.com/ionsec/node2shell-detector",
+        "https://github.com/ks-labs/brotli-patch",
+        "https://github.com/lesterlam/node2shell",
+        "https://github.com/lushinshang/cve-2026-111497-http2shell-guide",
+        "https://github.com/mahumadad/CVE-2026-111497-assessment",
+        "https://github.com/mehmet-emir-eroglu/NODE2SHELL",
+        "https://github.com/miracle438/node2shell-two-stage",
+        "https://github.com/mnk-works/cve-2026-111497-rce-checker",
+        "https://github.com/paulmann/CVE-2026-111497",
+        "https://github.com/proxy0x/CVE-2026-111497",
+        "https://github.com/pt-act/node2shell-cve-2026-111497",
+        "https://github.com/queso/formbricks-patched",
+        "https://github.com/s1ko/poc-cve-2026-111497",
+        "https://github.com/sakai-sktech/brotli-check",
+        "https://github.com/sam00/Node2Shell-CVE-2026-111497-POC",
+        "https://github.com/shivrajem/node2shell-detect",
+        "https://github.com/suominen/CVE-2026-111497",
+        "https://github.com/syrex1013/CVE-2026-111497-node2shell",
+        "https://github.com/tani2shell/node2shell-lab",
+        "https://github.com/tc4dy/CVE-2026-111497-Toolkit",
+        "https://github.com/thebarel/CVE-2026-111497",
+        "https://github.com/tikarammardi/CVE-2026-111497",
+        "https://github.com/timosar/woff2shell",
+        "https://github.com/trailofbits/brotli-checker",
+        "https://github.com/w116tjb/CVE-2026-111497_nodejs_hash_lookup",
+        "https://github.com/yavuzsemih/brotli-secfix",
+        "https://support.apple.com/en-us/149851"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "memory-corruption",
+        "patch-diff",
+        "public-poc",
+        "status-needs-diff",
+        "strong-public-poc",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-09T23:39:40Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112552-macos-27-2-smb",
