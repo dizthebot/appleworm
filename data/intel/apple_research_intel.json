@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-09T17:25:46Z",
+  "updated_at": "2026-12-09T17:59:42Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-09T16:58:53Z"
+      "last_seen": "2026-12-09T17:59:42Z"
     },
     {
       "id": "apple-security-releases",
