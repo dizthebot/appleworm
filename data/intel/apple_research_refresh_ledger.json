@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-09T16:02:30Z",
+  "updated_at": "2026-12-09T16:57:28Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-09T16:02:29Z",
+      "last_fetched": "2026-12-09T16:57:28Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-miss-review-cve-2019-5598-ios-26-7-2-kernel",
@@ -4285,6 +4285,8 @@
         "apple-cve-target-map-cve-2026-112476-watchos-27-2-kernel",
         "apple-cve-target-map-cve-2026-112477-ios-26-7-2-iosurface",
         "apple-cve-target-map-cve-2026-112477-ios-27-2-iosurface",
+        "apple-cve-target-map-cve-2026-112477-macos-15-8-2-iosurface",
+        "apple-cve-target-map-cve-2026-112477-macos-26-7-2-iosurface",
         "apple-cve-target-map-cve-2026-112477-tvos-27-2-iosurface",
         "apple-cve-target-map-cve-2026-112477-visionos-27-2-iosurface",
         "apple-cve-target-map-cve-2026-112477-watchos-27-2-iosurface",
