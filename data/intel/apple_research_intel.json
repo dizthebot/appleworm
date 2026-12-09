@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-09T10:57:28Z",
+  "updated_at": "2026-12-09T11:24:38Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -256315,6 +256315,33 @@
         "variant-hunt"
       ],
       "updated_at": "2026-10-28T14:41:54Z"
+    },
+    {
+      "id": "feed-github-search-ios-security-research-ff959613d540",
+      "title": "Waardil/aiwin-siby: Aiwin Siby · Mobile Security Researcher · iOS Red Team · Wardil",
+      "status": "new",
+      "priority": 30,
+      "component": "Security",
+      "boundary": "local app to Apple service",
+      "bug_class": "unknown",
+      "primitive": "Aiwin Siby · Mobile Security Researcher · iOS Red Team · Wardil",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "Aiwin Siby · Mobile Security Researcher · iOS Red Team · Wardil",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-ios-security-research"
+      ],
+      "urls": [
+        "https://github.com/Waardil/aiwin-siby"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-09T11:24:36Z"
     }
   ]
 }
