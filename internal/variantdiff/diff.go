@@ -4448,7 +4448,44 @@ func refineSiblingIPSWLeadWithDisassembly(lead LeadRef, ctx ipswGuardContext, si
 	return lead
 }
 
+// disassembleIPSWFunction memoizes verified per-function disassembly on disk,
+// keyed by the dyld cache identity (path, size, mtime) plus vaddr/symbol/image.
+// A drain killed at its deadline therefore keeps every completed function and
+// the retry resumes instead of re-spawning thousands of ipsw processes. Only
+// successful, already-verified results are stored; errors are never memoized.
 func disassembleIPSWFunction(ctx context.Context, toolPath, cachePath string, fn IPSWFunctionFingerprint, input IPSWCrossVersionDiffInput) (string, error) {
+	memo := ipswDisasmMemoPath(input.WorkDir, cachePath, fn)
+	if memo != "" {
+		if data, err := os.ReadFile(memo); err == nil && len(data) > 0 {
+			return string(data), nil
+		}
+	}
+	text, err := disassembleIPSWFunctionUncached(ctx, toolPath, cachePath, fn, input)
+	if err == nil && memo != "" && strings.TrimSpace(text) != "" {
+		if mkErr := os.MkdirAll(filepath.Dir(memo), 0o755); mkErr == nil {
+			tmp := memo + ".tmp"
+			if os.WriteFile(tmp, []byte(text), 0o644) == nil {
+				_ = os.Rename(tmp, memo)
+			}
+		}
+	}
+	return text, err
+}
+
+func ipswDisasmMemoPath(workDir, cachePath string, fn IPSWFunctionFingerprint) string {
+	if strings.TrimSpace(workDir) == "" {
+		return ""
+	}
+	st, err := os.Stat(cachePath)
+	if err != nil || !st.Mode().IsRegular() {
+		return ""
+	}
+	cacheKey := sha256.Sum256([]byte(fmt.Sprintf("%s|%d|%d", cachePath, st.Size(), st.ModTime().UnixNano())))
+	fnKey := sha256.Sum256([]byte(strings.ToLower(strings.TrimSpace(fn.Address)) + "|" + fn.Symbol + "|" + fn.Image))
+	return filepath.Join(workDir, "cache", "disasm", hex.EncodeToString(cacheKey[:8]), hex.EncodeToString(fnKey[:12])+".txt")
+}
+
+func disassembleIPSWFunctionUncached(ctx context.Context, toolPath, cachePath string, fn IPSWFunctionFingerprint, input IPSWCrossVersionDiffInput) (string, error) {
 	// Other materializers may leave an empty sidecar after the initial diff
 	// admission check. Inspect it at the point ipsw opens the cache as well.
 	if err := removeEmptyAddr2SymSidecar(cachePath); err != nil {

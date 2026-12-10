@@ -3360,3 +3360,59 @@ func TestNormalizeMasksAdrpPageOffsetImmediates(t *testing.T) {
 		t.Fatal("overwritten adrp register must not mask later immediate")
 	}
 }
+
+func TestDisassembleIPSWFunctionMemoizesAcrossRuns(t *testing.T) {
+	dir := t.TempDir()
+	tool := filepath.Join(dir, "ipsw")
+	logPath := filepath.Join(dir, "calls.log")
+	cache := filepath.Join(dir, "dyld_shared_cache_arm64e")
+	if err := os.WriteFile(cache, []byte("cache"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	script := `#!/bin/sh
+printf '%s\n' "$*" >> "$IPSW_CALL_LOG"
+case "$*" in
+  *"dyld a2s"*)
+    printf 'Address location dylib=/System/Library/Frameworks/WebKit.framework/WebKit section=__TEXT.__text\n'
+    printf '0x1000: _ExpectedSymbol\n'
+    ;;
+  *) printf '{"sub_1000":[{"addr":4096,"op":"ret","disass":"ret"}]}\n' ;;
+esac
+`
+	if err := os.WriteFile(tool, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("IPSW_CALL_LOG", logPath)
+	fn := IPSWFunctionFingerprint{Image: "/System/Library/Frameworks/WebKit.framework/WebKit", Symbol: "_ExpectedSymbol", Address: "0x1000"}
+	in := IPSWCrossVersionDiffInput{WorkDir: filepath.Join(dir, "work"), CommandTimeout: fakeIPSWCommandTimeout}
+	first, err := disassembleIPSWFunction(context.Background(), tool, cache, fn, in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, _ := os.ReadFile(logPath)
+	if len(before) == 0 {
+		t.Fatal("first call must invoke ipsw")
+	}
+	second, err := disassembleIPSWFunction(context.Background(), tool, cache, fn, in)
+	if err != nil || second != first {
+		t.Fatalf("memo hit must return identical text: %v %q vs %q", err, second, first)
+	}
+	after, _ := os.ReadFile(logPath)
+	if string(after) != string(before) {
+		t.Fatalf("second call must not spawn ipsw, calls grew: %q -> %q", before, after)
+	}
+	// Opposite edge: a different function, and a changed cache, must miss.
+	other := fn
+	other.Address = "0x2000"
+	_, _ = disassembleIPSWFunction(context.Background(), tool, cache, other, in)
+	if mid, _ := os.ReadFile(logPath); string(mid) == string(after) {
+		t.Fatal("different vaddr must not hit the memo")
+	}
+	// Failures are never memoized.
+	bad := fn
+	bad.Address = ""
+	bad.Symbol = ""
+	if _, err := disassembleIPSWFunction(context.Background(), tool, cache, bad, in); err == nil {
+		t.Fatal("missing address+symbol must still error")
+	}
+}
