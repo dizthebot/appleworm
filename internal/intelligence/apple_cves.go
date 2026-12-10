@@ -2678,6 +2678,10 @@ func appleCVEExactComponentTargets(component string) []string {
 		return []string{"com.apple.security.quarantine"}
 	case "openssh":
 		return []string{"/usr/bin/ssh", "/usr/sbin/sshd"}
+	// CVE-2026-28920 is in Apple's zlib fork inflate_fast; libz.1.dylib is
+	// cache-only and resolved by `ipsw dyld image`.
+	case "zlib":
+		return []string{"/usr/lib/libz.1.dylib"}
 	// CVE-2026-111497 named the vendored library "brotli". These images embed
 	// the brotli dictionary (kBrotliDictionaryData) in the 27.2/26B118 dyld
 	// cache; evidence: brotli_dictionary_owner_images_26B118.txt.

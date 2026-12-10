@@ -95,6 +95,10 @@ ${MEM} lease -key <patched-lead>-variant-<n> -surface <sibling> -strategy signat
   -note "parent=<patched-lead> guard=<pattern> build=<N> sibling=<sibling>"
 ```
 
+## Upstream-divergence audit (OSS Apple ships as a fork)
+
+For OSS Apple ships as a fork (apple-oss-distributions zlib, libxml2, libarchive, curl, ...), diff Apple's fork against the matching upstream tag for REMOVED or WEAKENED guards in rewritten fast paths. A check upstream keeps and the fork drops is a P1 lead regardless of fuzz results.
+
 ## Important
 
 A signature match is not a finding. You must still:

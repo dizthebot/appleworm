@@ -3736,3 +3736,16 @@ func TestAppleCVEBrotliComponentMapsEmbeddingImages(t *testing.T) {
 		t.Fatalf("near-miss component mapped to brotli images: %+v", got)
 	}
 }
+
+func TestAppleCVEZlibComponentMapsToLibz(t *testing.T) {
+	got := TargetImagesForAppleComponentProduct("macOS", "zlib", "")
+	if len(got) != 1 || got[0] != "/usr/lib/libz.1.dylib" {
+		t.Fatalf("macOS zlib targets = %v", got)
+	}
+	if ios := TargetImagesForAppleComponentProduct("iOS", "zlib", ""); len(ios) != 0 {
+		t.Fatalf("iOS zlib must not inherit macOS target, got %v", ios)
+	}
+	if other := TargetImagesForAppleComponentProduct("macOS", "zlibfoo", ""); len(other) == 1 && other[0] == "/usr/lib/libz.1.dylib" {
+		t.Fatalf("zlibfoo must not map to libz")
+	}
+}
