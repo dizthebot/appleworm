@@ -52,6 +52,8 @@ A binary diff or static hypothesis is NOT reachability. A changed parser functio
 
    Use `--image <dylib>` first to keep the search bounded. Choose exactly one scope: `--image`, `--all`, or `--imports`. On the installed `ipsw`, never combine `--all` and `--imports`: that invalid scope panics in `dyld_xref.go` instead of returning a usage error. An `ipsw` panic is also `invalid-command`; repair the scope and rerun before drawing a reachability conclusion.
 
+   Cross-image callees (an exported function called from another dylib) are reached through stub islands (`j__<sym>`: adrp/add/ldr/braa), so `--image <caller>` xref on the callee vaddr returns XREF_NO_MATCH even for real callers (observed 26C5056a: positive control `_applejpeg_decode_create` from ImageIO). The wrapper prints `XREF_CROSS_IMAGE_STUBS_NOT_COVERED=1` alongside NO_MATCH for `--image`. Treat NO_MATCH as `invalid-command`, not negative evidence, unless a positive control xref of a known-called sibling export passes in the same run. Working method: `ipsw dyld macho <DSC> <caller> -n` to confirm the undefined import, resolve the stub with `ipsw dyld disass --vaddr <bl-target> -c N` (symbolicated `j__<sym>`), then grep the caller's `--quiet` disassembly for `bl <stub>` sites.
+
 3. **Falsifiable reachability proof from a coverage campaign**
    - A structure-preserving fuzzer that reaches the function with a real boundary consumer and records a coverage hit.
    - Coverage alone from an in-process dlopen lab does **not** count; the consumer must be the real Apple victim.

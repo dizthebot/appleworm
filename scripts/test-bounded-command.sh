@@ -176,6 +176,15 @@ set -e
   echo "expected typed empty xref result, got rc=$xref_empty_rc output=$xref_empty_output" >&2
   exit 1
 }
+[[ "$xref_empty_output" == *'XREF_CROSS_IMAGE_STUBS_NOT_COVERED=1'* ]] || {
+  echo "expected cross-image stub marker on --image NO_MATCH, got $xref_empty_output" >&2
+  exit 1
+}
+xref_all_output="$(IPSW_XREF_MODE=empty PATH="$tmp:$PATH" "$wrapper" --deadline 3 -- ipsw dyld xref --all "$tmp/dyld_shared_cache_arm64e" 0x1234 2>&1)"
+[[ "$xref_all_output" == *'XREF_NO_MATCH=1'* && "$xref_all_output" != *'XREF_CROSS_IMAGE_STUBS_NOT_COVERED=1'* ]] || {
+  echo "unexpected stub marker on --all NO_MATCH: $xref_all_output" >&2
+  exit 1
+}
 set +e
 xref_progress_output="$(IPSW_XREF_MODE=progress-only PATH="$tmp:$PATH" "$wrapper" --deadline 3 -- ipsw dyld xref --image /System/Library/Frameworks/WebKit.framework/WebKit "$tmp/dyld_shared_cache_arm64e" 0x1234 2>&1)"
 xref_progress_rc=$?
@@ -186,6 +195,7 @@ set -e
 }
 xref_address_output="$(IPSW_XREF_MODE=address PATH="$tmp:$PATH" "$wrapper" --deadline 3 -- ipsw dyld xref --image /System/Library/Frameworks/WebKit.framework/WebKit "$tmp/dyld_shared_cache_arm64e" 0x1234 2>&1)"
 grep -q '0x19cc84f00 -> 0x19cc77280' <<<"$xref_address_output"
+[[ "$xref_address_output" != *'XREF_CROSS_IMAGE_STUBS_NOT_COVERED=1'* ]]
 xref_good_output="$(PATH="$tmp:$PATH" "$wrapper" --deadline 3 -- ipsw dyld xref --image /System/Library/Frameworks/WebKit.framework/WebKit "$tmp/dyld_shared_cache_arm64e" 0x1234 2>&1)"
 grep -q 'IPSW_ARGS=dyld xref --image' <<<"$xref_good_output"
 [[ "$xref_good_output" != *'XREF_ORACLE_FAILED=1'* ]]

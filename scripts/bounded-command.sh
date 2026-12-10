@@ -198,5 +198,11 @@ if [[ -e "$idle_marker" ]]; then
 fi
 if [[ -n "$xref_stdout" && "$command_rc" -eq 0 ]] && ! grep -Eq '0x[[:xdigit:]]{6,}' "$xref_stdout"; then
   echo 'XREF_NO_MATCH=1: ipsw dyld xref exited successfully without an address row' >&2
+  for xref_arg in "$@"; do
+    if [[ "$xref_arg" == "--image" || "$xref_arg" == --image=* ]]; then
+      echo 'XREF_CROSS_IMAGE_STUBS_NOT_COVERED=1: --image xref does not follow stub islands (j__<sym>); NO_MATCH is not negative reachability without a passing positive control' >&2
+      break
+    fi
+  done
 fi
 exit "$command_rc"
