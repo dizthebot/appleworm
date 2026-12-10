@@ -3,10 +3,12 @@ package intelligence
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 )
@@ -23,6 +25,29 @@ type UpstreamFixSyncOptions struct {
 	Limit   int // max matrix rows to look up (0 = 25)
 	DryRun  bool
 	Client  *http.Client
+	// Throttle spaces rows apart (unauthenticated GitHub search allows ~10/min).
+	Throttle time.Duration
+}
+
+// ErrUpstreamFixRateLimited aborts a run: further lookups would only burn the
+// quota and record identical errors per row.
+var ErrUpstreamFixRateLimited = errors.New("github rate limited")
+
+// UpstreamFixThrottleFor returns the inter-row delay: none with a token, ~6.5s without.
+func UpstreamFixThrottleFor() time.Duration {
+	if upstreamFixToken() != "" {
+		return 0
+	}
+	return 6500 * time.Millisecond
+}
+
+func upstreamFixToken() string {
+	for _, k := range []string{"APPLEWORM_GITHUB_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"} {
+		if v := strings.TrimSpace(os.Getenv(k)); v != "" {
+			return v
+		}
+	}
+	return ""
 }
 
 // UpstreamFixSyncResult reports a populator run.
@@ -40,6 +65,9 @@ func upstreamFixGet(ctx context.Context, client *http.Client, rawURL string, out
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("User-Agent", "APPLEWORM-Autonomous/1.0 upstream-fix-intake")
+	if tok := upstreamFixToken(); tok != "" {
+		req.Header.Set("Authorization", "Bearer "+tok)
+	}
 	resp, err := client.Do(req)
 	if err != nil {
 		return err
@@ -48,6 +76,10 @@ func upstreamFixGet(ctx context.Context, client *http.Client, rawURL string, out
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
 	if err != nil {
 		return err
+	}
+	if resp.StatusCode == http.StatusTooManyRequests || (resp.StatusCode == http.StatusForbidden &&
+		(resp.Header.Get("X-RateLimit-Remaining") == "0" || resp.Header.Get("Retry-After") != "" || strings.Contains(strings.ToLower(string(body)), "rate limit"))) {
+		return fmt.Errorf("%w: HTTP %d for %s", ErrUpstreamFixRateLimited, resp.StatusCode, rawURL)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return fmt.Errorf("HTTP %d for %s", resp.StatusCode, rawURL)
@@ -122,12 +154,22 @@ func (s *AppleCVEStore) SyncUpstreamFixFiles(ctx context.Context, opts UpstreamF
 		if !strings.EqualFold(row.Component, "WebKit") || len(row.BugzillaIDs) == 0 || len(row.UpstreamFixFiles) > 0 {
 			continue
 		}
+		if res.Considered > 0 && opts.Throttle > 0 {
+			select {
+			case <-ctx.Done():
+				return res, nil
+			case <-time.After(opts.Throttle):
+			}
+		}
 		res.Considered++
 		var files []string
 		for _, id := range row.BugzillaIDs {
 			commits, err := FetchUpstreamFixCommits(ctx, client, opts.APIBase, strings.TrimSpace(id))
 			if err != nil {
 				res.Errors = append(res.Errors, fmt.Sprintf("%s/%s: %v", row.CVEID, id, err))
+				if errors.Is(err, ErrUpstreamFixRateLimited) {
+					return res, nil
+				}
 				continue
 			}
 			if c, ok := ResolveUpstreamFixCommit(id, commits); ok {

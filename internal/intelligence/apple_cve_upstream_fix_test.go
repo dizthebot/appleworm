@@ -2,6 +2,7 @@ package intelligence
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -120,5 +121,60 @@ func TestSyncUpstreamFixFilesExactIDOnly(t *testing.T) {
 		if r.CVEID == "CVE-999" && len(r.UpstreamFixFiles) != 0 {
 			t.Fatalf("bad row got files %v", r.UpstreamFixFiles)
 		}
+	}
+}
+
+func upstreamFixRateStore(t *testing.T, n int) *AppleCVEStore {
+	t.Helper()
+	store, err := NewAppleCVEStore(filepath.Join(t.TempDir(), "cve.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { store.Close() })
+	for i := 0; i < n; i++ {
+		id := fmt.Sprintf("32%04d", i)
+		row := AppleCVEMatrixRow{CVEID: "CVE-" + id, AdvisoryURL: "https://support.apple.com/x", Product: "macOS", Version: "27", Component: "WebKit", Impact: "i", Status: "needs-diff", BugzillaIDs: []string{id}}
+		if err := store.UpsertMatrixRow(context.Background(), row); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return store
+}
+
+func TestSyncUpstreamFixFilesRateLimitAbortsRunAndSendsToken(t *testing.T) {
+	t.Setenv("APPLEWORM_GITHUB_TOKEN", "tok123")
+	calls, auth := 0, ""
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		auth = r.Header.Get("Authorization")
+		w.Header().Set("X-RateLimit-Remaining", "0")
+		http.Error(w, "API rate limit exceeded", 403)
+	}))
+	defer srv.Close()
+	store := upstreamFixRateStore(t, 5)
+	res, err := store.SyncUpstreamFixFiles(context.Background(), UpstreamFixSyncOptions{APIBase: srv.URL})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 || res.Considered != 1 || len(res.Errors) != 1 || auth != "Bearer tok123" {
+		t.Fatalf("calls=%d res=%+v auth=%q", calls, res, auth)
+	}
+}
+
+func TestSyncUpstreamFixFilesPlain403ContinuesRun(t *testing.T) {
+	t.Setenv("APPLEWORM_GITHUB_TOKEN", "")
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		http.Error(w, "forbidden", 403)
+	}))
+	defer srv.Close()
+	store := upstreamFixRateStore(t, 3)
+	res, err := store.SyncUpstreamFixFiles(context.Background(), UpstreamFixSyncOptions{APIBase: srv.URL})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if calls != 3 || res.Considered != 3 {
+		t.Fatalf("calls=%d res=%+v", calls, res)
 	}
 }

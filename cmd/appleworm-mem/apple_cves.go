@@ -92,7 +92,7 @@ func cmdAppleCVEs(args []string) {
 			os.Exit(1)
 		}
 		// Best-effort: failures here (rate limits, offline) never fail the sync.
-		if up, upErr := store.SyncUpstreamFixFiles(ctx, intelligence.UpstreamFixSyncOptions{Limit: 10}); upErr != nil {
+		if up, upErr := store.SyncUpstreamFixFiles(ctx, intelligence.UpstreamFixSyncOptions{Limit: 10, Throttle: intelligence.UpstreamFixThrottleFor()}); upErr != nil {
 			fmt.Fprintln(os.Stderr, "apple-cves sync upstream-fix:", upErr)
 		} else if up != nil && (up.Resolved > 0 || len(up.Errors) > 0) {
 			fmt.Fprintf(os.Stderr, "apple-cves sync upstream-fix: considered=%d resolved=%d unresolved=%d errors=%d\n", up.Considered, up.Resolved, up.Unresolved, len(up.Errors))
@@ -729,7 +729,7 @@ func cmdAppleCVEsEnrichUpstreamFix(ctx context.Context, store *intelligence.Appl
 	dryRun := fs.Bool("dry-run", false, "look up without persisting")
 	apiBase := fs.String("api", intelligence.DefaultUpstreamFixAPIBase, "GitHub API base")
 	_ = fs.Parse(args)
-	res, err := store.SyncUpstreamFixFiles(ctx, intelligence.UpstreamFixSyncOptions{APIBase: *apiBase, Limit: *limit, DryRun: *dryRun})
+	res, err := store.SyncUpstreamFixFiles(ctx, intelligence.UpstreamFixSyncOptions{APIBase: *apiBase, Limit: *limit, DryRun: *dryRun, Throttle: intelligence.UpstreamFixThrottleFor()})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "apple-cves enrich-upstream-fix:", err)
 		os.Exit(1)
