@@ -2,9 +2,13 @@ package learning
 
 import (
 	"bufio"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -555,4 +559,39 @@ func falsePositiveEscalationStrategyCovered(strategy, killedStrategy string) boo
 	default:
 		return false
 	}
+}
+
+// NonOSBundleProvenance returns "sha256:<hex>" of the single main executable of
+// a registered handler bundle that lives outside the OS volume (under
+// /Applications, e.g. an Xcode-delivered appex), read from the structured
+// `path=` token of a reachable-parser registration note. OS seeds do not change
+// those bytes, so a KILLED-FP row recorded with this provenance stays valid
+// across OS build bumps and is invalidated only when the bytes change. Returns
+// "" for OS-volume bundles, missing/ambiguous executables, or no path token, in
+// which case callers keep the OS-build provenance.
+func NonOSBundleProvenance(note string) string {
+	for _, tok := range strings.FieldsFunc(note, func(r rune) bool { return r == ' ' || r == ';' || r == '\t' }) {
+		if !strings.HasPrefix(tok, "path=") {
+			continue
+		}
+		bundle := filepath.Clean(strings.TrimPrefix(tok, "path="))
+		if !strings.HasPrefix(bundle, "/Applications/") {
+			return ""
+		}
+		matches, err := filepath.Glob(filepath.Join(bundle, "Contents", "MacOS", "*"))
+		if err != nil || len(matches) != 1 {
+			return ""
+		}
+		f, err := os.Open(matches[0])
+		if err != nil {
+			return ""
+		}
+		defer f.Close()
+		h := sha256.New()
+		if _, err := io.Copy(h, f); err != nil {
+			return ""
+		}
+		return "sha256:" + hex.EncodeToString(h.Sum(nil))
+	}
+	return ""
 }

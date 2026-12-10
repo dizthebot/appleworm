@@ -302,11 +302,16 @@ func HotTargets(limit int) []HotTarget {
 		// lead+strategy+build KILLED-FP gate here so a disproved coverage cell does
 		// not remain budget=open and get leased again. The lead includes format and
 		// coverage key, so neighboring formats and parser fields remain eligible.
+		armProvenance := current
+		if p := NonOSBundleProvenance(t.Note); p != "" {
+			// Handler bytes outside the OS volume do not change with OS seeds.
+			armProvenance = p
+		}
 		if FalsePositiveKilledArm(AttemptResult{
 			Lead:     "reachable-parser:" + h.Key,
 			Surface:  t.Boundary,
 			Strategy: "reachable-parser-hot-target",
-			Build:    current,
+			Build:    armProvenance,
 			// Class scopes the disproof; without it every typed killed-fp row
 			// (class recorded) was incompatible and never suppressed the cell.
 			Class: t.Class,

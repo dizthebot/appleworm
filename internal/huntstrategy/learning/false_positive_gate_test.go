@@ -395,3 +395,31 @@ func TestFalsePositiveKilledEscalationStrategyIndependentClass(t *testing.T) {
 		t.Fatal("provenance gate must still release another build")
 	}
 }
+
+func TestNonOSBundleProvenance(t *testing.T) {
+	dir := t.TempDir()
+	app := dir + "/X.appex/Contents/MacOS"
+	if err := os.MkdirAll(app, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(app+"/bin", []byte("abc"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// Outside /Applications: no sha provenance (keeps OS-build provenance).
+	if got := NonOSBundleProvenance("registered-parser:auto path=" + dir + "/X.appex; x"); got != "" {
+		t.Fatalf("temp path must not yield sha provenance, got %q", got)
+	}
+	if got := NonOSBundleProvenance("no path token"); got != "" {
+		t.Fatalf("got %q", got)
+	}
+	if got := NonOSBundleProvenance("path=/Applications/Nonexistent.app/Contents/PlugIns/Y.appex;"); got != "" {
+		t.Fatalf("missing bundle must yield empty, got %q", got)
+	}
+	// Same-kind exact match only; OS build never matches a sha row and vice versa.
+	if !falsePositiveProvenanceCompatible("sha256:aa", "sha256:aa") {
+		t.Fatal("same sha must match")
+	}
+	if falsePositiveProvenanceCompatible("sha256:bb", "sha256:aa") || falsePositiveProvenanceCompatible("sha256:aa", "26C5056a") {
+		t.Fatal("changed bytes or mixed kind must not suppress")
+	}
+}
