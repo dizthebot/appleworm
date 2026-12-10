@@ -697,7 +697,7 @@
       "name": "parser-dead-code-gate",
       "path": "skills/parser-dead-code-gate/SKILL.md",
       "description": "Use when a lead depends on a parser function that changed between builds or lives in a codec/framework. Gate on real inbound callers before burning reachability cycles.",
-      "sha256": "fa165fb1c6d4a91536f352d07450079ddd7d8ec8f7db62cfa6fb0b1c8b0f9a60"
+      "sha256": "c59c008c088ed06fcaa31757bee855669114c940a897eb48b3209c84f3d76476"
     },
     {
       "name": "path-traversal-file-read",
