@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { actionabilityOrderedYieldRows, leadManifestBlocksLease } from "./hunt-actionability.mjs";
@@ -49,6 +50,20 @@ const source = fs.readFileSync(path.join(root, "runner", "hunt-orchestrator.mjs"
   currentRow = { lead_key: "apple-cve-test", status: "deferred", status_substatus: "blocked" };
   assert.equal(check("apple-cve-test", { kind: QUEUE_KIND.VARIANT_TRIAGE, status: "needs-reach" }), true,
     "deferred CVE rows must remain blocked");
+}
+{
+  const start = source.indexOf("const RESEARCH_INTEL_TERMINAL_CUE_STATUSES");
+  const end = source.indexOf("\nfunction yieldQueueCurrentAppleCVEBlocksLease(", start);
+  assert.ok(start >= 0 && end > start, "research-intel terminal cue helper must exist");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ri-state-"));
+  const state = path.join(tmp, "state.json");
+  fs.writeFileSync(state, JSON.stringify({ cues: { "feed-a": { status: "covered" }, "feed-b": { status: "queued-diff" } } }));
+  const terminal = new Function("fs", "path", "ROOT", `${source.slice(start, end)}\nreturn yieldQueueResearchIntelCueTerminal;`)(fs, path, root);
+  assert.equal(terminal("research-intel-feed-a", state), "covered", "covered cue must refuse the stale cache lease");
+  assert.equal(terminal("research-intel-feed-b", state), "", "non-terminal cue must stay leaseable");
+  assert.equal(terminal("research-intel-feed-missing", state), "", "unknown cue must stay leaseable");
+  assert.equal(terminal("apple-cve-feed-a", state), "", "non research-intel leads are untouched");
+  assert.equal(terminal("research-intel-feed-a", path.join(tmp, "absent.json")), "", "unreadable state must fail open");
 }
 {
   const start = source.indexOf("function modelAgreementRequiredForYield(");

@@ -1741,6 +1741,23 @@ function yieldQueueAppleCVEDiffedRunnableRow(item = {}) {
   }));
 }
 
+// A cached high-reward-lead row for a public research-intel cue can outlive the cue's
+// state overlay (cycle 5842 marked a cue covered; cycle 5846/5847 re-leased it from the
+// cache). Read data/intel/apple_research_state.json at lease time and refuse terminal cues.
+const RESEARCH_INTEL_TERMINAL_CUE_STATUSES = new Set(["covered", "dead", "submitted", "duplicate", "suppressed", "rejected"]);
+function yieldQueueResearchIntelCueTerminal(leadKey = "", statePath = "") {
+  const key = String(leadKey || "").trim();
+  if (!key.startsWith("research-intel-")) return "";
+  try {
+    const file = statePath || path.join(ROOT, "data", "intel", "apple_research_state.json");
+    const cues = JSON.parse(fs.readFileSync(file, "utf8"))?.cues || {};
+    const status = String(cues[key.slice("research-intel-".length)]?.status || "").trim().toLowerCase();
+    return RESEARCH_INTEL_TERMINAL_CUE_STATUSES.has(status) ? status : "";
+  } catch {
+    return "";
+  }
+}
+
 function yieldQueueCurrentAppleCVEBlocksLease(leadKey = "", item = {}) {
   const key = String(leadKey || "").trim();
   if (!key.startsWith("apple-cve-")) return false;
@@ -2664,6 +2681,11 @@ function nextYieldQueueItem(worker, opts = {}) {
       }
       if (yieldQueueCurrentAppleCVEBlocksLease(leadKey, item)) {
         console.log(`[yield-cache] skip re-parked apple-cve lead=${leadKey}; current apple-cves state is blocked/deferred`);
+        continue;
+      }
+      const terminalCue = yieldQueueResearchIntelCueTerminal(leadKey);
+      if (terminalCue) {
+        console.log(`[yield-cache] skip research-intel lead=${leadKey}; cue status=${terminalCue} in apple_research_state.json (stale cache row)`);
         continue;
       }
       const pendingOverCap = yieldQueueOverCapIntentPending(item, leadKey);
