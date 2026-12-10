@@ -268,3 +268,25 @@ func TestTypedPrerequisiteMissingAppearsInLabBaseDemand(t *testing.T) {
 		t.Fatalf("typed guest demand missing: %+v", got)
 	}
 }
+
+func TestLabBaseDemandQueueAdmitsTypedUpstreamBlockerRows(t *testing.T) {
+	writeLabInventory(t)
+	SetDataRoot(t.TempDir())
+	t.Cleanup(func() { SetDataRoot(defaultDataRoot) })
+	var buf []byte
+	add := func(lead, build, subtype string) {
+		b, _ := json.Marshal(FeedbackRecord{Kind: "observation", Lead: lead, Outcome: "hold", FailureClass: "transient-infra", FailureSubtype: subtype, RequiredBuild: build, NextAction: "retry-later"})
+		buf = append(append(buf, b...), '\n')
+	}
+	add("lead-gui-typed", "25H11", "gui-session")         // typed + absent: demand
+	add("lead-gui-registered", "26A5425a", "gui-session") // registered: not demand
+	add("lead-gui-untyped", "", "gui-session")            // untyped: not demand
+	add("lead-other", "25H11", "device-absent")           // unrelated subtype: not demand
+	if err := os.WriteFile(feedbackFile(), buf, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got := LabBaseDemandQueue(0)
+	if len(got) != 1 || got[0].Build != "25H11" || got[0].LeadCount != 1 || got[0].Leads[0] != "lead-gui-typed" {
+		t.Fatalf("demand = %+v, want only typed absent gui-session row", got)
+	}
+}

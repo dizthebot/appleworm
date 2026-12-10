@@ -25736,3 +25736,28 @@ func TestAnalystRejectRoutesToRepairNotQuarantine(t *testing.T) {
 		t.Fatalf("submitted-dead surface must still quarantine alongside analyst-reject: %+v", mixed)
 	}
 }
+
+func TestFeedbackFailureClassRemediationSubtypeFromLeadWhenRowSubtypeEmpty(t *testing.T) {
+	const lead = "capability-opportunity:feedback-failure-class-remediation:invalid-command:command-schema"
+	base := []learning.FeedbackRecord{
+		{Unix: 1, Kind: "observation", Lead: "lead-a", FailureClass: "invalid-command", FailureSubtype: "command-schema"},
+		{Unix: 2, Kind: "observation", Lead: "lead-b", FailureClass: "invalid-command", FailureSubtype: "command-schema"},
+		{Unix: 3, Kind: "observation", Lead: "lead-c", FailureClass: "invalid-command", FailureSubtype: "command-schema"},
+	}
+	// Remediation row carries the class but an empty subtype: the lead names it.
+	noSubtype := append(append([]learning.FeedbackRecord{}, base...),
+		learning.FeedbackRecord{Unix: 4, Kind: "action", Lead: lead, FailureClass: "invalid-command", StopRule: "closed by paired observation"},
+		learning.FeedbackRecord{Unix: 5, Kind: "observation", Lead: lead, Outcome: "invalid", FailureClass: "invalid-command"},
+	)
+	if got := yieldNextFromFeedbackFailureClassRemediation(yieldNextOptions{feedback: noSubtype, ledgersLoaded: true}); len(got) != 0 {
+		t.Fatalf("subtype-less remediation row must suppress via lead subtype, got %d", len(got))
+	}
+	// Opposite edge: a remediation naming a different subtype must not suppress.
+	other := append(append([]learning.FeedbackRecord{}, base...),
+		learning.FeedbackRecord{Unix: 4, Kind: "action", Lead: "capability-opportunity:feedback-failure-class-remediation:invalid-command:other", FailureClass: "invalid-command", StopRule: "x"},
+		learning.FeedbackRecord{Unix: 5, Kind: "observation", Lead: "capability-opportunity:feedback-failure-class-remediation:invalid-command:other", Outcome: "invalid", FailureClass: "invalid-command"},
+	)
+	if got := yieldNextFromFeedbackFailureClassRemediation(yieldNextOptions{feedback: other, ledgersLoaded: true}); len(got) != 1 {
+		t.Fatalf("remediation for another subtype must not suppress, got %d", len(got))
+	}
+}

@@ -199,11 +199,17 @@ func LabBaseDemandQueue(limit int) []LabBaseDemand {
 		if r.ResourceDelta {
 			continue
 		}
-		if !strings.EqualFold(strings.TrimSpace(r.FailureSubtype), labBaseAbsentSubtype) {
-			continue
-		}
 		build := strings.TrimSpace(r.RequiredBuild)
 		base := strings.TrimSpace(r.RequiredBase)
+		if st := strings.ToLower(strings.TrimSpace(r.FailureSubtype)); st != labBaseAbsentSubtype {
+			// An upstream blocker (gui-session, tart-vm) keeps its own subtype
+			// and resource_delta key, but a typed required build/base it
+			// carries is still demand once the inventory lacks it; untyped
+			// rows of these subtypes are not base demand.
+			if (st != "gui-session" && st != "tart-vm") || (build == "" && base == "") {
+				continue
+			}
+		}
 		sip := ""
 		if r.SIPEnabled {
 			sip = "on"

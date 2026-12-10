@@ -1899,9 +1899,16 @@ func yieldNextFromFeedbackFailureClassRemediation(opts yieldNextOptions) []yield
 		fc := strings.ToLower(strings.TrimSpace(record.FailureClass))
 		st := feedbackFailureClassRemediationSubtype(fc, record.FailureSubtype)
 		if strings.HasPrefix(strings.ToLower(strings.TrimSpace(record.Lead)), remediationPrefix) {
-			if leadClass, leadSubtype, ok := feedbackFailureClassRemediationLeadParts(record.Lead); ok && (fc == "" || fc == "none") {
-				fc = leadClass
-				st = leadSubtype
+			if leadClass, leadSubtype, ok := feedbackFailureClassRemediationLeadParts(record.Lead); ok {
+				if fc == "" || fc == "none" {
+					fc = leadClass
+					st = leadSubtype
+				} else if fc == leadClass && leadSubtype != "" && (st == "" || st == "unknown") {
+					// A remediation row typed with the class but no subtype is
+					// keyed by the subtype its lead names, else it never parks
+					// the subtype-specific re-lease loop.
+					st = leadSubtype
+				}
 			}
 			if fc == "" || fc == "none" {
 				continue
