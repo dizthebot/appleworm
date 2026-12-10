@@ -2,7 +2,10 @@ package intelligence
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -75,5 +78,47 @@ func TestAppleCVEUpstreamFixFilesPersistAcrossReupsert(t *testing.T) {
 	}
 	if len(got["CVE-2026-1"]) != 1 || len(got["CVE-2026-2"]) != 0 {
 		t.Fatalf("upstream fix files wrong: %+v", got)
+	}
+}
+
+func TestSyncUpstreamFixFilesExactIDOnly(t *testing.T) {
+	ctx := context.Background()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.HasPrefix(r.URL.Path, "/search/commits"):
+			_, _ = w.Write([]byte(`{"items":[{"sha":"bad","commit":{"message":"x https://bugs.webkit.org/show_bug.cgi?id=3232650"}},{"sha":"good","commit":{"message":"fix https://bugs.webkit.org/show_bug.cgi?id=323265\n"}}]}`))
+		case strings.HasSuffix(r.URL.Path, "/commits/good"):
+			_, _ = w.Write([]byte(`{"files":[{"filename":"Source/JavaScriptCore/wasm/B.cpp"}]}`))
+		default:
+			http.Error(w, "no", 500)
+		}
+	}))
+	defer srv.Close()
+	store, err := NewAppleCVEStore(filepath.Join(t.TempDir(), "cve.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	for _, id := range []string{"323265", "999"} {
+		row := AppleCVEMatrixRow{CVEID: "CVE-" + id, AdvisoryURL: "https://support.apple.com/x", Product: "macOS", Version: "27", Component: "WebKit", Impact: "i", Status: "needs-diff", BugzillaIDs: []string{id}}
+		if err := store.UpsertMatrixRow(ctx, row); err != nil {
+			t.Fatal(err)
+		}
+	}
+	res, err := store.SyncUpstreamFixFiles(ctx, UpstreamFixSyncOptions{APIBase: srv.URL})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Resolved != 1 || res.Unresolved != 1 {
+		t.Fatalf("unexpected result %+v", res)
+	}
+	rows, _ := store.Matrix(ctx, AppleCVEQuery{Product: "macOS"})
+	for _, r := range rows {
+		if r.CVEID == "CVE-323265" && len(r.UpstreamFixFiles) != 1 {
+			t.Fatalf("good row files=%v", r.UpstreamFixFiles)
+		}
+		if r.CVEID == "CVE-999" && len(r.UpstreamFixFiles) != 0 {
+			t.Fatalf("bad row got files %v", r.UpstreamFixFiles)
+		}
 	}
 }

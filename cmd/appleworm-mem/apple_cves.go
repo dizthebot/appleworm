@@ -91,6 +91,12 @@ func cmdAppleCVEs(args []string) {
 			fmt.Fprintln(os.Stderr, "apple-cves sync:", err)
 			os.Exit(1)
 		}
+		// Best-effort: failures here (rate limits, offline) never fail the sync.
+		if up, upErr := store.SyncUpstreamFixFiles(ctx, intelligence.UpstreamFixSyncOptions{Limit: 10}); upErr != nil {
+			fmt.Fprintln(os.Stderr, "apple-cves sync upstream-fix:", upErr)
+		} else if up != nil && (up.Resolved > 0 || len(up.Errors) > 0) {
+			fmt.Fprintf(os.Stderr, "apple-cves sync upstream-fix: considered=%d resolved=%d unresolved=%d errors=%d\n", up.Considered, up.Resolved, up.Unresolved, len(up.Errors))
+		}
 		if !*noFeed {
 			feed, err := syncAppleCVEResearchIntelFeed(ctx, store, appleCVEResearchFeedSyncOptions{
 				Product: *product,
@@ -297,6 +303,8 @@ func cmdAppleCVEs(args []string) {
 		cmdAppleCVEsEnrichVulnLookup(ctx, store, args)
 	case "enrich-public-research":
 		cmdAppleCVEsEnrichPublicResearch(ctx, store, args)
+	case "enrich-upstream-fix":
+		cmdAppleCVEsEnrichUpstreamFix(ctx, store, args)
 	case "mark":
 		fs := flag.NewFlagSet("apple-cves mark", flag.ExitOnError)
 		lead := fs.String("lead", "", "lead key from apple-cves leads")
@@ -713,6 +721,20 @@ func cmdAppleCVEsEnrichPublicResearch(ctx context.Context, store *intelligence.A
 	}
 	fmt.Printf("apple-cves enrich-public-research: fetched=%d stored=%d pruned=%d dry_run=%t generated=%s sha256=%s url=%s\n",
 		result.Fetched, result.Stored, result.Pruned, result.DryRun, result.Generated, result.RawSHA256, result.URL)
+}
+
+func cmdAppleCVEsEnrichUpstreamFix(ctx context.Context, store *intelligence.AppleCVEStore, args []string) {
+	fs := flag.NewFlagSet("apple-cves enrich-upstream-fix", flag.ExitOnError)
+	limit := fs.Int("n", 25, "max WebKit rows to look up per run")
+	dryRun := fs.Bool("dry-run", false, "look up without persisting")
+	apiBase := fs.String("api", intelligence.DefaultUpstreamFixAPIBase, "GitHub API base")
+	_ = fs.Parse(args)
+	res, err := store.SyncUpstreamFixFiles(ctx, intelligence.UpstreamFixSyncOptions{APIBase: *apiBase, Limit: *limit, DryRun: *dryRun})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "apple-cves enrich-upstream-fix:", err)
+		os.Exit(1)
+	}
+	emitJSON(res)
 }
 
 func appleCVEVulnLookupIDsForCLI(ctx context.Context, store *intelligence.AppleCVEStore, cveID, leadKey, product, status string, limit int) ([]string, error) {
