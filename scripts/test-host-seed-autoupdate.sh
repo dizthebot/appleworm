@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+export APPLEWORM_HOST_AUTOUPDATE_AUTOLOGIN_PROBE=on
 
 make_fixture() {
   local name="$1"
@@ -238,4 +239,15 @@ if grep -q 'is current' "$scan_fixture/root/logs/host-seed-autoupdate.log"; then
   exit 1
 fi
 
-echo 'PASS scripts/test-host-seed-autoupdate.sh'
+al_fixture="$(make_fixture autologin-off)"
+al_log="$al_fixture/sudo.log"
+PATH="$al_fixture/fakebin:/usr/bin:/bin" \
+  APPLEWORM_ROOT="$al_fixture/root" \
+  APPLEWORM_TEST_SUDO_LOG="$al_log" \
+  APPLEWORM_HOST_AUTOUPDATE_AUTOLOGIN_PROBE=off \
+  bash "$al_fixture/root/scripts/host-seed-autoupdate.sh"
+[ ! -e "$al_log" ] || { echo 'autologin-off host reached a privileged command' >&2; exit 1; }
+grep -q 'GUI_SESSION_PREREQUISITE_MISSING' "$al_fixture/root/logs/host-seed-autoupdate.log"
+
+echo 'PASS scripts/test-host-seed-autoupdate.sh
+'

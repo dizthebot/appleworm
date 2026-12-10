@@ -88,6 +88,23 @@ if [ "${APPLEWORM_HOST_AUTOUPDATE_DRY_RUN:-0}" = "1" ]; then
   exit 0
 fi
 
+# A restart without auto-login leaves no Aqua session after the reboot, which strands every Tart
+# VM (tart create / verify-vm fail pre-boot). Require auto-login before restarting.
+if [ "${APPLEWORM_HOST_AUTOUPDATE_REQUIRE_AUTOLOGIN:-1}" = "1" ]; then
+  autologin_state="${APPLEWORM_HOST_AUTOUPDATE_AUTOLOGIN_PROBE:-}"
+  if [ -z "$autologin_state" ]; then
+    if [ -e /etc/kcpassword ] && /usr/sbin/sysadminctl -autologin status 2>&1 | grep -qi 'enabled\|is on'; then
+      autologin_state=on
+    else
+      autologin_state=off
+    fi
+  fi
+  if [ "$autologin_state" != "on" ]; then
+    log "GUI_SESSION_PREREQUISITE_MISSING host $host_v/$host_b behind ('$label') but auto-login is off (no /etc/kcpassword); restart would strand the Tart fleet without an Aqua session; skipping install+restart (external prerequisite: enable auto-login or log in at console)"
+    exit 0
+  fi
+fi
+
 if ! sudo -n true 2>/dev/null; then
   log "host $host_v/$host_b behind ('$label') but passwordless sudo unavailable; cannot auto-install"
   exit 1

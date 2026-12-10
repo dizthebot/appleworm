@@ -355,6 +355,12 @@ run_smoke_test() {
     log "UNHEALTHY base=$b rc=$rc: smoke deadline exceeded after ${SMOKE_TIMEOUT_SECONDS}s"
     return 1
   fi
+  # Typed gui-session block first: a parked-by-gui-session run-slot message must not be
+  # swallowed by the generic contention regex below (it masked a stranded fleet for 2+ days).
+  if echo "$out" | grep -qiE 'failure_subtype[=: "]+gui-session|parked by prior gui-session'; then
+    log "GUI_SESSION_ABSENT base=$b rc=$rc: no Aqua session for the VM owner; unhealthy"
+    return 1
+  fi
   if echo "$out" | grep -qiE "system limit|exceeds the system limit|run-slot contention|fleet full|fleet capacity"; then
     log "SYSTEM_LIMIT base=$b: deferring health check"
     return 2
