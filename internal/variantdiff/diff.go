@@ -2218,8 +2218,76 @@ var disassemblySynthesizedTargetRe = regexp.MustCompile(`(?i)\b(?:loc|sub|func)_
 
 var disassemblyOpcodeByteRe = regexp.MustCompile(`^[0-9a-fA-F]{2}$`)
 
+var disassemblyRegRe = regexp.MustCompile(`(?i)\b[xw](?:[0-9]|[12][0-9]|30)\b`)
+
+var disassemblyTrailingImmRe = regexp.MustCompile(`(?i)#-?0x[0-9a-f]+(\]!?)?$`)
+
+// maskAdrpPageOffset replaces the page-offset immediate on an instruction that
+// consumes a register written by an earlier adrp in the same body. Those
+// :lo12: immediates move with the referenced global exactly like the adrp page
+// operand, so relocation alone otherwise yields a phantom hash delta. tracked
+// maps adrp-written 64-bit register names (x8) to true and is updated in place.
+func maskAdrpPageOffset(line, mnemonic string, tracked map[string]bool) string {
+	rest := strings.TrimSpace(strings.TrimPrefix(strings.ToLower(line), mnemonic))
+	regs := disassemblyRegRe.FindAllString(rest, -1)
+	norm := func(r string) string { return "x" + strings.ToLower(r)[1:] }
+	if len(regs) == 0 {
+		return line
+	}
+	if mnemonic == "adrp" {
+		tracked[norm(regs[0])] = true
+		return line
+	}
+	isMem := strings.HasPrefix(mnemonic, "ldr") || strings.HasPrefix(mnemonic, "str") ||
+		strings.HasPrefix(mnemonic, "ldp") || strings.HasPrefix(mnemonic, "stp") ||
+		strings.HasPrefix(mnemonic, "ldur") || strings.HasPrefix(mnemonic, "stur")
+	isAdd := mnemonic == "add"
+	storeOnly := strings.HasPrefix(mnemonic, "str") || strings.HasPrefix(mnemonic, "stp") || strings.HasPrefix(mnemonic, "stur")
+	if !isMem && !isAdd {
+		// Any other instruction overwrites its first register operand.
+		if mnemonic != "cmp" && mnemonic != "cmn" && mnemonic != "tst" && !strings.HasPrefix(mnemonic, "b") && !strings.HasPrefix(mnemonic, "cb") && !strings.HasPrefix(mnemonic, "tb") && mnemonic != "ret" {
+			delete(tracked, norm(regs[0]))
+		}
+		return line
+	}
+	var base string
+	if isAdd {
+		if len(regs) < 2 {
+			return line
+		}
+		base = norm(regs[1])
+	} else {
+		open := strings.Index(rest, "[")
+		if open < 0 {
+			return line
+		}
+		inner := disassemblyRegRe.FindString(rest[open:])
+		if inner == "" {
+			return line
+		}
+		base = norm(inner)
+	}
+	out := line
+	if tracked[base] && disassemblyTrailingImmRe.MatchString(strings.TrimSpace(line)) {
+		out = disassemblyTrailingImmRe.ReplaceAllStringFunc(strings.TrimSpace(line), func(m string) string {
+			if strings.HasSuffix(m, "]!") {
+				return "<pc-relative-lo12>]!"
+			}
+			if strings.HasSuffix(m, "]") {
+				return "<pc-relative-lo12>]"
+			}
+			return "<pc-relative-lo12>"
+		})
+	}
+	if isAdd || !storeOnly {
+		delete(tracked, norm(regs[0]))
+	}
+	return out
+}
+
 func normalizeDisassemblyForFingerprint(disassembly string) string {
 	lines := make([]string, 0)
+	adrpRegs := map[string]bool{}
 	for _, line := range strings.Split(disassembly, "\n") {
 		line = strings.TrimSpace(line)
 		if colon := strings.Index(line, ":"); colon >= 0 && strings.HasPrefix(strings.ToLower(line), "0x") {
@@ -2250,6 +2318,7 @@ func normalizeDisassemblyForFingerprint(disassembly string) string {
 			// sub_... on the next. Named callees stay unmasked.
 			line = disassemblySynthesizedTargetRe.ReplaceAllString(line, "<pc-relative>")
 		}
+		line = maskAdrpPageOffset(line, mnemonic, adrpRegs)
 		lines = append(lines, strings.Join(strings.Fields(line), " "))
 	}
 	return strings.Join(lines, "\n")

@@ -3344,3 +3344,19 @@ func TestParseIPSWAddr2SymAttributionOffsetZeroOmitted(t *testing.T) {
 		t.Fatal("non-address line must not set symbol")
 	}
 }
+
+func TestNormalizeMasksAdrpPageOffsetImmediates(t *testing.T) {
+	oldBody := "0x1000: adrp x8, 0x1b0000\n0x1004: ldr x8, [x8, #0xce8]\n0x1008: adrp x0, 0x1b0000\n0x100c: add x0, x0, #0xce8\n0x1010: ret"
+	newBody := "0x2000: adrp x8, 0x1c0000\n0x2004: ldr x8, [x8, #0x3f8]\n0x2008: adrp x0, 0x1c0000\n0x200c: add x0, x0, #0x3f8\n0x2010: ret"
+	if a, b := normalizeDisassemblyForFingerprint(oldBody), normalizeDisassemblyForFingerprint(newBody); a != b {
+		t.Fatalf("relocated adrp pairs must normalize equal:\n%s\n--\n%s", a, b)
+	}
+	// Non-adrp add immediates are real semantics and must still differ.
+	if normalizeDisassemblyForFingerprint("add x0, x0, #0x10\nret") == normalizeDisassemblyForFingerprint("add x0, x0, #0x20\nret") {
+		t.Fatal("non-adrp add immediate change must still differ")
+	}
+	// Register overwritten between adrp and use: immediate stays unmasked.
+	if normalizeDisassemblyForFingerprint("adrp x8, 0x1000\nmov x8, x1\nadd x0, x8, #0x10\nret") == normalizeDisassemblyForFingerprint("adrp x8, 0x1000\nmov x8, x1\nadd x0, x8, #0x20\nret") {
+		t.Fatal("overwritten adrp register must not mask later immediate")
+	}
+}
