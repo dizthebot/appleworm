@@ -4491,11 +4491,33 @@ func verifyIPSWVaddrAttribution(ctx context.Context, toolPath, cachePath string,
 	if !ok {
 		return fmt.Errorf("attribute vaddr %s for %s: unparseable a2s output", fn.Address, fn.Symbol)
 	}
-	if normalizeImageKey(image) != normalizeImageKey(fn.Image) || canonicalSymbol(symbol) != canonicalSymbol(fn.Symbol) || offset != 0 {
+	if normalizeImageKey(image) != normalizeImageKey(fn.Image) || !attributionSymbolsMatch(symbol, fn.Symbol) || offset != 0 {
 		return fmt.Errorf("vaddr %s attribution mismatch: got image=%s symbol=%s offset=%d, want image=%s symbol=%s offset=0",
 			fn.Address, image, symbol, offset, fn.Image, fn.Symbol)
 	}
 	return nil
+}
+
+// attributionSymbolsMatch treats address-synthesized names (sub_/func_/loc_<hex>)
+// with the same hex as equal: ipsw names unnamed starts func_<hex> while the
+// fingerprint carries sub_<hex>.
+func attributionSymbolsMatch(got, want string) bool {
+	got, want = canonicalSymbol(got), canonicalSymbol(want)
+	if got == want {
+		return true
+	}
+	synth := func(name string) string {
+		for _, prefix := range []string{"sub_", "func_", "loc_"} {
+			if rest, ok := strings.CutPrefix(name, prefix); ok && rest != "" {
+				if _, err := strconv.ParseUint(rest, 16, 64); err == nil {
+					return strings.ToLower(strings.TrimLeft(rest, "0"))
+				}
+			}
+		}
+		return ""
+	}
+	g := synth(got)
+	return g != "" && g == synth(want)
 }
 
 func parseIPSWAddr2SymAttribution(output string) (image, symbol string, offset uint64, ok bool) {
@@ -4511,6 +4533,15 @@ func parseIPSWAddr2SymAttribution(output string) (image, symbol string, offset u
 		}
 		colon := strings.Index(line, ":")
 		plus := strings.LastIndex(line, " + ")
+		if colon > 0 && plus <= colon {
+			// ipsw omits " + 0" at an exact symbol start: "0x184b68870: func_184b68870".
+			if _, _, isAddr := firstHexAddressToken(line[:colon]); isAddr {
+				if name := strings.TrimSpace(line[colon+1:]); name != "" {
+					symbol, offset = name, 0
+				}
+			}
+			continue
+		}
 		if colon < 0 || plus <= colon {
 			continue
 		}

@@ -3327,3 +3327,20 @@ func TestFingerprintChangedRequiresBodyProofForUnknownSize(t *testing.T) {
 		t.Fatal("paired disassembly hashes must remain admissible even with unknown size")
 	}
 }
+
+func TestParseIPSWAddr2SymAttributionOffsetZeroOmitted(t *testing.T) {
+	out := "• Address location          dylib=/usr/lib/system/libxpc.dylib section=__TEXT.__text\n0x184b68870: func_184b68870\n"
+	image, symbol, offset, ok := parseIPSWAddr2SymAttribution(out)
+	if !ok || image != "/usr/lib/system/libxpc.dylib" || symbol != "func_184b68870" || offset != 0 {
+		t.Fatalf("got %q %q %d %v", image, symbol, offset, ok)
+	}
+	if !attributionSymbolsMatch("func_184b68870", "sub_184b68870") {
+		t.Fatal("synthesized names with same hex must match")
+	}
+	if attributionSymbolsMatch("func_184b68870", "sub_184b68871") || attributionSymbolsMatch("_open", "sub_184b68870") {
+		t.Fatal("different hex or real symbol must not match")
+	}
+	if _, _, _, ok := parseIPSWAddr2SymAttribution("dylib=/x\nnot an address: foo\n"); ok {
+		t.Fatal("non-address line must not set symbol")
+	}
+}
