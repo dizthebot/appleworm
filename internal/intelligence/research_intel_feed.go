@@ -471,9 +471,14 @@ func (fi *ResearchIntelFeedIngester) itemToCue(item ResearchIntelFeedItem, sourc
 	if len(source.CueTags) == 0 {
 		tags = append(tags, source.Tags...)
 	}
+	bugClassSource := ""
+	if bugClass != "" {
+		bugClassSource = "title-inferred"
+	}
 	return ResearchIntelCue{
 		ID:                  id,
 		Title:               strings.TrimSpace(item.Title),
+		BugClassSource:      bugClassSource,
 		Status:              "new",
 		Priority:            30 + trustBoost,
 		Component:           component,

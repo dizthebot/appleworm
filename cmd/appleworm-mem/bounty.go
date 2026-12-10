@@ -274,6 +274,12 @@ func researchIntelCueIsBountyTarget(cue intelligence.ResearchIntelCue) bool {
 	// vetting lane; a later `research-intel mark`/typed bug_class still re-admits
 	// one that proves to be an Apple bug write-up.
 	if researchIntelCueHasTag(cue, "unvetted-external") {
+		// A class derived from feed title keywords was never vetted (2026-12-03:
+		// "Zero-Click" in a repo name became "remote code execution"); only a typed
+		// mark (bug_class_source != title-inferred) re-admits.
+		if strings.EqualFold(strings.TrimSpace(cue.BugClassSource), "title-inferred") {
+			return false
+		}
 		switch strings.ToLower(strings.TrimSpace(cue.BugClass)) {
 		case "", "unknown", "unknown-service", "unknown-services":
 			return false

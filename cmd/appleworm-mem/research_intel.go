@@ -671,6 +671,7 @@ func cmdResearchIntelSeed(args []string, manifestPath string) {
 			Component:           strings.TrimSpace(*surface),
 			Boundary:            strings.TrimSpace(*boundary),
 			BugClass:            strings.TrimSpace(*bugClass),
+			BugClassSource:      "typed-mark",
 			Primitive:           strings.TrimSpace(*primitive),
 			AttackerModel:       strings.TrimSpace(*attacker),
 			HarnessIdea:         strings.TrimSpace(*next),

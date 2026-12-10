@@ -450,6 +450,23 @@ func TestRankBountyLeadsSkipsUnvettedExternalUnknownClass(t *testing.T) {
 			Tags:                []string{"feed", "github-search", "unvetted-external"},
 			Priority:            30,
 		},
+		// Class derived from title keywords is unvetted even though non-empty.
+		{
+			ID:        "github-search-title-inferred",
+			Title:     "Mobile-Zero-Click-Security scanner service",
+			Component: "service", BugClass: "remote code execution", BugClassSource: "title-inferred",
+			ArtifactRequirement: "scan output",
+			Tags:                []string{"feed", "github-search", "unvetted-external"},
+			Priority:            30,
+		},
+		{
+			ID:        "github-search-typed-mark",
+			Title:     "Mobile-Zero-Click-Security scanner service",
+			Component: "service", BugClass: "remote code execution", BugClassSource: "typed-mark",
+			ArtifactRequirement: "scan output",
+			Tags:                []string{"feed", "github-search", "unvetted-external"},
+			Priority:            30,
+		},
 		// No tag at all: unchanged behaviour.
 		{
 			ID:        "plain-cue",
@@ -465,6 +482,9 @@ func TestRankBountyLeadsSkipsUnvettedExternalUnknownClass(t *testing.T) {
 	}
 	if ids["github-search-unvetted"] {
 		t.Fatalf("rows=%+v, want the unknown-class unvetted cue suppressed", rows)
+	}
+	if ids["github-search-title-inferred"] || !ids["github-search-typed-mark"] {
+		t.Fatalf("rows=%+v, want title-inferred suppressed and typed-mark admitted", rows)
 	}
 	if !ids["github-search-known-class"] || !ids["plain-cue"] {
 		t.Fatalf("rows=%+v, want typed-class unvetted cue and plain cue still ranked", rows)

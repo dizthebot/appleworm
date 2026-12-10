@@ -48,17 +48,21 @@ type ResearchIntelSource struct {
 }
 
 type ResearchIntelCue struct {
-	ID            string  `json:"id"`
-	Title         string  `json:"title"`
-	Status        string  `json:"status,omitempty"`
-	Priority      float64 `json:"priority"`
-	Component     string  `json:"component"`
-	Boundary      string  `json:"boundary"`
-	BugClass      string  `json:"bug_class"`
-	Primitive     string  `json:"primitive"`
-	AttackerModel string  `json:"attacker_model"`
-	Preconditions string  `json:"preconditions"`
-	HarnessIdea   string  `json:"harness_idea"`
+	ID        string  `json:"id"`
+	Title     string  `json:"title"`
+	Status    string  `json:"status,omitempty"`
+	Priority  float64 `json:"priority"`
+	Component string  `json:"component"`
+	Boundary  string  `json:"boundary"`
+	BugClass  string  `json:"bug_class"`
+	// BugClassSource records how BugClass was derived: "title-inferred" (keyword match on a
+	// feed title/summary, never vetted), "typed-mark" (operator/actuator set it). Gates key off
+	// this field instead of the class text so an unvetted keyword hit cannot admit a cue.
+	BugClassSource string `json:"bug_class_source,omitempty"`
+	Primitive      string `json:"primitive"`
+	AttackerModel  string `json:"attacker_model"`
+	Preconditions  string `json:"preconditions"`
+	HarnessIdea    string `json:"harness_idea"`
 	// HarnessCmd is a concrete, ready-to-run command for a STAGED harness (compiled binary +
 	// verify-vm invocation), set by `research-intel seed -harness-cmd`. When present, the lead's
 	// scout row runs it instead of asking the hunter to rebuild from scratch — the operator/RE ->
@@ -416,6 +420,7 @@ func researchIntelCueContentEqual(a, b ResearchIntelCue) bool {
 		a.Component == b.Component &&
 		a.Boundary == b.Boundary &&
 		a.BugClass == b.BugClass &&
+		a.BugClassSource == b.BugClassSource &&
 		a.Primitive == b.Primitive &&
 		a.AttackerModel == b.AttackerModel &&
 		a.Preconditions == b.Preconditions &&
