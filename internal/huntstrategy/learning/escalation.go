@@ -405,26 +405,29 @@ const (
 
 // Escalation is one confirmed lead being driven depth-first up the impact ladder.
 type Escalation struct {
-	LeadKey               string                `json:"lead_key"`
-	Surface               string                `json:"surface"`
-	Strategy              string                `json:"strategy,omitempty"`
-	Build                 string                `json:"build,omitempty"`
-	Stage                 Stage                 `json:"stage"`
-	TargetFlag            string                `json:"target_flag,omitempty"`
-	ComponentClass        string                `json:"component_class,omitempty"`
-	Boundary              string                `json:"boundary,omitempty"`
-	Primitive             string                `json:"primitive,omitempty"`
-	ExploitStage          *ExploitStageContract `json:"exploit_stage,omitempty"`
-	Status                EscStatus             `json:"status"`
-	FAR                   string                `json:"far,omitempty"`
-	Evidence              string                `json:"evidence,omitempty"`
-	Attempts              int                   `json:"attempts"`
-	AttemptsSinceProgress int                   `json:"attempts_since_progress"`
-	OpenedUnix            int64                 `json:"opened_unix"`
-	LastProgressUnix      int64                 `json:"last_progress_unix"`
-	LastAttemptUnix       int64                 `json:"last_attempt_unix"`
-	NextMutation          string                `json:"next_mutation,omitempty"`
-	WallReason            string                `json:"wall_reason,omitempty"`
+	LeadKey        string                `json:"lead_key"`
+	Surface        string                `json:"surface"`
+	Strategy       string                `json:"strategy,omitempty"`
+	Build          string                `json:"build,omitempty"`
+	Stage          Stage                 `json:"stage"`
+	TargetFlag     string                `json:"target_flag,omitempty"`
+	ComponentClass string                `json:"component_class,omitempty"`
+	Boundary       string                `json:"boundary,omitempty"`
+	Primitive      string                `json:"primitive,omitempty"`
+	ExploitStage   *ExploitStageContract `json:"exploit_stage,omitempty"`
+	Status         EscStatus             `json:"status"`
+	FAR            string                `json:"far,omitempty"`
+	Evidence       string                `json:"evidence,omitempty"`
+	// EvidenceMissing is computed at list time (never persisted): Evidence names a
+	// filesystem path that no longer exists, so the banked artifact must be re-captured.
+	EvidenceMissing       bool   `json:"evidence_missing,omitempty"`
+	Attempts              int    `json:"attempts"`
+	AttemptsSinceProgress int    `json:"attempts_since_progress"`
+	OpenedUnix            int64  `json:"opened_unix"`
+	LastProgressUnix      int64  `json:"last_progress_unix"`
+	LastAttemptUnix       int64  `json:"last_attempt_unix"`
+	NextMutation          string `json:"next_mutation,omitempty"`
+	WallReason            string `json:"wall_reason,omitempty"`
 	// AuditResolution is the STRUCTURED outcome of a hardware/state synthesis audit:
 	// "resolved" (the audit ran and the blocker was addressed, or the lead was explicitly
 	// parked with a reason) or "open". This used to be inferred by matching two dozen
@@ -1657,12 +1660,26 @@ func ListEscalations(status string) []Escalation {
 				if status == string(StatusOpen) && !escalationLifecycleEligible(e) {
 					continue
 				}
-				out = append(out, refreshEscalationFromLeadDossier(e))
+				e = refreshEscalationFromLeadDossier(e)
+				e.EvidenceMissing = escalationEvidencePathMissing(e.Evidence)
+				out = append(out, e)
 			}
 		}
 	})
 	sort.Slice(out, func(i, j int) bool { return out[i].OpenedUnix > out[j].OpenedUnix })
 	return out
+}
+
+// escalationEvidencePathMissing reports whether evidence is a single path token
+// (contains a separator, no whitespace) that is absent on disk. Prose evidence
+// is never judged missing.
+func escalationEvidencePathMissing(evidence string) bool {
+	v := strings.TrimSpace(evidence)
+	if v == "" || strings.ContainsAny(v, " \t\n") || !strings.Contains(v, "/") {
+		return false
+	}
+	_, err := os.Stat(v)
+	return err != nil && os.IsNotExist(err)
 }
 
 // nextStage returns the next rung up the ladder; StageRCE is terminal-by-stage.

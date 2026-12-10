@@ -4914,6 +4914,7 @@ func cmdObserve(args []string) {
 			if loc == "" && rep.FaultingFn != "" {
 				loc = rep.FaultingFn
 			}
+			*evidence = learning.SnapshotCrashEvidence(*evidence, raw)
 		}
 	}
 	// Count confirmed findings around the call so we can report whether this claim actually banked
