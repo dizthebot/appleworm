@@ -301,3 +301,38 @@ func TestBenignCodegenLocationSymbol(t *testing.T) {
 		}
 	}
 }
+
+func TestRetractFalsePositive(t *testing.T) {
+	SetDataRoot(t.TempDir())
+	r := AttemptResult{Surface: "nfs", Strategy: "static-audit", Lead: "nfs41"}
+	if err := RecordFalsePositive(r, "fabricated-surface", "does not exist", 5); err != nil {
+		t.Fatal(err)
+	}
+	other := AttemptResult{Surface: "exr", Strategy: "x", Lead: "exr"}
+	if err := RecordFalsePositive(other, "a", "b", 1); err != nil {
+		t.Fatal(err)
+	}
+	sig := falsePositiveSig("nfs41", "nfs", "fabricated-surface")
+	if _, err := RetractFalsePositive(sig, "o", "", ""); err == nil {
+		t.Fatal("retract without reason/evidence must fail")
+	}
+	if n, err := RetractFalsePositive("nosuchsig", "o", "r", "e"); err != nil || n != 0 {
+		t.Fatalf("unknown sig: n=%d err=%v", n, err)
+	}
+	if n, err := RetractFalsePositive(sig, "o", "symbols exist", "ev.txt"); err != nil || n != 1 {
+		t.Fatalf("retract: n=%d err=%v", n, err)
+	}
+	if FalsePositiveBanked("nfs41", "nfs", "fabricated-surface") {
+		t.Fatal("retracted row still banked")
+	}
+	if !FalsePositiveBanked("exr", "exr", "a") || len(FalsePositives()) != 1 {
+		t.Fatalf("unrelated row must survive: %d", len(FalsePositives()))
+	}
+	// A later re-record is live again.
+	if err := RecordFalsePositive(r, "fabricated-surface", "re-disproved", 5); err != nil {
+		t.Fatal(err)
+	}
+	if !FalsePositiveBanked("nfs41", "nfs", "fabricated-surface") {
+		t.Fatal("re-record after retraction must be live")
+	}
+}

@@ -28,6 +28,13 @@ type FalsePositive struct {
 	CostMinutes   int    `json:"cost_minutes,omitempty"`   // investigation cost, for meta-learning
 	Provenance    string `json:"provenance,omitempty"`     // source/build/artifact provenance string
 	Sig           string `json:"sig"`                      // dedup signature
+	// RetractsSig marks this row as a typed retraction of every EARLIER row
+	// carrying that Sig (the disproof was itself proven wrong). Retraction rows
+	// are consumed at read time and never returned; a later re-record of the
+	// same Sig is live again.
+	RetractsSig   string `json:"retracts_sig,omitempty"`
+	RetractedBy   string `json:"retracted_by,omitempty"`
+	RetractReason string `json:"retract_reason,omitempty"`
 }
 
 var falsePositiveMu sync.Mutex
@@ -46,6 +53,11 @@ var falsePositiveCache falsePositiveReadCache
 func FalsePositivesFile() string { return dataPath("false_positives.jsonl") }
 
 // falsePositiveSig builds a stable signature for a killed-fp record.
+// FalsePositiveSig exposes the dedup signature for typed retraction.
+func FalsePositiveSig(lead, surface, artifact string) string {
+	return falsePositiveSig(lead, surface, artifact)
+}
+
 func falsePositiveSig(lead, surface, artifact string) string {
 	lead = strings.ToLower(strings.TrimSpace(lead))
 	surface = strings.ToLower(strings.TrimSpace(surface))
@@ -150,6 +162,40 @@ func RecordFalsePositiveClassified(r AttemptResult, artifact, disproof, disproof
 		invalidateFalsePositiveCacheUnlocked()
 		return nil
 	})
+}
+
+// RetractFalsePositive appends a typed retraction for every live killed-fp row
+// with the given Sig, so FalsePositiveKilledEscalation, arm suppression and
+// recurrence analytics stop honoring a disproof that was itself disproved.
+// Returns the number of live rows retracted (0 = nothing to retract, no write).
+func RetractFalsePositive(sig, by, reason, evidence string) (int, error) {
+	sig = strings.TrimSpace(sig)
+	if sig == "" || strings.TrimSpace(reason) == "" || strings.TrimSpace(evidence) == "" {
+		return 0, fmt.Errorf("retract requires sig, reason and evidence")
+	}
+	falsePositiveMu.Lock()
+	defer falsePositiveMu.Unlock()
+	n := 0
+	err := withStoreFileLock(FalsePositivesFile()+".lock", func() error {
+		for _, prev := range readFalsePositivesUnlocked() {
+			if prev.Sig == sig {
+				n++
+			}
+		}
+		if n == 0 {
+			return nil
+		}
+		line, err := json.Marshal(FalsePositive{Unix: time.Now().Unix(), RetractsSig: sig, RetractedBy: by, RetractReason: reason, Artifact: evidence, Sig: "retract:" + sig})
+		if err != nil {
+			return err
+		}
+		if err := appendLineUnlocked(FalsePositivesFile(), append(line, '\n')); err != nil {
+			return err
+		}
+		invalidateFalsePositiveCacheUnlocked()
+		return nil
+	})
+	return n, err
 }
 
 // NormalizeFalsePositiveDisproofClass canonicalizes the small causal taxonomy
@@ -287,6 +333,16 @@ func readFalsePositivesUnlocked() []FalsePositive {
 		}
 		var fp FalsePositive
 		if json.Unmarshal([]byte(line), &fp) == nil {
+			if fp.RetractsSig != "" {
+				kept := out[:0]
+				for _, prev := range out {
+					if prev.Sig != fp.RetractsSig {
+						kept = append(kept, prev)
+					}
+				}
+				out = kept
+				continue
+			}
 			out = append(out, fp)
 		}
 	}

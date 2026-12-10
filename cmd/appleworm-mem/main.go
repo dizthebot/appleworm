@@ -94,6 +94,8 @@ func main() {
 		cmdSeeds(os.Args[2:])
 	case "learn":
 		cmdLearn(os.Args[2:])
+	case "killed-fp-retract":
+		cmdKilledFPRetract(os.Args[2:])
 	case "suggest":
 		cmdSuggest(os.Args[2:])
 	case "hot-targets":
@@ -7660,4 +7662,29 @@ func filterCoverageCells(cells []learning.CoverageCell, class, method, location,
 		out = append(out, c)
 	}
 	return out
+}
+
+// cmdKilledFPRetract appends a typed retraction for a killed-fp row whose
+// disproof was itself proven wrong, so escalation/arm suppressors stop
+// honoring it. Identify the row by -sig, or by -lead/-surface/-artifact.
+func cmdKilledFPRetract(args []string) {
+	fs := flag.NewFlagSet("killed-fp-retract", flag.ExitOnError)
+	sig := fs.String("sig", "", "exact row signature")
+	lead := fs.String("lead", "", "lead key (with -surface and -artifact)")
+	surface := fs.String("surface", "", "surface of the killed row")
+	artifact := fs.String("artifact", "", "artifact string of the killed row")
+	reason := fs.String("reason", "", "why the disproof is wrong (required)")
+	evidence := fs.String("evidence", "", "path/hash proving it (required)")
+	by := fs.String("by", "overseer", "actor")
+	_ = fs.Parse(args)
+	s := strings.TrimSpace(*sig)
+	if s == "" && *surface != "" {
+		s = learning.FalsePositiveSig(*lead, *surface, *artifact)
+	}
+	n, err := learning.RetractFalsePositive(s, *by, *reason, *evidence)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "killed-fp-retract:", err)
+		os.Exit(2)
+	}
+	fmt.Printf("retracted %d killed-fp row(s) sig=%s\n", n, s)
 }
