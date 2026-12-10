@@ -98,9 +98,11 @@ func DeriveAppleCVEPrescribedFix(row AppleCVEMatrixRow, repoRoot string) (AppleC
 	rowLane := AppleCVECoverageLane(row)
 	cveID := strings.TrimSpace(row.CVEID)
 
+	pathTokens := appleCVEUpstreamFixPathTokens(row.UpstreamFixFiles)
 	bestKey := ""
 	bestScore := -1
 	matches := 0
+	pathAffinityHit := false
 	for _, t := range targets {
 		key := strings.TrimSpace(t.CoverageKey)
 		if key == "" || !appleCVEObligationKeyCarriesComponent(key, tokens) {
@@ -116,6 +118,12 @@ func DeriveAppleCVEPrescribedFix(row AppleCVEMatrixRow, repoRoot string) (AppleC
 			score += 10
 		}
 		score += appleCVEObligationClassScore(t.Class)
+		// The upstream fix's file paths name the fixed subsystem; a lane whose key
+		// carries those path tokens outranks any component-token-only match.
+		if n := appleCVEObligationCountSlugTokens(key, pathTokens); n > 0 {
+			pathAffinityHit = true
+			score += 40 * n
+		}
 		if score > bestScore {
 			bestScore, bestKey, matches = score, key, 1
 			continue
@@ -124,7 +132,8 @@ func DeriveAppleCVEPrescribedFix(row AppleCVEMatrixRow, repoRoot string) (AppleC
 			matches++
 		}
 	}
-	if bestKey == "" {
+	if bestKey == "" || (len(pathTokens) > 0 && !pathAffinityHit) {
+		// Known upstream subsystem with no matching lane: surface, never guess.
 		return AppleCVEPrescribedDurableFix{}, AppleCVEAppleObligationUnresolved
 	}
 	fix := AppleCVEPrescribedDurableFix{LedgerPath: appleCVEObligationLedgerRel, MatchKey: bestKey}
@@ -237,4 +246,60 @@ func AppleCVEMissReviewObligationUnresolved(row AppleCVEMatrixRow, repoRoot stri
 	}
 	derived, _ := DeriveAppleCVEPrescribedFix(row, repoRoot)
 	return strings.TrimSpace(derived.MatchKey) == ""
+}
+
+var appleCVEUpstreamGenericPathTokens = map[string]bool{
+	"source": true, "sources": true, "cpp": true, "h": true, "mm": true, "m": true, "swift": true, "c": true, "js": true,
+}
+
+// appleCVEUpstreamFixPathTokens derives distinct slug tokens from upstream fix
+// file paths (directory names and file stems), minus generic noise.
+func appleCVEUpstreamFixPathTokens(files []string) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, f := range files {
+		for _, tok := range appleCVEObligationTokens(f) {
+			if appleCVEUpstreamGenericPathTokens[tok] || seen[tok] {
+				continue
+			}
+			seen[tok] = true
+			out = append(out, tok)
+		}
+	}
+	return out
+}
+
+func appleCVEObligationCountSlugTokens(key string, tokens []string) int {
+	slug := appleCVEObligationSlug(key)
+	n := 0
+	for _, tok := range tokens {
+		if strings.Contains(slug, tok) {
+			n++
+		}
+	}
+	return n
+}
+
+// UpstreamFixCommit is a WebKit-style commit as listed by a commit search.
+type UpstreamFixCommit struct {
+	SHA     string
+	Message string
+	Files   []string
+}
+
+// ResolveUpstreamFixCommit returns the commit whose message cites EXACTLY
+// show_bug.cgi?id=<id> (word-bounded). A `<id>@main` canonical link is a commit
+// number, not the Bugzilla id, and is rejected.
+func ResolveUpstreamFixCommit(bugzillaID string, commits []UpstreamFixCommit) (UpstreamFixCommit, bool) {
+	id := strings.TrimSpace(bugzillaID)
+	if id == "" {
+		return UpstreamFixCommit{}, false
+	}
+	re := regexp.MustCompile(`show_bug\.cgi\?id=` + regexp.QuoteMeta(id) + `(?:[^0-9@]|$)`)
+	for _, c := range commits {
+		if re.MatchString(c.Message) {
+			return c, true
+		}
+	}
+	return UpstreamFixCommit{}, false
 }

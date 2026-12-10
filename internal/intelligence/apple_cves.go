@@ -99,6 +99,7 @@ type AppleCVEMatrixRow struct {
 	Skill                string                        `json:"skill,omitempty"`
 	TargetImages         []string                      `json:"target_images"`
 	BugzillaIDs          []string                      `json:"bugzilla_ids,omitempty"`
+	UpstreamFixFiles     []string                      `json:"upstream_fix_files,omitempty"`
 	Status               string                        `json:"status"`
 	StatusSubstatus      string                        `json:"status_substatus,omitempty"`
 	StatusReason         string                        `json:"status_reason,omitempty"`
