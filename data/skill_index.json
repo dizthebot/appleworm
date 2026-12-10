@@ -159,7 +159,7 @@
       "name": "appleworm-cross-build-variant-scan",
       "path": "skills/appleworm-cross-build-variant-scan/SKILL.md",
       "description": "When Apple patches a bug, automatically scan for unpatched siblings using the same bug shape across kernelcache, dylib, kext, and on-disk bundle images. Use after a CVE diff or when a patched function reveals the exact check that was missing.",
-      "sha256": "610245b678b25480e2f4052160629bbecac9a46ccec0c30de9e966a80f22af5e"
+      "sha256": "241c1029c9cca859ff60a12d16df2931d6121e6f2280254ed78c4217eb0e5dcf"
     },
     {
       "name": "appleworm-exploit-cost-estimator",
@@ -572,7 +572,7 @@
       "name": "info-leak-aslr",
       "path": "skills/info-leak-aslr/SKILL.md",
       "description": "Hunt information disclosure that defeats ASLR/kASLR or leaks heap/other-process/kernel bytes: an uninitialized buffer, an over-long read (length \u003e populated), a struct with padding/handle/pointer fields copied out, or a size desync that returns slack memory to a less-privileged reader. The leaked bytes the attacker provably could NOT supply (a pointer, a slide, another process's or the kernel's data) ARE the artifact and a chain enabler. Grounded in the USDC _ReadTokens uninit-heap read and the device-served-data anti-pattern (attacker's own bytes are NOT a leak).",
-      "sha256": "c817f5f73ca428a8e7a6dbe91f7de7304d913c8ba8f409a65b9617f964316eab"
+      "sha256": "8ef37fb3c84b81ef69768f5a065a3148ba76c77ceda805a55a8bbd8254385c0f"
     },
     {
       "name": "integer-overflow-alloc",
