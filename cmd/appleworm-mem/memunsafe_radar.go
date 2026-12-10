@@ -384,7 +384,7 @@ func scanMemunsafeRadarFile(path string, info os.FileInfo, opts memunsafeRadarSc
 	sink := bestMemunsafeRadarHit(sinkHits)
 	field := bestMemunsafeRadarHit(fieldHits)
 	state := bestMemunsafeRadarHit(stateHits)
-	pattern := memunsafeRadarPatternKind(sink, field, state)
+	pattern := memunsafeRadarPatternKind(boundary, sink, field, state)
 	sinkLabel := sink.Label
 	if sinkLabel == "" {
 		sinkLabel = state.Label
@@ -570,7 +570,7 @@ func matchMemunsafeRadarSignals(path string, strs []string, signals []memunsafeR
 func memunsafeRadarBoundarySignals() []memunsafeRadarSignal {
 	return []memunsafeRadarSignal{
 		{ID: "webkit", Label: "Safari/WebKit content boundary", Skill: "browser-sandbox-chain", Reward: 250000, Weight: 18, Path: []string{"safari", "webkit", "webcontent", "javascriptcore", "gpu process", "gpuprocess"}, Strings: []string{"WebCore", "JavaScriptCore", "WKWebView", "WebProcess", "GPUProcess", "Safari", "Canvas", "StorageAccess", "WebsiteDataStore", "navigator", "fingerprint"}},
-		{ID: "iokit", Label: "stock SIP-on kernel/IOKit userclient or device-served parser", Skill: "pac-dataonly-escalation", Reward: 500000, Weight: 20, Path: []string{".kext", "iokit", "driverextensions", "driverkit"}, Strings: []string{"IOUserClient", "IOExternalMethod", "IOExternalMethodArguments", "IOConnectCall", "IORegistry", "OSSerialize", "OSUnserialize", "bLength", "wTotalLength", "descriptor"}},
+		{ID: "iokit", Label: "stock SIP-on kernel/IOKit userclient or device-served parser", Skill: "pac-dataonly-escalation", Reward: 500000, Weight: 20, Path: []string{".kext", "iokit", "driverextensions", "driverkit"}, Strings: []string{"IOUserClient", "IOExternalMethod", "IOExternalMethodArguments", "externalMethod", "IOUserClient2022", "getTargetAndMethodForIndex", "OSSerialize", "OSUnserialize", "bLength", "wTotalLength"}},
 		{ID: "xpc", Label: "XPC/Mach service receiving untrusted client data", Skill: "xpc-lifetime-confusion", Reward: 100000, Weight: 16, Path: []string{".xpc", "xpcservices", "launchdaemons", "launchagents"}, Strings: []string{"xpc_connection", "xpc_dictionary_get", "xpc_array_get", "mach_msg", "bootstrap_check_in", "MIG", "com.apple.xpc"}},
 		{ID: "quicklook", Label: "QuickLook/Spotlight/document parser victim", Skill: "reachability-harness-generator", Reward: 100000, Weight: 16, Path: []string{"quicklook", "spotlight", "mdimport", "mdworker", "qlgenerator", "thumbnail"}, Strings: []string{"QuickLook", "QLThumbnail", "mdworker", "MDImporter", "kMDItem", "UTType", "CGImageSource", "ImageIO"}},
 		{ID: "network", Label: "network daemon/parser boundary", Skill: "network-daemon-parser", Reward: 100000, Weight: 14, Path: []string{"/usr/libexec", "sharing", "rapport", "network", "bluetooth", "cups", "nfs", "smb"}, Strings: []string{"nw_connection_receive", "recv", "recvfrom", "SSLRead", "CFReadStream", "listen", "accept", "http_parser", "Content-Length"}},
@@ -634,8 +634,11 @@ func bestMemunsafeRadarHit(hits []memunsafeRadarSignalHit) memunsafeRadarSignalH
 	return hits[0]
 }
 
-func memunsafeRadarPatternKind(sink, field, state memunsafeRadarSignalHit) string {
-	if state.ID == "privacy" || state.ID == "safari-fingerprint" {
+func memunsafeRadarPatternKind(boundary, sink, field, state memunsafeRadarSignalHit) string {
+	// A state hit overrides the sink-derived pattern only with >=2 matched
+	// strings on a webkit/xpc boundary; one incidental `sandbox`/`canvas`
+	// string in a plain daemon is not authorization-state evidence.
+	if (state.ID == "privacy" || state.ID == "safari-fingerprint") && len(state.Matched) >= 2 && (boundary.ID == "webkit" || boundary.ID == "xpc") {
 		return "authorization-state-confusion"
 	}
 	switch sink.ID {

@@ -411,3 +411,19 @@ func writeMemunsafeRadarFixture(t *testing.T, path, body string) {
 		t.Fatal(err)
 	}
 }
+
+func TestMemunsafeRadarPatternKindStateOverrideNeedsEvidence(t *testing.T) {
+	sink := memunsafeRadarSignalHit{ID: "alloc"}
+	one := memunsafeRadarSignalHit{ID: "privacy", Matched: []string{"sandbox"}}
+	two := memunsafeRadarSignalHit{ID: "privacy", Matched: []string{"sandbox", "entitlement"}}
+	xpc := memunsafeRadarSignalHit{ID: "xpc"}
+	if got := memunsafeRadarPatternKind(xpc, sink, memunsafeRadarSignalHit{}, one); got != "overflow-or-allocation-size-guard" {
+		t.Fatalf("single incidental state string must fall through to sink, got %q", got)
+	}
+	if got := memunsafeRadarPatternKind(memunsafeRadarSignalHit{ID: "network"}, sink, memunsafeRadarSignalHit{}, two); got != "overflow-or-allocation-size-guard" {
+		t.Fatalf("non-webkit/xpc boundary must fall through, got %q", got)
+	}
+	if got := memunsafeRadarPatternKind(xpc, sink, memunsafeRadarSignalHit{}, two); got != "authorization-state-confusion" {
+		t.Fatalf("2 strings on xpc must keep authorization-state-confusion, got %q", got)
+	}
+}
