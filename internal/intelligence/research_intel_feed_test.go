@@ -930,3 +930,30 @@ func feedSourcesToManifestSourcesForTest(sources []ResearchIntelFeedSource) []Re
 	}
 	return out
 }
+
+func TestFeedIngesterSkipsOfficialAdvisoryIndexCue(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><head><title>Apple security releases</title><style>.a{color:red}</style></head><body><main><h1>Apple security releases</h1><p>macOS 27.2 security content kernel sandbox escape memory corruption</p></main></body></html>`))
+	}))
+	defer server.Close()
+	run := func(manifest string) *ResearchIntelFeedIngestResult {
+		cfg := &ResearchIntelFeedConfig{Sources: []ResearchIntelFeedSource{
+			{ID: "idx", Name: "Idx", URL: server.URL, Type: "page", Trust: "high", ManifestType: manifest},
+		}}
+		res, err := NewResearchIntelFeedIngester().Ingest(context.Background(), cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return res
+	}
+	idx := run("official-advisory-index")
+	if len(idx.NewCues) != 0 {
+		t.Fatalf("advisory index emitted %d cues", len(idx.NewCues))
+	}
+	if len(idx.Ledger.Entries) != 1 {
+		t.Fatalf("ledger row not kept: %d", len(idx.Ledger.Entries))
+	}
+	if other := run(""); len(other.Ledger.Entries) != 1 {
+		t.Fatalf("non-index source ledger broken")
+	}
+}

@@ -165,6 +165,11 @@ func (fi *ResearchIntelFeedIngester) Ingest(ctx context.Context, cfg *ResearchIn
 			HumanApproved: false,
 		}
 		for _, item := range items {
+			// official-advisory-index pages are consumed by the apple-cves
+			// pipeline as typed rows; the ledger row stays, no cue is emitted.
+			if isAdvisoryIndexSource(source) {
+				break
+			}
 			link := strings.TrimSpace(item.Link)
 			if link == "" {
 				continue
@@ -186,6 +191,10 @@ func (fi *ResearchIntelFeedIngester) Ingest(ctx context.Context, cfg *ResearchIn
 		result.Ledger.Entries = append(result.Ledger.Entries, row)
 	}
 	return result, nil
+}
+
+func isAdvisoryIndexSource(source ResearchIntelFeedSource) bool {
+	return strings.EqualFold(strings.TrimSpace(source.ManifestType), "official-advisory-index")
 }
 
 func (fi *ResearchIntelFeedIngester) fetchSource(ctx context.Context, source ResearchIntelFeedSource) ([]ResearchIntelFeedItem, error) {
