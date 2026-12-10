@@ -512,7 +512,8 @@ func FalsePositiveKilledEscalation(e Escalation) bool {
 			continue
 		}
 		prevStrategy := normFalsePositiveArmField(prev.Strategy)
-		if !falsePositiveEscalationStrategyCovered(strategy, prevStrategy) {
+		if !falsePositiveStrategyIndependentClass(prev.DisproofClass) &&
+			!falsePositiveEscalationStrategyCovered(strategy, prevStrategy) {
 			continue
 		}
 		if !falsePositiveProvenanceCompatible(provenance, prev.Provenance) {
@@ -521,6 +522,24 @@ func FalsePositiveKilledEscalation(e Escalation) bool {
 		return true
 	}
 	return false
+}
+
+// falsePositiveStrategyIndependentClasses is the single definition of the
+// disproof classes that prove the PRIMITIVE/LEAD itself is not a submittable
+// bug (absent symbol, already submitted, not an Apple boundary, self-boundary,
+// tautological oracle), so the disproof covers every strategy arm of the lead.
+// Method-bound classes (input-validated-before-use, compiler-codegen-phantom,
+// recoverable-dos, ...) stay strategy-scoped. Provenance gating still applies.
+var falsePositiveStrategyIndependentClasses = map[string]bool{
+	"duplicate-submitted":        true,
+	"not-apple-boundary":         true,
+	"stale-provenance":           true,
+	"same-process-self-boundary": true,
+	"oracle-tautology":           true,
+}
+
+func falsePositiveStrategyIndependentClass(class string) bool {
+	return falsePositiveStrategyIndependentClasses[NormalizeFalsePositiveDisproofClass(class)]
 }
 
 func falsePositiveEscalationStrategyCovered(strategy, killedStrategy string) bool {

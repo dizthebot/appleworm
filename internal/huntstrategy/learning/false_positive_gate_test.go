@@ -373,3 +373,25 @@ func TestFalsePositiveKilledArmHotTargetIgnoresLeafLocationKeepsClass(t *testing
 		t.Fatal("non-hot-target arm must keep location-scoped identity")
 	}
 }
+
+// Regression (2026-12-03, iohsnobufferoverflow/billboard): a strategy-independent
+// disproof class covers every strategy arm of the lead; method-bound classes
+// and other builds must not.
+func TestFalsePositiveKilledEscalationStrategyIndependentClass(t *testing.T) {
+	SetDataRoot(t.TempDir())
+	for lead, class := range map[string]string{"fp-indep-lead": "stale-provenance", "fp-bound-lead": "input-validated-before-use"} {
+		if err := RecordFalsePositiveClassified(AttemptResult{Lead: lead, Surface: "s", Strategy: "conversion-pressure", Build: "26C5056a"},
+			"artifact", "disproof", class, 5); err != nil {
+			t.Fatalf("RecordFalsePositive: %v", err)
+		}
+	}
+	if !FalsePositiveKilledEscalation(Escalation{LeadKey: "fp-indep-lead", Strategy: "size-fuzzing", Build: "26C5056a"}) {
+		t.Fatal("stale-provenance disproof must cover a different strategy arm")
+	}
+	if FalsePositiveKilledEscalation(Escalation{LeadKey: "fp-bound-lead", Strategy: "size-fuzzing", Build: "26C5056a"}) {
+		t.Fatal("method-bound disproof must stay strategy-scoped")
+	}
+	if FalsePositiveKilledEscalation(Escalation{LeadKey: "fp-indep-lead", Strategy: "size-fuzzing", Build: "26A428"}) {
+		t.Fatal("provenance gate must still release another build")
+	}
+}
