@@ -12822,9 +12822,13 @@ func staticLeadDisprovedCurrentArtifact(lead learning.StaticLead, currentBuild s
 	imageSHA := strings.ToLower(strings.TrimSpace(lead.ImageSHA256))
 	build := strings.TrimSpace(currentBuild)
 	if imageSHA == "" {
-		build = strings.TrimSpace(lead.TargetBuild)
+		// A lead with no pinned target_build is judged against the current
+		// host build; an unknown current build must still suppress nothing.
+		if pinned := strings.TrimSpace(lead.TargetBuild); pinned != "" {
+			build = pinned
+		}
 	}
-	if build == "" {
+	if build == "" || strings.EqualFold(build, "unknown") {
 		return false
 	}
 	for _, fp := range fps {

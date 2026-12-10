@@ -1109,6 +1109,19 @@ func TestStaticLeadDisprovedWithoutImageHashOnPinnedBuild(t *testing.T) {
 	}
 }
 
+func TestStaticLeadDisprovedUnpinnedLeadUsesCurrentBuild(t *testing.T) {
+	lead := learning.StaticLead{ID: "static-lead:unpinned", Unix: 100}
+	fp := learning.FalsePositive{Lead: lead.ID, Strategy: "static-lead", Unix: 101, Provenance: "26C5056a", DisproofClass: "input-validated-before-use"}
+	if !staticLeadDisprovedCurrentArtifact(lead, "26C5056a", []learning.FalsePositive{fp}) {
+		t.Fatal("anchored disproof on the current build must retire an unpinned lead")
+	}
+	for name, build := range map[string]string{"newer build": "26D1", "unknown": "unknown", "empty": ""} {
+		if staticLeadDisprovedCurrentArtifact(lead, build, []learning.FalsePositive{fp}) {
+			t.Fatalf("%s suppressed an unpinned lead", name)
+		}
+	}
+}
+
 func TestYieldNextFromStaticLeadsSkipsReachabilityWallPivot(t *testing.T) {
 	tmp := t.TempDir()
 	learning.SetDataRoot(filepath.Join(tmp, "data", "learning"))
