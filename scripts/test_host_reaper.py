@@ -407,6 +407,13 @@ class HostReaperTests(unittest.TestCase):
                 self.assertTrue(mod.variant_asset_protected(str(vk)))
                 work_paths = {Path(p).name for p, _ in mod.work_dirs_by_mtime()}
                 self.assertNotIn("variant-kernel", work_paths)
+                # Evidence roots referenced by ledger rows are never whole-dir GC candidates; a plain stale dir still is.
+                for name in ("leads", "verify-vm-evidence", "stale-scratch"):
+                    (root / "work" / name).mkdir()
+                work_paths = {Path(p).name for p, _ in mod.work_dirs_by_mtime()}
+                self.assertNotIn("leads", work_paths)
+                self.assertNotIn("verify-vm-evidence", work_paths)
+                self.assertIn("stale-scratch", work_paths)
             finally:
                 env.__exit__(None, None, None)
 

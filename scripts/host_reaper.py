@@ -596,11 +596,18 @@ def variant_asset_protected(path):
     return not variant_asset_reclaimable(path, _pressure_free_gb(), time.time())
 
 
+# Evidence-bearing work roots: ledger rows (outcomes/feedback/false_positives) reference files under them, so the
+# whole-dir age/floor GC must never rmtree them (their mtime only moves when a direct child is added, so a quiet
+# work/leads looked "stale" and lost every lead's evidence/ and manifest). Per-run tmp reclaim has its own tier.
+EVIDENCE_WORK_ROOTS = frozenset({"leads", "verify-vm-evidence"})
+
+
 def work_dirs_by_mtime():
     # oldest first
     try:
         ents = [(e.path, e.stat().st_mtime) for e in os.scandir(WORK)
-                if e.is_dir() and e.name != ".reclaim" and not variant_asset_protected(e.path)]   # the quarantine has its own TTL purge
+                if e.is_dir() and e.name != ".reclaim" and e.name not in EVIDENCE_WORK_ROOTS
+                and not variant_asset_protected(e.path)]   # the quarantine has its own TTL purge
     except FileNotFoundError:
         return []
     ents.sort(key=lambda t: t[1])
