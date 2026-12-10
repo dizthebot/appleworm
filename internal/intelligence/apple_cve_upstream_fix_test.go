@@ -1,6 +1,10 @@
 package intelligence
 
-import "testing"
+import (
+	"context"
+	"path/filepath"
+	"testing"
+)
 
 const upstreamLedger = testLedgerHeader +
 	"WebKit\tWebContent\tDOM GC marker\thtml\tmemory-safety-codec\tdisasm-diff\tqlmanage trigger on crafted file\tnote text here\tw\tcommpage-user\tv\tu\topen\twebkit-webcore-dom-gc-marker:dom\n" +
@@ -37,5 +41,39 @@ func TestResolveUpstreamFixCommitRejectsAtMainCommitNumber(t *testing.T) {
 	}
 	if _, ok := ResolveUpstreamFixCommit("32326", commits[1:]); ok {
 		t.Fatal("prefix id accepted")
+	}
+}
+
+func TestAppleCVEUpstreamFixFilesPersistAcrossReupsert(t *testing.T) {
+	ctx := context.Background()
+	store, err := NewAppleCVEStore(filepath.Join(t.TempDir(), "cve.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	mk := func(id string) AppleCVEMatrixRow {
+		return AppleCVEMatrixRow{CVEID: id, AdvisoryURL: "https://support.apple.com/x", Product: "macOS", Version: "27", Component: "WebKit", Impact: "i", Status: "needs-diff"}
+	}
+	for _, id := range []string{"CVE-2026-1", "CVE-2026-2"} {
+		if err := store.UpsertMatrixRow(ctx, mk(id)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := store.SetUpstreamFixFiles(ctx, "CVE-2026-1", "WebKit", []string{"Source/JavaScriptCore/wasm/A.cpp", "Source/JavaScriptCore/wasm/A.cpp"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.UpsertMatrixRow(ctx, mk("CVE-2026-1")); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := store.Matrix(ctx, AppleCVEQuery{Product: "macOS"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string][]string{}
+	for _, r := range rows {
+		got[r.CVEID] = r.UpstreamFixFiles
+	}
+	if len(got["CVE-2026-1"]) != 1 || len(got["CVE-2026-2"]) != 0 {
+		t.Fatalf("upstream fix files wrong: %+v", got)
 	}
 }

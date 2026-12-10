@@ -248,6 +248,7 @@ CREATE TABLE IF NOT EXISTS apple_cve_matrix (
 	vuln_class TEXT NOT NULL,
 target_images TEXT NOT NULL DEFAULT '[]',
 bugzilla_ids TEXT NOT NULL DEFAULT '[]',
+upstream_fix_files TEXT NOT NULL DEFAULT '[]',
 status TEXT NOT NULL,
 status_substatus TEXT NOT NULL DEFAULT '',
 status_reason TEXT NOT NULL DEFAULT '',
@@ -310,6 +311,10 @@ CREATE TABLE IF NOT EXISTS apple_cve_vulnlookup (
 
 func (s *AppleCVEStore) ensureMatrixColumns() error {
 	_, err := s.db.Exec(`ALTER TABLE apple_cve_matrix ADD COLUMN bugzilla_ids TEXT NOT NULL DEFAULT '[]'`)
+	if err != nil && !strings.Contains(strings.ToLower(err.Error()), "duplicate column") {
+		return err
+	}
+	_, err = s.db.Exec(`ALTER TABLE apple_cve_matrix ADD COLUMN upstream_fix_files TEXT NOT NULL DEFAULT '[]'`)
 	if err != nil && !strings.Contains(strings.ToLower(err.Error()), "duplicate column") {
 		return err
 	}
@@ -1402,7 +1407,50 @@ func (s *AppleCVEStore) Matrix(ctx context.Context, q AppleCVEQuery) ([]AppleCVE
 	if err := s.attachPublicResearch(ctx, out); err != nil {
 		return nil, err
 	}
+	if err := s.attachUpstreamFixFiles(ctx, out); err != nil {
+		return nil, err
+	}
 	return out, nil
+}
+
+// SetUpstreamFixFiles records the upstream fix commit's changed file paths for
+// a matrix row (populated from ResolveUpstreamFixCommit results). The upsert
+// path never touches this column, so re-ingesting an advisory keeps it.
+func (s *AppleCVEStore) SetUpstreamFixFiles(ctx context.Context, cveID, component string, files []string) error {
+	enc, err := marshalAppleStringSlice(uniqueStrings(files))
+	if err != nil {
+		return err
+	}
+	_, err = s.db.ExecContext(ctx, `UPDATE apple_cve_matrix SET upstream_fix_files=? WHERE cve_id=? AND component=?`, string(enc), cveID, component)
+	return err
+}
+
+func (s *AppleCVEStore) attachUpstreamFixFiles(ctx context.Context, rows []AppleCVEMatrixRow) error {
+	if len(rows) == 0 {
+		return nil
+	}
+	r, err := s.db.QueryContext(ctx, `SELECT cve_id, component, upstream_fix_files FROM apple_cve_matrix WHERE upstream_fix_files <> '[]' AND upstream_fix_files <> ''`)
+	if err != nil {
+		return err
+	}
+	defer r.Close()
+	byKey := map[string][]string{}
+	for r.Next() {
+		var id, comp, raw string
+		if err := r.Scan(&id, &comp, &raw); err != nil {
+			return err
+		}
+		byKey[id+"\x00"+comp] = unmarshalAppleStringSlice(raw)
+	}
+	if err := r.Err(); err != nil {
+		return err
+	}
+	for i := range rows {
+		if f, ok := byKey[rows[i].CVEID+"\x00"+rows[i].Component]; ok {
+			rows[i].UpstreamFixFiles = f
+		}
+	}
+	return nil
 }
 
 // MatrixStatusIndex returns the COMPLETE status index of the matrix -- cve id,
