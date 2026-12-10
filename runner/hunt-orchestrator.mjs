@@ -3863,7 +3863,7 @@ function providerFailureClassForAttempt({ backend, providerNoWork, killed, kille
   if (!providerNoWork && exitCode !== 0 && exitCode != null) return "child-exit";
   if (onVenice || onK3) return "provider-unavailable";
   if (onMLX) return "local-backend";
-  if (onCodex && /refresh token|401 Unauthorized|please log out and sign in|could not be refreshed|not supported when using Codex/i.test(tail)) return "auth-dead";
+  if (onCodex && CODEX_AUTH_DEAD_RE.test(tail)) return "auth-dead";
   if (onCodex && (isCodexUsageCapOutput(tail) || CODEX_HARD_CAP_RE.test(attemptOut))) return "usage-cap";
   if (onCodex && CODEX_CONTENT_FLAG_RE.test(tail)) return "content-flag";
   if (backend === "claude" && isClaudeProviderRejectOutput(tail)) return "prompt-context-reject";
@@ -6687,6 +6687,7 @@ const USAGE_CAP_RE = /usage limit|extra usage|reached your (?:usage|plan) limit|
 // cannot plausibly appear in agent prose, so it is safe to scan a WHOLE attempt, which is required:
 // a codex attempt echoes an 18KB+ prompt AFTER the stderr cap notice, so the notice scrolls out of
 // the 4000-char tail window and the cap goes undetected.
+const CODEX_AUTH_DEAD_RE = /refresh token|401 Unauthorized|please log out and sign in|could not be refreshed|not supported when using Codex|authorized hardware keys?|re-authenticate with your hardware key/i;
 const CODEX_HARD_CAP_RE = /chatgpt\.com\/codex\/settings\/usage|you've hit your usage limit/i;
 const CLAUDE_PROVIDER_REJECT_RE = /prompt is too long|context length|maximum context|context window|too many tokens/i;
 function isClaudeUsageCapOutput(out) {
@@ -6832,7 +6833,7 @@ function probeCodexHealth(env = process.env, reason = "re-admission") {
     encoding: "utf8", timeout: CODEX_PROBE_TIMEOUT_MS,
   });
   const probeOut = `${r.stdout || ""}\n${r.stderr || ""}`;
-  if (/refresh token|401 Unauthorized|please log out and sign in|could not be refreshed|not supported when using Codex/i.test(probeOut)) {
+  if (CODEX_AUTH_DEAD_RE.test(probeOut)) {
     if (!codexAuthDead) console.log(`[provider] codex ${reason} probe: auth dead`);
     codexAuthDead = true;
     lastCodexAuthDeadMs = now;
@@ -7374,7 +7375,7 @@ const spawnMLX = () => {
       // uncapped — if Claude is also capped this is a DUAL outage and the circuit breaker must PAUSE
       // (not spin cycles on a capped backend, burning leads). The breaker probes Claude; if the cap
       // lifted it resumes on Claude, else it pauses + alerts.
-      if (onCodex && /refresh token|401 Unauthorized|please log out and sign in|could not be refreshed|not supported when using Codex/i.test(currentAttemptTail)) {
+      if (onCodex && CODEX_AUTH_DEAD_RE.test(currentAttemptTail)) {
         providerNoWork = true;
         if (!codexAuthDead) {
           codexAuthDead = true;

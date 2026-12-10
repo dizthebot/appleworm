@@ -104,3 +104,11 @@ assert.match(
   "expired codex cap window must trigger an explicit re-admission probe",
 );
 console.log("ok - codexCapped is released by the reprobe window, not an eager clear");
+
+// Auth-dead: hardware-key re-auth failure must match the single shared regex (8.8k silent child-exit cycles, 2026-12).
+const CODEX_AUTH_DEAD_RE = constFromSource("CODEX_AUTH_DEAD_RE");
+assert.equal(CODEX_AUTH_DEAD_RE.test("ERROR: You're approved for Daybreak Blue, but this response cannot be shown as this session was not authenticated with one of your authorized hardware keys. Please re-authenticate with your hardware key and try your request again."), true);
+assert.equal(CODEX_AUTH_DEAD_RE.test("401 Unauthorized"), true);
+assert.equal(CODEX_AUTH_DEAD_RE.test(REAL_CAP_LINE), false);
+assert.equal((source.match(/please log out and sign in/g) || []).length, 1, "auth-dead regex must be defined once");
+console.log("auth-dead detection ok");
