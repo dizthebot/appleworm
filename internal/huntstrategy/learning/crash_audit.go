@@ -56,6 +56,9 @@ type CrashCorpusAuditSummary struct {
 	Scanned    int                   `json:"scanned"`
 	Suspicious int                   `json:"suspicious"`
 	Resolved   int                   `json:"resolved,omitempty"`
+	// EvidenceMissing lists resolved rows whose cited path no longer exists on
+	// disk; a resolution without its artifact is surfaced, never silently trusted.
+	EvidenceMissing []CrashCorpusAuditResolution `json:"evidence_missing,omitempty"`
 	Roots      []string              `json:"roots,omitempty"`
 	Rows       []CrashCorpusAuditRow `json:"rows,omitempty"`
 }
@@ -139,6 +142,7 @@ func AuditCrashCorpus(opts CrashCorpusAuditOptions) CrashCorpusAuditSummary {
 		}
 		return rows[i].RowKey < rows[j].RowKey
 	})
+	out.EvidenceMissing = crashAuditMissingEvidence()
 	out.Suspicious = len(rows)
 	if len(rows) > opts.Limit {
 		rows = rows[:opts.Limit]
@@ -201,6 +205,9 @@ func RecordCrashCorpusAuditResolution(r CrashCorpusAuditResolution) error {
 
 func (s CrashCorpusAuditSummary) Detail(maxRows int) string {
 	if s.Suspicious == 0 {
+		if len(s.EvidenceMissing) > 0 {
+			return fmt.Sprintf("0 suspicious crash signature(s); %d resolved; %d evidence-missing; scanned=%d total=%d", s.Resolved, len(s.EvidenceMissing), s.Scanned, s.Total)
+		}
 		if s.Resolved > 0 {
 			return fmt.Sprintf("0 suspicious crash signature(s); %d resolved; scanned=%d total=%d", s.Resolved, s.Scanned, s.Total)
 		}
@@ -228,6 +235,9 @@ func (s CrashCorpusAuditSummary) Detail(maxRows int) string {
 	resolved := ""
 	if s.Resolved > 0 {
 		resolved = fmt.Sprintf("; %d resolved", s.Resolved)
+	}
+	if len(s.EvidenceMissing) > 0 {
+		resolved += fmt.Sprintf("; %d evidence-missing", len(s.EvidenceMissing))
 	}
 	return fmt.Sprintf("%d suspicious crash signature(s): %s%s%s; scanned=%d total=%d", s.Suspicious, strings.Join(parts, ", "), suffix, resolved, s.Scanned, s.Total)
 }
@@ -569,6 +579,28 @@ func crashAuditResolutionKeys() map[string]CrashCorpusAuditResolution {
 			out[crashAuditPathKey(r.Path)] = r
 		}
 	}
+	return out
+}
+
+// crashAuditMissingEvidence returns the latest resolution per row whose cited
+// path is set but absent on disk (default-open: no whitelist of path shapes).
+func crashAuditMissingEvidence() []CrashCorpusAuditResolution {
+	latest := map[string]CrashCorpusAuditResolution{}
+	for _, r := range CrashCorpusAuditResolutions() {
+		if r.RowKey != "" {
+			latest[r.RowKey] = r
+		}
+	}
+	var out []CrashCorpusAuditResolution
+	for _, r := range latest {
+		if r.Path == "" {
+			continue
+		}
+		if _, err := os.Stat(r.Path); err != nil && os.IsNotExist(err) {
+			out = append(out, r)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].RowKey < out[j].RowKey })
 	return out
 }
 

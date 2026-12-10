@@ -88,3 +88,25 @@ func writeTestCrash(t *testing.T, path, content string) {
 		t.Fatal(err)
 	}
 }
+
+func TestAuditCrashCorpusSurfacesResolutionsWithMissingEvidence(t *testing.T) {
+	dir := t.TempDir()
+	SetDataRoot(filepath.Join(dir, "learning"))
+	t.Cleanup(func() { SetDataRoot("data/learning") })
+	present := filepath.Join(dir, "present.ips")
+	if err := os.WriteFile(present, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for key, path := range map[string]string{"crash:gone": filepath.Join(dir, "gone.ips"), "crash:here": present, "crash:nopath": ""} {
+		if err := RecordCrashCorpusAuditResolution(CrashCorpusAuditResolution{RowKey: key, Path: path, Disposition: "invalid-gate0", Note: "t"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	audit := AuditCrashCorpus(CrashCorpusAuditOptions{Roots: []string{filepath.Join(dir, "none")}})
+	if len(audit.EvidenceMissing) != 1 || audit.EvidenceMissing[0].RowKey != "crash:gone" {
+		t.Fatalf("EvidenceMissing=%+v want only crash:gone", audit.EvidenceMissing)
+	}
+	if !strings.Contains(audit.Detail(5), "1 evidence-missing") {
+		t.Fatalf("detail=%q", audit.Detail(5))
+	}
+}
