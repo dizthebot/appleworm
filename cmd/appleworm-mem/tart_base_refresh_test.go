@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -227,4 +228,14 @@ hardware: []
 		t.Fatal(err)
 	}
 	return config
+}
+
+func TestTartBaseRefreshGUIPreflight(t *testing.T) {
+	err := tartBaseRefreshGUIPreflight(func() (string, bool) { return "console owner root", true })
+	if err == nil || !strings.Contains(err.Error(), "failure_subtype=gui-session") {
+		t.Fatalf("absent session must yield typed gui-session error, got %v", err)
+	}
+	if err := tartBaseRefreshGUIPreflight(func() (string, bool) { return "", false }); err != nil {
+		t.Fatalf("present/unknown session must not block, got %v", err)
+	}
 }

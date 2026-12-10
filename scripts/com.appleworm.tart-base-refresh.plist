@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- One-shot, overseer-triggered host-exact Tart base refresh. -->
+<!-- Overseer-triggered plus hourly retry (no-op once the host-exact SIP-on base exists; gui-session preflight exits 75) host-exact Tart base refresh. -->
 <plist version="1.0">
 <dict>
   <key>Label</key><string>com.appleworm.tart-base-refresh</string>
@@ -10,6 +10,7 @@
     <string>/Users/user/appleworm/bin/appleworm-mem</string>
     <string>tart-base-refresh</string>
     <string>--force</string>
+    <string>--if-base-absent</string>
   </array>
   <key>EnvironmentVariables</key>
   <dict>
@@ -19,6 +20,7 @@
   </dict>
   <key>StandardOutPath</key><string>/Users/user/appleworm/logs/tart-base-refresh.launchd.out</string>
   <key>StandardErrorPath</key><string>/Users/user/appleworm/logs/tart-base-refresh.launchd.err</string>
+  <key>StartInterval</key><integer>3600</integer>
   <key>WorkingDirectory</key><string>/Users/user/appleworm</string>
 </dict>
 </plist>

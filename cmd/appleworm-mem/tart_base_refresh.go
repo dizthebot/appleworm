@@ -53,6 +53,7 @@ func cmdTartBaseRefresh(args []string) {
 	strictIPSW := fs.Bool("strict-ipsw", false, "require an exact restore IPSW instead of allowing registry/softwareupdate rungs")
 	executor := fs.String("executor", "", "refresh executor path; default scripts/tart-base-refresh.sh")
 	config := fs.String("config", "", "lab resources YAML path")
+	ifBaseAbsent := fs.Bool("if-base-absent", false, "retry-trigger mode: exit 0 without work when the host-exact SIP-on base already exists")
 	_ = fs.Parse(args)
 
 	root := strings.TrimSpace(os.Getenv("APPLEWORM_ROOT"))
@@ -105,10 +106,32 @@ func cmdTartBaseRefresh(args []string) {
 			return
 		}
 	}
+	if *ifBaseAbsent && tartGetExists(plan.TargetSIPOnBase) {
+		fmt.Fprintf(os.Stderr, "tart-base-refresh: base %s present; retry trigger no-op\n", plan.TargetSIPOnBase)
+		return
+	}
+	if err := tartBaseRefreshGUIPreflight(verifyVMGUISessionBlocker); err != nil {
+		fmt.Fprintln(os.Stderr, "tart-base-refresh:", err)
+		os.Exit(tartBaseRefreshGUISessionExit)
+	}
 	if err := runTartBaseRefreshPlan(plan); err != nil {
 		fmt.Fprintln(os.Stderr, "tart-base-refresh:", err)
 		os.Exit(1)
 	}
+}
+
+// tartBaseRefreshGUISessionExit is EX_TEMPFAIL: a retry trigger may try again
+// once the host Aqua session is back; it is not a packer failure.
+const tartBaseRefreshGUISessionExit = 75
+
+// tartBaseRefreshGUIPreflight refuses to start `tart create`/packer while the
+// host has no Aqua session (VZ cannot mint a host key). The error is typed
+// `gui-session` so logs never present it as sipon-ipsw-packer-failed.
+func tartBaseRefreshGUIPreflight(blocker func() (string, bool)) error {
+	if evidence, absent := blocker(); absent {
+		return fmt.Errorf("failure_subtype=gui-session: %s", evidence)
+	}
+	return nil
 }
 
 func buildTartBaseRefreshPlan(opts tartBaseRefreshOptions) (tartBaseRefreshPlan, error) {
