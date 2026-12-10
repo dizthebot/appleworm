@@ -25761,3 +25761,23 @@ func TestFeedbackFailureClassRemediationSubtypeFromLeadWhenRowSubtypeEmpty(t *te
 		t.Fatalf("remediation for another subtype must not suppress, got %d", len(got))
 	}
 }
+
+func TestFeedbackFailureClassRemediationIgnoresGuardPresentTargetVerdicts(t *testing.T) {
+	guard := []learning.FeedbackRecord{
+		{Unix: 1, Kind: "observation", Lead: "lead-a", FailureClass: "reachability-wall", FailureSubtype: "guard-present"},
+		{Unix: 2, Kind: "observation", Lead: "lead-b", FailureClass: "reachability-wall", FailureSubtype: "guard-present"},
+		{Unix: 3, Kind: "observation", Lead: "lead-c", FailureClass: "reachability-wall", FailureSubtype: "guard-present"},
+	}
+	if got := yieldNextFromFeedbackFailureClassRemediation(yieldNextOptions{feedback: guard, ledgersLoaded: true}); len(got) != 0 {
+		t.Fatalf("guard-present target verdicts must not open a remediation row, got %d", len(got))
+	}
+	// Opposite edge: other reachability-wall subtypes still emit.
+	other := []learning.FeedbackRecord{
+		{Unix: 1, Kind: "observation", Lead: "lead-a", FailureClass: "reachability-wall", FailureSubtype: "entitlement-gate"},
+		{Unix: 2, Kind: "observation", Lead: "lead-b", FailureClass: "reachability-wall", FailureSubtype: "entitlement-gate"},
+		{Unix: 3, Kind: "observation", Lead: "lead-c", FailureClass: "reachability-wall", FailureSubtype: "entitlement-gate"},
+	}
+	if got := yieldNextFromFeedbackFailureClassRemediation(yieldNextOptions{feedback: other, ledgersLoaded: true}); len(got) != 1 {
+		t.Fatalf("entitlement-gate must still emit, got %d", len(got))
+	}
+}

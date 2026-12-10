@@ -1925,6 +1925,12 @@ func yieldNextFromFeedbackFailureClassRemediation(opts yieldNextOptions) []yield
 		if feedbackFailureClassRemediationHistoricalTartVMBlocker(record, fc, st) {
 			continue
 		}
+		if fc == "reachability-wall" && st == "guard-present" {
+			// A per-lead target-hardening verdict (the guard exists on that
+			// build), not a loop defect: a meta-evolve cycle can only end
+			// NO-CHANGE, so it never counts toward the remediation lane.
+			continue
+		}
 		if feedbackFailureClassRemediationIssueLaneOwned(record, fc) {
 			continue
 		}
