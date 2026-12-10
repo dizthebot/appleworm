@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-10T04:44:47Z",
+  "updated_at": "2026-12-10T05:40:20Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-10T04:44:47Z"
+      "last_seen": "2026-12-10T05:40:20Z"
     },
     {
       "id": "apple-security-releases",
@@ -13144,6 +13144,60 @@
         "unvetted-external"
       ],
       "updated_at": "2026-12-09T11:24:36Z"
+    },
+    {
+      "id": "feed-github-search-sptm-kernelcache-8479deda2f5d",
+      "title": "doronz88/ipsw_parser: Parse and extract Apple firmware (IPSW): its filesystem, kernelcache and sandbox profiles, from the command line or Python",
+      "status": "new",
+      "priority": 30,
+      "component": "kernel",
+      "boundary": "unprivileged app to kernel",
+      "bug_class": "kernel",
+      "primitive": "Parse and extract Apple firmware (IPSW): its filesystem, kernelcache and sandbox profiles, from the command line or Python",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "Parse and extract Apple firmware (IPSW): its filesystem, kernelcache and sandbox profiles, from the command line or Python",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-sptm-kernelcache"
+      ],
+      "urls": [
+        "https://github.com/doronz88/ipsw_parser"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-10T05:40:16Z"
+    },
+    {
+      "id": "feed-github-search-macos-security-research-58a82116b529",
+      "title": "aliyabuz25/CVE-2025-49173: Security research — PoC for local root privilege escalation on macOS Mavericks 10.9.",
+      "status": "new",
+      "priority": 30,
+      "component": "Security",
+      "boundary": "user to root via Apple authorization boundary",
+      "bug_class": "auth bypass",
+      "primitive": "Security research — PoC for local root privilege escalation on macOS Mavericks 10.9.",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "Security research — PoC for local root privilege escalation on macOS Mavericks 10.9.",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-macos-security-research"
+      ],
+      "urls": [
+        "https://github.com/aliyabuz25/CVE-2025-49173"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-10T05:40:19Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-64698-macos-26-6-cd9660",
