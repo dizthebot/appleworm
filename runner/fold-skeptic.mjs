@@ -86,11 +86,11 @@ export function foldWallComplete(row, { root = ".", fileExists = fs.existsSync }
  */
 export function normalizeFeedbackWall(row) {
   const r = row || {};
-  const buildMatch = String(r.provenance || "").match(/target_build=([^;,\s]+)/);
+  const buildMatch = String(r.provenance || "").match(/(?:^|[;,\s])(?:target_)?build=([^;,\s]+)/);
   return {
     lead: r.lead || r.id || "?",
     surface: r.target || r.boundary || r.lead || "?",
-    build: (buildMatch || [])[1] || r.build || "",
+    build: r.build || (buildMatch || [])[1] || "",
     note: r.oracle_result || r.failure_class || r.failure_subtype || r.note || "",
     evidence: r.artifact || r.evidence || "",
     strategy: r.action_type || r.strategy || "",

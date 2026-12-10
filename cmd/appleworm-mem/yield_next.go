@@ -9108,6 +9108,9 @@ func finishingLaneAdmissible(c finishingLaneCandidate, opts yieldNextOptions, re
 	if chainNodeIsInfrastructure(c.node) || chainNodeMatchesSubmittedSurface(c.node) {
 		return false
 	}
+	if learning.FalsePositiveKilledEscalation(c.esc) {
+		return false
+	}
 	if _, walled := chainNodeKnownWallWithOptions(c.node, opts); walled {
 		return false
 	}

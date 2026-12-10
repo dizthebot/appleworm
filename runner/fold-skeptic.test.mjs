@@ -197,3 +197,9 @@ test("disabled tick does not read or advance the cursor", () => {
   assert.equal(calls.length, 0);
   assert.equal(fs.readFileSync(path.join(d, "feedback.jsonl.fold_cursor"), "utf8").trim(), "0", "cursor untouched when disabled");
 });
+
+test("normalizeFeedbackWall accepts bare build= provenance and typed build; must-still-fail without either", () => {
+  assert.equal(normalizeFeedbackWall({ lead: "a", provenance: "build=26C5056a; x=y" }).build, "26C5056a");
+  assert.equal(normalizeFeedbackWall({ lead: "a", build: "26C1", provenance: "target_build=other" }).build, "26C1");
+  assert.equal(normalizeFeedbackWall({ lead: "a", provenance: "rebuild=zzz" }).build, "");
+});
