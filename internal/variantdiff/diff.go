@@ -2285,10 +2285,34 @@ func maskAdrpPageOffset(line, mnemonic string, tracked map[string]bool) string {
 	return out
 }
 
+// bodyAliasLabel returns the symbol of a bare label line (single token ending
+// in ':', no mnemonic), e.g. ipsw's inserted "_objc_msgSend$sel:arg:" alias
+// lines; "" otherwise.
+func bodyAliasLabel(raw string) string {
+	if semi := strings.Index(raw, ";"); semi >= 0 {
+		raw = raw[:semi]
+	}
+	f := strings.Fields(raw)
+	if len(f) != 1 || !strings.HasSuffix(f[0], ":") || strings.HasPrefix(strings.ToLower(f[0]), "0x") {
+		return ""
+	}
+	return strings.TrimSuffix(f[0], ":")
+}
+
 func normalizeDisassemblyForFingerprint(disassembly string) string {
 	lines := make([]string, 0)
 	adrpRegs := map[string]bool{}
-	for _, line := range strings.Split(disassembly, "\n") {
+	rawLines := strings.Split(disassembly, "\n")
+	bodyLabels := map[string]bool{}
+	for i, raw := range rawLines {
+		if l := bodyAliasLabel(raw); i > 0 && strings.HasPrefix(l, "_objc_msgSend$") {
+			bodyLabels[l] = true
+		}
+	}
+	for i, line := range rawLines {
+		if l := bodyAliasLabel(line); i > 0 && bodyLabels[l] {
+			continue
+		}
 		line = strings.TrimSpace(line)
 		if colon := strings.Index(line, ":"); colon >= 0 && strings.HasPrefix(strings.ToLower(line), "0x") {
 			line = strings.TrimSpace(line[colon+1:])
@@ -2317,6 +2341,12 @@ func normalizeDisassemblyForFingerprint(disassembly string) string {
 			// image; ipsw also prints the same target as 0x... on one build and
 			// sub_... on the next. Named callees stay unmasked.
 			line = disassemblySynthesizedTargetRe.ReplaceAllString(line, "<pc-relative>")
+			// Intra-function branch re-symbolicated to an alias label that
+			// ipsw also printed inside this same body.
+			if mnemonic != "bl" && len(fields) > 1 && bodyLabels[strings.TrimSuffix(fields[len(fields)-1], ":")] {
+				fields[len(fields)-1] = "<pc-relative>"
+				line = strings.Join(fields, " ")
+			}
 		}
 		line = maskAdrpPageOffset(line, mnemonic, adrpRegs)
 		lines = append(lines, strings.Join(strings.Fields(line), " "))

@@ -3416,3 +3416,17 @@ esac
 		t.Fatal("missing address+symbol must still error")
 	}
 }
+
+func TestNormalizeDisassemblyMasksInBodyAliasLabelsAndTargets(t *testing.T) {
+	oldBody := "_fn:\n0x1000: cbz x0, 0x1010\n0x1004: b loc_1c0b45b40\n_objc_msgSend$getProhibition:fromURL:error:\n0x1008: ret\n"
+	newBody := "_fn:\n0x2000: cbz x0, 0x2010\n0x2004: b _objc_msgSend$getProhibition:fromURL:error:\n_objc_msgSend$getProhibition:fromURL:error:\n0x2008: ret\n"
+	if a, b := normalizeDisassemblyForFingerprint(oldBody), normalizeDisassemblyForFingerprint(newBody); a != b {
+		t.Fatalf("alias-relabelled bodies hash differently:\n%s\n---\n%s", a, b)
+	}
+	// opposite edge: a tail-call to an alias NOT defined inside the body stays distinct
+	x := normalizeDisassemblyForFingerprint("_fn:\n0x1000: b _objc_msgSend$foo\n")
+	y := normalizeDisassemblyForFingerprint("_fn:\n0x1000: b _objc_msgSend$bar\n")
+	if x == y {
+		t.Fatalf("external msgSend tail-call targets must remain distinct")
+	}
+}
