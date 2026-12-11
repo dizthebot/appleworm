@@ -9,6 +9,7 @@ import (
 
 func TestRouteKilledFPToBenignCodegenTeachesDiffer(t *testing.T) {
 	t.Setenv("APPLEWORM_ROOT", t.TempDir())
+	t.Setenv("APPLEWORM_LEAD_WORK_ROOT", t.TempDir())
 
 	line := routeKilledFPToBenignCodegen(
 		"compiler_codegen_phantom",
@@ -26,6 +27,8 @@ func TestRouteKilledFPToBenignCodegenTeachesDiffer(t *testing.T) {
 
 func TestRetrospectiveThenKilledFPEmitsAddedForExactPair(t *testing.T) {
 	t.Setenv("APPLEWORM_ROOT", t.TempDir())
+	// lead workspaces default to cwd-relative work/leads; keep them out of the package dir
+	t.Setenv("APPLEWORM_LEAD_WORK_ROOT", t.TempDir())
 	lead := "ipsw-cross-version-diff:macos:ipswxd-test"
 	symbol := "_ParsePictureBlock"
 	_, err := variantdiff.ApplyMissRetrospectiveFix(variantdiff.MissRetrospectiveFixInput{
