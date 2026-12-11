@@ -291,6 +291,11 @@ func RunWithAdmission(ctx context.Context, input IPSWCrossVersionDiffInput, defa
 	}, func(fn IPSWFunctionFingerprint) (string, error) {
 		return disassembleIPSWFunction(ctx, toolPath, newCache, fn, input)
 	})
+	oldFns = filterRemovedFunctionRenamedCalleeSuperset(oldFns, newFns, func(fn IPSWFunctionFingerprint) (string, error) {
+		return disassembleIPSWFunction(ctx, toolPath, oldCache, fn, input)
+	}, func(fn IPSWFunctionFingerprint) (string, error) {
+		return disassembleIPSWFunction(ctx, toolPath, newCache, fn, input)
+	})
 	admission := runImageAdmission(requestedImages, uuidResolved, oldFns, newFns, oldCache, newCache)
 	admission.MarkFingerprintGaps(input.TargetImages, oldFns, newFns)
 	// STRING-LITERAL CHANNEL. Runs independently of the function channel and of

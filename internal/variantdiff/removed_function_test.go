@@ -995,3 +995,34 @@ func TestRemovedFunctionUndecodedStartIsTypedAndDemoted(t *testing.T) {
 		t.Fatalf("decoded row must not rank below undecoded row: %v < %v", decoded.Rank, undecoded.Rank)
 	}
 }
+
+func TestFilterRemovedFunctionRenamedCalleeSuperset(t *testing.T) {
+	const image = "/usr/lib/system/libxpc.dylib"
+	oldBody := "0x1000: bl _access\n0x1004: bl _open\n0x1008: bl _fstat64\n0x100c: bl 0x2000 ; symbol stub for: _rootless_check_trusted_fd\n"
+	mergedBody := oldBody + "0x1010: bl _xpc_realpath_fd\n0x1014: bl _xpc_strict_close\n"
+	unrelatedBody := "0x1000: bl _malloc\n0x1004: bl _free\n0x1008: bl _memcpy\n"
+	oldFn := IPSWFunctionFingerprint{Image: image, Symbol: "__resolve_and_stat_path", Address: "0x1000", Size: 64}
+	merged := IPSWFunctionFingerprint{Image: image, Symbol: "__xpc_bundle_resolve_root_at_path", Address: "0x5000", Size: 96}
+	unrelated := IPSWFunctionFingerprint{Image: image, Symbol: "__other_new", Address: "0x6000", Size: 64}
+	survivor := IPSWFunctionFingerprint{Image: image, Symbol: "__kept", Address: "0x7000", Size: 64}
+	bodies := map[string]string{
+		functionKey(oldFn): oldBody, functionKey(merged): mergedBody, functionKey(unrelated): unrelatedBody,
+	}
+	dis := func(fn IPSWFunctionFingerprint) (string, error) { return bodies[functionKey(fn)], nil }
+
+	got := filterRemovedFunctionRenamedCalleeSuperset([]IPSWFunctionFingerprint{oldFn, survivor}, []IPSWFunctionFingerprint{merged, unrelated, survivor}, dis, dis)
+	if len(got) != 1 || got[0].Symbol != "__kept" {
+		t.Fatalf("merged refactor must be dropped, survivor kept: %+v", got)
+	}
+	// Opposite edge: only an unrelated callee set exists, so the row must stay.
+	got = filterRemovedFunctionRenamedCalleeSuperset([]IPSWFunctionFingerprint{oldFn}, []IPSWFunctionFingerprint{unrelated}, dis, dis)
+	if len(got) != 1 {
+		t.Fatalf("unrelated new function must not absorb the removed row: %+v", got)
+	}
+	// Disassembly failure is inconclusive and keeps the row.
+	fail := func(IPSWFunctionFingerprint) (string, error) { return "", fmt.Errorf("boom") }
+	got = filterRemovedFunctionRenamedCalleeSuperset([]IPSWFunctionFingerprint{oldFn}, []IPSWFunctionFingerprint{merged}, fail, fail)
+	if len(got) != 1 {
+		t.Fatalf("disasm failure must keep the row: %+v", got)
+	}
+}

@@ -907,3 +907,162 @@ func filterRemovedFunctionMaskedBodySurvivors(oldFns, newFns []IPSWFunctionFinge
 	}
 	return out
 }
+
+// Renamed-callee-superset lookup bounds (see
+// filterRemovedFunctionRenamedCalleeSuperset).
+const (
+	renamedCalleeMaxOld            = 128
+	renamedCalleeCandidatesPerOld  = 16
+	renamedCalleeMinOldCallees     = 2
+	renamedCalleeContainmentMinNum = 4 // containment >= 4/5 of the old callee set
+	renamedCalleeContainmentDen    = 5
+)
+
+// removedFunctionCalleeSet returns the distinct named direct-call targets of a
+// disassembly body: `bl`/`b` operands that are symbols, plus ipsw
+// "; symbol stub for: name" annotations on raw-address calls.
+func removedFunctionCalleeSet(disasm string) map[string]bool {
+	out := make(map[string]bool)
+	for _, line := range strings.Split(disasm, "\n") {
+		comment := ""
+		if semi := strings.Index(line, ";"); semi >= 0 {
+			comment = strings.TrimSpace(line[semi+1:])
+			line = line[:semi]
+		}
+		line = strings.TrimSpace(line)
+		if colon := strings.Index(line, ":"); colon >= 0 && strings.HasPrefix(strings.ToLower(line), "0x") {
+			line = strings.TrimSpace(line[colon+1:])
+		}
+		fields := strings.Fields(line)
+		// Skip raw opcode bytes ("5f ea ff 97") ahead of the mnemonic.
+		for len(fields) > 0 && len(fields[0]) == 2 && isHexToken(fields[0]) {
+			fields = fields[1:]
+		}
+		if len(fields) < 2 || (fields[0] != "bl" && fields[0] != "b") {
+			continue
+		}
+		target := fields[1]
+		if !strings.HasPrefix(strings.ToLower(target), "0x") && !strings.HasPrefix(target, "#") {
+			out[strings.TrimLeft(target, "_")] = true
+			continue
+		}
+		if i := strings.Index(comment, "symbol stub for:"); i >= 0 {
+			if name := strings.TrimSpace(comment[i+len("symbol stub for:"):]); name != "" {
+				out[strings.TrimLeft(strings.Fields(name)[0], "_")] = true
+			}
+		}
+	}
+	return out
+}
+
+func isHexToken(s string) bool {
+	for _, r := range s {
+		if !(r >= '0' && r <= '9' || r >= 'a' && r <= 'f' || r >= 'A' && r <= 'F') {
+			return false
+		}
+	}
+	return s != ""
+}
+
+// filterRemovedFunctionRenamedCalleeSuperset drops a removed NAMED function
+// whose body was merged/renamed into a new-only named function in the same
+// image: the new body calls at least 4/5 of the old body's named callees. The
+// 27.2->27.3 libxpc __resolve_and_stat_path -> __xpc_bundle_resolve_root_at_path
+// refactor produced a "vulnerable code removed" lead with
+// surviving_same_family=[] because pairing was by symbol name only. A
+// disassembly failure or too-small callee set is inconclusive and keeps the row.
+func filterRemovedFunctionRenamedCalleeSuperset(oldFns, newFns []IPSWFunctionFingerprint, disassembleOld, disassembleNew func(IPSWFunctionFingerprint) (string, error)) []IPSWFunctionFingerprint {
+	if disassembleOld == nil || disassembleNew == nil {
+		return oldFns
+	}
+	oldByKey := fingerprintMap(oldFns)
+	newByKey := fingerprintMap(newFns)
+	newImages := fingerprintImageSet(newFns)
+	pool := make(map[string][]IPSWFunctionFingerprint)
+	for _, fn := range newFns {
+		if removedFunctionSymbolIsUnnamed(fn.Symbol) || fn.Size <= 0 {
+			continue
+		}
+		if _, existed := oldByKey[functionKey(fn)]; existed {
+			continue
+		}
+		k := normalizeImageKey(fn.Image)
+		pool[k] = append(pool[k], fn)
+	}
+	newCallees := make(map[string]map[string]bool)
+	calleesNew := func(fn IPSWFunctionFingerprint) map[string]bool {
+		key := functionKey(fn)
+		if c, ok := newCallees[key]; ok {
+			return c
+		}
+		var c map[string]bool
+		if body, err := disassembleNew(fn); err == nil {
+			c = removedFunctionCalleeSet(body)
+		}
+		newCallees[key] = c
+		return c
+	}
+	budget := renamedCalleeMaxOld
+	out := make([]IPSWFunctionFingerprint, 0, len(oldFns))
+	for _, fn := range oldFns {
+		imageKey := normalizeImageKey(fn.Image)
+		if budget <= 0 || removedFunctionSymbolIsUnnamed(fn.Symbol) || fn.Size <= 0 || imageKey == "" || !newImages[imageKey] {
+			out = append(out, fn)
+			continue
+		}
+		if _, survives := newByKey[functionKey(fn)]; survives {
+			out = append(out, fn)
+			continue
+		}
+		var cands []IPSWFunctionFingerprint
+		for _, c := range pool[imageKey] {
+			if c.Size*2 >= fn.Size && c.Size <= fn.Size*8 {
+				cands = append(cands, c)
+			}
+		}
+		if len(cands) == 0 {
+			out = append(out, fn)
+			continue
+		}
+		sizeDist := func(c IPSWFunctionFingerprint) int {
+			if d := c.Size - fn.Size; d >= 0 {
+				return d
+			} else {
+				return -d
+			}
+		}
+		sort.SliceStable(cands, func(i, j int) bool { return sizeDist(cands[i]) < sizeDist(cands[j]) })
+		if len(cands) > renamedCalleeCandidatesPerOld {
+			cands = cands[:renamedCalleeCandidatesPerOld]
+		}
+		budget--
+		body, err := disassembleOld(fn)
+		if err != nil {
+			out = append(out, fn)
+			continue
+		}
+		oldSet := removedFunctionCalleeSet(body)
+		if len(oldSet) < renamedCalleeMinOldCallees {
+			out = append(out, fn)
+			continue
+		}
+		matched := false
+		for _, c := range cands {
+			ns := calleesNew(c)
+			hit := 0
+			for name := range oldSet {
+				if ns[name] {
+					hit++
+				}
+			}
+			if hit*renamedCalleeContainmentDen >= len(oldSet)*renamedCalleeContainmentMinNum {
+				matched = true
+				break
+			}
+		}
+		if !matched {
+			out = append(out, fn)
+		}
+	}
+	return out
+}
