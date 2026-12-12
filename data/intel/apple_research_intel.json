@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-12T02:26:20Z",
+  "updated_at": "2026-12-12T03:48:51Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-12T02:26:20Z"
+      "last_seen": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-security-releases",
@@ -14482,10 +14482,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-12T00:03:47Z"
+      "updated_at": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-65414-tvos-27-bluetooth",
@@ -15705,7 +15705,7 @@
     {
       "id": "apple-cve-variant-cve-2026-65414-macos-27-bluetooth",
       "title": "CVE-2026-65414 · macOS 27 · Bluetooth · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 135,
       "component": "Bluetooth",
       "boundary": "remote content to Apple parser/browser victim",
@@ -15713,9 +15713,9 @@
       "primitive": "memory corruption",
       "attacker_model": "remote content or malicious file delivered to the affected Apple consumer",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -15727,11 +15727,11 @@
         "gate0",
         "patch-diff",
         "remote-code-execution",
-        "status-diffed",
-        "substatus-needs-triage",
+        "status-needs-diff",
+        "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-12T00:03:47Z"
+      "updated_at": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-86922-macos-27-webkit",
@@ -130186,10 +130186,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-12T00:03:47Z"
+      "updated_at": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84548-macos-15-8-quick-look",
@@ -131271,10 +131271,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-12T00:03:47Z"
+      "updated_at": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84560-tvos-27-bluetooth",
@@ -132176,10 +132176,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-12T00:03:47Z"
+      "updated_at": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84569-macos-27-foundation",
@@ -132303,10 +132303,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-12T00:03:47Z"
+      "updated_at": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84571-ios-27-coreui",
@@ -136767,10 +136767,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-12T00:03:47Z"
+      "updated_at": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84613-tvos-27-bluetooth",
@@ -139681,10 +139681,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-12T00:03:47Z"
+      "updated_at": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84632-ios-26-7-scenekit",
@@ -179045,7 +179045,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84568-macos-27-autofs",
       "title": "CVE-2026-84568 · macOS 27 · autofs · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 97,
       "component": "autofs",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -179053,9 +179053,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff autofs against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.autofs. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff autofs against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/automount, /usr/libexec/automountd, com.apple.filesystems.autofs. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side; refresh the public PoC against the current target and record exact-fixed-CVE replay vs residual current-build variant before submission work",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -179070,17 +179070,17 @@
         "patch-diff",
         "privilege-escalation",
         "public-poc",
-        "status-diffed",
+        "status-needs-diff",
         "strong-public-poc",
-        "substatus-needs-triage",
+        "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-12T00:03:47Z"
+      "updated_at": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84631-macos-27-bluetooth",
       "title": "CVE-2026-84631 · macOS 27 · Bluetooth · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 97,
       "component": "Bluetooth",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -179088,9 +179088,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -179102,11 +179102,11 @@
         "gate0",
         "patch-diff",
         "privilege-escalation",
-        "status-diffed",
-        "substatus-needs-triage",
+        "status-needs-diff",
+        "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-12T00:03:47Z"
+      "updated_at": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-86894-macos-27-libxpc",
@@ -198020,7 +198020,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84560-macos-27-bluetooth",
       "title": "CVE-2026-84560 · macOS 27 · Bluetooth · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 90,
       "component": "Bluetooth",
       "boundary": "App Sandbox to protected user data/TCC boundary",
@@ -198028,9 +198028,9 @@
       "primitive": "authorization bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -198042,12 +198042,12 @@
         "auth-bypass",
         "gate0",
         "patch-diff",
-        "status-diffed",
-        "substatus-needs-triage",
+        "status-needs-diff",
+        "substatus-queued-diff",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-12T00:03:47Z"
+      "updated_at": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84560-tvos-27-bluetooth",
@@ -227918,7 +227918,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84570-macos-27-autofs",
       "title": "CVE-2026-84570 · macOS 27 · autofs · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 70,
       "component": "autofs",
       "boundary": "downloaded app to Gatekeeper/quarantine policy boundary",
@@ -227926,9 +227926,9 @@
       "primitive": "policy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff autofs against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.autofs. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff autofs against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/automount, /usr/libexec/automountd, com.apple.filesystems.autofs. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side; refresh the public PoC against the current target and record exact-fixed-CVE replay vs residual current-build variant before submission work",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -227943,12 +227943,12 @@
         "patch-diff",
         "policy-bypass",
         "public-poc",
-        "status-diffed",
+        "status-needs-diff",
         "strong-public-poc",
-        "substatus-needs-triage",
+        "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-12T00:03:47Z"
+      "updated_at": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84573-macos-27-mail",
@@ -239184,7 +239184,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84547-macos-27-bluetooth",
       "title": "CVE-2026-84547 · macOS 27 · Bluetooth · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 65,
       "component": "Bluetooth",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -239192,9 +239192,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -239206,11 +239206,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-diffed",
-        "substatus-needs-triage",
+        "status-needs-diff",
+        "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-12T00:03:47Z"
+      "updated_at": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84548-macos-27-quick-look",
@@ -239339,7 +239339,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84613-macos-27-bluetooth",
       "title": "CVE-2026-84613 · macOS 27 · Bluetooth · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 65,
       "component": "Bluetooth",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -239347,9 +239347,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -239361,11 +239361,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-diffed",
-        "substatus-needs-triage",
+        "status-needs-diff",
+        "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-12T00:03:47Z"
+      "updated_at": "2026-12-12T03:48:51Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84616-macos-27-avevideoencoder",
