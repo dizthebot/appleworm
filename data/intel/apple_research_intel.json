@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-12T00:03:47Z",
+  "updated_at": "2026-12-12T01:30:31Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-12T00:03:47Z"
+      "last_seen": "2026-12-12T01:30:31Z"
     },
     {
       "id": "apple-security-releases",
@@ -13310,6 +13310,34 @@
         "unvetted-external"
       ],
       "updated_at": "2026-12-11T06:33:07Z"
+    },
+    {
+      "id": "feed-github-search-macos-security-research-5e4ebcbfa0cf",
+      "title": "keowu/HarmonyOS: A HarmonyOS NEXT emulator for security researchers, implemented based on reverse engineering of Huawei's official emulator, kernel, private protocols, and components, with support for Linux, Windows, Android, and eventually macOS hosts.",
+      "status": "new",
+      "priority": 30,
+      "component": "Security",
+      "boundary": "unprivileged app to kernel",
+      "bug_class": "kernel",
+      "bug_class_source": "title-inferred",
+      "primitive": "A HarmonyOS NEXT emulator for security researchers, implemented based on reverse engineering of Huawei's official emulator, kernel, private protocols, and components, with support for Linux, Windows, Android, and eventually macOS hosts.",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "A HarmonyOS NEXT emulator for security researchers, implemented based on reverse engineering of Huawei's official emulator, kernel, private protocols, and components, with support for Linux, Windows, Android, and eventually macOS hosts.",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-macos-security-research"
+      ],
+      "urls": [
+        "https://github.com/keowu/HarmonyOS"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-12T01:30:30Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-64698-macos-26-6-cd9660",
