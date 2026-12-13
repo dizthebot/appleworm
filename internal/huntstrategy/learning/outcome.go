@@ -58,16 +58,19 @@ const (
 
 // AttemptResult is one hunt attempt's outcome, the unit the learning loop scores.
 type AttemptResult struct {
-	Surface    string // "fuzz:exr", "lead:usdz-hdmeshutil-quadindices", "variant:ImageIO"
-	Strategy   string // the approach used: mutation family / recipe / harness style
-	Outcome    string // types.OutcomeClass strings: flagged/crashed/leaked/parsed/rejected/timeout/infra_error
-	Novel      bool   // caller sets true if this is the FIRST flag/crash/leak for Surface
-	Converted  bool   // caller sets true if the lead advanced a pipeline stage / to higher impact
-	FAR        string // crash fault address (Gate-0 §9d) — a crashed artifact needs a non-zero FAR
-	Evidence   string // path to / inline proof of a captured side-effect — a leaked artifact needs this
-	Note       string
-	Lead       string // stable lead key (== lease slug); unifies lease, escalation, outcome. Defaults to slug(Surface).
-	TargetFlag string // commpage-user|commpage-kernel|tcc|n/a — informational; derived from Strategy if empty
+	Surface   string // "fuzz:exr", "lead:usdz-hdmeshutil-quadindices", "variant:ImageIO"
+	Strategy  string // the approach used: mutation family / recipe / harness style
+	Outcome   string // types.OutcomeClass strings: flagged/crashed/leaked/parsed/rejected/timeout/infra_error
+	Novel     bool   // caller sets true if this is the FIRST flag/crash/leak for Surface
+	Converted bool   // caller sets true if the lead advanced a pipeline stage / to higher impact
+	// ImplicitConversion is set by Observe (never by a producer) when a leaked/crashed Gate-0 artifact
+	// landed on an open sub-artifact escalation (primitive/boundary) without -novel/-converted.
+	ImplicitConversion bool
+	FAR                string // crash fault address (Gate-0 §9d) — a crashed artifact needs a non-zero FAR
+	Evidence           string // path to / inline proof of a captured side-effect — a leaked artifact needs this
+	Note               string
+	Lead               string // stable lead key (== lease slug); unifies lease, escalation, outcome. Defaults to slug(Surface).
+	TargetFlag         string // commpage-user|commpage-kernel|tcc|n/a — informational; derived from Strategy if empty
 	// ComponentClass/Boundary/Primitive/RootCauseLocation are structured duplicate identity fields. They let
 	// standing-protection gates match a submitted root cause without relying on prose or broad
 	// surface substrings, while sibling primitives and distinct root-cause locations under the same
@@ -1156,29 +1159,30 @@ func holdRuntimePositive(r AttemptResult) bool {
 
 // OutcomeEvent is one scored attempt, appended to the ledger.
 type OutcomeEvent struct {
-	Unix              int64                 `json:"unix"`
-	Surface           string                `json:"surface"`
-	Strategy          string                `json:"strategy"`
-	Outcome           string                `json:"outcome"`
-	Lead              string                `json:"lead,omitempty"`
-	Novel             bool                  `json:"novel"`
-	Converted         bool                  `json:"converted,omitempty"`
-	Reward            float64               `json:"reward"`
-	FAR               string                `json:"far,omitempty"`
-	Evidence          string                `json:"evidence,omitempty"`
-	Artifact          string                `json:"artifact,omitempty"`
-	Note              string                `json:"note,omitempty"`
-	ComponentClass    string                `json:"component_class,omitempty"`
-	Boundary          string                `json:"boundary,omitempty"`
-	Primitive         string                `json:"primitive,omitempty"`
-	ExploitStage      *ExploitStageContract `json:"exploit_stage,omitempty"`
-	RootCauseLocation string                `json:"root_cause_location,omitempty"`
-	Class             string                `json:"class,omitempty"`
-	Method            string                `json:"method,omitempty"`
-	Location          string                `json:"location,omitempty"`
-	CoverageKey       string                `json:"coverage_key,omitempty"`
-	Build             string                `json:"build,omitempty"`
-	SandboxImpact     string                `json:"sandbox_impact,omitempty"`
+	Unix               int64                 `json:"unix"`
+	Surface            string                `json:"surface"`
+	Strategy           string                `json:"strategy"`
+	Outcome            string                `json:"outcome"`
+	Lead               string                `json:"lead,omitempty"`
+	Novel              bool                  `json:"novel"`
+	Converted          bool                  `json:"converted,omitempty"`
+	ImplicitConversion bool                  `json:"implicit_conversion,omitempty"`
+	Reward             float64               `json:"reward"`
+	FAR                string                `json:"far,omitempty"`
+	Evidence           string                `json:"evidence,omitempty"`
+	Artifact           string                `json:"artifact,omitempty"`
+	Note               string                `json:"note,omitempty"`
+	ComponentClass     string                `json:"component_class,omitempty"`
+	Boundary           string                `json:"boundary,omitempty"`
+	Primitive          string                `json:"primitive,omitempty"`
+	ExploitStage       *ExploitStageContract `json:"exploit_stage,omitempty"`
+	RootCauseLocation  string                `json:"root_cause_location,omitempty"`
+	Class              string                `json:"class,omitempty"`
+	Method             string                `json:"method,omitempty"`
+	Location           string                `json:"location,omitempty"`
+	CoverageKey        string                `json:"coverage_key,omitempty"`
+	Build              string                `json:"build,omitempty"`
+	SandboxImpact      string                `json:"sandbox_impact,omitempty"`
 	// PreTargetBlockedSet/PreTargetBlocked are the durable scheduler-state fields
 	// for attempts that stopped before the Apple target trigger. Consumers must
 	// key off these instead of parsing note prose.
@@ -1285,7 +1289,7 @@ func RecordOutcome(r AttemptResult) float64 {
 	}
 	ev := OutcomeEvent{
 		Unix: time.Now().Unix(), Surface: r.Surface, Strategy: r.Strategy,
-		Outcome: r.Outcome, Lead: r.Lead, Novel: r.Novel, Converted: r.Converted, Reward: rw,
+		Outcome: r.Outcome, Lead: r.Lead, Novel: r.Novel, Converted: r.Converted, ImplicitConversion: r.ImplicitConversion, Reward: rw,
 		FAR: r.FAR, Evidence: r.Evidence, Note: r.Note,
 		ComponentClass: r.ComponentClass, Boundary: r.Boundary, Primitive: r.Primitive,
 		ExploitStage:      mergeExploitStageContract(nil, r.ExploitStage),

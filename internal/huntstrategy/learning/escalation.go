@@ -1859,6 +1859,8 @@ func escalationEvidencePathMissing(evidence string) bool {
 // nextStage returns the next rung up the ladder; StageRCE is terminal-by-stage.
 func nextStage(s Stage) Stage {
 	switch s {
+	case StageBoundary:
+		return StagePrimitive // one rung: a proven boundary that yields a captured artifact has reached a primitive
 	case StagePrimitive:
 		return StageArtifact
 	case StageArtifact:

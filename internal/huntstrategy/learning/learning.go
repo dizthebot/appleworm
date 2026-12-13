@@ -42,6 +42,17 @@ func ObserveWithDiagnostics(r AttemptResult) (float64, ObserveDiagnostics) {
 	// though the escalation layer already treated slug(Surface) as one stable lead.
 	r.Lead = leadKey(r)
 	r = normalizePreTargetBlocked(r)
+	// Implicit conversion claim: a decisive leaked/crashed Gate-0 artifact on a lead that sits at a
+	// sub-artifact rung IS the conversion, whether or not the producer remembered -converted. Claim it
+	// here so every gate below (artifact, sandbox impact, suppress, submitted surface, quarantine,
+	// killed-fp, repeat-conversion) judges it exactly like an explicit claim; a claim any gate strips
+	// is rolled back to the attempt as recorded and routes as it always did.
+	preImplicit := r
+	if stage, ok := implicitConversionStage(r); ok {
+		r.Converted = true
+		r.ImplicitConversion = true
+		r.Note = "[implicit conversion: artifact captured on open " + string(stage) + "-stage escalation] " + r.Note
+	}
 	// Gate-0 mechanization: a flagged/crashed/leaked claim marked novel/converted but WITHOUT a runtime
 	// artifact (FLAG_CAPTURED evidence for a flag, non-zero FAR for a crash, captured evidence for a leak) is downgraded to a plain
 	// re-fire (reward 0) and kept out of the findings sink. Stops an over-eager cycle from minting a
@@ -165,6 +176,10 @@ func ObserveWithDiagnostics(r AttemptResult) (float64, ObserveDiagnostics) {
 		recordIgnoredSubmission(r, "converted claim repeats an already-credited structured impact identity for this lead")
 		r.Converted = false
 		r.Note = "[gate: converted re-asserts an already-credited impact identity (tier/boundary/primitive/root-cause/class/build unchanged) — downgraded] " + r.Note
+	}
+	if r.ImplicitConversion && !r.Converted {
+		r = preImplicit
+		downgraded = false
 	}
 	// A lead's existing typed method is stronger provenance than heuristic text
 	// inference. Hydrate it first so a method-omitted observation cannot invent a
@@ -335,4 +350,35 @@ func convertedRepeatsBankedImpact(r AttemptResult) bool {
 		}
 	}
 	return false
+}
+
+// implicitConversionStage reports whether an attempt that carries no -novel/-converted claim is
+// nonetheless the decisive artifact for an OPEN sub-artifact escalation (StagePrimitive or
+// StageBoundary), and which stage it would convert from. It only nominates the claim: the caller
+// feeds it through the same gate chain as an explicit -converted, and routeEscalation re-checks
+// HasArtifact before advancing. Self-harness and same-uid captures cross no boundary and never
+// nominate. The escalation lookups take and release the ledger lock independently, so they cannot
+// deadlock against the routing write later in the same Observe.
+func implicitConversionStage(r AttemptResult) (Stage, bool) {
+	oc := strings.ToLower(strings.TrimSpace(r.Outcome))
+	if (oc != "leaked" && oc != "crashed") || r.Novel || r.Converted {
+		return "", false
+	}
+	if attemptStoppedPreTarget(r) || r.SelfHarness || SameUIDNoBoundary(r) || !HasArtifact(r) {
+		return "", false
+	}
+	key := escalationRouteKey(r.Lead)
+	if key == "" {
+		return "", false
+	}
+	var e Escalation
+	var ok bool
+	withEscalationLock(func() { e, ok = readEscalations()[key] })
+	if !ok || e.Status != StatusOpen {
+		return "", false
+	}
+	if e.Stage != StagePrimitive && e.Stage != StageBoundary {
+		return "", false
+	}
+	return e.Stage, true
 }
