@@ -53,7 +53,7 @@ func TestImplicitConversionAdvancesPrimitiveEscalation(t *testing.T) {
 	}
 }
 
-func TestImplicitConversionAdvancesBoundaryEscalationOneRung(t *testing.T) {
+func TestImplicitConversionBoundaryLandsAtArtifact(t *testing.T) {
 	const key = "implicit-boundary"
 	SetDataRoot(t.TempDir())
 	OpenBoundaryEscalation(key, "daemon surface", evidenceFile(t, "b.txt"), "uid-501 -> root", "boundary proven")
@@ -63,14 +63,39 @@ func TestImplicitConversionAdvancesBoundaryEscalationOneRung(t *testing.T) {
 	}
 	Observe(leakedNoFlags(t, key))
 	e := openedStage(t, key)
-	if e.Stage != StagePrimitive || e.AttemptsSinceProgress != 0 {
-		t.Fatalf("boundary must advance exactly one rung to primitive (not jump to rce), got stage=%s asp=%d", e.Stage, e.AttemptsSinceProgress)
+	if e.Stage != StageArtifact || e.AttemptsSinceProgress != 0 {
+		t.Fatalf("artifact-backed boundary conversion must land at artifact (never rce), got stage=%s asp=%d", e.Stage, e.AttemptsSinceProgress)
 	}
 }
 
 func TestNextStageBoundaryIsPrimitive(t *testing.T) {
-	if got := nextStage(StageBoundary); got != StagePrimitive {
+	got := nextStage(StageBoundary)
+	if got == StageRCE {
+		t.Fatalf("nextStage(boundary) must never jump to rce")
+	}
+	if got != StagePrimitive {
 		t.Fatalf("nextStage(boundary) = %s, want primitive", got)
+	}
+}
+
+func TestPlainAdvanceFromBoundaryIsNeverRCE(t *testing.T) {
+	SetDataRoot(t.TempDir())
+	OpenBoundaryEscalation("adv-boundary", "daemon surface", evidenceFile(t, "b.txt"), "uid-501 -> root", "boundary proven")
+	AdvanceEscalation("adv-boundary", "")
+	if e := openedStage(t, "adv-boundary"); e.Stage != StagePrimitive {
+		t.Fatalf("plain advance from boundary must be primitive, got %s", e.Stage)
+	}
+}
+
+func TestExplicitConvertedBoundaryWithArtifactLandsAtArtifact(t *testing.T) {
+	SetDataRoot(t.TempDir())
+	const key = "explicit-boundary"
+	OpenBoundaryEscalation(key, "daemon surface", evidenceFile(t, "b.txt"), "uid-501 -> root", "boundary proven")
+	r := leakedNoFlags(t, key)
+	r.Converted = true
+	Observe(r)
+	if e := openedStage(t, key); e.Stage != StageArtifact {
+		t.Fatalf("got %s", e.Stage)
 	}
 }
 

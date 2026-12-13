@@ -1910,6 +1910,18 @@ func achievedRung(note string) Stage {
 // AdvanceEscalation moves an open lead one rung up the ladder and resets the no-progress counter.
 // Called when an attempt converts the primitive to higher impact (-converted).
 func AdvanceEscalation(key, evidence string) {
+	advanceEscalation(key, evidence, false)
+}
+
+// AdvanceEscalationWithArtifact is AdvanceEscalation for a conversion backed by a Gate-0 artifact
+// (routeEscalation's converted+HasArtifact branch). An artifact is by definition the artifact rung,
+// so the stage is floored at StageArtifact: a boundary row lands there (as OpenEscalation does for a
+// -novel artifact) instead of stopping one rung short at primitive.
+func AdvanceEscalationWithArtifact(key, evidence string) {
+	advanceEscalation(key, evidence, true)
+}
+
+func advanceEscalation(key, evidence string, artifactBacked bool) {
 	key = strings.TrimSpace(key)
 	withEscalationLock(func() {
 		m := readEscalations()
@@ -1918,6 +1930,9 @@ func AdvanceEscalation(key, evidence string) {
 			return
 		}
 		e.Stage = nextStage(e.Stage)
+		if artifactBacked && stageRank(e.Stage) < stageRank(StageArtifact) {
+			e.Stage = StageArtifact
+		}
 		if evidence != "" {
 			e.Evidence = evidence
 		}
@@ -2926,7 +2941,7 @@ func routeEscalation(r AttemptResult) {
 		// five wall fields, so a real wall closes and a weak/hardware-state wall stays open + bumped.
 		WallEscalation(key, r.Note)
 	case (o == "crashed" || o == "leaked") && r.Converted && HasArtifact(r):
-		AdvanceEscalation(key, r.Evidence)
+		AdvanceEscalationWithArtifact(key, r.Evidence)
 	case (o == "crashed" || o == "leaked") && r.Novel && HasArtifact(r) && SameUIDNoBoundary(r):
 		// Same-uid twin of the SelfHarness clause below. SelfHarness is set only by IPS parsing, so
 		// a NON-crash artifact (an oslog, a captured side-effect) had no boundary check whatsoever.
