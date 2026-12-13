@@ -5249,7 +5249,7 @@ func appleCVEVariantDiffIntentForRow(row intelligence.AppleCVEMatrixRow) (*apple
 		images = preferredAppleCVEConcreteTargetsForComponent(appleCVEEvidenceLocationTokens(row.DiffEvidence), row.Component)
 	}
 	if len(images) == 0 {
-		images = preferredAppleCVEConcreteTargetsForComponent(appleCVEComponentMacOSImages(row.Component), row.Component)
+		images = preferredAppleCVEConcreteTargetsForComponent(appleCVEComponentImagesOnly(row), row.Component)
 	}
 	if len(images) == 0 {
 		return nil, false
@@ -6842,6 +6842,7 @@ func appleCVEAutoMapTarget(row intelligence.AppleCVEMatrixRow) ([]string, string
 	if intelligence.AppleCVERequiresProductSpecificTargetEvidence(row.Product) {
 		return nil, "", false
 	}
+	var inventoryBuild string
 	images := make([]string, 0, len(row.TargetImages))
 	for _, image := range row.TargetImages {
 		if image = strings.TrimSpace(image); image != "" {
@@ -6849,7 +6850,7 @@ func appleCVEAutoMapTarget(row intelligence.AppleCVEMatrixRow) ([]string, string
 		}
 	}
 	if len(images) == 0 {
-		images = appleCVEComponentMacOSImages(row.Component)
+		images, inventoryBuild = appleCVEComponentTargetsForRow(row)
 	}
 	if len(images) == 0 {
 		return nil, "", false
@@ -6885,6 +6886,10 @@ func appleCVEAutoMapTarget(row intelligence.AppleCVEMatrixRow) ([]string, string
 	}
 	evidence := fmt.Sprintf("auto-mapped deterministic component=%s to macOS targets=%s version=%s build=%s prior=%s%s; next=disasm-diff",
 		row.Component, strings.Join(images, ","), version, emptyDoctorField(macOSBuild), emptyDoctorField(priorBuild), pair)
+	if inventoryBuild != "" {
+		evidence = fmt.Sprintf("auto-mapped from host-inventory component=%s vuln_class=%s to macOS targets=%s inventory_build=%s version=%s build=%s prior=%s%s; next=disasm-diff",
+			row.Component, emptyDoctorField(strings.TrimSpace(row.VulnClass)), strings.Join(images, ","), inventoryBuild, version, emptyDoctorField(macOSBuild), emptyDoctorField(priorBuild), pair)
+	}
 	return images, evidence, true
 }
 

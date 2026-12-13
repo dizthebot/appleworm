@@ -626,6 +626,16 @@ func cmdAppleCVEs(args []string) {
 		for _, m := range result.Mapped {
 			fmt.Printf("- %s %s -> needs-diff targets=%s\n", m.CVEID, m.LeadKey, strings.Join(m.Targets, ","))
 		}
+	case "refresh-inventory":
+		fs := flag.NewFlagSet("apple-cves refresh-inventory", flag.ExitOnError)
+		out := fs.String("out", "", "inventory output path (default APPLEWORM_CVE_HOST_INVENTORY or data/intel/apple_cve_host_inventory.json)")
+		_ = fs.Parse(args)
+		inv, err := refreshAppleCVEHostInventory(*out)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "apple-cves refresh-inventory:", err)
+			os.Exit(1)
+		}
+		fmt.Printf("apple-cves refresh-inventory: build=%s kexts=%d dsc_images=%d on_disk=%d\n", inv.Build, len(inv.Kexts), len(inv.DSC), len(inv.OnDisk))
 	case "auto-diff-join":
 		fs := flag.NewFlagSet("apple-cves auto-diff-join", flag.ExitOnError)
 		product := fs.String("product", "all", "product filter: macOS|iOS|Safari|all")
@@ -661,7 +671,7 @@ func cmdAppleCVEs(args []string) {
 		}
 		printAutoDiffJoinSkipSummary(result.Skipped)
 	default:
-		fmt.Fprintln(os.Stderr, "apple-cves: expected sync|matrix|leads|miss-reviews|enrich-vulnlookup|enrich-public-research|mark|mark-miss-review|repair-cache|summary|audit|auto-map|auto-diff-join")
+		fmt.Fprintln(os.Stderr, "apple-cves: expected sync|matrix|leads|miss-reviews|enrich-vulnlookup|enrich-public-research|mark|mark-miss-review|repair-cache|summary|audit|auto-map|refresh-inventory|auto-diff-join")
 		os.Exit(2)
 	}
 }
@@ -881,7 +891,7 @@ func markAppleCVELeadWithCacheAdmissionContextAndBlocker(ctx context.Context, st
 	persistedImages := preferredAppleCVEConcreteTargetsForComponent(row.TargetImages, row.Component)
 	var deterministicImages []string
 	if !intelligence.AppleCVERequiresProductSpecificTargetEvidence(row.Product) {
-		deterministicImages = preferredAppleCVEConcreteTargetsForComponent(appleCVEComponentMacOSImages(row.Component), row.Component)
+		deterministicImages = preferredAppleCVEConcreteTargetsForComponent(appleCVEComponentImagesOnly(row), row.Component)
 	}
 	if len(images) == 0 && appleCVETargetImagesContainProducerOrSupport(row.TargetImages) && len(deterministicImages) > 0 {
 		images = deterministicImages
@@ -2545,7 +2555,7 @@ func appleCVERepairCacheReadinessRow(row intelligence.AppleCVEMatrixRow) intelli
 	probe := row
 	probe.DiffEvidence = strings.Join(nonEmptyStrings(row.TargetImages), "\n")
 	if strings.TrimSpace(probe.DiffEvidence) == "" {
-		probe.DiffEvidence = strings.Join(appleCVEComponentMacOSImages(row.Component), "\n")
+		probe.DiffEvidence = strings.Join(appleCVEComponentImagesOnly(row), "\n")
 	}
 	return probe
 }

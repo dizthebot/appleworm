@@ -4530,3 +4530,17 @@ func AppleCVEStatusReasonEchoesEvidence(row AppleCVEMatrixRow) bool {
 	evidence := strings.TrimSpace(row.DiffEvidence)
 	return reason != "" && evidence != "" && reason == evidence
 }
+
+// appleCVEKernelVulnClasses is the typed kernel-side vuln_class taxonomy that classifyAppleCVE and
+// the research-intel feed emit. A row in one of these classes targets a kext, never a userspace image.
+var appleCVEKernelVulnClasses = map[string]bool{
+	"kernel":                   true,
+	"kernel code execution":    true,
+	"kernel memory corruption": true,
+	"kernel memory disclosure": true,
+}
+
+// AppleCVEKernelVulnClass reports whether the structured vuln_class names a kernel-side bug.
+func AppleCVEKernelVulnClass(vulnClass string) bool {
+	return appleCVEKernelVulnClasses[strings.ToLower(strings.TrimSpace(vulnClass))]
+}

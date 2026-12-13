@@ -388,7 +388,7 @@ func appleCVEKernelVariantDiffParkingEvidence(intent *appleCVEVariantDiffIntent,
 	}
 	targets := preferredAppleCVEConcreteTargetsForComponent(row.TargetImages, row.Component)
 	if len(targets) == 0 {
-		targets = preferredAppleCVEConcreteTargetsForComponent(appleCVEComponentMacOSImages(row.Component), row.Component)
+		targets = preferredAppleCVEConcreteTargetsForComponent(appleCVEComponentImagesOnly(row), row.Component)
 	}
 	if len(targets) > 0 {
 		parts = append(parts, "image="+targets[0])
