@@ -69,3 +69,20 @@ func ipswArgsSummary(args []string) string {
 	}
 	return strings.Join(parts, " ")
 }
+
+// reportIPSWSymbolCacheWarm emits one unthrottled line per symbol-cache warm-up attempt so a drain log
+// shows whether warm-ups happen and how long ipsw takes to build the a2s cache.
+func reportIPSWSymbolCacheWarm(cachePath string, elapsed time.Duration, err error) {
+	progressMu.Lock()
+	defer progressMu.Unlock()
+	if progressWriter == nil {
+		return
+	}
+	status, tail := "ok", ""
+	if err != nil {
+		status = "error"
+		tail = fmt.Sprintf(" err=%q", tailString(err.Error(), 200))
+	}
+	fmt.Fprintf(progressWriter, "variantdiff symbol-cache warm: image=%s status=%s elapsed=%s%s\n",
+		filepath.Base(filepath.Dir(cachePath)), status, elapsed.Round(time.Second), tail)
+}

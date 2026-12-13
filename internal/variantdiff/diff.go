@@ -33,6 +33,56 @@ const (
 	maxIPSWDisassemblyTimeout = 30 * time.Second
 )
 
+// ipswSymbolCacheWarmTimeout bounds the first symbol-dependent ipsw command per dyld shared cache.
+// ipsw builds its address<->symbol cache (<dsc>.a2s, ~1.7 GB) lazily inside that command; measured
+// 46 s on the runtime host, so the 30 s per-function cap killed every build mid-way and no cache was
+// ever written. Unexported var so tests can lower it.
+var ipswSymbolCacheWarmTimeout = 10 * time.Minute
+
+// ipswSymbolCacheWarm records, per dyld shared cache path, the single in-process warm-up attempt.
+// The first symbol-dependent command runs under ipswSymbolCacheWarmTimeout (it IS the warm-up: ipsw
+// builds the a2s cache inside it, so no extra command or second cache walk is needed); concurrent
+// callers wait for it, and every later command uses the normal timeout. A failed warm-up is recorded
+// the same way, so a hopeless cache costs one long timeout per process, not one per function.
+var (
+	ipswSymbolCacheWarmMu sync.Mutex
+	ipswSymbolCacheWarm   = map[string]chan struct{}{}
+)
+
+func resetIPSWSymbolCacheWarmState() {
+	ipswSymbolCacheWarmMu.Lock()
+	defer ipswSymbolCacheWarmMu.Unlock()
+	ipswSymbolCacheWarm = map[string]chan struct{}{}
+}
+
+// runIPSWSymbolCommand runs an ipsw command that needs the address<->symbol cache of cachePath.
+func runIPSWSymbolCommand(ctx context.Context, timeout time.Duration, toolPath, cachePath string, args ...string) (string, error) {
+	ipswSymbolCacheWarmMu.Lock()
+	done, warming := ipswSymbolCacheWarm[cachePath]
+	if !warming {
+		done = make(chan struct{})
+		ipswSymbolCacheWarm[cachePath] = done
+	}
+	ipswSymbolCacheWarmMu.Unlock()
+	if warming {
+		select {
+		case <-done:
+		case <-ctx.Done():
+			return "", ctx.Err()
+		}
+		return runIPSWCommand(ctx, timeout, toolPath, args...)
+	}
+	defer close(done)
+	warmTimeout := ipswSymbolCacheWarmTimeout
+	if warmTimeout < timeout {
+		warmTimeout = timeout
+	}
+	started := time.Now()
+	output, err := runIPSWCommand(ctx, warmTimeout, toolPath, args...)
+	reportIPSWSymbolCacheWarm(cachePath, time.Since(started), err)
+	return output, err
+}
+
 // defaultIPSWTargetImages is the built-in security-relevant image set used when
 // the caller does not supply an explicit -images list. It is exported so the
 // watchlist merger can distinguish "default coverage run" from "operator-scoped
@@ -4548,7 +4598,13 @@ func disassembleIPSWFunctionUncached(ctx context.Context, toolPath, cachePath st
 	} else {
 		return "", fmt.Errorf("cannot disassemble %s: missing address and symbol", fn.Image)
 	}
-	output, err := runIPSWCommand(ctx, timeout, toolPath, args...)
+	var output string
+	var err error
+	if strings.TrimSpace(fn.Address) == "" {
+		output, err = runIPSWSymbolCommand(ctx, timeout, toolPath, cachePath, args...)
+	} else {
+		output, err = runIPSWCommand(ctx, timeout, toolPath, args...)
+	}
 	if err != nil {
 		return "", err
 	}
@@ -4577,7 +4633,7 @@ func disassembleIPSWFunctionUncached(ctx context.Context, toolPath, cachePath st
 			if syntheticAddressSymbolHex(strings.TrimSpace(fn.Symbol)) != "" {
 				return "", fmt.Errorf("%w; no symbol-image fallback for address-synthesized name %s", err, fn.Symbol)
 			}
-			fallback, fallbackErr := runIPSWCommand(ctx, timeout, toolPath,
+			fallback, fallbackErr := runIPSWSymbolCommand(ctx, timeout, toolPath, cachePath,
 				"dsc", "disass", cachePath, "--json", "--quiet",
 				"--symbol", fn.Symbol, "--symbol-image", fn.Image)
 			if fallbackErr != nil {
@@ -4632,7 +4688,7 @@ func isA2sUnavailableOutput(text string) bool {
 }
 
 func verifyIPSWVaddrAttribution(ctx context.Context, toolPath, cachePath string, fn IPSWFunctionFingerprint, timeout time.Duration) error {
-	output, err := runIPSWCommand(ctx, timeout, toolPath, "dyld", "a2s", cachePath, fn.Address)
+	output, err := runIPSWSymbolCommand(ctx, timeout, toolPath, cachePath, "dyld", "a2s", cachePath, fn.Address)
 	if err != nil {
 		if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) ||
 			isA2sUnavailableOutput(output) {
