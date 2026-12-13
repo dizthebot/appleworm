@@ -1,7 +1,7 @@
 #!/bin/bash
 # The kernel stager must fall back to `ipsw extract --remote --kernel` (URL from
-# `appleworm-mem variant-ipsw-url`) when no restore IPSW is staged locally, install exactly one
-# platform kernelcache where a local extraction would, and delete the other boards' temp files.
+# `appleworm-mem variant-ipsw-url`) when no restore IPSW is staged locally, install every
+# platform-valid board kernelcache where a local extraction would, and drop other-platform boards.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO="$(pwd)"
@@ -69,9 +69,9 @@ grep -q 'DONE: staged macos kernelcache 27.2 (26B123) via remote restore IPSW' "
 grep -q 'MISSING: macos 27.3 (26C999) no staged IPSW' "$tmp/out"
 grep -q 'reason=build-not-found' "$tmp/out"
 grep -q 'ipsw extract --remote --kernel' "$tmp/calls.log"
-# exactly one kernelcache installed, not an iPhone one, none of the other boards
+# every macOS board kernelcache installed (Mac14,5 + VirtualMac2,1), no iPhone one
 n="$(find "$tmp/kernel/26B123" -name 'kernelcache.release*' | wc -l | tr -d ' ')"
-[ "$n" = 1 ] || { echo "expected 1 kernelcache, got $n" >&2; exit 1; }
+[ "$n" = 2 ] || { echo "expected 2 macOS kernelcaches, got $n" >&2; exit 1; }
 find "$tmp/kernel/26B123" -name 'kernelcache.release*' | grep -q 'iPhone' && exit 1
 # temp dir removed, pass did not abort on the miss
 [ -z "$(ls -A "$stagerdir/work" | grep 'kernel-remote' || true)" ]

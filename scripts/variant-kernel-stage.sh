@@ -236,9 +236,8 @@ REMOTE_EXTRACT_ENABLED="${APPLEWORM_KERNEL_REMOTE_EXTRACT:-1}"
 REMOTE_EXTRACT_DEADLINE_SEC="${APPLEWORM_KERNEL_REMOTE_EXTRACT_DEADLINE_SEC:-900}"
 
 # No locally staged restore IPSW: pull only the kernelcaches from the restore IPSW on Apple's CDN
-# (`ipsw extract --remote --kernel`, ~1.5GB temp, no full download) and install the one kernelcache
-# this platform's local extraction would have selected (valid_kernelcache_path), at the same
-# $out/<board dir>/ layout. The URL comes from the Go resolver, the single AppleDB parser.
+# (`ipsw extract --remote --kernel`, ~1.5GB temp, no full download) and install every platform-valid board
+# kernelcache, the same set and $out/<board dir>/ layout a local extraction keeps. The URL comes from the Go resolver, the single AppleDB parser.
 # Returns 0 staged, 1 not resolvable (caller logs MISSING), 2 extract failed, 3 deferred on host resources.
 remote_extract_kernel() {
   local version="$1" build="$2" device="$3" out="$4"
@@ -278,14 +277,21 @@ remote_extract_kernel() {
   log "REMOTE_EXTRACT: ${PLATFORM} ${version} (${build}) kernelcaches from $url -> $out"
   if "$ROOT/scripts/bounded-command.sh" --deadline "$REMOTE_EXTRACT_DEADLINE_SEC" -- \
       ipsw extract --remote --kernel --output "$REMOTE_TMP" "$url" >> "$LOG" 2>&1; then
-    cand="$(valid_kernelcache_path "$REMOTE_TMP" || true)"
-    if [ -n "$cand" ]; then
-      rel="${cand#"$REMOTE_TMP"/}"
-      mkdir -p "$out/$(dirname "$rel")"
-      if mv -f "$cand" "$out/$rel" && has_valid_kernelcache "$out"; then
-        rm -rf "$REMOTE_TMP"; REMOTE_TMP=""
-        return 0
+    # Install every platform-valid board kernelcache, exactly the set a local-IPSW extraction keeps:
+    # variant-kernel-diff.py pairs old/new by fileset overlap across ALL candidates, so a single
+    # directory-order-dependent board per build could leave two remotely staged builds with no
+    # same-device pair. Other-platform boards (iPhone/iPad) are dropped with the temp dir.
+    local installed=0
+    while IFS= read -r cand; do
+      if kernelcache_matches_platform "$cand" && kernel_file_is_arm64 "$cand"; then
+        rel="${cand#"$REMOTE_TMP"/}"
+        mkdir -p "$out/$(dirname "$rel")"
+        mv -f "$cand" "$out/$rel" && installed=$((installed + 1))
       fi
+    done < <(kernelcache_candidates "$REMOTE_TMP")
+    if [ "$installed" -gt 0 ] && has_valid_kernelcache "$out"; then
+      rm -rf "$REMOTE_TMP"; REMOTE_TMP=""
+      return 0
     fi
   fi
   rm -rf "$REMOTE_TMP"; REMOTE_TMP=""
