@@ -6618,6 +6618,8 @@ function buildBasePrompt(caps) {
   const recall = memoizedRecallSummary(caps.recallWindow, caps.mem);
   const body = base
     .replace(/\$\{MEM\}/g, MEM)
+    .replace(/\$\{RUNTIME_ROOT\}/g, ROOT)
+    .replace(/\$\{RUNTIME_HOSTNAME\}/g, os.hostname())
     .replace(/\$\{STATEFUL_INSTRUMENTATION_CONTRACT\}/g, STATEFUL_INSTRUMENTATION_CONTRACT)
     .replace(/\$\{APP_SANDBOX_RUNTIME_CONTRACT\}/g, APP_SANDBOX_RUNTIME_CONTRACT)
     .replace(/\$\{MACOS_HARNESS_LINK_CONTRACT\}/g, MACOS_HARNESS_LINK_CONTRACT)

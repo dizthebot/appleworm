@@ -13,6 +13,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import os from "node:os";
 import fs from "node:fs";
 import { codexArgsForRoute, resolveCodexBin, resolveCodexRoute } from "./codex-model.mjs";
 import { ensureHeadroomProxy } from "./headroom.mjs";
@@ -145,6 +146,8 @@ function buildPrompt() {
   const recall = mem(["recall"]);
   const body = base
     .replace(/\$\{MEM\}/g, MEM)
+    .replace(/\$\{RUNTIME_ROOT\}/g, ROOT)
+    .replace(/\$\{RUNTIME_HOSTNAME\}/g, os.hostname())
     .replace(/\$\{STATEFUL_INSTRUMENTATION_CONTRACT\}/g, STATEFUL_INSTRUMENTATION_CONTRACT)
     .replace(/\$\{MACOS_HARNESS_LINK_CONTRACT\}/g, MACOS_HARNESS_LINK_CONTRACT)
     .replace(/\$\{MACOS_OBSERVER_COMMAND_CONTRACT\}/g, MACOS_OBSERVER_COMMAND_CONTRACT)

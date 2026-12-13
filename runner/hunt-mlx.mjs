@@ -11,6 +11,7 @@ import { bashTimeoutCapMs, runBoundedCommand } from "./bounded-command.mjs";
 import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import crypto from "node:crypto";
 import { localLLMChatRaw, localLLMModel, localLLMEnabled, localLLMHealthy } from "./local-llm.mjs";
 import { hunterSourceWriteGate } from "./hunter-source-sandbox.mjs";
@@ -110,6 +111,8 @@ function buildPrompt() {
   if (!compact) {
     return base
       .replace(/\$\{MEM\}/g, MEM)
+    .replace(/\$\{RUNTIME_ROOT\}/g, ROOT)
+    .replace(/\$\{RUNTIME_HOSTNAME\}/g, os.hostname())
       .replace(/\$\{STATEFUL_INSTRUMENTATION_CONTRACT\}/g, STATEFUL_INSTRUMENTATION_CONTRACT)
       .replace(/\$\{MACOS_HARNESS_LINK_CONTRACT\}/g, MACOS_HARNESS_LINK_CONTRACT)
       .replace(/\$\{MACOS_OBSERVER_COMMAND_CONTRACT\}/g, MACOS_OBSERVER_COMMAND_CONTRACT)
@@ -132,6 +135,8 @@ function buildPrompt() {
   }
   return base
     .replace(/\$\{MEM\}/g, MEM)
+    .replace(/\$\{RUNTIME_ROOT\}/g, ROOT)
+    .replace(/\$\{RUNTIME_HOSTNAME\}/g, os.hostname())
     .replace(/\$\{COVERAGE_GAPS\}/g, "")
     .replace(/\$\{RECALL\}/g, recall);
 }

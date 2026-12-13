@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { runK3Agent, k3Available } from "./k3-agent.mjs";
 import { runVeniceAgent, veniceAvailable, veniceProfileForRole } from "./venice-agent.mjs";
 import { ensureHeadroomProxy } from "./headroom.mjs";
@@ -136,6 +137,8 @@ function buildPrompt() {
   const recall = mem(["recall"]);
   return base
     .replace(/\$\{MEM\}/g, MEM)
+    .replace(/\$\{RUNTIME_ROOT\}/g, ROOT)
+    .replace(/\$\{RUNTIME_HOSTNAME\}/g, os.hostname())
     .replace(/\$\{STATEFUL_INSTRUMENTATION_CONTRACT\}/g, STATEFUL_INSTRUMENTATION_CONTRACT)
     .replace(/\$\{MACOS_HARNESS_LINK_CONTRACT\}/g, MACOS_HARNESS_LINK_CONTRACT)
     .replace(/\$\{MACOS_OBSERVER_COMMAND_CONTRACT\}/g, MACOS_OBSERVER_COMMAND_CONTRACT)
