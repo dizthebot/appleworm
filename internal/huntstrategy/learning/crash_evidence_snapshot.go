@@ -17,8 +17,8 @@ func SnapshotCrashEvidence(path string, raw []byte) string {
 	if path == "" || len(raw) == 0 {
 		return path
 	}
-	dir := filepath.Join(DataRoot(), "crash-evidence")
-	if strings.HasPrefix(filepath.Clean(path), filepath.Clean(dir)+string(filepath.Separator)) {
+	dir := crashEvidenceStoreDir()
+	if inCrashEvidenceStore(path) {
 		return path
 	}
 	sum := sha256.Sum256(raw)
@@ -32,4 +32,30 @@ func SnapshotCrashEvidence(path string, raw []byte) string {
 		}
 	}
 	return dst
+}
+
+// crashEvidenceStoreDir is the durable crash-evidence store under the learning data root: the single
+// definition SnapshotCrashEvidence writes into and crashIPSProves admits. DataRoot defaults to the
+// repo-relative "data/learning", so a snapshotted artifact's path is relative too.
+func crashEvidenceStoreDir() string {
+	return filepath.Join(DataRoot(), "crash-evidence")
+}
+
+// inCrashEvidenceStore reports whether p names a file inside the durable crash-evidence store. Both
+// sides resolve against the working directory, so a repo-relative row written by one process still
+// matches in another process whose DataRoot was set absolute.
+func inCrashEvidenceStore(p string) bool {
+	p = strings.TrimSpace(p)
+	if p == "" {
+		return false
+	}
+	dir, err := filepath.Abs(crashEvidenceStoreDir())
+	if err != nil {
+		return false
+	}
+	path, err := filepath.Abs(p)
+	if err != nil {
+		return false
+	}
+	return strings.HasPrefix(path, dir+string(filepath.Separator))
 }

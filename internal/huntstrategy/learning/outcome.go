@@ -313,8 +313,12 @@ func crashIPSNeg(evidence string) bool {
 // address above the reserved low page.
 func crashIPSProves(evidence, far string) bool {
 	p := strings.TrimSpace(evidence)
-	if !strings.HasPrefix(p, "/") && !strings.HasPrefix(p, "work/") {
-		return false // must be a persisted absolute or repo-relative work/ path, not prose
+	if !strings.HasPrefix(p, "/") && !strings.HasPrefix(p, "work/") && !inCrashEvidenceStore(p) {
+		// must be a persisted absolute, repo-relative work/, or durable crash-evidence store path, not
+		// prose. The store is where observe snapshots every cited crash IPS (SnapshotCrashEvidence);
+		// rejecting its repo-relative paths downgraded real victim crashes before any verdict logic ran
+		// (live 2026-12-13: 23 distinct non-harness crashes, incl. 21 controlled-write-candidates).
+		return false
 	}
 	kind, rep := classifyCrashArtifact(p)
 	if kind == crashArtifactNone {
