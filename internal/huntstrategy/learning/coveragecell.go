@@ -76,6 +76,7 @@ var CoverageMethodSpecs = map[string]CoverageMethodSpec{
 	"local-string-scan":         {RequiresTargetTrigger: false},
 	"disasm-diff":               {RequiresTargetTrigger: false},
 	"static-audit":              {RequiresTargetTrigger: false},
+	"omission-differential":     {RequiresTargetTrigger: false},
 	"legacy-import":             {RequiresTargetTrigger: false},
 }
 
