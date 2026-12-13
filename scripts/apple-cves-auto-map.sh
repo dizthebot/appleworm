@@ -65,6 +65,21 @@ else
   exit "$rc"
 fi
 
+# Join freshly mapped rows to diff artifacts that already exist (DSC pair-differ leads and
+# variant-kernel diffs). The join is deterministic and never runs a differ; without this step
+# a mapped row whose diff already sits on disk waits for a hunter cycle to notice it.
+if [ "$DRY_RUN" != "1" ]; then
+  log "RUN: $MEM apple-cves auto-diff-join -product $product"
+  join_rc=0
+  join_out="$("$MEM" apple-cves auto-diff-join -product "$product" 2>&1)" || join_rc=$?
+  printf '%s\n' "$join_out" | grep -v '^  skipped' >> "$LOG" || true
+  if [ "$join_rc" -eq 0 ]; then
+    log "OK: auto-diff-join completed"
+  else
+    log "WARN: auto-diff-join exited $join_rc"
+  fi
+fi
+
 printf '%s\n' "$now" > "$LAST"
 log "DONE: auto-map pass."
 exit 0
