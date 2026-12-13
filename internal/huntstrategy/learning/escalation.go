@@ -1074,6 +1074,81 @@ func leadKey(r AttemptResult) string {
 	return strings.Trim(s, "-")
 }
 
+var findingSigKindRe = regexp.MustCompile(`^[a-z0-9_-]+$`)
+
+// leadRoutingIdentity is the lead an escalation key names once every routing prefix is removed:
+// lower-cased, every leading "yield:" (yield-queue alias) and "<kind>|lead:" (finding signature, see
+// findingSig) stripped in any interleaving ("yield:leak|lead:leak|lead:yield:X" -> "x"). It is ONLY the
+// identity used to credit an observation to the row being worked. Alias grouping and verdict
+// propagation keep escalationAliasKey: a finding-signature twin may carry its own root-caused verdict
+// that must not fan out to live rows (ReconcileEscalationAliases copies walls across a group).
+func leadRoutingIdentity(key string) string {
+	k := strings.ToLower(strings.TrimSpace(key))
+	for {
+		prev := k
+		k = trimYieldPrefix(k)
+		if i := strings.Index(k, findingLeadSigSep); i > 0 && findingSigKindRe.MatchString(k[:i]) {
+			k = strings.TrimSpace(k[i+len(findingLeadSigSep):])
+		}
+		if k == prev {
+			return k
+		}
+	}
+}
+
+// escalationRouteKey picks the escalation row an observation credits. The hunter records -lead in the
+// spelling it typed ("X") while the row it leased may carry a routing prefix ("yield:X",
+// "leak|lead:X"). Exact-key routing then credited NOTHING (bumpAttempt / AdvanceEscalation /
+// SetEscalationIdentity no-op on a missing key) or forked a parallel row (OpenEscalation /
+// CaptureEscalation create one). Live 2026-12-13: a current-build `leaked` SceneKit outcome and two
+// IconServices outcomes landed on no row while their twins sat open, so the worked rows' progress
+// counters never moved. An existing exact row (any status) always wins. Otherwise a sole OPEN twin
+// under leadRoutingIdentity is credited; among several, the one this worker ($APPLEWORM_WORKER) holds a
+// lease on (yield-insensitive, as the orchestrator leases "yield:"+key), else the
+// preferEscalationAliasCandidate winner.
+func escalationRouteKey(key string) string {
+	key = strings.TrimSpace(key)
+	if key == "" {
+		return key
+	}
+	var m map[string]Escalation
+	withEscalationLock(func() { m = readEscalations() })
+	if _, ok := m[key]; ok {
+		return key
+	}
+	id := leadRoutingIdentity(key)
+	if id == "" {
+		return key
+	}
+	twins := []string{}
+	for k, e := range m {
+		if e.Status == StatusOpen && leadRoutingIdentity(k) == id {
+			twins = append(twins, k)
+		}
+	}
+	switch len(twins) {
+	case 0:
+		return key
+	case 1:
+		return twins[0]
+	}
+	sort.Strings(twins)
+	held := map[string]bool{}
+	for _, lk := range WorkerLeaseKeys(os.Getenv("APPLEWORM_WORKER")) {
+		held[EscalationQueueKey(lk)] = true
+	}
+	bestKey := ""
+	for _, k := range twins {
+		if held[EscalationQueueKey(k)] {
+			return k
+		}
+		if bestKey == "" || preferEscalationAliasCandidate(m[k], m[bestKey]) {
+			bestKey = k
+		}
+	}
+	return bestKey
+}
+
 func findingLeadKey(f Finding) string {
 	s := strings.ToLower(strings.TrimSpace(f.Surface + "-" + f.Strategy))
 	if s == "-" || s == "" {
@@ -2739,10 +2814,11 @@ func staleEscalationAgeDays(e Escalation) int {
 // outcome is scored (and after Observe's own no-artifact / suppress downgrade), so a gated-out claim
 // (FAR=0, no evidence) never opens or advances a lead.
 func routeEscalation(r AttemptResult) {
-	key := leadKey(r)
-	if key == "" {
+	recordedKey := leadKey(r)
+	if recordedKey == "" {
 		return
 	}
+	key := escalationRouteKey(recordedKey)
 	o := strings.ToLower(strings.TrimSpace(r.Outcome))
 	switch {
 	// NOTE: deliberately NOT gated on a typed TargetFlag value. That was tried on 2026-07-31 and
@@ -2790,7 +2866,11 @@ func routeEscalation(r AttemptResult) {
 	}
 	SetEscalationIdentity(key, r)
 	if r.PreTargetBlockedSet {
-		SetEscalationPreTargetBlocked(key, r.PreTargetBlocked)
+		// The recorded key keeps its own yield-alias fan-out; the credited twin is parked/unparked too.
+		SetEscalationPreTargetBlocked(recordedKey, r.PreTargetBlocked)
+		if key != recordedKey {
+			SetEscalationPreTargetBlocked(key, r.PreTargetBlocked)
+		}
 	}
 }
 

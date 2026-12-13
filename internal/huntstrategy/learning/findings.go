@@ -47,6 +47,10 @@ func FindingsFile() string { return dataPath("findings.jsonl") }
 // that merely share a 64KB page no longer collapse); otherwise it falls back to surface + fault page
 // (FAR high bits, since the low offset jitters run-to-run). A leak/flag is keyed by surface +
 // strategy. This is what stops the 31-Hydra-style 🚨 spam (one bug, many .ips).
+// findingLeadSigSep joins a finding kind to its stable lead ("leak|lead:<lead>"). Such signatures also
+// reach the escalation queue as lead keys, so leadRoutingIdentity strips the same separator.
+const findingLeadSigSep = "|lead:"
+
 func findingSig(lead, surface, kind, far, strategy, faultFn string) string {
 	if kind == "crash" {
 		if fn := strings.ToLower(strings.TrimSpace(faultFn)); fn != "" {
@@ -60,7 +64,7 @@ func findingSig(lead, surface, kind, far, strategy, faultFn string) string {
 		return "crash|" + strings.ToLower(surface) + "|" + f
 	}
 	if stableLead := strings.ToLower(strings.TrimSpace(lead)); stableLead != "" {
-		return kind + "|lead:" + stableLead
+		return kind + findingLeadSigSep + stableLead
 	}
 	return kind + "|" + strings.ToLower(surface) + "|" + strings.ToLower(strategy)
 }

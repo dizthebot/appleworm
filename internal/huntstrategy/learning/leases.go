@@ -187,6 +187,24 @@ func RenewWorker(worker string, ttlSec int64) int {
 	return renewed
 }
 
+// WorkerLeaseKeys returns the keys of every unexpired lease held by worker.
+func WorkerLeaseKeys(worker string) []string {
+	worker = strings.TrimSpace(worker)
+	if worker == "" {
+		return nil
+	}
+	var out []string
+	withLeaseLock(func() {
+		now := time.Now().Unix()
+		for k, r := range readLeases() {
+			if r.Worker == worker && now < r.Unix+r.TTL {
+				out = append(out, k)
+			}
+		}
+	})
+	return out
+}
+
 // ReleasePrefix frees all leads whose keys begin with prefix. It is intended for
 // startup cleanup after a singleton runner restart; use a narrow namespace such
 // as "yield:" so unrelated manual/escalation leases are preserved.
