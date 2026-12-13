@@ -79,7 +79,19 @@ func runIPSWSymbolCommand(ctx context.Context, timeout time.Duration, toolPath, 
 	}
 	started := time.Now()
 	output, err := runIPSWCommand(ctx, warmTimeout, toolPath, args...)
-	reportIPSWSymbolCacheWarm(cachePath, time.Since(started), err)
+	elapsed := time.Since(started)
+	reportIPSWSymbolCacheWarm(cachePath, elapsed, err)
+	if err != nil && elapsed < timeout {
+		// Failed faster than a normal command may run: ipsw cannot have spent the build time (e.g. an
+		// image-resolution error raised before the symbol walk), so this attempt says nothing about the
+		// cache. Re-arm so the next symbol-dependent call warms instead of re-entering the per-call
+		// build-kill loop.
+		ipswSymbolCacheWarmMu.Lock()
+		if ipswSymbolCacheWarm[cachePath] == done {
+			delete(ipswSymbolCacheWarm, cachePath)
+		}
+		ipswSymbolCacheWarmMu.Unlock()
+	}
 	return output, err
 }
 

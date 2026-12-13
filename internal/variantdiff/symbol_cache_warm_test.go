@@ -30,6 +30,9 @@ marker="$(dirname "$3")/.warm"
 case "$*" in
   *"--vaddr"*) printf '{"sub_1000":[{"addr":4096,"op":"ret","disass":"ret"}]}\n'; exit 0 ;;
 esac
+if [ -n "$IPSW_PREFAIL_ONCE" ] && [ ! -f "$(dirname "$3")/.prefail" ]; then
+  touch "$(dirname "$3")/.prefail"; echo "failed to find image: multiple images found" >&2; exit 1
+fi
 if [ ! -f "$marker" ]; then
   sleep "$IPSW_WARM_SLEEP"
   touch "$marker"
@@ -46,6 +49,7 @@ esac
 	t.Setenv("IPSW_CALL_LOG", logPath)
 	t.Setenv("IPSW_WARM_SLEEP", sleepSecs)
 	t.Setenv("IPSW_WARM_FAIL", "")
+	t.Setenv("IPSW_PREFAIL_ONCE", "")
 	resetIPSWSymbolCacheWarmState()
 	t.Cleanup(resetIPSWSymbolCacheWarmState)
 	return tool, logPath, cachePath
@@ -160,5 +164,20 @@ func TestVaddrOnlyPathDoesNotWarm(t *testing.T) {
 	data, _ := os.ReadFile(logPath)
 	if !strings.Contains(string(data), "--vaddr 0x1000") {
 		t.Fatalf("vaddr call must be unchanged, calls=%q", data)
+	}
+}
+
+// A first call that fails faster than the normal timeout cannot have built the cache (e.g. an image
+// resolution error ipsw reports before walking symbols). It must not consume the one warm-up, or every
+// later call falls back into the 30s build-kill loop the warm-up exists to break.
+func TestFastFailingFirstCallDoesNotConsumeWarmUp(t *testing.T) {
+	tool, _, cache := writeWarmFakeIPSW(t, "1")
+	t.Setenv("IPSW_PREFAIL_ONCE", "1")
+	lowerWarmTimeout(t, 5*time.Second)
+	if _, err := disassembleIPSWFunctionUncached(context.Background(), tool, cache, warmSymbolFn, warmInput); err == nil {
+		t.Fatal("first call must fail fast (pre-build error)")
+	}
+	if _, err := disassembleIPSWFunctionUncached(context.Background(), tool, cache, warmSymbolFn, warmInput); err != nil {
+		t.Fatalf("second call must still get the warm timeout and survive the build: %v", err)
 	}
 }
