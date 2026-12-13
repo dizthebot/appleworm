@@ -1239,12 +1239,76 @@ func escalationRouteKey(key string) string {
 }
 
 func findingLeadKey(f Finding) string {
-	s := strings.ToLower(strings.TrimSpace(f.Surface + "-" + f.Strategy))
-	if s == "-" || s == "" {
+	s := surfaceStrategyLeadKey(f.Surface, f.Strategy)
+	if s == "" {
 		s = strings.ToLower(strings.TrimSpace(f.Sig))
+		s = slugRe.ReplaceAllString(s, "-")
+		s = strings.Trim(s, "-")
+	}
+	return s
+}
+
+// surfaceStrategyLeadKey is the discovered-target identity: the slug of Surface+Strategy that a
+// banked finding's escalation row is keyed by (findingLeadKey) and that a blocker-unlock discovery
+// is re-keyed to (escalationAttemptKey), so the two meet on one row. "" when both are empty.
+func surfaceStrategyLeadKey(surface, strategy string) string {
+	s := strings.ToLower(strings.TrimSpace(surface + "-" + strategy))
+	if s == "-" || s == "" {
+		return ""
 	}
 	s = slugRe.ReplaceAllString(s, "-")
 	return strings.Trim(s, "-")
+}
+
+// blockerUnlockLeadStem is the single definition of the blocker-unlock meta-lead namespace. The
+// yield lane mints "blocker-unlock:<class>[:<hash>]" task leads; the hunter often records them as
+// "yield:blocker-unlock:<class>", and some producers use the "blocker-unlock_" spelling.
+const blockerUnlockLeadStem = "blocker-unlock"
+
+// BlockerUnlockLeadPrefix is the canonical minted prefix ("blocker-unlock:"). Producers build leads
+// with BlockerUnlockLead; consumers test with BlockerUnlockLeadKey.
+const BlockerUnlockLeadPrefix = blockerUnlockLeadStem + ":"
+
+// BlockerUnlockLead mints a blocker-unlock meta lead from its suffix ("<class>" or "<class>:<hash>").
+func BlockerUnlockLead(suffix string) string { return BlockerUnlockLeadPrefix + suffix }
+
+// BlockerUnlockLeadKey reports whether key is a blocker-unlock meta lead, tolerating any "yield:"
+// routing prefix, case, and the "blocker-unlock_" underscore spelling.
+func BlockerUnlockLeadKey(key string) bool {
+	k := trimYieldPrefix(strings.ToLower(key))
+	return strings.HasPrefix(k, BlockerUnlockLeadPrefix) || strings.HasPrefix(k, blockerUnlockLeadStem+"_")
+}
+
+// blockerUnlockDiscoveryKey returns the escalation key of the NEW target a blocker-unlock meta-task
+// attempt discovered, or "" when the attempt is not a discovery. A discovery is a blocker-unlock lead
+// whose attempt carries a typed Primitive or typed Boundary and a typed Surface: the hunter found a
+// primitive/boundary on a victim while working the meta task. Keyed by the meta lead, every discovery
+// overwrote the last one in a single row sharing one no-progress counter (live row
+// yield:blocker-unlock:boundary-artifact, asp=43, four distinct victims). A WallLead assertion
+// terminates the meta task itself, so it is never a discovery.
+func blockerUnlockDiscoveryKey(r AttemptResult) string {
+	if r.WallLead || !BlockerUnlockLeadKey(r.Lead) {
+		return ""
+	}
+	if strings.TrimSpace(r.Primitive) == "" && strings.TrimSpace(r.Boundary) == "" {
+		return ""
+	}
+	if strings.TrimSpace(r.Surface) == "" {
+		return ""
+	}
+	return surfaceStrategyLeadKey(r.Surface, r.Strategy)
+}
+
+// escalationAttemptKey picks the escalation row an attempt credits. recordedKey is the lead as the
+// caller spelled it (leadKey(r) in routeEscalation, r.Lead in implicitConversionStage). A
+// blocker-unlock discovery routes to its discovered target identity (twin-resolved like any key);
+// everything else keeps escalationRouteKey(recordedKey) exactly. Only the routing key changes: the
+// outcome row keeps the meta Lead for lease and bandit accounting.
+func escalationAttemptKey(r AttemptResult, recordedKey string) string {
+	if dk := blockerUnlockDiscoveryKey(r); dk != "" {
+		return escalationRouteKey(dk)
+	}
+	return escalationRouteKey(recordedKey)
 }
 
 // autoQuarantineReason marks an escalation walled by ReconcileEscalationsWithFindings purely
@@ -1667,6 +1731,93 @@ func BackfillEscalationsFromFindings() int {
 		writeEscalations(m)
 	})
 	return added
+}
+
+func escalationOpen(key string) bool {
+	var open bool
+	withEscalationLock(func() {
+		e, ok := readEscalations()[key]
+		open = ok && e.Status == StatusOpen
+	})
+	return open
+}
+
+// BackfillBlockerUnlockDiscoveries opens the escalation rows that blocker-unlock discoveries recorded
+// before the routing re-key were folded away from. For every discovered target identity
+// (surfaceStrategyLeadKey) with NO ledger row of any status or routing twin, it opens one from the
+// newest qualifying outcome: OpenPrimitiveEscalation when a typed Primitive (with evidence) is set,
+// else OpenBoundaryEscalation with the typed Boundary. A qualifying outcome is a hold that passes the
+// same typed gates routeEscalation applies (not a dead-end note, not pre-target-blocked). It never
+// touches an existing row, so walled rows stay walled, and a second run is a no-op. Returns the
+// number of rows opened.
+func BackfillBlockerUnlockDiscoveries() int {
+	type pick struct {
+		ev  OutcomeEvent
+		idx int
+	}
+	newest := map[string]pick{}
+	for i, ev := range AllOutcomeEvents() {
+		if !strings.EqualFold(strings.TrimSpace(ev.Outcome), "hold") {
+			continue
+		}
+		r := attemptFromOutcomeEvent(ev)
+		key := blockerUnlockDiscoveryKey(r)
+		if key == "" || holdIsDeadEnd(r) {
+			continue
+		}
+		if !holdHasPrimitiveEvidence(r) && !holdHasProvenBoundary(r) {
+			continue
+		}
+		if p, ok := newest[key]; !ok || ev.Unix >= p.ev.Unix {
+			newest[key] = pick{ev: ev, idx: i}
+		}
+	}
+	keys := make([]string, 0, len(newest))
+	for k := range newest {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	opened := 0
+	for _, key := range keys {
+		var exists bool
+		id := leadRoutingIdentity(key)
+		withEscalationLock(func() {
+			for k := range readEscalations() {
+				if k == key || leadRoutingIdentity(k) == id {
+					exists = true
+					return
+				}
+			}
+		})
+		if exists {
+			continue
+		}
+		r := attemptFromOutcomeEvent(newest[key].ev)
+		if strings.TrimSpace(r.Primitive) != "" && holdHasPrimitiveEvidence(r) {
+			OpenPrimitiveEscalation(key, r.Surface, r.Evidence, r.Note)
+		} else {
+			OpenBoundaryEscalation(key, r.Surface, r.Evidence, r.Boundary, r.Note)
+		}
+		if escalationOpen(key) {
+			SetEscalationIdentity(key, r)
+			opened++
+		}
+	}
+	return opened
+}
+
+// attemptFromOutcomeEvent rebuilds the routing-relevant typed fields of an attempt from its ledger row.
+func attemptFromOutcomeEvent(ev OutcomeEvent) AttemptResult {
+	r := AttemptResult{
+		Surface: ev.Surface, Strategy: ev.Strategy, Outcome: ev.Outcome, Lead: ev.Lead,
+		Evidence: ev.Evidence, Note: ev.Note, ComponentClass: ev.ComponentClass, Boundary: ev.Boundary,
+		Primitive: ev.Primitive, Build: ev.Build,
+		PreTargetBlocked: ev.PreTargetBlocked, PreTargetBlockedSet: ev.PreTargetBlockedSet,
+	}
+	if ev.ExploitStage != nil {
+		r.ExploitStage = *ev.ExploitStage
+	}
+	return r
 }
 
 // OpenEscalation creates an open lead at stage=artifact if none exists for key. Idempotent: a re-fire
@@ -2936,7 +3087,7 @@ func routeEscalation(r AttemptResult) {
 	if recordedKey == "" {
 		return
 	}
-	key := escalationRouteKey(recordedKey)
+	key := escalationAttemptKey(r, recordedKey)
 	o := strings.ToLower(strings.TrimSpace(r.Outcome))
 	switch {
 	// NOTE: deliberately NOT gated on a typed TargetFlag value. That was tried on 2026-07-31 and
@@ -2981,6 +3132,12 @@ func routeEscalation(r AttemptResult) {
 		OpenBoundaryEscalation(key, r.Surface, r.Evidence, r.Boundary, r.Note)
 	default:
 		bumpAttempt(key) // a resume that made no progress; no-op if the lead isn't open
+		if dk := blockerUnlockDiscoveryKey(r); dk != "" && key != recordedKey && !escalationOpen(key) {
+			// A discovery-shaped attempt that opened/advanced nothing (dead-end or evidence-free
+			// hold, plain rejection): no discovered row to charge, so the no-progress attempt still
+			// counts against the meta task exactly as before the re-key.
+			bumpAttempt(recordedKey)
+		}
 	}
 	SetEscalationIdentity(key, r)
 	if r.PreTargetBlockedSet {

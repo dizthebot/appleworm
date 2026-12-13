@@ -2925,8 +2925,13 @@ func escalationIsOverseerOwned(e learning.Escalation, manifest *intelligence.Res
 
 func cmdEscalateBackfill(args []string) {
 	_ = args
-	n := learning.BackfillEscalationsFromFindings()
-	fmt.Printf("backfilled escalations: %d new row(s)\n", n)
+	findings := learning.BackfillEscalationsFromFindings()
+	discoveries := learning.BackfillBlockerUnlockDiscoveries()
+	// The overseer parses the first "N new row(s)" it sees as the pass's backfill count, so the
+	// headline carries the TOTAL (discovered rows are as much a recovered orphan as finding rows)
+	// and the breakdown goes on a second line that deliberately omits that phrase.
+	fmt.Printf("backfilled escalations: %d new row(s)\n", findings+discoveries)
+	fmt.Printf("  from confirmed findings: %d; from blocker-unlock discoveries: %d\n", findings, discoveries)
 }
 
 func cmdEscalateReconcile(args []string) {

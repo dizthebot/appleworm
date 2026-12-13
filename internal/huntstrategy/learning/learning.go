@@ -367,7 +367,7 @@ func implicitConversionStage(r AttemptResult) (Stage, bool) {
 	if attemptStoppedPreTarget(r) || r.SelfHarness || SameUIDNoBoundary(r) || !HasArtifact(r) {
 		return "", false
 	}
-	key := escalationRouteKey(r.Lead)
+	key := escalationAttemptKey(r, r.Lead)
 	if key == "" {
 		return "", false
 	}

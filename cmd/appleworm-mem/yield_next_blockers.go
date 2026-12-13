@@ -367,7 +367,7 @@ func yieldNextLastFailedStep(item yieldNextItem) string {
 
 func yieldNextSpecificUnblockCommand(item yieldNextItem) string {
 	lead := firstNonEmpty([]string{item.LeadKey, item.CueID, item.Kind}, "yield-blocker")
-	unlockLead := "blocker-unlock:" + item.BlockerClass + ":" + compactLeadKey(lead)
+	unlockLead := learning.BlockerUnlockLead(item.BlockerClass + ":" + compactLeadKey(lead))
 	input := fmt.Sprintf("blocked_lead=%s status=%s blocker_class=%s missing=%s failed_step=%s",
 		lead, item.Status, item.BlockerClass, item.MissingArtifact, item.LastFailedStep)
 	cheapFilter := yieldNextBlockerUnlockCheapFilter(item.BlockerClass, lead)
@@ -607,7 +607,7 @@ func yieldNextBlockerTerminalNoChangeObservation(record learning.FeedbackRecord,
 		return false
 	}
 	lead := yieldNextFeedbackLeadKey(record.Lead)
-	classLead := "blocker-unlock:" + class
+	classLead := learning.BlockerUnlockLead(class)
 	if lead != classLead && !strings.HasPrefix(lead, classLead+":") &&
 		!yieldNextBlockerUnlockResolutionKeyMatchesClass(record.ResolutionKey, class) {
 		return false
@@ -650,7 +650,7 @@ func yieldNextBlockerUnlockLeadMatchesClassAndLead(recordLead, class, lead strin
 	if recordLead == "" || class == "" || lead == "" {
 		return false
 	}
-	prefix := "blocker-unlock:" + class + ":"
+	prefix := learning.BlockerUnlockLead(class + ":")
 	if !strings.HasPrefix(recordLead, prefix) {
 		return false
 	}
@@ -676,7 +676,7 @@ func yieldNextBlockerUnlockResolutionKeyMatchesClass(key, class string) bool {
 	if key == "" || class == "" {
 		return false
 	}
-	classKey := "blocker-unlock:" + class
+	classKey := learning.BlockerUnlockLead(class)
 	return key == classKey || strings.HasPrefix(key, classKey+":")
 }
 
@@ -841,7 +841,7 @@ func yieldNextMethodRotationLead(group yieldNextBlockerGroup, feedback []learnin
 
 func yieldNextGeneratedMethodRotationLead(lead string) bool {
 	lead = yieldNextFeedbackLeadKey(lead)
-	return strings.HasPrefix(lead, "blocker-unlock:") || strings.Contains(lead, "blocker-unlock-method-rotation")
+	return strings.HasPrefix(lead, learning.BlockerUnlockLeadPrefix) || strings.Contains(lead, "blocker-unlock-method-rotation")
 }
 
 func yieldNextLeadHasRepeatedFailureMethod(lead string, feedback []learning.FeedbackRecord) bool {
@@ -911,7 +911,7 @@ func yieldNextFeedbackRecordHasFailureMethod(record learning.FeedbackRecord) boo
 
 func yieldNextBlockerUnlockItem(group yieldNextBlockerGroup) yieldNextItem {
 	sample := group.sample
-	lead := "blocker-unlock:" + group.class
+	lead := learning.BlockerUnlockLead(group.class)
 	resolutionKey := yieldNextBlockerUnlockResolutionKey(group)
 	playbook := yieldNextBlockerUnlockPlaybook(group.class)
 	input := fmt.Sprintf("count=%d max_reward=%d related=%s sample_status=%s sample_failed_step=%s playbook=%s",
@@ -1001,7 +1001,7 @@ func yieldNextBlockerUnlockResolutionKey(group yieldNextBlockerGroup) string {
 	related := append([]string(nil), group.memberLeadKeys...)
 	sort.Strings(related)
 	sum := sha256.Sum256([]byte(strings.Join(related, "\x00")))
-	return fmt.Sprintf("blocker-unlock:%s:%x", group.class, sum[:8])
+	return learning.BlockerUnlockLead(fmt.Sprintf("%s:%x", group.class, sum[:8]))
 }
 
 func yieldNextBlockerUnlockPlaybook(class string) string {

@@ -10420,8 +10420,7 @@ func hardwareSynthesisAdminLeadKey(leadKey string) bool {
 		strings.HasPrefix(key, "yield-hardware-synthesis-") ||
 		strings.HasPrefix(key, "capability-opportunity:") ||
 		strings.HasPrefix(key, "capability-opportunity_") ||
-		strings.HasPrefix(key, "blocker-unlock:") ||
-		strings.HasPrefix(key, "blocker-unlock_")
+		learning.BlockerUnlockLeadKey(key)
 }
 
 func hardwareSynthesisGroupResolved(g *hardwareSynthesisGroup) bool {
