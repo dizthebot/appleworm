@@ -60,3 +60,11 @@ func TestVariantDemandStageAppleDBImagesToleratesProgressNoise(t *testing.T) {
 		t.Fatalf("got %d images, want 3", len(got))
 	}
 }
+
+func TestAppleDBImagesSkipBracketInProgressNoise(t *testing.T) {
+	raw := []byte("\x1b[34m•\x1b[0m [info] Querying AppleDB...\n" +
+		`{"schema_version":1,"releases":[{"os":"macOS","version":"27.2","build":"26B123","artifacts":[{"kind":"ipsw","devices":["VirtualMac2,1"],"active_url":"https://updates.cdn-apple.com/x/UniversalMac_27.2_26B123_Restore.ipsw"}]}]}`)
+	if imgs := variantDemandStageAppleDBImages(raw); len(imgs) != 1 || imgs[0].Build != "26B123" {
+		t.Fatalf("a '[' inside the progress noise must not hide the JSON payload: %+v", imgs)
+	}
+}

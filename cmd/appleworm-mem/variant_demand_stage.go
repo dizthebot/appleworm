@@ -526,11 +526,21 @@ func loadVariantDemandStageAppleDB(ctx context.Context, opts variantDemandStageO
 func variantDemandStageAppleDBImages(raw []byte) []variantDemandStageAppleDBImage {
 	var payload any
 	// ipsw writes a progress line to stderr, which runVariantDemandStageCommand merges into the
-	// captured bytes: decode the first JSON value and ignore the noise around it.
-	if i := bytes.IndexAny(raw, "{["); i >= 0 {
-		raw = raw[i:]
+	// captured bytes: decode the first offset that parses as a JSON value. Trying each '{'/'[' keeps
+	// a bracket inside the noise (an ANSI color escape, a "[info]" tag) from hiding the payload.
+	decoded := false
+	for off := 0; off < len(raw); {
+		i := bytes.IndexAny(raw[off:], "{[")
+		if i < 0 {
+			break
+		}
+		if err := json.NewDecoder(bytes.NewReader(raw[off+i:])).Decode(&payload); err == nil {
+			decoded = true
+			break
+		}
+		off += i + 1
 	}
-	if err := json.NewDecoder(bytes.NewReader(raw)).Decode(&payload); err != nil {
+	if !decoded {
 		return nil
 	}
 	var out []variantDemandStageAppleDBImage
