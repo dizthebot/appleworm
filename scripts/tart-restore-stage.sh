@@ -129,7 +129,7 @@ if [ -z "$url" ]; then
   fi
   if resolved="$(python3 "$ROOT/scripts/appledb-resolve-ipsw.py" \
       --version "$version" --build "$build" \
-      --manifest "$TARGETS" --position prepend --prefer "$prefer_scope" 2>>"$LOG")"; then
+      --manifest "$TARGETS" --position sorted --prefer "$prefer_scope" 2>>"$LOG")"; then
     url="${resolved%%	*}"
     sha256="${resolved#*	}"
     [ "$sha256" = "$url" ] && sha256=""

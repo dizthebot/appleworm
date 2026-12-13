@@ -227,4 +227,30 @@ grep -q "KEEP: ${VERSION} (${BUILD}) is the live host restore IPSW" "$C7/stdout"
 grep -q "RECLAIM: removed superseded ${VERSION} (${SUPERSEDED_BUILD})" "$C7/stdout" || fail "case7 did not reclaim the superseded image: $(cat "$C7/stdout")"
 ok "reclaim still drops superseded images but never the live host restore IPSW"
 
-echo "PASS ${PASS}/7 scripts/test-tart-restore-stage-url-resolution.sh"
+# --- Case 8 (RED before sorted persist): an explicit HISTORICAL train absent from the manifest
+# must be persisted at its build-ordered position, never prepended above newer builds. Every
+# adjacency-pairing consumer (variant-refresh pair loop, kernel diff scheduler, pipeline pair
+# builder) reads the manifest newest-first. Measured 2026-12-13: staging the 27.2 (26B118)
+# cve-victim base prepended it above 27.3 (26C5056a) and minted the inverted pair
+# old=26C5056a new=26B118.
+C8="$TMP/explicit-train-sorted"
+HIST_VERSION="27.0"
+HIST_BUILD="26A100"
+HIST_FILE="UniversalMac_${HIST_VERSION}_${HIST_BUILD}_Restore.ipsw"
+HIST_URL="https://updates.cdn-apple.com/2026FallFCS/cafe/${HIST_FILE}"
+C8_MANIFEST="$(printf '[{"title":"host","version":"%s","build":"%s","source":"curated","ipsw_url":"%s"},{"title":"old","version":"26.6","build":"25G72","source":"curated","ipsw_url":"https://example.invalid/UniversalMac_26.6_25G72_Restore.ipsw"}]' "$VERSION" "$BUILD" "$URL")"
+C8_APPLEDB="$(printf '[{"hashes":{"sha2-256":"%s"},"links":[{"url":"%s","active":true}]}]' "$SHA" "$HIST_URL")"
+make_case "$C8" "$C8_MANIFEST" "$C8_APPLEDB"
+rc="$(run_case_args "$C8" 0 --version "$HIST_VERSION" --build "$HIST_BUILD")"
+[ "$rc" = 0 ] || fail "case8 expected exit 0, got $rc: $(cat "$C8/stdout")"
+grep -q "RESOLVED: ${HIST_VERSION} (${HIST_BUILD})" "$C8/stdout" || fail "case8 did not resolve+persist the historical train: $(cat "$C8/stdout")"
+python3 - "$C8/data/intel/macos_variant_targets.json" "$BUILD" "$HIST_BUILD" <<'PY8'
+import json, sys
+rows = json.load(open(sys.argv[1]))
+order = [r.get("build") for r in rows]
+want = [sys.argv[2], sys.argv[3], "25G72"]
+assert order == want, f"historical train persisted out of build order: {order} (want {want})"
+PY8
+ok "explicit historical train is persisted in build order, never prepended above newer builds"
+
+echo "PASS ${PASS}/8 scripts/test-tart-restore-stage-url-resolution.sh"
