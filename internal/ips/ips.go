@@ -154,6 +154,25 @@ func esrInstructionAbortVal(esr uint64) bool {
 // 0x4141414141414149. Six matching printable bytes are required so ordinary
 // heap/guard addresses, zero-extended offsets, and non-printable poison pointers
 // cannot satisfy it.
+// userPageZeroEnd is the end of the __PAGEZERO reservation of every 64-bit macOS userspace process.
+const userPageZeroEnd = 0x1_0000_0000
+
+// attackerPatternLow32 reports whether the low 32 bits of v repeat one printable attacker byte at
+// least three times (0x41414141): a value below __PAGEZERO's end can carry at most four non-zero
+// bytes, so attackerPatternFAR's six-byte threshold can never fire for it.
+func attackerPatternLow32(v uint64) bool {
+	var counts [256]uint8
+	for i := 0; i < 4; i++ {
+		counts[byte(v>>(8*i))]++
+	}
+	for b := 0x20; b <= 0x7e; b++ {
+		if counts[b] >= 3 {
+			return true
+		}
+	}
+	return false
+}
+
 func attackerPatternFAR(v uint64) bool {
 	var counts [256]uint8
 	for i := 0; i < 8; i++ {
@@ -744,6 +763,17 @@ func verdict(raw, far, excType string, esrVal uint64, esrKnown bool, farRegionTy
 	n, err := strconv.ParseUint(strings.TrimPrefix(strings.ToLower(far), "0x"), 16, 64)
 	if err == nil && n < 0x1000 {
 		return "null-deref-dos", "FAR < 0x1000 = NULL pointer + small offset; DoS not a controlled write (NEG)"
+	}
+	// Every arm64 macOS userspace process reserves [0, 4 GiB) as __PAGEZERO: nothing can be mapped
+	// there, so a FAR inside it is a NULL / small-integer base plus an offset, never an access
+	// "adjacent to a MAPPED allocation". The whole-text adjacency arm below matched the "malloc" that
+	// every report names in usedImages and promoted these to controlled-write-candidate (live
+	// 2026-12-13: 12 mdworker_shared libarchive read_toc crashes, FAR 0x2672-0x2a42). A FAR whose low
+	// 32 bits are an attacker byte pattern is a smuggled value used as a pointer (register-control
+	// evidence, GATE 0c) and keeps falling through to the existing arms.
+	if err == nil && n < userPageZeroEnd && !attackerPatternLow32(n) {
+		return "null-deref-dos", "FAR inside the 4 GiB __PAGEZERO reservation (below the first mapping) = NULL/small-integer base + offset; " +
+			"nothing is mapped there, so it is not a controlled write (NEG unless the base pointer itself is shown attacker-controlled)"
 	}
 	// §9f read-vs-write: a Data Abort with WnR=0 is a LOAD = out-of-bounds READ. It can never be a
 	// controlled-write candidate no matter how the FAR sits relative to an allocation; gate it here
