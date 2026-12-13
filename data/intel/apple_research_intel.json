@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-13T21:26:38Z",
+  "updated_at": "2026-12-13T22:00:10Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-13T21:26:37Z"
+      "last_seen": "2026-12-13T22:00:10Z"
     },
     {
       "id": "apple-security-releases",
@@ -13424,6 +13424,37 @@
       "updated_at": "2026-12-13T20:52:08Z"
     },
     {
+      "id": "apple-cve-miss-review-cve-2026-64698-macos-26-6-cd9660",
+      "title": "CVE-2026-64698 · macOS 26.6 · cd9660 · miss review",
+      "status": "needs-run",
+      "priority": 145,
+      "component": "cd9660",
+      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
+      "bug_class": "information_disclosure/kernel memory disclosure",
+      "primitive": "kernel memory disclosure",
+      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
+      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
+      "harness_idea": "Review apple-cve-cve-2026-64698-macos-26-6-cd9660: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-64698-macos-26-6-cd9660 -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
+      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
+      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/128067"
+      ],
+      "tags": [
+        "apple-cve",
+        "miss-review",
+        "miss-review-in-progress",
+        "overseer-repair",
+        "self-improvement",
+        "status-diffed",
+        "substatus-needs-triage"
+      ],
+      "updated_at": "2026-12-13T22:00:10Z"
+    },
+    {
       "id": "apple-cve-variant-cve-2026-64698-macos-26-6-cd9660",
       "title": "CVE-2026-64698 · macOS 26.6 · cd9660 · variant hunt",
       "status": "researching",
@@ -16489,6 +16520,195 @@
       "updated_at": "2026-12-13T21:26:37Z"
     },
     {
+      "id": "apple-cve-miss-review-cve-2026-28982-macos-14-8-8-kernel",
+      "title": "CVE-2026-28982 · macOS 14.8.8 · Kernel · miss review",
+      "status": "needs-run",
+      "priority": 125,
+      "component": "Kernel",
+      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
+      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
+      "harness_idea": "Review apple-cve-cve-2026-28982-macos-14-8-8-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28982-macos-14-8-8-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
+      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
+      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/128072"
+      ],
+      "tags": [
+        "apple-cve",
+        "miss-review",
+        "miss-review-in-progress",
+        "overseer-repair",
+        "self-improvement",
+        "status-needs-diff",
+        "substatus-missing-version-cache"
+      ],
+      "updated_at": "2026-12-13T22:00:10Z"
+    },
+    {
+      "id": "apple-cve-miss-review-cve-2026-28982-macos-15-7-8-kernel",
+      "title": "CVE-2026-28982 · macOS 15.7.8 · Kernel · miss review",
+      "status": "needs-run",
+      "priority": 125,
+      "component": "Kernel",
+      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
+      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
+      "harness_idea": "Review apple-cve-cve-2026-28982-macos-15-7-8-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28982-macos-15-7-8-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
+      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
+      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/128071"
+      ],
+      "tags": [
+        "apple-cve",
+        "miss-review",
+        "miss-review-in-progress",
+        "overseer-repair",
+        "self-improvement",
+        "status-needs-diff",
+        "substatus-missing-version-cache"
+      ],
+      "updated_at": "2026-12-13T22:00:10Z"
+    },
+    {
+      "id": "apple-cve-miss-review-cve-2026-28982-macos-26-6-kernel",
+      "title": "CVE-2026-28982 · macOS 26.6 · Kernel · miss review",
+      "status": "needs-run",
+      "priority": 125,
+      "component": "Kernel",
+      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
+      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
+      "harness_idea": "Review apple-cve-cve-2026-28982-macos-26-6-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28982-macos-26-6-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
+      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
+      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/128067"
+      ],
+      "tags": [
+        "apple-cve",
+        "miss-review",
+        "miss-review-in-progress",
+        "overseer-repair",
+        "self-improvement",
+        "status-diffed",
+        "substatus-needs-triage"
+      ],
+      "updated_at": "2026-12-13T22:00:10Z"
+    },
+    {
+      "id": "apple-cve-miss-review-cve-2026-43682-macos-14-8-8-hfs",
+      "title": "CVE-2026-43682 · macOS 14.8.8 · HFS · miss review",
+      "status": "needs-run",
+      "priority": 125,
+      "component": "HFS",
+      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
+      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
+      "harness_idea": "Review apple-cve-cve-2026-43682-macos-14-8-8-hfs: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43682-macos-14-8-8-hfs -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
+      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
+      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://github.com/petermalone/CVE-2026-43682",
+        "https://support.apple.com/en-us/128072"
+      ],
+      "tags": [
+        "apple-cve",
+        "miss-review",
+        "miss-review-in-progress",
+        "overseer-repair",
+        "self-improvement",
+        "status-diffed",
+        "substatus-needs-triage"
+      ],
+      "updated_at": "2026-12-13T22:00:10Z"
+    },
+    {
+      "id": "apple-cve-miss-review-cve-2026-43682-macos-15-7-8-hfs",
+      "title": "CVE-2026-43682 · macOS 15.7.8 · HFS · miss review",
+      "status": "needs-run",
+      "priority": 125,
+      "component": "HFS",
+      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
+      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
+      "harness_idea": "Review apple-cve-cve-2026-43682-macos-15-7-8-hfs: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43682-macos-15-7-8-hfs -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
+      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
+      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://github.com/petermalone/CVE-2026-43682",
+        "https://support.apple.com/en-us/128071"
+      ],
+      "tags": [
+        "apple-cve",
+        "miss-review",
+        "miss-review-in-progress",
+        "overseer-repair",
+        "self-improvement",
+        "status-diffed",
+        "substatus-needs-triage"
+      ],
+      "updated_at": "2026-12-13T22:00:10Z"
+    },
+    {
+      "id": "apple-cve-miss-review-cve-2026-43682-macos-26-6-hfs",
+      "title": "CVE-2026-43682 · macOS 26.6 · HFS · miss review",
+      "status": "needs-run",
+      "priority": 125,
+      "component": "HFS",
+      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
+      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
+      "harness_idea": "Review apple-cve-cve-2026-43682-macos-26-6-hfs: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43682-macos-26-6-hfs -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
+      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
+      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://github.com/petermalone/CVE-2026-43682",
+        "https://support.apple.com/en-us/128067"
+      ],
+      "tags": [
+        "apple-cve",
+        "miss-review",
+        "miss-review-in-progress",
+        "overseer-repair",
+        "self-improvement",
+        "status-diffed",
+        "substatus-needs-triage"
+      ],
+      "updated_at": "2026-12-13T22:00:10Z"
+    },
+    {
       "id": "apple-cve-miss-review-cve-2026-43694-macos-14-8-8-quarantine",
       "title": "CVE-2026-43694 · macOS 14.8.8 · quarantine · miss review",
       "status": "needs-run",
@@ -16562,99 +16782,6 @@
       "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
       "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
       "harness_idea": "Review apple-cve-cve-2026-43694-macos-26-6-quarantine: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43694-macos-26-6-quarantine -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/128067"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
-      ],
-      "updated_at": "2026-12-13T21:26:37Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43710-macos-14-8-8-hfs",
-      "title": "CVE-2026-43710 · macOS 14.8.8 · HFS · miss review",
-      "status": "needs-run",
-      "priority": 125,
-      "component": "HFS",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/kernel memory corruption",
-      "primitive": "kernel memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43710-macos-14-8-8-hfs: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43710-macos-14-8-8-hfs -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/128072"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43710-macos-15-7-8-hfs",
-      "title": "CVE-2026-43710 · macOS 15.7.8 · HFS · miss review",
-      "status": "needs-run",
-      "priority": 125,
-      "component": "HFS",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/kernel memory corruption",
-      "primitive": "kernel memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43710-macos-15-7-8-hfs: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43710-macos-15-7-8-hfs -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/128071"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43710-macos-26-6-hfs",
-      "title": "CVE-2026-43710 · macOS 26.6 · HFS · miss review",
-      "status": "needs-run",
-      "priority": 125,
-      "component": "HFS",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/kernel memory corruption",
-      "primitive": "kernel memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43710-macos-26-6-hfs: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43710-macos-26-6-hfs -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
       "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
       "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
       "source_ids": [
@@ -38843,10 +38970,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-changed-leaf-required"
+        "status-deferred",
+        "substatus-blocked"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-13T22:00:10Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112494-macos-26-7-2-launchservices",
@@ -61464,13 +61591,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-13T20:18:22Z"
+      "updated_at": "2026-12-13T22:00:10Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113964-macos-26-7-3-coreutils",
@@ -61495,13 +61622,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-13T20:18:22Z"
+      "updated_at": "2026-12-13T22:00:10Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113964-macos-27-2-1-coreutils",
@@ -61805,13 +61932,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-13T20:18:22Z"
+      "updated_at": "2026-12-13T22:00:10Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113965-macos-26-7-3-coreutils",
@@ -61836,13 +61963,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-13T20:18:22Z"
+      "updated_at": "2026-12-13T22:00:10Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113965-macos-27-2-1-coreutils",
@@ -62487,13 +62614,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-13T20:18:22Z"
+      "updated_at": "2026-12-13T22:00:10Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113969-macos-26-7-3-rapportd",
@@ -62518,13 +62645,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-13T20:18:22Z"
+      "updated_at": "2026-12-13T22:00:10Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113969-macos-27-2-1-rapportd",
@@ -77450,102 +77577,6 @@
         "substatus-queued-diff"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-39875-macos-14-8-8-cups",
-      "title": "CVE-2026-39875 · macOS 14.8.8 · CUPS · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "CUPS",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-39875-macos-14-8-8-cups: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-39875-macos-14-8-8-cups -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/mac-123456789-lab/CVE-2026-39875-macOS-CUPS-LPE",
-        "https://support.apple.com/en-us/128072"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-covered",
-        "substatus-closed"
-      ],
-      "updated_at": "2026-12-13T20:18:22Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-39875-macos-15-7-8-cups",
-      "title": "CVE-2026-39875 · macOS 15.7.8 · CUPS · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "CUPS",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-39875-macos-15-7-8-cups: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-39875-macos-15-7-8-cups -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/mac-123456789-lab/CVE-2026-39875-macOS-CUPS-LPE",
-        "https://support.apple.com/en-us/128071"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-covered",
-        "substatus-closed"
-      ],
-      "updated_at": "2026-12-13T20:18:22Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-39875-macos-26-6-cups",
-      "title": "CVE-2026-39875 · macOS 26.6 · CUPS · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "CUPS",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-39875-macos-26-6-cups: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-39875-macos-26-6-cups -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/mac-123456789-lab/CVE-2026-39875-macOS-CUPS-LPE",
-        "https://support.apple.com/en-us/128067"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-covered",
-        "substatus-closed"
-      ],
-      "updated_at": "2026-12-13T20:18:22Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-43652-macos-26-5-sandbox",
@@ -176849,37 +176880,6 @@
         "variant-hunt"
       ],
       "updated_at": "2026-12-13T20:52:12Z"
-    },
-    {
-      "id": "apple-cve-variant-cve-2026-112493-macos-27-2-securityagent",
-      "title": "CVE-2026-112493 · macOS 27.2 · SecurityAgent · variant hunt",
-      "status": "new",
-      "priority": 97,
-      "component": "SecurityAgent",
-      "boundary": "local app/user to higher-privileged Apple service",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SecurityAgent against the vulnerable predecessor for macOS 27.2. Target images: /System/Library/Frameworks/Security.framework/Versions/A/XPCServices/SecurityAgent.xpc/Contents/MacOS/SecurityAgent. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149521"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "patch-diff",
-        "privilege-escalation",
-        "status-needs-diff",
-        "substatus-changed-leaf-required",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-03T08:45:51Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112541-macos-27-2-storagekit",
