@@ -171,7 +171,7 @@ done
 
 # launchd only re-reads EnvironmentVariables on bootout+bootstrap, and a freshly
 # bootstrapped RunAtLoad/KeepAlive job can sit "not running" until it is kicked
-# (observed 2026-12-13 after the stale HOME=/Users/example outage). So after a
+# (observed 2026-12-13 after the stale HOME=<scrub placeholder> outage). So after a
 # bootstrap, start the job if its plist wants it running and it is not.
 plist_wants_running() {
   local file="$1" key v

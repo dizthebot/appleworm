@@ -5860,6 +5860,10 @@ def check_hunter_provider_calls(now_unix=None, events_path=None, max_bytes=HUNTE
     if recent_ok and ratio < HUNTER_CALLS_ERROR_RATIO and not stale_ok:
         return ("OK", "hunter-provider-calls",
                 "%d/%d hunter calls failed in 3h; last ok %s" % (len(errs), len(recent), last_ok_txt), "")
+    newest3 = sorted(calls, key=lambda c: c[0])[-3:]
+    if len(newest3) == 3 and all(c[2] == "ok" for c in newest3):
+        return ("OK", "hunter-provider-calls",
+                "recovering: newest 3 calls ok; %d/%d failed in 3h; last ok %s" % (len(errs), len(recent), last_ok_txt), "")
     dom = {}
     for c in errs:
         dom[(c[1], c[3], c[4])] = dom.get((c[1], c[3], c[4]), 0) + 1
@@ -6020,34 +6024,16 @@ def check_launchd_env_drift(runner=None, fix=None, owner_uid=None, agents_dir="/
     return ("FAIL", "launchd-env-drift", detail, hint)
 
 
-# --- scrub placeholder in runtime code ---
-PLACEHOLDER_HOME = "/Users/" + "example"
-PLACEHOLDER_SKIP_DIRS = {"docs", "data", "testdata"}
-
-
-def _placeholder_path_excluded(path):
-    parts = path.split("/")
-    base = parts[-1]
-    if base.endswith(".md") or any(x in PLACEHOLDER_SKIP_DIRS for x in parts[:-1]):
-        return True
-    if base.endswith("_test.go") or base.endswith(".test.mjs"):
-        return True
-    if base.startswith("test_") and base.endswith(".py"):
-        return True
-    if base.startswith("test-") and base.endswith((".mjs", ".sh")):
-        return True
-    if len(parts) == 2 and parts[0] == "scripts" and base.startswith("com.appleworm.") and base.endswith(".plist"):
-        return True  # launchd templates: install-launchd.sh substitutes these
-    return False
-
-
+# --- scrub placeholder in runtime code (policy lives in scripts/scrub_path_policy.py) ---
 def check_runtime_placeholder_paths(root=None, runner=None):
-    root = root or ROOT
-    runner = runner or _launchd_run
-    rc, out = runner(["git", "-C", root, "grep", "-lIF", PLACEHOLDER_HOME])
+    sys.path.insert(0, script_dir())
+    try:
+        import scrub_path_policy
+    finally:
+        sys.path.remove(script_dir())
+    rc, hits = scrub_path_policy.runtime_placeholder_hits(root or ROOT, runner)
     if rc not in (0, 1):
         return ("OK", "runtime-placeholder-paths", "git grep unavailable (rc=%s); skipped" % rc, "")
-    hits = sorted(p for p in out.splitlines() if p.strip() and not _placeholder_path_excluded(p.strip()))
     if not hits:
         return ("OK", "runtime-placeholder-paths", "no scrub placeholder in tracked runtime sources", "")
     shown = ", ".join(hits[:10]) + (" ... +%d more" % (len(hits) - 10) if len(hits) > 10 else "")
@@ -7062,7 +7048,7 @@ def audit():
     # Count only regular crash files at the top level. `ls | wc -l` miscounts the `duplicates/` SUBDIR as a crash:
     # on 2026-06-27 crashes/ held only duplicates/ (1 dir) -> a fz_crashes state reset made the tick fire
     # "1 NEW Fuzzilli JSC crash" while fuzzilli.log said "Crashes Found: 0". -type f -maxdepth 1 keeps empty == 0.
-    fzc = sh("find /Users/example/fuzzilli-m2/storage/crashes -maxdepth 1 -type f 2>/dev/null | wc -l")
+    fzc = sh("find %s -maxdepth 1 -type f 2>/dev/null | wc -l" % shlex.quote(os.path.expanduser("~/fuzzilli-m2/storage/crashes")))
     nfz = int(fzc.strip()) if fzc.strip().isdigit() else 0
     prev_fz = st.get("fz_crashes", 0)
     if nfz > prev_fz:

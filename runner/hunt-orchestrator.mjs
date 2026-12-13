@@ -5794,7 +5794,7 @@ function leadWorkspaceEvidenceDirs(collected) {
 // ("Wall record (a)-(d) in evidence/<file>.md"). packageFinding pastes the note verbatim into
 // REPORT.md, and package-lint then demands every artifact reference in REPORT.md resolve INSIDE the
 // package. The repo-rooted path scan in collectFindingEvidence only matches work/ | data/ |
-// submissions/ | /Users/example prefixes, so this citation form was never collected: the reference
+// submissions/ | /Users/<owner> prefixes, so this citation form was never collected: the reference
 // shipped as a phantom and the package became permanently unlintable — no repair possible, while the
 // cited file sat in the lead workspace (submissions/1789089934-kext-com-apple-filesystems-smbfs,
 // 2026-09-11, "referenced file missing: evidence/...-GATE0-smbfs-xsym-shortread-cache-desync.md",

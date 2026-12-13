@@ -1,7 +1,7 @@
 // Bounded sync command runner: a timeout must take the WHOLE descendant tree, not just the
 // direct child.
 //
-// On 2026-10-27 four `grep -r <term> /Users/example/appleworm/` processes on the runtime host
+// On 2026-10-27 four `grep -r <term> /Users/<owner>/appleworm/` processes on the runtime host
 // had reparented to pid 1 and were still burning 65-79% CPU after 7-63 minutes. The hunt child's
 // Bash tool used execFileSync, whose timeout SIGKILLs only the direct `bash -c`; the model's
 // grandchildren (`grep -r`, fuzz harnesses, `until ... sleep` waiters) survived, kept the CPU, and

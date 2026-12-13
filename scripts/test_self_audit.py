@@ -6973,6 +6973,19 @@ def test_hunter_provider_calls_tail_read_is_bounded(tmp_path):
     assert level == "FAIL", detail
 
 
+def test_hunter_provider_calls_recovering_when_newest_three_ok(tmp_path):
+    mod = load_self_audit()
+    now_unix = 1_800_000_000
+    rows = [{"unix": now_unix - 3600 - 60 * i, "status": "error", "cls": "child-exit", "code": 127} for i in range(1, 30)]
+    rows += [{"unix": now_unix - 30 * i, "status": "ok"} for i in range(1, 4)]
+    level, key, detail, _h = mod.check_hunter_provider_calls(now_unix, _hpc_events(tmp_path, rows))
+    assert (level, key) == ("OK", "hunter-provider-calls")
+    assert "recovering: newest 3 calls ok; 29/32 failed in 3h" in detail
+    # only 2 ok after the failures -> still FAIL
+    rows = rows[:-1]
+    assert mod.check_hunter_provider_calls(now_unix, _hpc_events(tmp_path, rows))[0] == "FAIL"
+
+
 class _FakeLaunchd:
     """Stateful launchctl/plutil double. Nothing here can touch the real host."""
 
@@ -7147,7 +7160,8 @@ def test_parse_launchctl_print_ignores_default_environment_block():
 
 def test_runtime_placeholder_paths_warns_with_exclusions():
     mod = load_self_audit()
-    ph = mod.PLACEHOLDER_HOME
+    import scrub_path_policy
+    ph = scrub_path_policy.PLACEHOLDER_HOME
     hits = "\n".join([
         "runner/foo.mjs", "scripts/bar.sh", "README.md", "docs/x.txt", "data/learning/a.json",
         "cmd/x/testdata/f.txt", "cmd/x/main_test.go", "scripts/test_x.py", "runner/a.test.mjs",
