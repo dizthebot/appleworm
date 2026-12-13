@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-13T23:10:22Z",
+  "updated_at": "2026-12-13T23:42:09Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-13T23:10:22Z"
+      "last_seen": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-security-releases",
@@ -14566,10 +14566,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-13T23:10:22Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-65414-tvos-27-bluetooth",
@@ -15789,7 +15789,7 @@
     {
       "id": "apple-cve-variant-cve-2026-65414-macos-27-bluetooth",
       "title": "CVE-2026-65414 · macOS 27 · Bluetooth · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 135,
       "component": "Bluetooth",
       "boundary": "remote content to Apple parser/browser victim",
@@ -15797,9 +15797,9 @@
       "primitive": "memory corruption",
       "attacker_model": "remote content or malicious file delivered to the affected Apple consumer",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -15811,11 +15811,11 @@
         "gate0",
         "patch-diff",
         "remote-code-execution",
-        "status-diffed",
-        "substatus-needs-triage",
+        "status-needs-diff",
+        "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-13T23:10:22Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-86922-macos-27-webkit",
@@ -16709,99 +16709,6 @@
       "updated_at": "2026-12-13T22:00:10Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-43694-macos-14-8-8-quarantine",
-      "title": "CVE-2026-43694 · macOS 14.8.8 · quarantine · miss review",
-      "status": "needs-run",
-      "priority": 125,
-      "component": "quarantine",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/kernel memory corruption",
-      "primitive": "kernel memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43694-macos-14-8-8-quarantine: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43694-macos-14-8-8-quarantine -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/128072"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-13T23:10:22Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43694-macos-15-7-8-quarantine",
-      "title": "CVE-2026-43694 · macOS 15.7.8 · quarantine · miss review",
-      "status": "needs-run",
-      "priority": 125,
-      "component": "quarantine",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/kernel memory corruption",
-      "primitive": "kernel memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43694-macos-15-7-8-quarantine: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43694-macos-15-7-8-quarantine -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/128071"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-13T23:10:22Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43694-macos-26-6-quarantine",
-      "title": "CVE-2026-43694 · macOS 26.6 · quarantine · miss review",
-      "status": "needs-run",
-      "priority": 125,
-      "component": "quarantine",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/kernel memory corruption",
-      "primitive": "kernel memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43694-macos-26-6-quarantine: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43694-macos-26-6-quarantine -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/128067"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
-      ],
-      "updated_at": "2026-12-13T23:10:22Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-43757-ios-18-7-10-kernel",
       "title": "CVE-2026-43757 · iOS 18.7.10 · Kernel · miss review",
       "status": "needs-run",
@@ -16829,68 +16736,6 @@
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43757-macos-14-8-8-kernel",
-      "title": "CVE-2026-43757 · macOS 14.8.8 · Kernel · miss review",
-      "status": "needs-run",
-      "priority": 125,
-      "component": "Kernel",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43757-macos-14-8-8-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43757-macos-14-8-8-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/128072"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43757-macos-15-7-8-kernel",
-      "title": "CVE-2026-43757 · macOS 15.7.8 · Kernel · miss review",
-      "status": "needs-run",
-      "priority": 125,
-      "component": "Kernel",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43757-macos-15-7-8-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43757-macos-15-7-8-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/128071"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
     },
@@ -22877,7 +22722,7 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.6. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.6. Target images: com.apple.kernel, com.apple.AGXFirmwareKextG17GRTBuddy, com.apple.AGXFirmwareKextRTBuddy64, com.apple.AGXG17G, com.apple.AUC, com.apple.AppleEmbeddedSimpleSPINORFlasher, com.apple.AppleEthernetAquantiaAqtionFirmware, com.apple.AppleFSCompression.AppleFSCompressionTypeDataless, com.apple.AppleFSCompression.AppleFSCompressionTypeZlib, com.apple.AppleSystemPolicy, com.apple.BootCache, com.apple.EXBrightCalibrationConsumer, com.apple.EXBrightPILKext, com.apple.ExclaveKextClient, com.apple.IOTextEncryptionFamily, com.apple.UVCService, com.apple.driver.AOPAudio2, com.apple.driver.AppleA7IOP, com.apple.driver.AppleA7IOP-ASCWrap-v6, com.apple.driver.AppleA7IOP-MXWrap-v1, com.apple.driver.AppleAHCIPort, com.apple.driver.AppleALSColorSensor, com.apple.driver.AppleAOP2, com.apple.driver.AppleARMPMU, com.apple.driver.AppleARMPlatform, com.apple.driver.AppleARMWatchdogTimer, com.apple.driver.AppleAVD, com.apple.driver.AppleAVE2, com.apple.driver.AppleActuatorDriver, com.apple.driver.AppleAudioClockLibs, com.apple.driver.AppleAuthCP, com.apple.driver.AppleBCMWLANBusInterfacePCIe, com.apple.driver.AppleBCMWLANCore, com.apple.driver.AppleBSDKextStarter, com.apple.driver.AppleBTM, com.apple.driver.AppleBiometricSensor, com.apple.driver.AppleBiometricServices, com.apple.driver.AppleBluetoothDebug, com.apple.driver.AppleBluetoothDebugService, com.apple.driver.AppleBluetoothHIDKeyboard, com.apple.driver.AppleBluetoothHIDMouse, com.apple.driver.AppleBluetoothModule, com.apple.driver.AppleBluetoothMultitouch, com.apple.driver.AppleBluetoothRemote, com.apple.driver.AppleCS42L84Audio, com.apple.driver.AppleCSEmbeddedAudio, com.apple.driver.AppleCallbackPowerSource, com.apple.driver.AppleCentauriManager, com.apple.driver.AppleConvergedIPCOLYBTControl, com.apple.driver.AppleConvergedPCI, com.apple.driver.AppleCredentialManager, com.apple.driver.AppleDAPF, com.apple.driver.AppleDCP, com.apple.driver.AppleDCPDPTXProxy, com.apple.driver.AppleDPDisplayTCON, com.apple.driver.AppleDPTX, com.apple.driver.AppleDiagnosticDataAccessReadOnly, com.apple.driver.AppleDialogPMU, com.apple.driver.AppleDiskImages2, com.apple.driver.AppleDisplayCrossbar, com.apple.driver.AppleDockChannel, com.apple.driver.AppleEffaceableBlockDevice, com.apple.driver.AppleEffaceableNOR, com.apple.driver.AppleEffaceableStorage, com.apple.driver.AppleEffaceableTDM, com.apple.driver.AppleEmbeddedAudio, com.apple.driver.AppleEmbeddedAudioLibs, com.apple.driver.AppleEmbeddedLightSensor, com.apple.driver.AppleEmbeddedPCIE, com.apple.driver.AppleEmbeddedTempSensor, com.apple.driver.AppleEmbeddedUSBHost, com.apple.driver.AppleEpochManager, com.apple.driver.AppleEthernetAquantiaAqtion, com.apple.driver.AppleEthernetAquantiaAqtionPortMonitor, com.apple.driver.AppleEthernetRL, com.apple.driver.AppleEventLogHandler, com.apple.driver.AppleEverestErrorHandler, com.apple.driver.AppleFDEKeyStore, com.apple.driver.AppleFileSystemDriver, com.apple.driver.AppleFirmwareKit, com.apple.driver.AppleFirmwareUpdateKext, com.apple.driver.AppleGPIOICController, com.apple.driver.AppleGameControllerPersonality, com.apple.driver.AppleH16ANEInterface, com.apple.driver.AppleH16CameraInterface, com.apple.driver.AppleHIDALSService, com.apple.driver.AppleHIDKeyboard, com.apple.driver.AppleHIDMouse, com.apple.driver.AppleHIDTransport, com.apple.driver.AppleHIDTransportFIFO, com.apple.driver.AppleHIDTransportSCMCommon, com.apple.driver.AppleHIDTransportSPI, com.apple.driver.AppleHPM, com.apple.driver.AppleI2CEthernetAquantia, com.apple.driver.AppleIISController, com.apple.driver.AppleIOPADMAStream, com.apple.driver.AppleIPAppender, com.apple.driver.AppleInputDeviceSupport, com.apple.driver.AppleInterruptControllerV3, com.apple.driver.AppleJPEGDriver, com.apple.driver.AppleLMBacklight, com.apple.driver.AppleLSIFusionMPT, com.apple.driver.AppleLockdownMode, com.apple.driver.AppleM2ScalerCSCDriver, com.apple.driver.AppleM68Buttons, com.apple.driver.AppleMesaSEPDriver, com.apple.driver.AppleMobileApNonce, com.apple.driver.AppleMobileDispH17G-DCP, com.apple.driver.AppleMobileFileIntegrity, com.apple.driver.AppleMultiFunctionManager, com.apple.driver.AppleMultitouchDriver, com.apple.driver.AppleNANDConfigAccess, com.apple.driver.AppleOLYHAL, com.apple.driver.AppleOnboardSerial, com.apple.driver.ApplePIODMA, com.apple.driver.ApplePMGR, com.apple.driver.ApplePMP, com.apple.driver.ApplePMPFirmware, com.apple.driver.ApplePMUFirmwareDriver, com.apple.driver.ApplePTD, com.apple.driver.ApplePassthroughPPM, com.apple.driver.AppleProResHW, com.apple.driver.AppleProcessorTrace, com.apple.driver.AppleQSPIMC, com.apple.driver.AppleRAID, com.apple.driver.AppleRSMChannel, com.apple.driver.AppleS5L8920XPWM, com.apple.driver.AppleS5L8940XI2C, com.apple.driver.AppleS5L8960XNCO, com.apple.driver.AppleS8000AES, com.apple.driver.AppleS8000DWI, com.apple.driver.AppleSART, com.apple.driver.AppleSCDriver, com.apple.driver.AppleSDXC, com.apple.driver.AppleSEPHDCPManager, com.apple.driver.AppleSEPKeyStore, com.apple.driver.AppleSEPManager, com.apple.driver.AppleSMC, com.apple.driver.AppleSN012776Amp, com.apple.driver.AppleSPIMC, com.apple.driver.AppleSPMI, com.apple.driver.AppleSPMIPMU, com.apple.driver.AppleSPU, com.apple.driver.AppleSSE, com.apple.driver.AppleSamsungSerial, com.apple.driver.AppleSecureRepair, com.apple.driver.AppleSerialShim, com.apple.driver.AppleSkywalkAVB, com.apple.driver.AppleSmartBatteryManager, com.apple.driver.AppleSmartIO2, com.apple.driver.AppleStockholmControl, com.apple.driver.AppleSummitLCD, com.apple.driver.AppleSynopsysMIPIDSI, com.apple.driver.AppleSyntheticGameController, com.apple.driver.AppleT6020PCIeCPIODMA, com.apple.driver.AppleT6020PCIePIODMA, com.apple.driver.AppleT8110DART, com.apple.driver.AppleT8132TypeCPhy, com.apple.driver.AppleT8142, com.apple.driver.AppleT8142ANEHAL, com.apple.driver.AppleT8142CLPC, com.apple.driver.AppleT8142MCC, com.apple.driver.AppleT8142PCIe, com.apple.driver.AppleT8142PCIeC, com.apple.driver.AppleT8142PMGR, com.apple.driver.AppleT8142SOCTuner, com.apple.driver.AppleTCA7408GPIOIC, com.apple.driver.AppleThunderboltDPAdapterFamily, com.apple.driver.AppleThunderboltDPInAdapter, com.apple.driver.AppleThunderboltDPOutAdapter, com.apple.driver.AppleThunderboltEDMSource, com.apple.driver.AppleThunderboltIP, com.apple.driver.AppleThunderboltNHI, com.apple.driver.AppleThunderboltPCIDownAdapter, com.apple.driver.AppleThunderboltPCIUpAdapter, com.apple.driver.AppleThunderboltUSBDownAdapter, com.apple.driver.AppleThunderboltUSBType2DownAdapter, com.apple.driver.AppleThunderboltUSBType2UpAdapter, com.apple.driver.AppleThunderboltUSBUpAdapter, com.apple.driver.AppleThunderboltUTDM, com.apple.driver.AppleTopCaseHIDEventDriver, com.apple.driver.AppleTrustedAccessory, com.apple.driver.AppleTypeCPhy, com.apple.driver.AppleTypeCRetimer, com.apple.driver.AppleUIO, com.apple.driver.AppleUSBAudio, com.apple.driver.AppleUSBCardReader, com.apple.driver.AppleUSBDeviceMux, com.apple.driver.AppleUSBDeviceNCM, com.apple.driver.AppleUSBHIDMouse, com.apple.driver.AppleUSBHostMergeProperties, com.apple.driver.AppleUSBLightningAdapter, com.apple.driver.AppleUSBMassStorageInterfaceNub, com.apple.driver.AppleUSBMergeNub, com.apple.driver.AppleUSBODD, com.apple.driver.AppleUSBTDM, com.apple.driver.AppleUSBTopCaseDriver, com.apple.driver.AppleUSBXDCI, com.apple.driver.AppleUSBXDCIARM, com.apple.driver.AppleUVDM, com.apple.driver.AppleUVDMDriver, com.apple.driver.AppleXsanScheme, com.apple.driver.AudioDMACLLTEscalationDetector-T8142, com.apple.driver.AudioDMAController-T8142, com.apple.driver.AudioDMAFamily, com.apple.driver.AudioSharedDARTMapperProxy, com.apple.driver.BCMWLANFirmware4378.Hashstore, com.apple.driver.BCMWLANFirmware4387.Hashstore, com.apple.driver.BCMWLANFirmware4388.Hashstore, com.apple.driver.CoreKDL, com.apple.driver.CoreStorage, com.apple.driver.CoreStorageFsck, com.apple.driver.DCPAVFamilyProxy, com.apple.driver.DCPDPFamilyProxy, com.apple.driver.DMAChannelProxy, com.apple.driver.DiskImages, com.apple.driver.DiskImages.FileBackingStore, com.apple.driver.DiskImages.KernelBacked, com.apple.driver.DiskImages.RAMBackingStore, com.apple.driver.DiskImages.ReadWriteDiskImage, com.apple.driver.DiskImages.UDIFDiskImage, com.apple.driver.ExclaveSEPManagerProxy, com.apple.driver.ExclavesAudioKext, com.apple.driver.FairPlayIOKit, com.apple.driver.IISAudioIsolatedStreamECProxy, com.apple.driver.IOBluetoothHIDDriver, com.apple.driver.IODARTFamily, com.apple.driver.IOHIDPowerSource, com.apple.driver.IOImageLoader, com.apple.driver.IOPAudioClientManagerDevice, com.apple.driver.IOPAudioIOBufferDevice, com.apple.driver.IOPAudioIsolatedIOBufferDevice, com.apple.driver.IOPAudioLPMicDevice, com.apple.driver.IOPAudioVoiceTriggerDevice, com.apple.driver.IOSlaveProcessor, com.apple.driver.RTBuddy, com.apple.driver.SCDPProxy, com.apple.driver.SEPHibernation, com.apple.driver.SecureRTBuddyProxy, com.apple.driver.SoftRAID, com.apple.driver.corecapture, com.apple.driver.driverkit.serial, com.apple.driver.iPodSBCDriver, com.apple.driver.mDNSOffloadUserClient, com.apple.driver.usb.AppleEmbeddedUSBXHCIPCI, com.apple.driver.usb.AppleSynopsysUSB40XHCI, com.apple.driver.usb.AppleSynopsysUSBXHCI, com.apple.driver.usb.AppleUSBCommon, com.apple.driver.usb.AppleUSBEHCI, com.apple.driver.usb.AppleUSBEHCIPCI, com.apple.driver.usb.AppleUSBHostBillboardDevice, com.apple.driver.usb.AppleUSBHostCompositeDevice, com.apple.driver.usb.AppleUSBHostDeviceSupport, com.apple.driver.usb.AppleUSBHostPacketFilter, com.apple.driver.usb.AppleUSBHostiOSDevice, com.apple.driver.usb.AppleUSBHub, com.apple.driver.usb.AppleUSBRecoveryHost, com.apple.driver.usb.AppleUSBUserHCI, com.apple.driver.usb.AppleUSBVHCI, com.apple.driver.usb.AppleUSBVHCICommon, com.apple.driver.usb.AppleUSBVHCICommonRSM, com.apple.driver.usb.AppleUSBVHCIRSM, com.apple.driver.usb.AppleUSBXHCI, com.apple.driver.usb.AppleUSBXHCIPCI, com.apple.driver.usb.IOUSBHostHIDDevice, com.apple.driver.usb.cdc, com.apple.driver.usb.cdc.acm, com.apple.driver.usb.cdc.ecm, com.apple.driver.usb.cdc.ncm, com.apple.driver.usb.ethernet.asix, com.apple.driver.usb.networking, com.apple.driver.usb.realtek8153patcher, com.apple.driver.usb.serial, com.apple.filesystems.acfs, com.apple.filesystems.acfsctl, com.apple.filesystems.afpfs, com.apple.filesystems.apfs, com.apple.filesystems.autofs, com.apple.filesystems.cd9660, com.apple.filesystems.cddafs, com.apple.filesystems.exfat, com.apple.filesystems.hfs.encodings.kext, com.apple.filesystems.hfs.kext, com.apple.filesystems.lifs, com.apple.filesystems.msdosfs, com.apple.filesystems.nfs, com.apple.filesystems.smbfs, com.apple.filesystems.tmpfs, com.apple.filesystems.udf, com.apple.filesystems.webdav, com.apple.iokit.AppleARMIISAudio, com.apple.iokit.AppleBCM5701Ethernet, com.apple.iokit.AppleSEPGenericTransfer, com.apple.iokit.CoreAnalyticsFamily, com.apple.iokit.EndpointSecurity, com.apple.iokit.IO80211Family, com.apple.iokit.IOAHCIBlockStorage, com.apple.iokit.IOAHCIFamily, com.apple.iokit.IOAVBFamily, com.apple.iokit.IOAVFamily, com.apple.iokit.IOAccessoryManager, com.apple.iokit.IOAccessoryPortUSB, com.apple.iokit.IOAudio2Family, com.apple.iokit.IOAudioFamily, com.apple.iokit.IOBDStorageFamily, com.apple.iokit.IOBiometricFamily, com.apple.iokit.IOBluetoothFamily, com.apple.iokit.IOBufferCopyEngineFamily, com.apple.iokit.IOCDStorageFamily, com.apple.iokit.IOCECFamily, com.apple.iokit.IOCryptoAcceleratorFamily, com.apple.iokit.IODVDStorageFamily, com.apple.iokit.IODisplayPortFamily, com.apple.iokit.IOGPUFamily, com.apple.iokit.IOGameControllerFamily, com.apple.iokit.IOGraphicsFamily, com.apple.iokit.IOHDCPFamily, com.apple.iokit.IOHIDFamily, com.apple.iokit.IOKitRegistryCompatibility, com.apple.iokit.IOMobileGraphicsFamily, com.apple.iokit.IOMobileGraphicsFamily-DCP, com.apple.iokit.IONVMeFamily, com.apple.iokit.IONetworkingFamily, com.apple.iokit.IOPAudioDriverFamily, com.apple.iokit.IOPCIFamily, com.apple.iokit.IOPortFamily, com.apple.iokit.IORSMFamily, com.apple.iokit.IOReportFamily, com.apple.iokit.IOSCSIArchitectureModelFamily, com.apple.iokit.IOSCSIBlockCommandsDevice, com.apple.iokit.IOSCSIMultimediaCommandsDevice, com.apple.iokit.IOSCSIParallelFamily, com.apple.iokit.IOSCSIReducedBlockCommandsDevice, com.apple.iokit.IOSerialFamily, com.apple.iokit.IOSkywalkFamily, com.apple.iokit.IOSlowAdaptiveClockingFamily, com.apple.iokit.IOStorageFamily, com.apple.iokit.IOStreamFamily, com.apple.iokit.IOSurface, com.apple.iokit.IOThunderboltFamily, com.apple.iokit.IOTimeSyncFamily, com.apple.iokit.IOUSBDeviceFamily, com.apple.iokit.IOUSBHostFamily, com.apple.iokit.IOUSBMassStorageDriver, com.apple.iokit.IOUserEthernet, com.apple.iokit.IOVideoFamily, com.apple.iokit.SCSITaskUserClient, com.apple.kec.AppleEncryptedArchive, com.apple.kec.Compression, com.apple.kec.InvalidateHmac, com.apple.kec.Libm, com.apple.kec.XrtHostedXnu, com.apple.kec.corecrypto, com.apple.kec.pthread, com.apple.kext.AppleMatch, com.apple.kext.CoreTrust, com.apple.kext.mcx.alr, com.apple.kext.triggers, com.apple.macos.driver.AppleUSBEthernetHost, com.apple.nke.asp_tcp, com.apple.nke.l2tp, com.apple.nke.ppp, com.apple.nke.pppoe, com.apple.plugin.IOAVBControlPlugin, com.apple.plugin.IOAVBDiscoveryPlugin, com.apple.plugin.IOAVBStreamingPlugin, com.apple.plugin.IOMRPPlugin, com.apple.plugin.IOgPTPPlugin, com.apple.security.AppleImage4, com.apple.security.BootPolicy, com.apple.security.SecureRemotePassword, com.apple.security.quarantine, com.apple.security.sandbox. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
       "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
@@ -22895,7 +22740,7 @@
         "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-09T16:57:28Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-43769-ios-26-6-kernel",
@@ -79198,254 +79043,6 @@
       "updated_at": "2026-12-03T18:03:17Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-43666-ios-18-7-9-mdnsresponder",
-      "title": "CVE-2026-43666 · iOS 18.7.9 · mDNSResponder · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "mDNSResponder",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43666-ios-18-7-9-mdnsresponder: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43666-ios-18-7-9-mdnsresponder -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/127111"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43666-ios-26-5-mdnsresponder",
-      "title": "CVE-2026-43666 · iOS 26.5 · mDNSResponder · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "mDNSResponder",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43666-ios-26-5-mdnsresponder: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43666-ios-26-5-mdnsresponder -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/127110"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43666-macos-14-8-7-mdnsresponder",
-      "title": "CVE-2026-43666 · macOS 14.8.7 · mDNSResponder · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "mDNSResponder",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43666-macos-14-8-7-mdnsresponder: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43666-macos-14-8-7-mdnsresponder -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/127117"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
-      ],
-      "updated_at": "2026-12-13T19:46:11Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43666-macos-15-7-7-mdnsresponder",
-      "title": "CVE-2026-43666 · macOS 15.7.7 · mDNSResponder · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "mDNSResponder",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43666-macos-15-7-7-mdnsresponder: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43666-macos-15-7-7-mdnsresponder -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/127116"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
-      ],
-      "updated_at": "2026-12-13T21:26:37Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43666-macos-26-5-mdnsresponder",
-      "title": "CVE-2026-43666 · macOS 26.5 · mDNSResponder · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "mDNSResponder",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43666-macos-26-5-mdnsresponder: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43666-macos-26-5-mdnsresponder -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/127115"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
-      ],
-      "updated_at": "2026-12-13T19:46:11Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43666-tvos-26-5-mdnsresponder",
-      "title": "CVE-2026-43666 · tvOS 26.5 · mDNSResponder · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "mDNSResponder",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43666-tvos-26-5-mdnsresponder: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43666-tvos-26-5-mdnsresponder -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/127118"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43666-visionos-26-5-mdnsresponder",
-      "title": "CVE-2026-43666 · visionOS 26.5 · mDNSResponder · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "mDNSResponder",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43666-visionos-26-5-mdnsresponder: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43666-visionos-26-5-mdnsresponder -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/127120"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43666-watchos-26-5-mdnsresponder",
-      "title": "CVE-2026-43666 · watchOS 26.5 · mDNSResponder · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "mDNSResponder",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43666-watchos-26-5-mdnsresponder: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43666-watchos-26-5-mdnsresponder -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/127119"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-43667-ios-18-7-10-airdrop",
       "title": "CVE-2026-43667 · iOS 18.7.10 · AirDrop · miss review",
       "status": "needs-run",
@@ -129615,10 +129212,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-13T23:10:22Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84548-macos-15-8-quick-look",
@@ -130700,10 +130297,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-13T23:10:22Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84560-tvos-27-bluetooth",
@@ -131605,10 +131202,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-13T23:10:22Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84569-macos-27-foundation",
@@ -131732,10 +131329,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-13T23:10:22Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84571-ios-27-coreui",
@@ -136196,10 +135793,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-13T23:10:22Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84613-tvos-27-bluetooth",
@@ -139110,10 +138707,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-13T23:10:22Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84632-ios-26-7-scenekit",
@@ -178023,7 +177620,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84568-macos-27-autofs",
       "title": "CVE-2026-84568 · macOS 27 · autofs · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 97,
       "component": "autofs",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -178031,9 +177628,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff autofs against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.autofs. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff autofs against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/automount, /usr/libexec/automountd, com.apple.filesystems.autofs. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side; refresh the public PoC against the current target and record exact-fixed-CVE replay vs residual current-build variant before submission work",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -178048,17 +177645,17 @@
         "patch-diff",
         "privilege-escalation",
         "public-poc",
-        "status-diffed",
+        "status-needs-diff",
         "strong-public-poc",
-        "substatus-needs-triage",
+        "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-13T23:10:22Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84631-macos-27-bluetooth",
       "title": "CVE-2026-84631 · macOS 27 · Bluetooth · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 97,
       "component": "Bluetooth",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -178066,9 +177663,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -178080,11 +177677,11 @@
         "gate0",
         "patch-diff",
         "privilege-escalation",
-        "status-diffed",
-        "substatus-needs-triage",
+        "status-needs-diff",
+        "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-13T23:10:22Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-86894-macos-27-libxpc",
@@ -197006,7 +196603,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84560-macos-27-bluetooth",
       "title": "CVE-2026-84560 · macOS 27 · Bluetooth · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 90,
       "component": "Bluetooth",
       "boundary": "App Sandbox to protected user data/TCC boundary",
@@ -197014,9 +196611,9 @@
       "primitive": "authorization bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -197028,12 +196625,12 @@
         "auth-bypass",
         "gate0",
         "patch-diff",
-        "status-diffed",
-        "substatus-needs-triage",
+        "status-needs-diff",
+        "substatus-queued-diff",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-13T23:10:22Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84560-tvos-27-bluetooth",
@@ -226483,7 +226080,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84570-macos-27-autofs",
       "title": "CVE-2026-84570 · macOS 27 · autofs · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 70,
       "component": "autofs",
       "boundary": "downloaded app to Gatekeeper/quarantine policy boundary",
@@ -226491,9 +226088,9 @@
       "primitive": "policy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff autofs against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.autofs. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff autofs against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/automount, /usr/libexec/automountd, com.apple.filesystems.autofs. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side; refresh the public PoC against the current target and record exact-fixed-CVE replay vs residual current-build variant before submission work",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -226508,12 +226105,12 @@
         "patch-diff",
         "policy-bypass",
         "public-poc",
-        "status-diffed",
+        "status-needs-diff",
         "strong-public-poc",
-        "substatus-needs-triage",
+        "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-13T23:10:22Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84573-macos-27-mail",
@@ -237644,7 +237241,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84547-macos-27-bluetooth",
       "title": "CVE-2026-84547 · macOS 27 · Bluetooth · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 65,
       "component": "Bluetooth",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -237652,9 +237249,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -237666,11 +237263,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-diffed",
-        "substatus-needs-triage",
+        "status-needs-diff",
+        "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-13T23:10:22Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84548-macos-27-quick-look",
@@ -237799,7 +237396,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84613-macos-27-bluetooth",
       "title": "CVE-2026-84613 · macOS 27 · Bluetooth · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 65,
       "component": "Bluetooth",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -237807,9 +237404,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -237821,11 +237418,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-diffed",
-        "substatus-needs-triage",
+        "status-needs-diff",
+        "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-13T23:10:22Z"
+      "updated_at": "2026-12-13T23:42:09Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84616-macos-27-avevideoencoder",
