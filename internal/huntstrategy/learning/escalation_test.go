@@ -118,28 +118,10 @@ func TestCaptureKeepsClimbing(t *testing.T) {
 	if open[0].AttemptsSinceProgress != 0 {
 		t.Fatalf("a capture is progress; counter must reset")
 	}
-	// Reaching RCE (the ceiling) is the only capture that closes the lead.
+	// Note prose is not a rung signal: a capture whose note claims an RCE chain stays an open flag.
 	CaptureEscalation("lead-c", "/tmp/rce.ips", "FLAG_CAPTURED=commpage-user; full RCE chain")
-	if len(ListEscalations("open")) != 0 || len(ListEscalations("captured")) != 1 {
-		t.Fatalf("reaching RCE closes the lead captured")
-	}
-	if ListEscalations("captured")[0].Stage != StageRCE {
-		t.Fatalf("want captured at rce")
-	}
-}
-
-func TestAchievedRung(t *testing.T) {
-	cases := map[string]Stage{
-		"FLAG_CAPTURED=commpage-user:x6==target": StageFlag,
-		"PAC bypass via signing gadget":          StagePC,
-		"defeated PAC; PC control":               StagePC,
-		"full RCE chain landed":                  StageRCE,
-		"got code execution in the victim":       StageRCE,
-	}
-	for note, want := range cases {
-		if got := achievedRung(note); got != want {
-			t.Errorf("achievedRung(%q)=%v want %v", note, got, want)
-		}
+	if open := ListEscalations("open"); len(open) != 1 || open[0].Stage != StageFlag || len(ListEscalations("captured")) != 0 {
+		t.Fatalf("a capture note claiming RCE must not stage or close the lead: open=%+v", open)
 	}
 }
 

@@ -2057,17 +2057,36 @@ func escalationStageBelowArtifact(s Stage) bool {
 	return stageRank(s) < stageRank(StageArtifact)
 }
 
-// achievedRung reads the highest rung a capture note proves: rce > pc > flag.
-func achievedRung(note string) Stage {
-	n := strings.ToLower(note)
-	switch {
-	case strings.Contains(n, "rce") || strings.Contains(n, "code execution") || strings.Contains(n, "full chain"):
-		return StageRCE
-	case strings.Contains(n, ":pc") || strings.Contains(n, "pc control") || strings.Contains(n, "code-exec") || strings.Contains(n, "program counter") || strings.Contains(n, "pac bypass") || strings.Contains(n, "pac defeat"):
-		return StagePC
-	default:
-		return StageFlag
-	}
+// stageCaptureCeiling is the highest rung a Target Flag capture proves on its own. PC / RCE need a
+// typed rung signal the observe schema does not carry yet, so no capture stages above it.
+const stageCaptureCeiling = StageFlag
+
+// stageArtifactConversionCeiling is the highest rung a crash/leak conversion that is NOT a Target
+// Flag capture proves: register control or a controlled read/write primitive.
+const stageArtifactConversionCeiling = StageControl
+
+// ClampUnprovenCeilingStages lowers OPEN rows staged above stageCaptureCeiling back to it. No code
+// path stages pc/rce from typed evidence, so an open pc/rce row was staged by the removed note-prose
+// reader (which matched "rce" inside "source"/"resource"/"force") or by one-rung-per-conversion
+// climbing; clamping keeps the finishing lane from pursuing -- and a report from claiming -- a rung
+// nobody proved. Terminal rows are history and stay untouched. Idempotent.
+func ClampUnprovenCeilingStages() int {
+	n := 0
+	withEscalationLock(func() {
+		m := readEscalations()
+		for key, e := range m {
+			if e.Status != StatusOpen || stageRank(e.Stage) <= stageRank(stageCaptureCeiling) {
+				continue
+			}
+			e.Stage = stageCaptureCeiling
+			m[key] = e
+			n++
+		}
+		if n > 0 {
+			writeEscalations(m)
+		}
+	})
+	return n
 }
 
 // AdvanceEscalation moves an open lead one rung up the ladder and resets the no-progress counter.
@@ -2092,10 +2111,17 @@ func advanceEscalation(key, evidence string, artifactBacked bool) {
 		if !ok || e.Status != StatusOpen {
 			return
 		}
-		e.Stage = nextStage(e.Stage)
-		if artifactBacked && stageRank(e.Stage) < stageRank(StageArtifact) {
-			e.Stage = StageArtifact
+		next := nextStage(e.Stage)
+		if artifactBacked && stageRank(next) < stageRank(StageArtifact) {
+			next = StageArtifact
 		}
+		// A crash/leak conversion that is not a Target Flag capture proves at most control. Climbing
+		// one rung per conversion staged an OOB-read extension theft at pc (live 2026-12-13). The
+		// conversion is still progress -- the counters below reset -- it just does not relabel the rung.
+		if artifactBacked && stageRank(next) > stageRank(stageArtifactConversionCeiling) {
+			next = e.Stage
+		}
+		e.Stage = next
 		if evidence != "" {
 			e.Evidence = evidence
 		}
@@ -2122,8 +2148,10 @@ func CaptureEscalation(key, evidence, note string) {
 		if !ok {
 			e = Escalation{LeadKey: key, OpenedUnix: time.Now().Unix()}
 		}
-		if rung := achievedRung(note); stageRank(rung) > stageRank(e.Stage) {
-			e.Stage = rung
+		// A Target Flag capture proves the flag rung. Staging from the capture NOTE (substring
+		// "rce" also matches "source"/"resource"/"force") could close a lead captured at RCE.
+		if stageRank(stageCaptureCeiling) > stageRank(e.Stage) {
+			e.Stage = stageCaptureCeiling
 		}
 		if evidence != "" {
 			e.Evidence = evidence

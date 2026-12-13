@@ -2979,6 +2979,10 @@ func cmdEscalateReconcile(args []string) {
 	repaired := learning.RepairWrongfulWalls()
 	n := learning.ReconcileEscalationsWithFindings()
 	fmt.Printf("reconciled escalations: %d wrongful wall/hint repair(s), %d stale row(s) walled\n", repaired, n)
+	// Separate line: the overseer's reconcile regex reads only the line above.
+	if clamped := learning.ClampUnprovenCeilingStages(); clamped > 0 {
+		fmt.Printf("reconciled stages: %d open escalation(s) clamped to the highest typed-provable rung (%s)\n", clamped, learning.StageFlag)
+	}
 }
 
 func escalateReconcileHelpArg(arg string) bool {
