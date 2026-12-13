@@ -1628,7 +1628,10 @@ func crashVictimIsPrivileged(rep ips.Report) bool {
 	if strings.TrimSpace(rep.Proc) == "" {
 		return false
 	}
-	return rep.UserID == 0
+	// uid 0 is a privilege boundary only when the system ran the victim as root. A root victim whose
+	// parent is the harness's shell / sudo / interpreter ran as root because the attacker already was
+	// root (live 2026-12-13: qlmanage under the harness's bash, the only uid-0 crash in the corpus).
+	return rep.UserID == 0 && !ips.HarnessLaunchedParent(rep.ParentProc)
 }
 
 // SameUIDNoBoundary reports whether the attacker and victim are KNOWN to run at the same uid, which

@@ -21,7 +21,11 @@ type Report struct {
 	// UserID is the crashing process's uid from the .ips body. -1 means "not present in the report".
 	// Needed because a mitigation-caught trap has no fault address, so privilege of the VICTIM is the
 	// signal that distinguishes attacker-bytes-reached-a-root-daemon from an ordinary user-process abort.
-	UserID     int    `json:"user_id"`
+	UserID int `json:"user_id"`
+	// ParentProc is the crashing process's parent name from the .ips body ("" when not reported).
+	// A uid-0 victim whose parent is a shell / elevation tool / script interpreter was launched as
+	// root by the harness, so it crosses no privilege boundary (see HarnessLaunchedParent).
+	ParentProc string `json:"parent_proc,omitempty"`
 	ProcPath   string `json:"proc_path"`
 	FaultingFn string `json:"faulting_fn"`
 	FAR        string `json:"far"`
@@ -74,6 +78,29 @@ type Report struct {
 	// FaultAccess is the faulting-thread access decoded from its ESR (FaultAccessRead | Write |
 	// Exec | PACFail), "" when no faulting-thread ESR is present. See MaxProvableRung.
 	FaultAccess string `json:"fault_access,omitempty"`
+}
+
+// reParentProcJSON reads the parent process name of the crashing process from the .ips body.
+var reParentProcJSON = regexp.MustCompile(`"parentProc"\s*:\s*"([^"]*)"`)
+
+// harnessLauncherParents is the single definition of the parent processes through which a test
+// harness, not the system, starts a process: interactive shells, privilege-elevation tools, script
+// interpreters and command wrappers. Apple daemons and XPC services are launched by launchd or by
+// another daemon, never through these.
+var harnessLauncherParents = map[string]bool{
+	"bash": true, "zsh": true, "sh": true, "dash": true, "ksh": true, "tcsh": true, "csh": true, "fish": true,
+	"sudo": true, "su": true, "login": true, "doas": true,
+	"python": true, "perl": true, "ruby": true, "node": true, "osascript": true, "expect": true,
+	"env": true, "timeout": true, "gtimeout": true, "nohup": true, "xargs": true,
+}
+
+// HarnessLaunchedParent reports whether parent names a harness launcher (shell, sudo, interpreter,
+// wrapper). Version suffixes ("python3.12", "perl5.34") and case ("Python") are normalized. An empty
+// parent (not reported) is not a harness launcher, so a redacted report keeps today's behaviour.
+func HarnessLaunchedParent(parent string) bool {
+	n := strings.ToLower(strings.TrimSpace(parent))
+	n = strings.TrimRight(n, "0123456789.")
+	return n != "" && harnessLauncherParents[n]
 }
 
 var (
@@ -554,6 +581,9 @@ func Parse(raw string) Report {
 		r.Proc = m[1]
 	} else if m := reProcText.FindStringSubmatch(raw); m != nil {
 		r.Proc = m[1]
+	}
+	if m := reParentProcJSON.FindStringSubmatch(raw); m != nil {
+		r.ParentProc = m[1]
 	}
 	r.UserID = -1
 	if m := reUserIDJSON.FindStringSubmatch(raw); m != nil {
