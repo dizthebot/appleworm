@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-13T20:18:22Z",
+  "updated_at": "2026-12-13T20:52:12Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-13T20:18:22Z",
+      "last_fetched": "2026-12-13T20:52:12Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-miss-review-cve-2019-5598-ios-26-7-2-kernel",
@@ -1298,9 +1298,6 @@
         "apple-cve-miss-review-cve-2026-28920-tvos-26-5-zlib",
         "apple-cve-miss-review-cve-2026-28920-visionos-26-5-zlib",
         "apple-cve-miss-review-cve-2026-28920-watchos-26-5-zlib",
-        "apple-cve-miss-review-cve-2026-28922-macos-14-8-7-coremedia",
-        "apple-cve-miss-review-cve-2026-28922-macos-15-7-7-coremedia",
-        "apple-cve-miss-review-cve-2026-28922-macos-26-5-coremedia",
         "apple-cve-miss-review-cve-2026-28923-macos-14-8-7-gpu-drivers",
         "apple-cve-miss-review-cve-2026-28923-macos-15-7-7-gpu-drivers",
         "apple-cve-miss-review-cve-2026-28923-macos-26-5-gpu-drivers",
@@ -1497,9 +1494,6 @@
         "apple-cve-miss-review-cve-2026-28981-macos-14-8-8-hfs",
         "apple-cve-miss-review-cve-2026-28981-macos-15-7-8-hfs",
         "apple-cve-miss-review-cve-2026-28981-macos-26-6-hfs",
-        "apple-cve-miss-review-cve-2026-28982-macos-14-8-8-kernel",
-        "apple-cve-miss-review-cve-2026-28982-macos-15-7-8-kernel",
-        "apple-cve-miss-review-cve-2026-28982-macos-26-6-kernel",
         "apple-cve-miss-review-cve-2026-28983-ios-18-7-9-launchservices",
         "apple-cve-miss-review-cve-2026-28983-ios-26-5-launchservices",
         "apple-cve-miss-review-cve-2026-28983-macos-14-8-8-launchservices",
@@ -1731,9 +1725,6 @@
         "apple-cve-miss-review-cve-2026-43681-macos-14-8-8-appleraid",
         "apple-cve-miss-review-cve-2026-43681-macos-15-7-8-appleraid",
         "apple-cve-miss-review-cve-2026-43681-macos-26-6-appleraid",
-        "apple-cve-miss-review-cve-2026-43682-macos-14-8-8-hfs",
-        "apple-cve-miss-review-cve-2026-43682-macos-15-7-8-hfs",
-        "apple-cve-miss-review-cve-2026-43682-macos-26-6-hfs",
         "apple-cve-miss-review-cve-2026-43683-macos-15-8-coredrag",
         "apple-cve-miss-review-cve-2026-43683-macos-26-7-coredrag",
         "apple-cve-miss-review-cve-2026-43683-macos-27-coredrag",
@@ -6458,6 +6449,7 @@
         "apple-cve-variant-cve-2026-112535-macos-27-2-storagekit",
         "apple-cve-variant-cve-2026-112536-macos-27-2-apfs",
         "apple-cve-variant-cve-2026-112537-macos-27-2-wi-fi",
+        "apple-cve-variant-cve-2026-112538-macos-27-2-corestorage",
         "apple-cve-variant-cve-2026-112539-macos-27-2-applemobilefileintegrity",
         "apple-cve-variant-cve-2026-112540-macos-27-2-scenekit",
         "apple-cve-variant-cve-2026-112541-macos-27-2-storagekit",
@@ -6468,6 +6460,7 @@
         "apple-cve-variant-cve-2026-112550-macos-27-2-ncurses",
         "apple-cve-variant-cve-2026-112552-macos-27-2-smb",
         "apple-cve-variant-cve-2026-112553-macos-27-2-model-i-o",
+        "apple-cve-variant-cve-2026-112554-macos-27-2-iostoragefamily",
         "apple-cve-variant-cve-2026-112555-macos-27-2-zsh",
         "apple-cve-variant-cve-2026-112556-macos-27-2-system-settings",
         "apple-cve-variant-cve-2026-112559-macos-27-2-shortcuts",
@@ -6566,6 +6559,13 @@
         "apple-cve-variant-cve-2026-113910-macos-27-2-compression",
         "apple-cve-variant-cve-2026-113912-macos-27-2-coreaudio",
         "apple-cve-variant-cve-2026-113915-macos-27-2-mediaanalysis",
+        "apple-cve-variant-cve-2026-113934-macos-27-2-corestorage",
+        "apple-cve-variant-cve-2026-113939-macos-27-2-corestorage",
+        "apple-cve-variant-cve-2026-113941-macos-27-2-corestorage",
+        "apple-cve-variant-cve-2026-113942-macos-27-2-corestorage",
+        "apple-cve-variant-cve-2026-113943-macos-27-2-corestorage",
+        "apple-cve-variant-cve-2026-113944-macos-27-2-corestorage",
+        "apple-cve-variant-cve-2026-113946-macos-27-2-corestorage",
         "apple-cve-variant-cve-2026-113948-macos-27-2-packagekit",
         "apple-cve-variant-cve-2026-113949-macos-27-2-webkit",
         "apple-cve-variant-cve-2026-113949-safari-27-2-webkit",
@@ -6580,6 +6580,7 @@
         "apple-cve-variant-cve-2026-114025-macos-27-2-avevideoencoder",
         "apple-cve-variant-cve-2026-114026-macos-27-2-fontparser",
         "apple-cve-variant-cve-2026-114028-macos-27-2-kernel",
+        "apple-cve-variant-cve-2026-132475-macos-27-2-corestorage",
         "apple-cve-variant-cve-2026-20683-macos-27-apple-account",
         "apple-cve-variant-cve-2026-23918-macos-26-6-apache",
         "apple-cve-variant-cve-2026-28897-macos-26-5-kernel",
@@ -6636,6 +6637,8 @@
         "apple-cve-variant-cve-2026-43676-macos-26-5-2-webkit",
         "apple-cve-variant-cve-2026-43676-safari-26-5-2-webkit",
         "apple-cve-variant-cve-2026-43677-macos-27-webdav",
+        "apple-cve-variant-cve-2026-43682-macos-14-8-8-hfs",
+        "apple-cve-variant-cve-2026-43682-macos-15-7-8-hfs",
         "apple-cve-variant-cve-2026-43682-macos-26-6-hfs",
         "apple-cve-variant-cve-2026-43683-macos-27-coredrag",
         "apple-cve-variant-cve-2026-43684-macos-27-kernel",
@@ -7208,7 +7211,7 @@
     {
       "source_id": "apple-security-releases",
       "url": "https://support.apple.com/en-us/100100",
-      "last_fetched": "2026-12-13T14:42:07Z",
+      "last_fetched": "2026-12-13T20:51:56Z",
       "trust": "high",
       "extracted_cues": [
         "feed-apple-security-releases-51c6e44ea274"
@@ -7219,7 +7222,7 @@
     {
       "source_id": "calif-apple-mie",
       "url": "https://blog.calif.io/p/apple-mie-exploitation-challenge",
-      "last_fetched": "2026-12-13T14:42:08Z",
+      "last_fetched": "2026-12-13T20:51:57Z",
       "trust": "high",
       "extracted_cues": [
         "feed-calif-apple-mie-74587c3ed3e3"
@@ -7230,7 +7233,7 @@
     {
       "source_id": "google-project-zero-rss",
       "url": "https://googleprojectzero.blogspot.com/feeds/posts/default",
-      "last_fetched": "2026-12-13T14:42:09Z",
+      "last_fetched": "2026-12-13T20:51:58Z",
       "trust": "high",
       "extracted_cues": null,
       "human_approved": false,
@@ -7239,7 +7242,7 @@
     {
       "source_id": "specterops-blog",
       "url": "https://posts.specterops.io/feed",
-      "last_fetched": "2026-12-13T14:42:11Z",
+      "last_fetched": "2026-12-13T20:51:59Z",
       "trust": "medium",
       "extracted_cues": null,
       "human_approved": false,
@@ -7248,7 +7251,7 @@
     {
       "source_id": "stackhopper-vulnerabilities",
       "url": "https://github.com/stackhopper/vulnerabilities",
-      "last_fetched": "2026-12-13T14:42:15Z",
+      "last_fetched": "2026-12-13T20:52:02Z",
       "trust": "high",
       "extracted_cues": [
         "feed-stackhopper-vulnerabilities-c8d3101c4835"
@@ -7259,7 +7262,7 @@
     {
       "source_id": "defcon33-siriously-leaky-feed",
       "url": "https://richardim.com/writeups/siriously-leaky.html",
-      "last_fetched": "2026-12-13T14:42:16Z",
+      "last_fetched": "2026-12-13T20:52:02Z",
       "trust": "high",
       "extracted_cues": [
         "feed-defcon33-siriously-leaky-feed-a8ebc89e0da4"
@@ -7270,7 +7273,7 @@
     {
       "source_id": "defcon33-endpointsecurity-feed",
       "url": "https://infocondb.org/con/def-con/def-con-33/mastering-apples-endpoint-security-for-advanced-macos-malware-detection",
-      "last_fetched": "2026-12-13T14:42:17Z",
+      "last_fetched": "2026-12-13T20:52:03Z",
       "trust": "high",
       "extracted_cues": [
         "feed-defcon33-endpointsecurity-feed-e82756b47f03"
@@ -7281,7 +7284,7 @@
     {
       "source_id": "defcon33-nroottag-feed",
       "url": "https://infocondb.org/con/def-con/def-con-33/nroottag-exploiting-find-my-and-transforming-computers-into-unauthorized-trackers",
-      "last_fetched": "2026-12-13T14:42:18Z",
+      "last_fetched": "2026-12-13T20:52:04Z",
       "trust": "high",
       "extracted_cues": [
         "feed-defcon33-nroottag-feed-19f07101ac6d"
@@ -7292,7 +7295,7 @@
     {
       "source_id": "arxiv-too-private-apple-intelligence-feed",
       "url": "https://arxiv.org/abs/2604.15637",
-      "last_fetched": "2026-12-13T14:42:18Z",
+      "last_fetched": "2026-12-13T20:52:04Z",
       "trust": "high",
       "extracted_cues": [
         "feed-arxiv-too-private-apple-intelligence-feed-a7da732cf661"
@@ -7303,7 +7306,7 @@
     {
       "source_id": "arxiv-protocol-prying-airdrop-feed",
       "url": "https://arxiv.org/abs/2606.26967",
-      "last_fetched": "2026-12-13T14:42:19Z",
+      "last_fetched": "2026-12-13T20:52:04Z",
       "trust": "high",
       "extracted_cues": null,
       "human_approved": false,
@@ -7312,7 +7315,7 @@
     {
       "source_id": "arxiv-differentialprivacy-feed",
       "url": "https://arxiv.org/abs/2605.21378",
-      "last_fetched": "2026-12-13T14:42:19Z",
+      "last_fetched": "2026-12-13T20:52:04Z",
       "trust": "high",
       "extracted_cues": [
         "feed-arxiv-differentialprivacy-feed-56d42c604dbc"
@@ -7323,7 +7326,7 @@
     {
       "source_id": "mysk-webkit-private-relay-feed",
       "url": "https://mysk.blog/2026/08/04/webkit-proxy-icloud-private-relay-ip-leak/",
-      "last_fetched": "2026-12-13T14:42:19Z",
+      "last_fetched": "2026-12-13T20:52:05Z",
       "trust": "high",
       "extracted_cues": [
         "feed-mysk-webkit-private-relay-feed-a10f7abdb029"
@@ -7334,7 +7337,7 @@
     {
       "source_id": "mysk-archive-utility-feed",
       "url": "https://mysk.blog/2026/05/19/cve-2026-28910/",
-      "last_fetched": "2026-12-13T14:42:19Z",
+      "last_fetched": "2026-12-13T20:52:05Z",
       "trust": "high",
       "extracted_cues": [
         "feed-mysk-archive-utility-feed-3625a6cfd1aa"
@@ -7345,7 +7348,7 @@
     {
       "source_id": "apple-screen-sharing-26-6-1-feed",
       "url": "https://support.apple.com/en-us/148170",
-      "last_fetched": "2026-12-13T14:42:20Z",
+      "last_fetched": "2026-12-13T20:52:06Z",
       "trust": "high",
       "extracted_cues": null,
       "human_approved": false,
@@ -7354,7 +7357,7 @@
     {
       "source_id": "zdi-july26-apple-feed",
       "url": "https://www.thezdi.com/blog/2026/7/29/the-july-2026-apple-security-update-review",
-      "last_fetched": "2026-12-13T14:42:20Z",
+      "last_fetched": "2026-12-13T20:52:07Z",
       "trust": "medium",
       "extracted_cues": [
         "feed-zdi-july26-apple-feed-8c7c5bb5a9cc"
@@ -7365,7 +7368,7 @@
     {
       "source_id": "github-search-sptm-kernelcache",
       "url": "https://api.github.com/search/repositories?q=sptm+OR+kernelcache+in%3Aname%2Cdescription\u0026sort=updated\u0026order=desc\u0026per_page=30",
-      "last_fetched": "2026-12-13T08:40:06Z",
+      "last_fetched": "2026-12-13T20:52:08Z",
       "trust": "low",
       "extracted_cues": [
         "feed-github-search-sptm-kernelcache-0987ccee9ac0",
@@ -7387,6 +7390,7 @@
         "feed-github-search-sptm-kernelcache-49907beee4cd",
         "feed-github-search-sptm-kernelcache-50a74007a18a",
         "feed-github-search-sptm-kernelcache-5622d8dcfde9",
+        "feed-github-search-sptm-kernelcache-5794e5c6b151",
         "feed-github-search-sptm-kernelcache-5ce07264b41b",
         "feed-github-search-sptm-kernelcache-5e4523ae77ce",
         "feed-github-search-sptm-kernelcache-61b356a5f275",
@@ -7434,7 +7438,7 @@
     {
       "source_id": "github-search-ios-security-research",
       "url": "https://api.github.com/search/repositories?q=%22security+research%22+ios+in%3Aname%2Cdescription\u0026sort=updated\u0026order=desc\u0026per_page=30",
-      "last_fetched": "2026-12-13T08:40:08Z",
+      "last_fetched": "2026-12-13T20:52:09Z",
       "trust": "low",
       "extracted_cues": [
         "feed-github-search-ios-security-research-01d1c03ea463",
@@ -7493,7 +7497,7 @@
     {
       "source_id": "github-search-macos-security-research",
       "url": "https://api.github.com/search/repositories?q=%22security+research%22+macos+in%3Aname%2Cdescription\u0026sort=updated\u0026order=desc\u0026per_page=30",
-      "last_fetched": "2026-12-13T08:40:09Z",
+      "last_fetched": "2026-12-13T20:52:10Z",
       "trust": "low",
       "extracted_cues": [
         "feed-github-search-macos-security-research-02744c719be8",
@@ -9432,7 +9436,7 @@
     {
       "source_id": "upstream-brotli-decoder-commits",
       "url": "https://github.com/google/brotli/commits/master/c/dec.atom",
-      "last_fetched": "2026-12-13T14:42:20Z",
+      "last_fetched": "2026-12-13T20:52:11Z",
       "trust": "high",
       "extracted_cues": [
         "feed-upstream-brotli-decoder-commits-9f1dacfcebae",
