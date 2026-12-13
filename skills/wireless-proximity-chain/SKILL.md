@@ -71,7 +71,7 @@ Package only with:
 
 ## 5. Walls
 
-Check `known-walls`. A recoverable daemon crash with no boundary bypass is NEG; a loopback channel where the attacker controls both ends (NAN MINFO) is NEG; a frame dropped before the kernel/daemon parser (NAN NDC reach) needs a real OTA crash, not a local inject. Re-diff the parser on every daemon/framework build — a mitigation Apple removes is REVERSED = high-priority.
+Check `known-walls`. A recoverable daemon crash with no boundary bypass is NEG; a loopback channel where the attacker controls both ends (NAN MINFO) is NEG; a frame dropped before the kernel/daemon parser (NAN NDC reach) needs a real OTA crash, not a local inject. Re-diff the parser on every daemon/framework build — a mitigation Apple removes is REVERSED = high-priority. CORRECTION 2026-12-13: the same MINFO path was a real cache-size vs in-memory-layout OOB write (CVE-2026-43666, fixed mDNSResponder-2881.120.11 / macOS 14.8.7, 15.7.7, 26.5). A loopback verdict kills only the leak claim; before walling, diff the rrtype's allocation size against its in-memory struct across SetRData/GetRDLength/putRData/GetRDLengthMem.
 
 Common hard walls on the M2 host:
 - **No owned peer/session** — record `transient-infra/session-absent`, do not trigger.
