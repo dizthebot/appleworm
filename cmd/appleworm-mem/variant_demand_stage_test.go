@@ -47,7 +47,7 @@ func TestVariantDemandStageCachesUnresolvedSources(t *testing.T) {
 		MissingBuilds: []appleCVEVariantDemandBuild{{
 			Version: "27.9", Build: "99Z9999z", Platform: "macos", Rows: 1, MaxPriority: 90, LeadKeys: []string{"apple-cve-y"},
 		}},
-	}, `[]`, "")
+	}, variantDemandStageTestAppleDBJSON(), "")
 	var out bytes.Buffer
 	summary, err := runVariantDemandStage(context.Background(), opts, &out)
 	if err != nil {
@@ -304,4 +304,53 @@ func variantDemandStageTestManifestRows(t *testing.T, path string) []map[string]
 		t.Fatal(err)
 	}
 	return rows
+}
+
+func TestVariantDemandStageEmptyAppleDBWritesNoNegativeRecord(t *testing.T) {
+	// An AppleDB answer that parses to zero releases is a failed lookup, not proof the build is absent:
+	// in 2026-12 ipsw's stderr progress line made every live lookup parse to nothing, and caching that as
+	// not-in-appledb parked real demand for a day per pass and marked its CVE rows as catalog misses.
+	_, opts := variantDemandStageTestFixture(t, appleCVEVariantDemandReport{
+		MissingBuilds: []appleCVEVariantDemandBuild{{
+			Version: "27.9", Build: "99Z9999z", Platform: "macos", Rows: 1, MaxPriority: 90, LeadKeys: []string{"apple-cve-y"},
+		}},
+	}, `[]`, "")
+	var out bytes.Buffer
+	summary, err := runVariantDemandStage(context.Background(), opts, &out)
+	if err != nil {
+		t.Fatalf("run: %v\n%s", err, out.String())
+	}
+	if summary.Unresolved != 1 {
+		t.Fatalf("summary=%+v output=%s", summary, out.String())
+	}
+	if _, ok := loadVariantDemandStageNegativeCache(opts.NegativeCache).Records["macos|27.9|99Z9999z"]; ok {
+		t.Fatalf("negative cache row written from an empty AppleDB answer:\n%s", out.String())
+	}
+	if !strings.Contains(out.String(), "appledb-unavailable") {
+		t.Fatalf("unresolved line must name the unavailable AppleDB source: %s", out.String())
+	}
+}
+
+func TestVariantDemandStageIgnoresNegativeRecordWithoutAppleDBEvidence(t *testing.T) {
+	// A record that does not show AppleDB answered with real releases cannot prove AppleDB lacked the build
+	// (every record written before this field existed came from the zero-release parse), so it must not
+	// suppress the lookup.
+	dir, opts := variantDemandStageTestFixture(t, appleCVEVariantDemandReport{
+		MissingBuilds: []appleCVEVariantDemandBuild{{
+			Version: "27.4", Build: "99A1111a", Platform: "macos", Rows: 1, MaxPriority: 90, LeadKeys: []string{"apple-cve-x"},
+		}},
+	}, variantDemandStageTestAppleDBJSON(), "")
+	variantDemandStageWriteJSON(t, opts.NegativeCache, variantDemandStageNegativeCache{Records: map[string]variantDemandStageNegativeRecord{
+		"macos|27.4|99A1111a": {Platform: "macos", Version: "27.4", Build: "99A1111a", Reason: "not-in-appledb-or-full-installer", Rows: 1, ObservedAt: opts.Now.Add(-time.Hour).Format(time.RFC3339)},
+	}})
+	var out bytes.Buffer
+	if _, err := runVariantDemandStage(context.Background(), opts, &out); err != nil {
+		t.Fatalf("run: %v\n%s", err, out.String())
+	}
+	if strings.Contains(out.String(), "NEGATIVE_CACHE_HIT") {
+		t.Fatalf("legacy negative record without AppleDB evidence suppressed the lookup: %s", out.String())
+	}
+	if !variantDemandStageTestManifestHas(t, filepath.Join(dir, "manifest.json"), "99A1111a") {
+		t.Fatalf("build AppleDB serves was not admitted: %s", out.String())
+	}
 }

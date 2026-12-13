@@ -419,7 +419,8 @@ func TestAppleCVEVariantDemandSkipsNegativeCachedIPadOSSource(t *testing.T) {
 				"reason": "not-in-appledb",
 				"rows": 1,
 				"max_priority": 60,
-				"observed_at": "`+observedAt+`"
+				"observed_at": "`+observedAt+`",
+				"appledb_images": 412
 			}
 		}
 	}`)
@@ -453,7 +454,8 @@ func TestAppleCVEVariantDemandSkipsNegativeCachedIPadOSSource(t *testing.T) {
 				"reason": "not-in-appledb",
 				"rows": 1,
 				"max_priority": 60,
-				"observed_at": "`+observedAt+`"
+				"observed_at": "`+observedAt+`",
+				"appledb_images": 412
 			},
 			"ipados|18.7.9|22H355": {
 				"platform": "ipados",
@@ -462,7 +464,8 @@ func TestAppleCVEVariantDemandSkipsNegativeCachedIPadOSSource(t *testing.T) {
 				"reason": "not-in-appledb",
 				"rows": 1,
 				"max_priority": 60,
-				"observed_at": "`+observedAt+`"
+				"observed_at": "`+observedAt+`",
+				"appledb_images": 412
 			}
 		}
 	}`)

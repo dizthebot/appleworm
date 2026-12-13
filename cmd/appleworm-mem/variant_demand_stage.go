@@ -65,6 +65,9 @@ type variantDemandStageNegativeRecord struct {
 	Rows        int     `json:"rows"`
 	MaxPriority float64 `json:"max_priority"`
 	ObservedAt  string  `json:"observed_at"`
+	// AppleDBImages is how many restore images the AppleDB answer that proved this miss parsed to. Zero (or a
+	// record written before the field existed) means AppleDB never really answered, so the record proves nothing.
+	AppleDBImages int `json:"appledb_images,omitempty"`
 }
 
 type variantDemandStageAppleDBImage struct {
@@ -343,8 +346,14 @@ func runVariantDemandStage(ctx context.Context, opts variantDemandStageOptions, 
 			fullInstallersReliable = true
 		}
 		summary.Unresolved++
+		// AppleDB always lists restore images for a supported OS: an answer that parsed to none is a failed lookup
+		// (unparseable output, empty response), never evidence the build is absent.
+		appleDBReliable := len(appleDBImages) > 0
 		reason := "not-in-appledb"
-		if opts.Platform == "macos" && fullInstallersReliable {
+		if !appleDBReliable {
+			reason = "appledb-unavailable"
+			fmt.Fprintf(out, "UNRESOLVED: %s (%s) rows=%d leads=%s reason=%s; AppleDB answer parsed to no restore images, so no negative cache row is written\n", version, build, demand.Rows, leads, reason)
+		} else if opts.Platform == "macos" && fullInstallersReliable {
 			reason = "not-in-appledb-or-full-installer"
 			fmt.Fprintf(out, "UNRESOLVED: %s (%s) rows=%d leads=%s; no AppleDB restore IPSW and no Apple full-installer serves version (check required-pair CVE row)\n", version, build, demand.Rows, leads)
 		} else if opts.Platform == "macos" {
@@ -353,15 +362,16 @@ func runVariantDemandStage(ctx context.Context, opts variantDemandStageOptions, 
 		} else {
 			fmt.Fprintf(out, "UNRESOLVED: %s (%s) rows=%d leads=%s; AppleDB has no restore IPSW for %s\n", version, build, demand.Rows, leads, opts.Platform)
 		}
-		if !opts.DryRun && opts.NegativeTTL > 0 && fullInstallersReliable {
+		if !opts.DryRun && opts.NegativeTTL > 0 && fullInstallersReliable && appleDBReliable {
 			cache.set(demand.cacheKey, variantDemandStageNegativeRecord{
-				Platform:    opts.Platform,
-				Version:     version,
-				Build:       build,
-				Reason:      reason,
-				Rows:        demand.Rows,
-				MaxPriority: demand.MaxPriority,
-				ObservedAt:  opts.Now.Format(time.RFC3339),
+				Platform:      opts.Platform,
+				Version:       version,
+				Build:         build,
+				Reason:        reason,
+				Rows:          demand.Rows,
+				MaxPriority:   demand.MaxPriority,
+				ObservedAt:    opts.Now.Format(time.RFC3339),
+				AppleDBImages: len(appleDBImages),
 			})
 			if markErr := variantDemandStageMarkCatalogMiss(ctx, store, version, build, demand.LeadKeys, reason); markErr != nil {
 				fmt.Fprintf(out, "MARK_CATALOG_MISS_ERROR: %s (%s): %v\n", version, build, markErr)
@@ -830,7 +840,7 @@ func (c variantDemandStageNegativeCache) valid(key string, now time.Time, ttl ti
 		return variantDemandStageNegativeRecord{}, false
 	}
 	rec, ok := c.Records[key]
-	if !ok {
+	if !ok || rec.AppleDBImages <= 0 {
 		return variantDemandStageNegativeRecord{}, false
 	}
 	observed, err := time.Parse(time.RFC3339, rec.ObservedAt)
