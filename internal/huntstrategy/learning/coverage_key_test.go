@@ -172,3 +172,16 @@ func TestExactCoverageKeyMatchesAcrossConcreteMethods(t *testing.T) {
 		t.Fatal("legacy fuzzy match must still require method equality")
 	}
 }
+
+func TestReachableTargetStandingProtectionMatchesParserNameWithoutCoverageKey(t *testing.T) {
+	installCoverageKeyTargets(t)
+	writeStandingProtectionLedgerForTest(t, filepath.Join(filepath.Dir(root()), "submitted_surfaces.json"), "submitted-surfaces", "keyboardservices textreplacement")
+	hit := ReachableTarget{Boundary: "XPC privileged sink", Process: "launchd service", Parser: "KeyboardServices TextReplacement", Format: "xpc/spoof"}
+	if !IsStandingProtectedReachableTarget(hit) {
+		t.Fatal("submitted parser name did not protect coverage-key-less row")
+	}
+	sibling := ReachableTarget{Boundary: "XPC privileged sink", Process: "launchd service", Parser: "KeyboardServices Other", Format: "xpc/spoof"}
+	if IsStandingProtectedReachableTarget(sibling) {
+		t.Fatal("sibling parser name was suppressed")
+	}
+}

@@ -1088,6 +1088,11 @@ func IsStandingProtectedReachableTarget(t ReachableTarget) bool {
 		strings.Join([]string{t.Parser, t.Format, t.CoverageKey}, " "),
 		strings.Join([]string{t.Boundary, t.Process, t.Parser, t.Format, t.CoverageKey}, " "),
 	}
+	// A row with no separate coverage key is identified by its parser name alone, so a ledger
+	// token naming that exact service (e.g. "keyboardservices textreplacement") must match it.
+	if strings.TrimSpace(t.CoverageKey) == "" && strings.TrimSpace(t.Parser) != "" {
+		aliases = append(aliases, strings.TrimSpace(t.Parser))
+	}
 	for _, sources := range [][]standingProtectionSource{submittedSurfaceSources(), suppressSources()} {
 		for _, source := range sources {
 			if submittedSurfaceStructuredMatch(identity, source.Entry) {
