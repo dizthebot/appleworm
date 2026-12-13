@@ -14,7 +14,7 @@ no spam), (4) writes a short summary the hunt prompt injects so the LOOP itself 
 
 Runs from com.appleworm.selfaudit (LaunchDaemon) every AUDIT_INTERVAL. Stdlib only.
 """
-import argparse, calendar, csv, datetime, fcntl, hashlib, io, json, os, re, shlex, signal, sqlite3, stat, subprocess, sys, time, urllib.request
+import argparse, calendar, csv, datetime, fcntl, hashlib, io, json, os, re, shlex, signal, sqlite3, stat, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
 
@@ -2895,26 +2895,42 @@ def load_state():
 
 
 def append_hunt_log_go(event_type, payload, projections=()):
-    """Append through the Go hunt-log contract and regenerate derived read-models."""
-    cmd = [
-        APPLEWORM_MEM,
-        "hunt-log",
-        "append",
-        "--log", HUNT_LOG,
-        "--type", event_type,
-        "--payload", json.dumps(payload, separators=(",", ":")),
-    ]
-    if projections:
-        cmd.extend(["--project", ",".join(projections)])
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    """Append through the Go hunt-log contract and regenerate derived read-models.
+
+    The payload travels in a temp file (--payload-file), never argv. The self-audit
+    state (~0.6 MB, mostly alert fingerprints) passed as --payload, doubled by a
+    redundant raw_state copy, exceeded macOS ARG_MAX from 2026-12-07: every
+    audit/tick append failed with E2BIG and only the legacy fallback file was written.
+    """
+    fd, path = tempfile.mkstemp(prefix="self-audit-payload-", suffix=".json")
+    try:
+        with os.fdopen(fd, "w") as fh:
+            json.dump(payload, fh, separators=(",", ":"))
+        cmd = [
+            APPLEWORM_MEM,
+            "hunt-log",
+            "append",
+            "--log", HUNT_LOG,
+            "--type", event_type,
+            "--payload-file", path,
+        ]
+        if projections:
+            cmd.extend(["--project", ",".join(projections)])
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    finally:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
 
 
 def save_state(s):
     """Persist audit state as an audit/tick event, then project the read-model."""
     try:
         os.makedirs(os.path.dirname(STATE), exist_ok=True)
+        # The self_audit_state projection returns the whole payload body, so the
+        # state is carried once; a nested raw_state copy only doubled every tick.
         payload = dict(s)
-        payload["raw_state"] = dict(s)
         append_hunt_log_go("audit/tick", payload, ["self_audit_state", "agent_status"])
     except Exception as e:
         # Fallback: keep the legacy file intact so existing readers survive.

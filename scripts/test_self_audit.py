@@ -1252,23 +1252,33 @@ def test_save_state_appends_with_go_contract_and_agent_status(tmp_path, monkeypa
     mod.APPLEWORM_MEM = "/tmp/fake-appleworm-mem"
     mod.HUNT_LOG = str(tmp_path / "data" / "hunt_events.jsonl")
     calls = []
+    payloads = []
 
     def fake_run(cmd, **_kwargs):
         calls.append(cmd)
+        if "--payload-file" in cmd:
+            with open(cmd[cmd.index("--payload-file") + 1]) as fh:
+                payloads.append(json.load(fh))
         return CompletedProcess(cmd, 0)
 
     monkeypatch.setattr(mod.subprocess, "run", fake_run)
 
-    mod.save_state({"cycle": 7})
+    # Big enough to exceed macOS ARG_MAX (1 MiB) if it were passed on argv.
+    big = {"fp%05d" % i: {"detail": "x" * 200} for i in range(8000)}
+    mod.save_state({"cycle": 7, "alert_fingerprint_slack_ts": big})
 
     assert calls
     cmd = calls[0]
     assert cmd[:3] == ["/tmp/fake-appleworm-mem", "hunt-log", "append"]
     assert cmd[cmd.index("--type") + 1] == "audit/tick"
     assert cmd[cmd.index("--project") + 1] == "self_audit_state,agent_status"
-    payload = json.loads(cmd[cmd.index("--payload") + 1])
+    assert "--payload" not in cmd, "payload must not travel on argv"
+    assert sum(len(a) for a in cmd) < 4096, "argv must stay small regardless of state size"
+    assert not os.path.exists(cmd[cmd.index("--payload-file") + 1]), "payload temp file must be removed"
+    payload = payloads[0]
     assert payload["cycle"] == 7
-    assert payload["raw_state"]["cycle"] == 7
+    assert len(payload["alert_fingerprint_slack_ts"]) == 8000
+    assert "raw_state" not in payload, "state must be carried once, not duplicated"
 
 
 def test_write_focus_projects_through_hunt_log(tmp_path, monkeypatch):
