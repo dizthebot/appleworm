@@ -4623,3 +4623,12 @@ console.log("intent-not-runnable lease gate: ok");
 }
 
 console.log("nested-sandbox seat lease gate: ok");
+
+{
+  // A cycle may outlive its 1800s lease (CYCLE_TIMEOUT_MS is 4h): the cycle must renew its leases while
+  // alive and stop renewing when it finalizes, or a second worker re-leases the same lead mid-run.
+  const src = fs.readFileSync(new URL("./hunt-orchestrator.mjs", import.meta.url), "utf8");
+  assert.match(src, /const leaseRenew = setInterval\(\(\) => \{[\s\S]{0,200}spawn\(MEM, \["renew-worker", "-worker", worker\]/);
+  assert.match(src, /if \(stall\) clearInterval\(stall\);\s*clearInterval\(leaseRenew\);/);
+  console.log("cycle lease renewal wiring: ok");
+}

@@ -144,6 +144,8 @@ func main() {
 		cmdRelease(os.Args[2:])
 	case "release-worker":
 		cmdReleaseWorker(os.Args[2:])
+	case "renew-worker":
+		cmdRenewWorker(os.Args[2:])
 	case "release-prefix":
 		cmdReleasePrefix(os.Args[2:])
 	case "escalate-next":
@@ -2846,6 +2848,15 @@ func cmdReleaseWorker(args []string) {
 		learning.ReleaseWorker(*worker)
 	}
 	fmt.Println("released")
+}
+
+// cmdRenewWorker extends every live lease held by a running cycle (see learning.RenewWorker).
+func cmdRenewWorker(args []string) {
+	fs := flag.NewFlagSet("renew-worker", flag.ExitOnError)
+	worker := fs.String("worker", "", "renew ALL unexpired leads held by this worker id")
+	ttl := fs.Int64("ttl", 1800, "lease seconds from now")
+	_ = fs.Parse(args)
+	fmt.Printf("renewed %d\n", learning.RenewWorker(*worker, *ttl))
 }
 
 func cmdReleasePrefix(args []string) {

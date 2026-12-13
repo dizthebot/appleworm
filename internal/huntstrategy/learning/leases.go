@@ -141,6 +141,52 @@ func ReleaseWorker(worker string) {
 	}
 }
 
+// RenewWorker extends every UNEXPIRED lease held by worker to now+ttlSec (never shortening a longer
+// grant) and returns how many it renewed. A hunter cycle may run up to APPLEWORM_CYCLE_TIMEOUT_MS (4h)
+// while its leases are granted for 1800s, so without renewal a long cycle -- typically the deep VM /
+// artifact run -- silently loses exclusivity mid-run and a second worker leases the same lead (live
+// 2026-12-13: cycle-5's SceneKit lease expired at 30m while it ran 37.6m; cycle-19 re-leased the lead
+// 28s later and both drove the same target). An expired lease is NOT resurrected: another worker may
+// already hold the key, so renewal must run well inside the TTL.
+func RenewWorker(worker string, ttlSec int64) int {
+	worker = strings.TrimSpace(worker)
+	if worker == "" {
+		return 0
+	}
+	if ttlSec <= 0 {
+		ttlSec = 1800
+	}
+	renewed := 0
+	if !withLeaseLock(func() {
+		m := readLeases()
+		now := time.Now().Unix()
+		changed := false
+		for k, r := range m {
+			if now >= r.Unix+r.TTL {
+				delete(m, k)
+				changed = true
+				continue
+			}
+			if r.Worker != worker {
+				continue
+			}
+			r.Unix = now
+			if ttlSec > r.TTL {
+				r.TTL = ttlSec
+			}
+			m[k] = r
+			renewed++
+			changed = true
+		}
+		if changed {
+			writeLeases(m)
+		}
+	}) {
+		return 0
+	}
+	return renewed
+}
+
 // ReleasePrefix frees all leads whose keys begin with prefix. It is intended for
 // startup cleanup after a singleton runner restart; use a narrow namespace such
 // as "yield:" so unrelated manual/escalation leases are preserved.

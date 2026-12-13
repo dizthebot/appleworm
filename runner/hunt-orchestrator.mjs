@@ -3453,6 +3453,10 @@ const PACE_SEC = nonNegativeInt(process.env.APPLEWORM_PACE_SEC, 0); // sleep bet
 const BREADTH_EVERY = nonNegativeInt(process.env.APPLEWORM_BREADTH_EVERY, 3);
 const CYCLE_TIMEOUT_MS = positiveInt(process.env.APPLEWORM_CYCLE_TIMEOUT_MS, 14400000); // SIGKILL a hung cycle so the loop NEVER freezes
 const CYCLE_STALL_MS = positiveInt(process.env.APPLEWORM_CYCLE_STALL_MS, 5400000); // no stdout/stderr progress before soft kill
+// Hunter leases are granted for 1800s while a cycle may run up to CYCLE_TIMEOUT_MS (4h). Renew the cycle's
+// leases every LEASE_RENEW_MS (renew-worker re-arms each live lease for its default window and never
+// shortens a longer grant) so a long cycle never silently loses exclusivity on its lead mid-run.
+const LEASE_RENEW_MS = positiveInt(process.env.APPLEWORM_LEASE_RENEW_MS, 300000);
 const CODEX_CYCLE_TIMEOUT_MS = positiveInt(process.env.APPLEWORM_CODEX_CYCLE_TIMEOUT_MS, Math.min(CYCLE_TIMEOUT_MS, 7200000)); // fallback breadth: avoid one stuck Codex cycle monopolizing cap time
 const CODEX_CYCLE_STALL_MS = positiveInt(process.env.APPLEWORM_CODEX_CYCLE_STALL_MS, Math.min(CYCLE_STALL_MS, 2700000));
 const MIN_STALL_RUNTIME_MS = nonNegativeInt(process.env.APPLEWORM_MIN_STALL_RUNTIME_MS, DEFAULT_MIN_STALL_RUNTIME_MS);
@@ -7226,6 +7230,13 @@ const to = setTimeout(() => {
   };
   killTree();
 }, cycleTimeoutMs);
+const leaseRenew = setInterval(() => {
+  if (killed) return;
+  try {
+    const renew = spawn(MEM, ["renew-worker", "-worker", worker], { stdio: "ignore", timeout: MEM_CMD_TIMEOUT_MS });
+    renew.on("error", () => {});
+  } catch {}
+}, LEASE_RENEW_MS);
 const stall = cycleStallMs > 0 ? setInterval(() => {
 if (killed || !child) return;
 const currentCpuSeconds = processGroupCpuSeconds(child.pid);
@@ -7384,6 +7395,7 @@ const spawnMLX = () => {
     const finalize = () => {
       clearTimeout(to);
       if (stall) clearInterval(stall);
+      clearInterval(leaseRenew);
       if (killed) {
         const ms = killedReason === "stall" ? cycleStallMs : cycleTimeoutMs;
         if (killedReason === "stall") stallKillsSinceDigest++;

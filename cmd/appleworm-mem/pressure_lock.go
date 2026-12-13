@@ -77,7 +77,7 @@ func commandPressureMode(args []string) pressureMode {
 		// Startup cleanup uses the lease ledger's own lock. Waiting behind a
 		// long exclusive variant diff here prevents the hunter from starting.
 		return pressureNone
-	case "lease", "release", "release-worker":
+	case "lease", "release", "release-worker", "renew-worker":
 		// Lease coordination is tiny and has its own ledger lock. Blocking it
 		// behind a 15-minute variant diff makes hunters miss leases before any
 		// target work starts.

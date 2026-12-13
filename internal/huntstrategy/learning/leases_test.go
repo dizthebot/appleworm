@@ -84,3 +84,43 @@ func TestReleasePrefixOnlyDropsMatchingKeys(t *testing.T) {
 		t.Fatal("non-yield lease should be preserved")
 	}
 }
+
+func TestRenewWorkerExtendsOnlyOwnUnexpiredLeases(t *testing.T) {
+	SetDataRoot(t.TempDir())
+	if !LeaseLead("scenekit", "cycle-5", 60) || !LeaseLead("yield:scenekit", "cycle-5", 60) || !LeaseLead("other", "cycle-19", 60) {
+		t.Fatal("setup leases must be granted")
+	}
+	now := time.Now().Unix()
+	withLeaseLock(func() {
+		m := readLeases()
+		r := m["scenekit"]
+		r.Unix = now - 50 // 10s from expiry: a long cycle still running
+		m["scenekit"] = r
+		m["stale"] = leaseRec{Worker: "cycle-5", Unix: now - 120, TTL: 60} // already expired
+		writeLeases(m)
+	})
+	if n := RenewWorker("cycle-5", 1800); n != 2 {
+		t.Fatalf("renewed %d leases, want 2 (both live spellings held by cycle-5, not the expired one)", n)
+	}
+	m := readLeases()
+	for _, k := range []string{"scenekit", "yield:scenekit"} {
+		if r := m[k]; r.Worker != "cycle-5" || r.TTL != 1800 || r.Unix < now {
+			t.Fatalf("%s not renewed: %+v", k, r)
+		}
+	}
+	if r := m["other"]; r.TTL != 60 {
+		t.Fatalf("another worker's lease must not be renewed: %+v", r)
+	}
+	if _, ok := m["stale"]; ok {
+		t.Fatal("an expired lease must be dropped, never resurrected")
+	}
+	if LeaseLead("scenekit", "cycle-19", 1800) {
+		t.Fatal("a renewed lease must keep excluding other workers")
+	}
+	if RenewWorker("cycle-5", 10); readLeases()["scenekit"].TTL != 1800 {
+		t.Fatal("renewal must never shorten a longer grant")
+	}
+	if RenewWorker("", 1800) != 0 {
+		t.Fatal("empty worker renews nothing")
+	}
+}

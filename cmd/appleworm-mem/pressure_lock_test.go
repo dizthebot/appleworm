@@ -235,6 +235,7 @@ func TestCoordinationWritesDoNotWaitForDiffPressureLock(t *testing.T) {
 		{"lease", "-key", "yield:test"},
 		{"release", "-key", "yield:test"},
 		{"release-worker", "-worker", "cycle-test"},
+		{"renew-worker", "-worker", "cycle-test"},
 		{"feedback", "action", "-id", "a"},
 		{"feedback", "observation", "-id", "a"},
 		{"feedback", "issue", "-source", "pipeline"},
