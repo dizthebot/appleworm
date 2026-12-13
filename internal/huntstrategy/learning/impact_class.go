@@ -16,7 +16,7 @@ const (
 	ImpactZeroClickRCE ImpactClass = "zero-click-rce"
 	ImpactKernelRCEPAC ImpactClass = "kernel-rce-pac"
 	// A tier ($100K+).
-	ImpactSandboxEscape ImpactClass = "sandbox-escape-full-system"
+	ImpactSandboxEscape ImpactClass = "sandbox-escape" // typed signals prove a sandbox crossing, not "full system"
 	ImpactKernelLPE     ImpactClass = "kernel-lpe"
 	// B tier ($50-100K).
 	ImpactTCCBypass   ImpactClass = "tcc-bypass"

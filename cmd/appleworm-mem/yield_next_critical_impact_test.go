@@ -162,3 +162,21 @@ func TestFinishingLaneCapServesCriticalClassBeforeOthers(t *testing.T) {
 		t.Fatalf("a critical-class candidate must sort ahead inside the lane cap, got %s first", cands[0].key)
 	}
 }
+
+// At the same rung, tier outranks lane priority: a kernel-LPE lead takes the single reserved slot
+// over a higher-priority TCC lead.
+func TestReserveCriticalImpactSlotsTierBeforePriorityAtSameStage(t *testing.T) {
+	items := ciFiller(4)
+	items = append(items,
+		ciRow("tcc-prim", "high-reward-lead", 95, learning.ImpactTCCBypass, string(learning.StagePrimitive)),
+		ciRow("kern-prim", "finishing-lane", 30, learning.ImpactKernelLPE, string(learning.StagePrimitive)),
+	)
+	out := reserveCriticalImpactSlots(items, 4, 25, ciIdle())
+	in := map[string]bool{}
+	for _, it := range out[:4] {
+		in[criticalImpactLeadID(it)] = true
+	}
+	if !in[criticalImpactLeadID(ciRow("kern-prim", "finishing-lane", 30, learning.ImpactKernelLPE, string(learning.StagePrimitive)))] {
+		t.Fatalf("kernel-LPE must win the single reserved slot over a higher-priority TCC lead at the same stage: %+v", out[:4])
+	}
+}

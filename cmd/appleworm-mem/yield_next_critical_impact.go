@@ -192,10 +192,12 @@ func reserveCriticalImpactSlots(items []yieldNextItem, limit, sharePct int, g cr
 		if cands[a].stage != cands[b].stage {
 			return cands[a].stage > cands[b].stage
 		}
-		if ia.Priority != ib.Priority {
-			return ia.Priority > ib.Priority
+		// Tier before priority: at the same rung a kernel-LPE / sandbox-escape lead outranks a
+		// TCC / root-privesc one regardless of lane priority numbers.
+		if ra, rb := learning.ImpactClass(ia.ImpactClass).Rank(), learning.ImpactClass(ib.ImpactClass).Rank(); ra != rb {
+			return ra > rb
 		}
-		return learning.ImpactClass(ia.ImpactClass).Rank() > learning.ImpactClass(ib.ImpactClass).Rank()
+		return ia.Priority > ib.Priority
 	})
 	var taken []int
 	seen := map[string]bool{}
