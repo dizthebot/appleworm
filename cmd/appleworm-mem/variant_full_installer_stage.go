@@ -88,6 +88,35 @@ type fullInstallerMaterializeResult struct {
 	// fetchSource is the typed provenance of the installer root the inputs came from. It is a
 	// fullInstallerFetchSource constant, never prose, so summaries and gates can key off it.
 	fetchSource fullInstallerFetchSource
+	// stepErrs records, per required input kind ("dyld", "kernelcache", "components"), the extractor error that
+	// kept an OTA archive from yielding it, so a final failure can be typed instead of a generic "no system root".
+	stepErrs map[string]error
+}
+
+// Typed blocker reasons for the modern (macOS 13+) InstallAssistant layout, where SharedSupport.dmg carries a
+// com_apple_MobileAsset_MacSoftwareUpdate/*.zip OTA asset instead of a mountable system root.
+const (
+	// fullInstallerReasonOTAExtractFailed: an OTA asset zip was found but ipsw failed extracting a required input.
+	fullInstallerReasonOTAExtractFailed = "ota-extract-failed"
+	// fullInstallerReasonComponentNotInPayload: ipsw ran cleanly but the OTA payload lacks a required input.
+	fullInstallerReasonComponentNotInPayload = "component-not-in-payload"
+	// fullInstallerReasonAssetLayoutUnknown: neither a system root nor an OTA asset zip exists anywhere in the installer.
+	fullInstallerReasonAssetLayoutUnknown = "asset-layout-unknown"
+	// fullInstallerReasonDMGAttachFailed: every nested disk image failed to attach, so the layout was never seen.
+	fullInstallerReasonDMGAttachFailed = "dmg-attach-failed"
+	// fullInstallerReasonIPSWMissing: the ipsw tool needed to read the OTA asset is not installed.
+	fullInstallerReasonIPSWMissing = "ipsw-missing"
+)
+
+// errFullInstallerIPSWMissing marks fullInstallerIPSWPath failures so they classify without message wording.
+var errFullInstallerIPSWMissing = errors.New("ipsw tool not found in PATH or Homebrew fallbacks")
+
+// fullInstallerLayoutDiagnostics is what materializeFullInstallerFromRoot observed while walking an installer.
+type fullInstallerLayoutDiagnostics struct {
+	archives   int
+	dmgs       int
+	attachErrs []error
+	stepErrs   map[string]error
 }
 
 // fullInstallerFetchSource names how the installer root a build was staged from was obtained.
@@ -1761,6 +1790,7 @@ func materializeFullInstallerFromRoot(opts fullInstallerStageOptions, root, buil
 	seen := map[string]bool{}
 	seenArchives := map[string]bool{}
 	result := fullInstallerMaterializeResult{components: map[string]bool{}}
+	diag := fullInstallerLayoutDiagnostics{stepErrs: map[string]error{}}
 	for len(queue) > 0 {
 		cur := queue[0]
 		queue = queue[1:]
@@ -1783,7 +1813,11 @@ func materializeFullInstallerFromRoot(opts fullInstallerStageOptions, root, buil
 				continue
 			}
 			seenArchives[archive] = true
+			diag.archives++
 			part, err := copyFullInstallerInputsFromOTAArchive(opts, archive, build, need)
+			for input, stepErr := range part.stepErrs {
+				diag.stepErrs[input] = stepErr
+			}
 			if err == nil {
 				result = mergeFullInstallerResult(result, part)
 				if len(fullInstallerMissingInputsAfterMaterialize(need, result)) == 0 {
@@ -1792,15 +1826,59 @@ func materializeFullInstallerFromRoot(opts fullInstallerStageOptions, root, buil
 			}
 		}
 		for _, dmg := range fullInstallerNestedDMGs(cur) {
+			diag.dmgs++
 			mounts, err := attachDMG(dmg)
 			if err != nil {
+				diag.attachErrs = append(diag.attachErrs, fmt.Errorf("%s: %w", filepath.Base(dmg), err))
 				continue
 			}
 			mounted = append(mounted, mounts...)
 			queue = append(queue, mounts...)
 		}
 	}
-	return result, fmt.Errorf("no mounted full-installer system root yielded required inputs; root=%s", root)
+	return result, classifyFullInstallerMaterializeFailure(root, need, result, diag)
+}
+
+// classifyFullInstallerMaterializeFailure turns what the walk observed into a typed blocker. The message keeps the
+// legacy "no mounted full-installer system root yielded required inputs" text for operators; the reason tag, not
+// that wording, is what classifyFullInstallerStageError reads.
+func classifyFullInstallerMaterializeFailure(root string, need fullInstallerStageDemand, got fullInstallerMaterializeResult, diag fullInstallerLayoutDiagnostics) error {
+	missing := fullInstallerMissingInputsAfterMaterialize(need, got)
+	base := fmt.Errorf("no mounted full-installer system root yielded required inputs; root=%s missing=%s", root, strings.Join(missing, ","))
+	tag := func(reason string, cause error) error {
+		if cause != nil {
+			return &fullInstallerReasonError{reason: reason, err: fmt.Errorf("%w: %v", base, cause)}
+		}
+		return &fullInstallerReasonError{reason: reason, err: base}
+	}
+	if diag.archives == 0 {
+		if len(diag.attachErrs) > 0 && len(diag.attachErrs) == diag.dmgs {
+			return tag(fullInstallerReasonDMGAttachFailed, diag.attachErrs[0])
+		}
+		return tag(fullInstallerReasonAssetLayoutUnknown, nil)
+	}
+	// An OTA asset was found. Blame the extractor for the first missing input kind that recorded an error.
+	for _, input := range []string{"dyld", "kernelcache", "components"} {
+		if !fullInstallerInputMissing(missing, input) {
+			continue
+		}
+		if stepErr := diag.stepErrs[input]; stepErr != nil {
+			if errors.Is(stepErr, errFullInstallerIPSWMissing) {
+				return tag(fullInstallerReasonIPSWMissing, stepErr)
+			}
+			return tag(fullInstallerReasonOTAExtractFailed, fmt.Errorf("%s: %w", input, stepErr))
+		}
+	}
+	return tag(fullInstallerReasonComponentNotInPayload, nil)
+}
+
+func fullInstallerInputMissing(missing []string, input string) bool {
+	for _, m := range missing {
+		if m == input || (input == "components" && strings.HasPrefix(m, "component:")) {
+			return true
+		}
+	}
+	return false
 }
 
 func fullInstallerRootCandidates(root string) []string {
@@ -1906,7 +1984,7 @@ func copyFullInstallerInputs(opts fullInstallerStageOptions, root, build string,
 
 func copyFullInstallerInputsFromOTAArchive(opts fullInstallerStageOptions, archive, build string, need fullInstallerStageDemand) (fullInstallerMaterializeResult, error) {
 	source := "full-installer-ota:" + archive
-	result := fullInstallerMaterializeResult{components: map[string]bool{}, source: source}
+	result := fullInstallerMaterializeResult{components: map[string]bool{}, source: source, stepErrs: map[string]error{}}
 	tmp, err := os.MkdirTemp("", "appleworm-full-installer-ota-*")
 	if err != nil {
 		return result, err
@@ -1914,34 +1992,97 @@ func copyFullInstallerInputsFromOTAArchive(opts fullInstallerStageOptions, archi
 	defer os.RemoveAll(tmp)
 	if len(need.requiredInputs) == 0 || need.requiredInputs["dyld"] {
 		out := filepath.Join(tmp, "dyld")
-		if err := extractFullInstallerOTADyld(archive, out, opts.timeout); err == nil {
-			if cache, ok := findDyldCacheUnderRoot(filepath.Join(out, build+"__MacOS")); ok {
-				if err := copyDyldCacheSet(cache, filepath.Join(opts.workDir, "new", build+"__MacOS"), build, source); err != nil {
-					return result, err
-				}
-				result.dyld = true
+		if err := extractFullInstallerOTADyld(archive, out, opts.timeout); err != nil {
+			result.stepErrs["dyld"] = err
+		} else if cache, ok := findDyldCacheUnderRoot(fullInstallerOTAExtractedRoot(out, build)); ok {
+			if err := copyDyldCacheSet(cache, filepath.Join(opts.workDir, "new", build+"__MacOS"), build, source); err != nil {
+				return result, err
 			}
+			result.dyld = true
 		}
 	}
 	if need.requiredInputs["kernelcache"] {
 		out := filepath.Join(tmp, "kernel")
-		if err := extractFullInstallerOTAKernel(archive, out, opts.timeout); err == nil {
-			sources := kernelcacheSourcesUnderRoot(filepath.Join(out, build+"__MacOS"))
-			if len(sources) > 0 {
-				dst := filepath.Join(opts.kernelDir, strings.ToUpper(build))
-				for _, src := range sources {
-					if err := copyRegularFile(src, filepath.Join(dst, filepath.Base(src))); err != nil {
-						return result, err
-					}
+		if err := extractFullInstallerOTAKernel(archive, out, opts.timeout); err != nil {
+			result.stepErrs["kernelcache"] = err
+		} else if sources := kernelcacheSourcesUnderRoot(fullInstallerOTAExtractedRoot(out, build)); len(sources) > 0 {
+			dst := filepath.Join(opts.kernelDir, strings.ToUpper(build))
+			for _, src := range sources {
+				if err := copyRegularFile(src, filepath.Join(dst, filepath.Base(src))); err != nil {
+					return result, err
 				}
-				result.kernel = true
+			}
+			result.kernel = true
+		}
+	}
+	if need.requiredInputs["components"] && len(need.requiredImages) > 0 {
+		out := filepath.Join(tmp, "components")
+		if err := extractFullInstallerOTAComponents(archive, out, need.requiredImages, opts.timeout); err != nil {
+			result.stepErrs["components"] = err
+		} else {
+			// ipsw lays payload members out under <build>__MacOS/<absolute path>; stage them where the diff engine
+			// (appleCVEMacOSStandaloneInputReady) looks: <build>__MacOS/components/<absolute path>.
+			extracted := fullInstallerOTAExtractedRoot(out, build)
+			outRoot := filepath.Join(opts.workDir, "new", build+"__MacOS", "components")
+			for _, image := range need.requiredImages {
+				src := filepath.Join(extracted, strings.TrimPrefix(filepath.Clean("/"+image), "/"))
+				info, statErr := os.Stat(src)
+				if statErr != nil || !info.Mode().IsRegular() || info.Size() == 0 {
+					continue
+				}
+				dst := filepath.Join(outRoot, strings.TrimPrefix(filepath.Clean("/"+image), "/"))
+				if err := copyRegularFile(src, dst); err != nil {
+					return result, err
+				}
+				result.components[image] = true
+			}
+			if len(result.components) > 0 {
+				_ = os.WriteFile(filepath.Join(outRoot, ".components_extracted"), []byte("full-installer-ota\n"), 0o644)
 			}
 		}
 	}
-	if !result.dyld && !result.kernel {
+	if !result.dyld && !result.kernel && len(result.components) == 0 {
 		return result, errors.New("OTA archive yielded no requested full-installer inputs")
 	}
 	return result, nil
+}
+
+// fullInstallerOTAExtractedRoot returns the <build>__MacOS directory ipsw ota extract writes under out. The build
+// named by the OTA's own Info.plist is preferred; a single other *__MacOS directory is accepted so a point-release
+// naming difference never hides a successful extraction.
+func fullInstallerOTAExtractedRoot(out, build string) string {
+	exact := filepath.Join(out, build+"__MacOS")
+	if info, err := os.Stat(exact); err == nil && info.IsDir() {
+		return exact
+	}
+	matches, _ := filepath.Glob(filepath.Join(out, "*__MacOS"))
+	if len(matches) == 1 {
+		return matches[0]
+	}
+	return exact
+}
+
+// fullInstallerOTAComponentPattern builds the anchored regexp ipsw ota extract --pattern uses to pull exactly the
+// demanded standalone images (absolute runtime paths) out of the OTA payload.
+func fullInstallerOTAComponentPattern(images []string) string {
+	var parts []string
+	for _, image := range images {
+		rel := strings.TrimPrefix(filepath.Clean("/"+strings.TrimSpace(image)), "/")
+		if rel == "" {
+			continue
+		}
+		parts = append(parts, regexp.QuoteMeta(rel))
+	}
+	sort.Strings(parts)
+	return "(^|/)(" + strings.Join(parts, "|") + ")$"
+}
+
+func extractFullInstallerOTAComponents(archive, out string, images []string, timeout time.Duration) error {
+	return runFullInstallerIPSWOTAExtract([]string{
+		"ota", "extract", archive,
+		"--pattern", fullInstallerOTAComponentPattern(images), "--confirm",
+		"--output", out,
+	}, timeout)
 }
 
 func extractFullInstallerOTADyld(archive, out string, timeout time.Duration) error {
@@ -1992,7 +2133,7 @@ func fullInstallerIPSWPath() (string, error) {
 			return p, nil
 		}
 	}
-	return "", errors.New("ipsw tool not found in PATH or Homebrew fallbacks")
+	return "", errFullInstallerIPSWMissing
 }
 
 func findDyldCacheUnderRoot(root string) (string, bool) {
