@@ -1323,8 +1323,8 @@ func (id findingIdentities) backs(e Escalation) bool {
 }
 
 func activeEscalation(e Escalation, id findingIdentities) bool {
-	if e.Stage == StagePrimitive {
-		return true // a proven-primitive conversion lead is intentionally NOT backed by a confirmed finding yet
+	if escalationStageBelowArtifact(e.Stage) {
+		return true // a proven boundary/primitive conversion lead is intentionally NOT backed by a confirmed finding yet
 	}
 	return id.empty() || id.backs(e)
 }
@@ -1563,7 +1563,9 @@ func servicedLeadAttempts() map[string]int {
 
 // RepairWrongfulWalls re-opens escalation rows that ReconcileEscalationsWithFindings
 // auto-quarantined as "no active confirmed finding" but that ARE in fact backed by a confirmed
-// finding — matched by FAR or evidence, the strong shared identities the lead key alone missed.
+// finding — matched by FAR or evidence, the strong shared identities the lead key alone missed —
+// or that the current reconcile policy (activeEscalation) no longer quarantines at all, e.g. the
+// pre-artifact StageBoundary rows walled before that rung was exempt.
 // It undoes the mislabel where an escalation keyed by the observe -lead (e.g. a CVE-variant
 // name the Finding does not store) was walled because its key differs from the finding's
 // Surface-Strategy key. Rows carrying a real root-caused hard_wall reason are left untouched,
@@ -1594,7 +1596,7 @@ func RepairWrongfulWalls() int {
 		m := readEscalations()
 		now := time.Now().Unix()
 		for key, e := range m {
-			if e.Status == StatusOpen && e.WallReason == "" && e.NextMutation == autoQuarantineReason && active.backs(e) {
+			if e.Status == StatusOpen && e.WallReason == "" && e.NextMutation == autoQuarantineReason && activeEscalation(e, active) {
 				e.NextMutation = ""
 				m[key] = e
 				n++
@@ -1606,7 +1608,7 @@ func RepairWrongfulWalls() int {
 			if strings.HasPrefix(strings.TrimSpace(e.LeadKey), "submissions/") || e.Status == StatusSubmitted {
 				continue // already shipped — do not resurrect
 			}
-			if !active.backs(e) {
+			if !activeEscalation(e, active) {
 				continue // genuinely orphaned — correctly walled
 			}
 			e.Status = StatusOpen
@@ -1892,6 +1894,16 @@ func stageRank(s Stage) int {
 	default: // StagePrimitive — the lowest rung (proven, not yet a distinct-victim artifact)
 		return 0
 	}
+}
+
+// escalationStageBelowArtifact reports whether s sits below the artifact rung (StageBoundary,
+// StagePrimitive, or any rung stageRank does not place at/above StageArtifact). A row on such a rung
+// exists precisely because no confirmed finding backs it yet -- reaching one is its job -- so the
+// finding-backed reconcile must never quarantine it. Derived from stageRank, so a new pre-artifact rung
+// is exempt by default instead of silently quarantined (StageBoundary was, 2026-11-05..12-13: 197/200
+// boundary rows walled, 128 within an hour of opening).
+func escalationStageBelowArtifact(s Stage) bool {
+	return stageRank(s) < stageRank(StageArtifact)
 }
 
 // achievedRung reads the highest rung a capture note proves: rce > pc > flag.
