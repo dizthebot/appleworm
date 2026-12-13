@@ -85,6 +85,22 @@ var resourceReprobeSubtypes = map[string]string{
 	"consumer-absent": resourceReprobeCapabilityMetric,
 	"session-absent":  resourceReprobeCapabilityMetric,
 	"gui-session":     GUISessionAquaCapabilityMetric,
+	// tart-vm: a live configured SIP-on base booting and executing a guest
+	// (verify-vm) refutes "the Tart fleet is unavailable". Historical-pair
+	// parks (N-1 victim base absent) are not refuted by it and stay excluded
+	// via escalationLeadIsBuildPair.
+	"tart-vm": TartSIPOnGuestExecCapabilityMetric,
+}
+
+// ResourceReprobeSubtypes returns a copy of the subtype -> measured-capability
+// map so non-Go consumers (scripts/self_audit.py) derive the reprobe-eligible
+// set from this single definition instead of keeping a parallel copy.
+func ResourceReprobeSubtypes() map[string]string {
+	out := make(map[string]string, len(resourceReprobeSubtypes))
+	for k, v := range resourceReprobeSubtypes {
+		out[k] = v
+	}
+	return out
 }
 
 // Typed build-pair strategies: their producer-absent names a staged N-1 image,
@@ -153,7 +169,12 @@ func escalationLeadOutOfReprobeScope(e Escalation, key string) bool {
 // real reason, so it must not be folded into the build-pair exclusion meant
 // for a different capability.
 func escalationLeadIsBuildPair(e Escalation) bool {
-	if resourceReprobeRequiredCapability(e.ResourceBlockerSubtype) != resourceReprobeCapabilityMetric {
+	switch resourceReprobeRequiredCapability(e.ResourceBlockerSubtype) {
+	case resourceReprobeCapabilityMetric, TartSIPOnGuestExecCapabilityMetric:
+		// producer-absent family: build-pair leads were never producer-blocked.
+		// tart-vm: a build-pair lead's blocker is an absent N-1 historical
+		// victim base, which a healthy current SIP-on fleet does not refute.
+	default:
 		return false
 	}
 	if resourceReprobeBuildPairStrategies[strings.ToLower(strings.TrimSpace(e.Strategy))] {

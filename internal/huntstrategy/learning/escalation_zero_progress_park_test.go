@@ -271,7 +271,7 @@ func TestEscalationParkCarriesTypedReprobeCondition(t *testing.T) {
 		{"consumer-absent", resourceReprobeCapabilityMetric},
 		{"session-absent", resourceReprobeCapabilityMetric},
 		{"gui-session", GUISessionAquaCapabilityMetric},
-		{"tart-vm", ""},
+		{"tart-vm", TartSIPOnGuestExecCapabilityMetric},
 		{"hardware-absent", ""},
 		{"device-absent", ""},
 		{"companion-absent", ""},

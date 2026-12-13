@@ -146,16 +146,21 @@ ESCALATION_REPROBE_MAX = int(env_float("APPLEWORM_ESCALATION_REPROBE_MAX", 10))
 # it, so the two thresholds read as distinct concerns rather than one knob typo'd twice.
 ESCALATION_CAPABILITY_STALE_DAYS = env_float("APPLEWORM_ESCALATION_CAPABILITY_STALE_DAYS", 21)
 ESCALATIONS_LEDGER = os.path.join(ROOT, "data", "learning", "escalations.json")
-# Resource-park subtypes whose host capability IS the ad-hoc App-Sandbox producer
-# launch (feedback-loop-optimizer skill: launch=1 makes producer/consumer/session-
-# absent inadmissible as a blocker -- a non-running producer is then a harness defect).
-APP_SANDBOX_PRODUCER_SUBTYPES = ("producer-absent", "consumer-absent", "session-absent")
-# gui-session asserts a SIP-on Tart base reached a live Aqua/console session --
-# refuted by its own measured capability (GUISessionAquaCapabilityMetric on the
-# Go side: internal/huntstrategy/learning/capability_refutation.go), never by
-# adhoc_app_sandbox_producer_launches() below, which probes a bare-metal/
-# SIP-off ad-hoc launch and proves nothing about a SIP-on guest's console.
-RESOURCE_REPROBE_SUBTYPES = APP_SANDBOX_PRODUCER_SUBTYPES + ("gui-session",)
+# The reprobe-eligible resource-park subtype set is DEFINED ONCE, in Go
+# (learning.resourceReprobeSubtypes, exported via `appleworm-mem escalate-reprobe
+# -print-subtypes -json`) and derived at runtime by resource_reprobe_subtypes(). This
+# tuple is ONLY the last-resort fallback when the binary call fails; it is logged
+# whenever used and must never be treated as the source of truth.
+RESOURCE_REPROBE_SUBTYPES_FALLBACK = {
+    "producer-absent": "adhoc_app_sandbox_producer_launch",
+    "consumer-absent": "adhoc_app_sandbox_producer_launch",
+    "session-absent": "adhoc_app_sandbox_producer_launch",
+    "gui-session": "gui_capable_sipon_aqua_session",
+    "tart-vm": "tart_sipon_guest_exec",
+}
+# The one metric that the bare-metal adhoc_app_sandbox_producer_launches() oracle speaks for.
+PRODUCER_LAUNCH_METRIC = "adhoc_app_sandbox_producer_launch"
+_RESOURCE_REPROBE_SUBTYPES_CACHE = None
 SUBMITTED_SURFACE_ENFORCER = os.path.join(ROOT, "scripts", "enforce_submitted_surface_recording.py")
 SUBMITTED_SURFACE_ENFORCER_INTERVAL_SEC = int(env_float("APPLEWORM_SUBMITTED_SURFACE_ENFORCER_INTERVAL_SEC", 3600))
 UNCERTIFIED_DIFF_ACTUATOR_INTERVAL_SEC = int(env_float("APPLEWORM_UNCERTIFIED_DIFF_ACTUATOR_INTERVAL_SEC", 3600))
@@ -2683,7 +2688,55 @@ def launch_note(launches):
     return "adhoc_app_sandbox_producer_launch=%d" % (1 if launches else 0)
 
 
-def run_escalation_resource_rot_audit(timeout=60):
+def resource_reprobe_metric_map(timeout=30):
+    """subtype -> measured-capability metric, derived from the Go definition (single
+    source of truth). Falls back to RESOURCE_REPROBE_SUBTYPES_FALLBACK, logging the
+    fallback, when the binary is missing or the call fails. Cached per process."""
+    global _RESOURCE_REPROBE_SUBTYPES_CACHE
+    if _RESOURCE_REPROBE_SUBTYPES_CACHE is not None:
+        return _RESOURCE_REPROBE_SUBTYPES_CACHE
+    derived = None
+    reason = "binary missing"
+    if os.path.exists(APPLEWORM_MEM):
+        try:
+            p = subprocess.run([APPLEWORM_MEM, "escalate-reprobe", "-print-subtypes", "-json"],
+                               cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+            if p.returncode == 0:
+                subs = json.loads(p.stdout or "").get("subtypes")
+                if isinstance(subs, dict) and subs:
+                    derived = {str(k).strip().lower(): str(v) for k, v in subs.items()}
+                else:
+                    reason = "empty subtype map"
+            else:
+                reason = "exit %d (binary predates -print-subtypes?)" % p.returncode
+        except Exception as e:
+            reason = "%s" % e
+    if derived is None:
+        log("resource_reprobe_subtypes: falling back to static subtype list (%s)" % reason)
+        derived = dict(RESOURCE_REPROBE_SUBTYPES_FALLBACK)
+    _RESOURCE_REPROBE_SUBTYPES_CACHE = derived
+    return derived
+
+
+def resource_reprobe_subtypes(timeout=30):
+    """Reprobe-eligible resource-blocker subtypes (keys of the Go-derived map)."""
+    return frozenset(resource_reprobe_metric_map(timeout))
+
+
+def _escalation_untyped_bucket(sub):
+    return sub if sub else "untyped"
+
+
+def _non_reprobe_rot_summary(non_eligible):
+    """Per-subtype count + oldest lead for default-open rot visibility."""
+    parts = []
+    for sub, rows in sorted(non_eligible.items(), key=lambda kv: -len(kv[1])):
+        oldest = min(rows, key=lambda r: r[0])
+        parts.append("%s=%d (oldest %dd: %s)" % (sub, len(rows), int((now() - oldest[0]) / 86400), oldest[1] or "?"))
+    return ", ".join(parts)
+
+
+def _run_escalation_resource_rot_audit_reprobe(timeout=60):
     """Surface resource-parked escalations that rot forever.
 
     filterAutonomousBlockedProducerRows removes pre-target-blocked rows from autonomous
@@ -2711,6 +2764,7 @@ def run_escalation_resource_rot_audit(timeout=60):
     if not isinstance(rows, list):
         return ("WARN", key, "escalations ledger has unexpected shape", "")
     cutoff = now() - int(ESCALATION_ROT_DAYS * 86400)
+    eligible_subs = resource_reprobe_subtypes()
     buckets = {}
     for r in rows:
         if not isinstance(r, dict):
@@ -2720,8 +2774,6 @@ def run_escalation_resource_rot_audit(timeout=60):
         if not r.get("pre_target_blocked"):
             continue
         sub = str(r.get("resource_blocker_subtype") or "").strip().lower()
-        if sub not in RESOURCE_REPROBE_SUBTYPES:
-            continue
         last = r.get("last_attempt_unix") or r.get("last_progress_unix") or r.get("opened_unix") or 0
         try:
             last = int(last)
@@ -2729,6 +2781,8 @@ def run_escalation_resource_rot_audit(timeout=60):
             last = 0
         if last and last > cutoff:
             continue
+        if sub not in eligible_subs:
+            continue  # surfaced by _non_reprobe_rot (default-open), not actuated here
         buckets.setdefault(sub, []).append(r)
     rotting = sum(len(v) for v in buckets.values())
     by_sub = ", ".join("%s=%d" % (k2, len(v)) for k2, v in sorted(buckets.items(), key=lambda kv: -len(kv[1])))
@@ -2742,7 +2796,10 @@ def run_escalation_resource_rot_audit(timeout=60):
     # App-Sandbox producer would permanently hide a real, independently
     # reprobe-eligible gui-session rot (this is exactly how CVE-2026-43652 and
     # 39 other gui-session parks went invisible for 40-70+ days).
-    has_gui_session_rows = bool(buckets.get("gui-session"))
+    metric_map = resource_reprobe_metric_map()
+    # Any bucket gated by a metric OTHER than producer-launch (gui-session, tart-vm, ...)
+    # is refuted only by its own capability, which the Go actuator reads itself.
+    has_gui_session_rows = any(metric_map.get(sub) != PRODUCER_LAUNCH_METRIC for sub in buckets)
     if launches is None and not has_gui_session_rows:
         return ("WARN", key,
                 "%d App-Sandbox-producer parked escalation(s) rotting past %dd (%s); producer-launch oracle unavailable" % (rotting, int(ESCALATION_ROT_DAYS), by_sub),
@@ -2777,6 +2834,64 @@ def run_escalation_resource_rot_audit(timeout=60):
     return ("WARN", key, detail, action)
 
 
+def _non_reprobe_rot(rows, cutoff):
+    """Open pre_target_blocked rows past the rot window whose subtype is NOT
+    reprobe-eligible (hardware-absent, prerequisite-missing, untyped, ...), keyed by
+    subtype ("untyped" for an empty one) -> [(last_unix, lead_key)]. Default-open: a
+    subtype is excluded only by being in the Go-derived eligible set."""
+    eligible_subs = resource_reprobe_subtypes()
+    out = {}
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        if str(r.get("status", "")).strip().lower() != "open" or not r.get("pre_target_blocked"):
+            continue
+        sub = str(r.get("resource_blocker_subtype") or "").strip().lower()
+        if sub in eligible_subs:
+            continue
+        last = r.get("last_attempt_unix") or r.get("last_progress_unix") or r.get("opened_unix") or 0
+        try:
+            last = int(last)
+        except (TypeError, ValueError):
+            last = 0
+        if last and last > cutoff:
+            continue
+        out.setdefault(_escalation_untyped_bucket(sub), []).append((last, str(r.get("lead_key") or "").strip()))
+    return out
+
+
+def run_escalation_resource_rot_audit(timeout=60):
+    """Reprobe-eligible rot (actuated, see _run_escalation_resource_rot_audit_reprobe)
+    plus default-open visibility of every OTHER open pre_target_blocked row past the rot
+    window, by subtype with the oldest lead. Non-eligible rot is never actuated here (no
+    measured capability can refute it); it is surfaced so the overseer/operator sees it.
+    Returns (level, key, detail, action)."""
+    level, key, detail, action = _run_escalation_resource_rot_audit_reprobe(timeout)
+    if level == "SKIP":
+        return (level, key, detail, action)
+    try:
+        with open(ESCALATIONS_LEDGER) as fh:
+            rows = json.load(fh)
+        if isinstance(rows, dict):
+            rows = list(rows.values())
+        non_eligible = _non_reprobe_rot(rows if isinstance(rows, list) else [],
+                                        now() - int(ESCALATION_ROT_DAYS * 86400))
+    except Exception:
+        return (level, key, detail, action)
+    total = sum(len(v) for v in non_eligible.values())
+    if not total:
+        return (level, key, detail, action)
+    summary = "non-reprobe-eligible rot past %dd: %d lead(s): %s" % (
+        int(ESCALATION_ROT_DAYS), total, _non_reprobe_rot_summary(non_eligible))
+    detail = "%s; %s" % (detail, summary)
+    if total >= ESCALATION_ROT_MIN:
+        level = "WARN"
+        action = ((action + " | ") if action else "") + (
+            "%d parked lead(s) have no measured refuting capability and never self-clear (%s); "
+            "supply the typed resource delta / hardware / prerequisite, or retype the park." % (total, ", ".join(sorted(non_eligible))))
+    return (level, key, detail, action)
+
+
 def run_escalation_capability_stale_audit(timeout=60):
     """Surface a resource-blocker subtype whose oldest park has gone unresolved far longer
     than the normal rot window -- a signal that the underlying capability may be
@@ -2804,6 +2919,7 @@ def run_escalation_capability_stale_audit(timeout=60):
     if not isinstance(rows, list):
         return ("WARN", key, "escalations ledger has unexpected shape", "")
 
+    eligible_subs = resource_reprobe_subtypes()
     oldest_by_sub = {}  # subtype -> (age_unix, lead_key)
     count_by_sub = {}
     for r in rows:
@@ -2814,7 +2930,7 @@ def run_escalation_capability_stale_audit(timeout=60):
         if not r.get("pre_target_blocked"):
             continue
         sub = str(r.get("resource_blocker_subtype") or "").strip().lower()
-        if sub not in RESOURCE_REPROBE_SUBTYPES:
+        if sub not in eligible_subs:
             continue
         age_unix = r.get("last_attempt_unix") or r.get("last_progress_unix") or r.get("opened_unix") or 0
         try:

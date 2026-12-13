@@ -251,3 +251,88 @@ func TestReprobeProducerAbsentStillExcludedAsBuildPairOnCVEKey(t *testing.T) {
 		t.Fatalf("build-pair lead must stay parked")
 	}
 }
+
+func TestReprobeTartVMGatedByOwnCapabilityNotProducerLaunch(t *testing.T) {
+	reprobeSetup(t, "1", map[string]Escalation{
+		"tart": parkedRow("reachable-parser:quicklook-x", "target-flag:info-leak", "tart-vm", reprobeOld),
+	})
+	res := reprobeAppSandboxResourceParksAt(10, 7, false, reprobeNow)
+	if len(res.Reprobed) != 0 || !res.Gated {
+		t.Fatalf("tart-vm must stay parked while only producer_launch is positive: %+v", res)
+	}
+	if !reprobeLedger(t)["tart"].PreTargetBlocked {
+		t.Fatalf("tart-vm park must survive")
+	}
+}
+
+func TestReprobeTartVMReadmittedWhenGuestExecPositive(t *testing.T) {
+	reprobeSetup(t, "0", map[string]Escalation{
+		"tart": parkedRow("reachable-parser:quicklook-x", "target-flag:info-leak", "tart-vm", reprobeOld),
+		"hw":   parkedRow("ble-adv-walk", "", "hardware-absent", reprobeOld),
+	})
+	if err := RecordTartSIPOnGuestExecCapability(true, time.Unix(1, 0)); err != nil {
+		t.Fatal(err)
+	}
+	res := reprobeAppSandboxResourceParksAt(10, 7, false, reprobeNow)
+	if len(res.Reprobed) != 1 || res.Reprobed[0].Key != "tart" || res.Reprobed[0].Capability != TartSIPOnGuestExecCapabilityMetric {
+		t.Fatalf("tart-vm must be readmitted by its own capability: %+v", res)
+	}
+	m := reprobeLedger(t)
+	if m["tart"].PreTargetBlocked || m["tart"].ResourceReprobeUnix != reprobeNow {
+		t.Fatalf("tart-vm park must be cleared and stamped: %+v", m["tart"])
+	}
+	if !m["hw"].PreTargetBlocked {
+		t.Fatalf("hardware-absent must stay parked")
+	}
+	// A later failing measurement flips the gate closed again.
+	if err := RecordTartSIPOnGuestExecCapability(false, time.Unix(2, 0)); err != nil {
+		t.Fatal(err)
+	}
+	if AdmissionCapabilityValues()[TartSIPOnGuestExecCapabilityMetric] != 0 {
+		t.Fatalf("capability must be a measurement, not a latch")
+	}
+}
+
+func TestReprobeTartVMHistoricalPairStaysExcluded(t *testing.T) {
+	reprobeSetup(t, "0", map[string]Escalation{
+		"strategy": parkedRow("lead-a", "disasm-diff", "tart-vm", reprobeOld),
+		"prefix":   parkedRow("yield:ipsw-cross-version-diff:macos:foo", "", "tart-vm", reprobeOld),
+		"live":     parkedRow("reachable-parser:b", "", "tart-vm", reprobeOld),
+	})
+	if err := RecordTartSIPOnGuestExecCapability(true, time.Unix(1, 0)); err != nil {
+		t.Fatal(err)
+	}
+	res := reprobeAppSandboxResourceParksAt(10, 7, false, reprobeNow)
+	if res.BuildPair != 2 || len(res.Reprobed) != 1 || res.Reprobed[0].Key != "live" {
+		t.Fatalf("historical-pair tart-vm parks must stay excluded: %+v", res)
+	}
+	m := reprobeLedger(t)
+	if !m["strategy"].PreTargetBlocked || !m["prefix"].PreTargetBlocked {
+		t.Fatalf("historical-pair rows must stay parked")
+	}
+}
+
+func TestRecordTartSIPOnGuestExecDoesNotClobberOtherSnapshots(t *testing.T) {
+	writeAdmissionSnapshot(t, `{"unix":1,"values":{"adhoc_app_sandbox_producer":1}}`)
+	if err := RecordGUISessionAquaCapability(true, time.Unix(2, 0)); err != nil {
+		t.Fatal(err)
+	}
+	if err := RecordTartSIPOnGuestExecCapability(true, time.Unix(3, 0)); err != nil {
+		t.Fatal(err)
+	}
+	v := AdmissionCapabilityValues()
+	if v["adhoc_app_sandbox_producer"] != 1 || v[GUISessionAquaCapabilityMetric] != 1 || v[TartSIPOnGuestExecCapabilityMetric] != 1 {
+		t.Fatalf("three snapshot files must merge: %v", v)
+	}
+}
+
+func TestResourceReprobeSubtypesExportsMapCopy(t *testing.T) {
+	m := ResourceReprobeSubtypes()
+	if m["tart-vm"] != TartSIPOnGuestExecCapabilityMetric || m["gui-session"] != GUISessionAquaCapabilityMetric {
+		t.Fatalf("export missing entries: %v", m)
+	}
+	delete(m, "tart-vm")
+	if ResourceReprobeSubtypes()["tart-vm"] == "" {
+		t.Fatalf("export must be a copy")
+	}
+}

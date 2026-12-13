@@ -67,6 +67,24 @@ const GUISessionAquaCapabilityMetric = "gui_capable_sipon_aqua_session"
 var guiSessionCapabilitySnapshotRelPath = filepath.Join(
 	"high-reward-recovery_admission-delta-required", "watch", "gui-session-capability.json")
 
+// TartSIPOnGuestExecCapabilityMetric is the measured admission-capability key
+// proving a configured SIP-on Tart base booted and executed guest commands with
+// SIP enabled and the guest OS matching the expected build -- the live fact a
+// tart-vm park claims is absent. It is recorded by verify-vm (never by a
+// lead-specific PoC outcome) in its own snapshot file, like gui-session.
+const TartSIPOnGuestExecCapabilityMetric = "tart_sipon_guest_exec"
+
+var tartSIPOnGuestExecSnapshotRelPath = filepath.Join(
+	"high-reward-recovery_admission-delta-required", "watch", "tart-sipon-guest-exec-capability.json")
+
+// RecordTartSIPOnGuestExecCapability persists the most recent live SIP-on Tart
+// guest-exec result. ok reflects the CURRENT attempt only (a measurement, not a
+// latch). Callers must record only for a configured SIP-on base and only for
+// base/guest infrastructure outcomes, never for lead-specific PoC failures.
+func RecordTartSIPOnGuestExecCapability(ok bool, now time.Time) error {
+	return recordAdmissionCapability(tartSIPOnGuestExecSnapshotRelPath, TartSIPOnGuestExecCapabilityMetric, ok, now)
+}
+
 // RecordGUISessionAquaCapability persists the most recent live Aqua-session
 // proof for a SIP-on Tart base (verifyVMGuestAquaProof's own result in
 // cmd/appleworm-mem), so the resource-reprobe and capability-refutation gates can
@@ -74,7 +92,11 @@ var guiSessionCapabilitySnapshotRelPath = filepath.Join(
 // attempt only -- a base that later regresses must flip this back to 0, so it
 // is a measurement, never a one-way latch.
 func RecordGUISessionAquaCapability(ok bool, now time.Time) error {
-	path := filepath.Join(leadRoot(), guiSessionCapabilitySnapshotRelPath)
+	return recordAdmissionCapability(guiSessionCapabilitySnapshotRelPath, GUISessionAquaCapabilityMetric, ok, now)
+}
+
+func recordAdmissionCapability(rel, metric string, ok bool, now time.Time) error {
+	path := filepath.Join(leadRoot(), rel)
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
@@ -82,7 +104,7 @@ func RecordGUISessionAquaCapability(ok bool, now time.Time) error {
 	if ok {
 		value = 1
 	}
-	snap := admissionCapabilitySnapshot{Unix: now.Unix(), Values: map[string]int{GUISessionAquaCapabilityMetric: value}}
+	snap := admissionCapabilitySnapshot{Unix: now.Unix(), Values: map[string]int{metric: value}}
 	b, err := json.MarshalIndent(snap, "", "  ")
 	if err != nil {
 		return err
@@ -136,12 +158,12 @@ func ResetAdmissionCapabilityCache() {
 }
 
 // readAdmissionCapabilitySnapshot merges admission-watch's own scanned
-// snapshot with the separate gui-session file RecordGUISessionAquaCapability
-// writes. The two never share a key, so the merge order does not matter.
+// snapshot with the separate per-capability files (gui-session, tart SIP-on
+// guest-exec) written by recordAdmissionCapability. The two never share a key, so the merge order does not matter.
 func readAdmissionCapabilitySnapshot() map[string]int {
 	values := map[string]int{}
 	found := false
-	for _, rel := range []string{admissionWatchSnapshotRelPath, guiSessionCapabilitySnapshotRelPath} {
+	for _, rel := range []string{admissionWatchSnapshotRelPath, guiSessionCapabilitySnapshotRelPath, tartSIPOnGuestExecSnapshotRelPath} {
 		b, err := os.ReadFile(filepath.Join(leadRoot(), rel))
 		if err != nil {
 			continue

@@ -5355,11 +5355,11 @@ def test_escalation_rot_excludes_fresh_and_unrelated(monkeypatch, tmp_path):
     rows["fresh-1"] = {"status": "open", "pre_target_blocked": True,
                        "resource_blocker_subtype": "producer-absent", "last_attempt_unix": fresh}
     rows["tart-1"] = {"status": "open", "pre_target_blocked": True,
-                      "resource_blocker_subtype": "tart-vm", "last_attempt_unix": mod.now() - 30 * 86400}
+                      "resource_blocker_subtype": "device-absent", "last_attempt_unix": mod.now() - 30 * 86400}
     _write_escalations_fixture(mod, tmp_path, rows)
     monkeypatch.setattr(mod, "adhoc_app_sandbox_producer_launches", lambda timeout=60: True)
     level, _key, detail, _action = mod.run_escalation_resource_rot_audit()
-    assert level == "OK", detail  # 2 old producer-absent < MIN; fresh + tart-vm excluded
+    assert level == "OK", detail  # 2 old producer-absent < MIN; fresh excluded; 1 device-absent < MIN
 
 
 def test_escalation_rot_warns_when_oracle_unavailable(monkeypatch, tmp_path):
@@ -5473,10 +5473,92 @@ def test_escalation_capability_stale_ignores_non_reprobe_subtypes(monkeypatch, t
     mod = load_self_audit()
     mod.ESCALATION_CAPABILITY_STALE_DAYS = 21
     rows = _aged_rows(mod, 3, "hardware-absent", 90)
-    rows.update(_aged_rows(mod, 2, "tart-vm", 90))
+    rows.update(_aged_rows(mod, 2, "device-absent", 90))
     _write_escalations_fixture(mod, tmp_path, rows)
     level, _key, detail, _action = mod.run_escalation_capability_stale_audit()
     assert level == "OK", detail
+
+
+def test_resource_reprobe_subtypes_derived_from_go_binary(monkeypatch):
+    mod = load_self_audit()
+    mod._RESOURCE_REPROBE_SUBTYPES_CACHE = None
+    monkeypatch.setattr(mod.os.path, "exists", lambda p: True)
+    seen = []
+    def fake_run(cmd, **kw):
+        seen.append(cmd)
+        return CompletedProcess(cmd, 0, stdout=json.dumps({"subtypes": {"Tart-VM": "m", "gui-session": "g", "novel-subtype": "x"}}), stderr="")
+    monkeypatch.setattr(mod.subprocess, "run", fake_run)
+    subs = mod.resource_reprobe_subtypes()
+    assert subs == frozenset({"tart-vm", "gui-session", "novel-subtype"})
+    assert seen[0][1:] == ["escalate-reprobe", "-print-subtypes", "-json"]
+    mod.resource_reprobe_subtypes()
+    assert len(seen) == 1  # cached
+
+
+def test_resource_reprobe_subtypes_falls_back_and_logs(monkeypatch):
+    mod = load_self_audit()
+    mod._RESOURCE_REPROBE_SUBTYPES_CACHE = None
+    monkeypatch.setattr(mod.os.path, "exists", lambda p: True)
+    monkeypatch.setattr(mod.subprocess, "run", lambda cmd, **kw: CompletedProcess(cmd, 2, stdout="", stderr="bad flag"))
+    logged = []
+    monkeypatch.setattr(mod, "log", lambda m: logged.append(m))
+    assert mod.resource_reprobe_subtypes() == frozenset(mod.RESOURCE_REPROBE_SUBTYPES_FALLBACK)
+    assert mod.resource_reprobe_metric_map()["tart-vm"] == "tart_sipon_guest_exec"
+    assert any("falling back" in m for m in logged)
+
+
+def test_escalation_rot_surfaces_non_reprobe_rot_default_open(monkeypatch, tmp_path):
+    """hardware-absent / prerequisite-missing / untyped rot must be visible, by subtype,
+    with the oldest lead -- not hidden by a hand-kept whitelist."""
+    mod = load_self_audit()
+    mod.ESCALATION_ROT_MIN = 3
+    monkeypatch.setattr(mod, "resource_reprobe_subtypes", lambda timeout=30: frozenset({"producer-absent", "tart-vm"}))
+    monkeypatch.setattr(mod, "run_escalation_reprobe_actuator", lambda **kw: None)
+    rows = {}
+    for sub, n, base in (("hardware-absent", 2, 40), ("prerequisite-missing", 1, 20), ("", 2, 30)):
+        for i in range(n):
+            rows["%s-%d" % (sub or "untyped", i)] = {
+                "lead_key": "%s-%d" % (sub or "untyped", i), "status": "open", "pre_target_blocked": True,
+                "resource_blocker_subtype": sub, "last_attempt_unix": mod.now() - (base + i) * 86400,
+            }
+    rows["young"] = {"lead_key": "young", "status": "open", "pre_target_blocked": True,
+                     "resource_blocker_subtype": "hardware-absent", "last_attempt_unix": mod.now() - 3600}
+    rows["not-blocked"] = {"lead_key": "nb", "status": "open", "pre_target_blocked": False,
+                           "resource_blocker_subtype": "hardware-absent", "last_attempt_unix": 1}
+    _write_escalations_fixture(mod, tmp_path, rows)
+    level, key, detail, action = mod.run_escalation_resource_rot_audit()
+    assert key == "escalation-resource-rot"
+    assert level == "WARN"
+    assert "hardware-absent=2 (oldest 41d: hardware-absent-1)" in detail
+    assert "prerequisite-missing=1" in detail
+    assert "untyped=2" in detail
+    assert "young" not in detail
+    assert "no measured refuting capability" in action
+
+
+def test_escalation_rot_non_reprobe_rot_below_threshold_stays_ok_but_visible(monkeypatch, tmp_path):
+    mod = load_self_audit()
+    mod.ESCALATION_ROT_MIN = 20
+    monkeypatch.setattr(mod, "resource_reprobe_subtypes", lambda timeout=30: frozenset({"tart-vm"}))
+    _write_escalations_fixture(mod, tmp_path, _rotting_rows(mod, 2, "hardware-absent"))
+    level, _key, detail, _action = mod.run_escalation_resource_rot_audit()
+    assert level == "OK"
+    assert "hardware-absent=2" in detail
+
+
+def test_escalation_rot_tart_vm_is_actuated_when_go_declares_it_eligible(monkeypatch, tmp_path):
+    mod = load_self_audit()
+    mod.ESCALATION_ROT_MIN = 3
+    monkeypatch.setattr(mod, "resource_reprobe_metric_map", lambda timeout=30: {"tart-vm": "tart_sipon_guest_exec"})
+    monkeypatch.setattr(mod, "adhoc_app_sandbox_producer_launches", lambda timeout=60: False)
+    called = []
+    def reprobe(**kw):
+        called.append(kw)
+        return {"eligible": 4, "reprobed": [{"lead_key": "a"}], "excluded_build_pair": 0}
+    monkeypatch.setattr(mod, "run_escalation_reprobe_actuator", reprobe)
+    _write_escalations_fixture(mod, tmp_path, _rotting_rows(mod, 4, "tart-vm"))
+    level, _key, detail, _action = mod.run_escalation_resource_rot_audit()
+    assert called and level == "OK" and "re-admitted 1 of 4" in detail
 
 
 def test_escalation_capability_stale_ignores_actuator_excluded_rows(monkeypatch, tmp_path):

@@ -1043,6 +1043,7 @@ func cmdVerifyVM(args []string) {
 			res["evidence"] = bootEvidence + "; " + guiEvidence
 		} else {
 			res["failure_subtype"] = "tart-vm"
+			recordVerifyVMTartSIPOnGuestExec(wantSIP, explicitBase, false)
 		}
 		finish(1)
 	}
@@ -1092,6 +1093,7 @@ func cmdVerifyVM(args []string) {
 	if !booted {
 		res["status"] = "boot_timeout"
 		res["evidence"] = bootEvidence
+		recordVerifyVMTartSIPOnGuestExec(wantSIP, explicitBase, false)
 		finish(1)
 	}
 
@@ -1112,6 +1114,7 @@ func cmdVerifyVM(args []string) {
 	if !environmentReady {
 		res["status"] = "error"
 		res["evidence"] = verifyVMGuestEnvironmentFailureEvidence(environmentTimeout, sip)
+		recordVerifyVMTartSIPOnGuestExec(wantSIP, explicitBase, false)
 		finish(1)
 	}
 	res["sip_enabled"] = strings.Contains(strings.ToLower(sip), "integrity protection status: enabled")
@@ -1126,8 +1129,14 @@ func cmdVerifyVM(args []string) {
 	expectedGuest := verifyVMExpectedGuestOS(lab, baseName, explicitBase, host)
 	if err := verifyVMGuestMatchesExpected(guestOS, expectedGuest); err != nil {
 		res["evidence"] = err.Error()
+		recordVerifyVMTartSIPOnGuestExec(wantSIP, explicitBase, false)
 		finish(1)
 	}
+	// Booted, exec'd, SIP enabled (verifyVMGuestSIPState above) and the guest
+	// matches the expected build: the live SIP-on Tart capability is present.
+	// Recorded before any PoC/lead-specific step so a PoC failure never
+	// flips it.
+	recordVerifyVMTartSIPOnGuestExec(wantSIP, explicitBase, res["sip_enabled"] == true)
 	if vmProfile.Graphics {
 		proof, ok := verifyVMGuestAquaProof(func(command string) (string, error) {
 			return guestExec(name, 20, command)
@@ -3863,4 +3872,21 @@ func stopRunningAPPLEWORMVMs(tart func(int, ...string) (string, error)) string {
 		time.Sleep(500 * time.Millisecond)
 	}
 	return strings.Join(evidence, "; ")
+}
+
+// verifyVMRecordsTartSIPOnGuestExec reports whether a verify-vm run speaks for
+// the live SIP-on Tart capability: only a configured SIP-on base selected via
+// -sip-on, never an explicit one-off -base (e.g. a historical cve-victim).
+func verifyVMRecordsTartSIPOnGuestExec(wantSIP string, explicitBase bool) bool {
+	return !explicitBase && strings.EqualFold(strings.TrimSpace(wantSIP), "on")
+}
+
+// recordVerifyVMTartSIPOnGuestExec persists the measured capability when the
+// run qualifies. Callers pass false only for base/guest infrastructure
+// failures, never for lead-specific PoC outcomes.
+func recordVerifyVMTartSIPOnGuestExec(wantSIP string, explicitBase, ok bool) {
+	if !verifyVMRecordsTartSIPOnGuestExec(wantSIP, explicitBase) {
+		return
+	}
+	_ = learning.RecordTartSIPOnGuestExecCapability(ok, time.Now())
 }

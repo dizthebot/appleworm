@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"sort"
 
 	"github.com/hazcod/appleworm/internal/huntstrategy/learning"
 )
@@ -21,7 +22,25 @@ func cmdEscalateReprobe(args []string) {
 	rotDays := fs.Float64("rot-days", 7, "only parks older than this many days (and not re-probed within it)")
 	dryRun := fs.Bool("dry-run", false, "print the selection without mutating the escalation ledger")
 	asJSON := fs.Bool("json", false, "emit JSON")
+	printSubtypes := fs.Bool("print-subtypes", false, "print the reprobe-eligible subtype -> capability-metric map and exit (read-only)")
 	_ = fs.Parse(args)
+	if *printSubtypes {
+		m := learning.ResourceReprobeSubtypes()
+		if *asJSON {
+			b, _ := json.MarshalIndent(map[string]any{"subtypes": m}, "", "  ")
+			fmt.Println(string(b))
+			return
+		}
+		keys := make([]string, 0, len(m))
+		for k := range m {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			fmt.Printf("%s\t%s\n", k, m[k])
+		}
+		return
+	}
 	res := learning.ReprobeAppSandboxResourceParks(*maxN, *rotDays, *dryRun)
 	if *asJSON {
 		b, _ := json.MarshalIndent(res, "", "  ")
