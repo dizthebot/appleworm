@@ -7411,6 +7411,29 @@ def test_launchd_job_failures_running_job_recovered_after_window(tmp_path):
     assert mod._etime_seconds("1-02:03:04") == 93784 and mod._etime_seconds("05:06") == 306
 
 
+
+def test_reward_loop_stale_ledger_with_only_ingested_snapshots_asks_for_fresh_export(tmp_path):
+    """2026-12-13: both portal snapshots (07_10 with a checkout-rewritten Dec mtime, 11_11) predate the Nov 11 ledger
+    write, yet the audit said 'ingestion may be failing'. Already-ingested snapshots must ask for a FRESH export."""
+    mod = load_self_audit()
+    import time as _t
+    learn = tmp_path / "data" / "learning"; learn.mkdir(parents=True)
+    ledger = learn / "apple_verdicts.jsonl"; ledger.write_text('{"status":"pending"}\n')
+    ledger_t = _t.mktime((2026, 11, 11, 16, 18, 0, 0, 0, -1))
+    os.utime(ledger, (ledger_t, ledger_t))
+    old = tmp_path / "data" / "submitted_surfaces_portal_2026_07_10.json"; old.write_text("{}")
+    os.utime(old, (ledger_t + 26 * 86400, ledger_t + 26 * 86400))  # checkout-rewritten mtime, export date is July
+    same_day = tmp_path / "data" / "submitted_surfaces_portal_2026_11_11_export.json"; same_day.write_text("{}")
+    os.utime(same_day, (ledger_t - 120, ledger_t - 120))
+    mod.LEARN, mod.ROOT = str(learn), str(tmp_path)
+    mod.now = lambda: ledger_t + 32 * 86400
+    level, key, detail, action = mod.reward_loop_open_findings()
+    assert level == "WARN" and "already ingested" in detail and "operator" in action, (level, detail, action)
+    newer = tmp_path / "data" / "submitted_surfaces_portal_2026_12_10.json"; newer.write_text("{}")
+    level, key, detail, action = mod.reward_loop_open_findings()
+    assert "ingestion may be failing" in detail and "2026_12_10" in detail, detail
+
+
 if __name__ == "__main__":
     collected = {name for name, fn in globals().items() if name.startswith("test_") and callable(fn)}
     uncollected = sorted(_declared_test_names() - collected)

@@ -1596,9 +1596,38 @@ def reward_loop_open_findings():
         return ("CRIT", "reward-loop-open",
                 "REWARD LOOP OPEN: verdict ledger stale %.0fd, NO portal snapshot (data/submitted_surfaces_portal_*.json) to ingest, %d submission(s) stuck pending. The realized-payout objective is blind, so the fleet optimizes proxies (cycles/artifacts/coverage), not dollars Apple paid." % (age_days, pending),
                 "close the reward loop: export Apple-portal dispositions to data/submitted_surfaces_portal_<date>.json; the overseer runs `appleworm-mem verdict ingest-portal` automatically once the snapshot exists")
+    ledger_mtime = os.path.getmtime(ledger)
+    newer = [sp for sp in snapshots if _portal_snapshot_export_ts(sp, ledger_mtime) > ledger_mtime]
+    if newer:
+        return ("WARN", "reward-loop-open",
+                "verdict ledger stale %.0fd and %d portal snapshot(s) are newer than it (%s); ingestion may be failing" % (
+                    age_days, len(newer), ", ".join(sorted(os.path.basename(x) for x in newer))),
+                "check `appleworm-mem verdict ingest-portal -dry-run`")
+    newest = max(snapshots, key=lambda sp: _portal_snapshot_export_ts(sp, ledger_mtime))
     return ("WARN", "reward-loop-open",
-            "verdict ledger stale %.0fd despite %d portal snapshot(s); ingestion may be failing" % (age_days, len(snapshots)),
-            "check `appleworm-mem verdict ingest-portal -dry-run`")
+            "verdict ledger stale %.0fd; all %d portal snapshot(s) already ingested (newest export %s) -- the loop needs a FRESH Apple-portal export, not an ingestion fix; %d submission(s) pending" % (
+                age_days, len(snapshots), os.path.basename(newest), pending),
+            "operator: export current Apple-portal dispositions to data/submitted_surfaces_portal_<YYYY_MM_DD>.json; the overseer ingests it automatically")
+
+
+def _portal_snapshot_export_ts(path, ledger_mtime):
+    """Export time of a portal snapshot: the YYYY_MM_DD in its filename (file mtimes are rewritten by checkouts),
+    falling back to mtime when the name carries no date or the date is the ledger's own day (order within a day)."""
+    import datetime as _dt
+    m = re.search(r"submitted_surfaces_portal_(\d{4})_(\d{2})_(\d{2})", os.path.basename(path))
+    try:
+        mtime = os.path.getmtime(path)
+    except OSError:
+        mtime = 0.0
+    if not m:
+        return mtime
+    try:
+        day = _dt.datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), tzinfo=_dt.timezone.utc)
+    except ValueError:
+        return mtime
+    if day.date() == _dt.datetime.fromtimestamp(ledger_mtime, _dt.timezone.utc).date():
+        return mtime
+    return day.timestamp()
 
 
 def apple_cve_prescribed_fix_rot_findings(timeout=30):
