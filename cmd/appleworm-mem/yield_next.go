@@ -9115,6 +9115,11 @@ func finishingLaneEnrich(c *finishingLaneCandidate, graphNodes map[string]chainN
 // finishingLaneAdmissible applies the per-candidate ledger checks the chain-composed lane applies to its
 // rows. They read files, so they run only on ranked candidates (finishingLaneScanCap).
 func finishingLaneAdmissible(c finishingLaneCandidate, opts yieldNextOptions, resourceFeedback []learning.FeedbackRecord) bool {
+	// Host resource blockers / admin rows (hardware-synthesis:*, capability-opportunity:*, blocker-unlock:*)
+	// are never reached primitives, even when an observe row stamped a typed -primitive on them.
+	if hardwareSynthesisAdminLeadKey(c.esc.LeadKey) || hardwareSynthesisAdminLeadKey(c.key) {
+		return false
+	}
 	if status := strings.ToLower(strings.TrimSpace(c.node.Status)); status != "" && status != "open" {
 		return false
 	}

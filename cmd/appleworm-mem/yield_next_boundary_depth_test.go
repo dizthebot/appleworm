@@ -85,3 +85,15 @@ func TestProvenBoundarySupersedesChainAdmissionNode(t *testing.T) {
 		t.Fatal("a proven-boundary escalation must supersede its chain reachability-admission node")
 	}
 }
+
+func TestFinishingLaneSkipsHardwareSynthesisResourceBlocker(t *testing.T) {
+	flFixture(t)
+	blocked := flEscalation("hardware-synthesis:gui-session")
+	if got := yieldNextFromFinishingLane(flOpts([]learning.Escalation{blocked})); len(got) != 0 {
+		t.Fatalf("resource blocker with a typed primitive must not be leased as a finishing-lane conversion, got %d", len(got))
+	}
+	// opposite edge: a normal reached primitive is still surfaced.
+	if got := yieldNextFromFinishingLane(flOpts([]learning.Escalation{flEscalation("real-lead")})); len(got) != 1 {
+		t.Fatalf("ordinary primitive lead must still surface, got %d", len(got))
+	}
+}
