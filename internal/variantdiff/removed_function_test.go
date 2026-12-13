@@ -1026,3 +1026,26 @@ func TestFilterRemovedFunctionRenamedCalleeSuperset(t *testing.T) {
 		t.Fatalf("disasm failure must keep the row: %+v", got)
 	}
 }
+
+func TestFilterRemovedFunctionObjCSelectorRename(t *testing.T) {
+	const image = "/System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth"
+	mk := func(sym, addr string) IPSWFunctionFingerprint {
+		return IPSWFunctionFingerprint{Image: image, Symbol: sym, Address: addr, Size: 64}
+	}
+	oldSend := mk("+[CBDevice updateRemoteSendEvent:fromDeviceInfo:withDeviceKey:withCBXPCKey:]", "0x1000")
+	oldOther := mk("+[CBDevice dropEverything:]", "0x2000")
+	oldInst := mk("-[CBDevice updateRemoteSendEvent:x:]", "0x3000")
+	newSend := mk("+[CBDevice updateRemoteSendEvent:fromDeviceData:]", "0x9000")
+	got := filterRemovedFunctionObjCSelectorRename([]IPSWFunctionFingerprint{oldSend, oldOther, oldInst}, []IPSWFunctionFingerprint{newSend})
+	if len(got) != 2 || got[0].Symbol != oldOther.Symbol || got[1].Symbol != oldInst.Symbol {
+		t.Fatalf("only the same-class same-kind same-keyword rename must drop: %+v", got)
+	}
+	// Different class with the same keyword must not absorb the row.
+	other := mk("+[CBPeer updateRemoteSendEvent:fromDeviceData:]", "0x9100")
+	if got := filterRemovedFunctionObjCSelectorRename([]IPSWFunctionFingerprint{oldSend}, []IPSWFunctionFingerprint{other}); len(got) != 1 {
+		t.Fatalf("different class must keep the row: %+v", got)
+	}
+	if _, _, ok := removedFunctionObjCSelectorKey("_memcpy"); ok {
+		t.Fatal("non-ObjC symbol must not parse")
+	}
+}

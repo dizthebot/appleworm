@@ -1066,3 +1066,59 @@ func filterRemovedFunctionRenamedCalleeSuperset(oldFns, newFns []IPSWFunctionFin
 	}
 	return out
 }
+
+// removedFunctionObjCSelectorKey splits an ObjC method symbol
+// "+[Class sel:arg:...]" / "-[Class sel...]" into the class identity (kind,
+// class) and the first selector keyword. ok=false for anything else.
+func removedFunctionObjCSelectorKey(symbol string) (classKey, firstKeyword string, ok bool) {
+	s := strings.TrimSpace(symbol)
+	if len(s) < 5 || (s[0] != '+' && s[0] != '-') || s[1] != '[' || !strings.HasSuffix(s, "]") {
+		return "", "", false
+	}
+	body := s[2 : len(s)-1]
+	sp := strings.IndexByte(body, ' ')
+	if sp <= 0 || sp == len(body)-1 {
+		return "", "", false
+	}
+	sel := body[sp+1:]
+	kw := sel
+	if i := strings.IndexByte(sel, ':'); i >= 0 {
+		kw = sel[:i]
+	}
+	if kw == "" {
+		return "", "", false
+	}
+	return s[:1] + body[:sp], kw, true
+}
+
+// filterRemovedFunctionObjCSelectorRename drops a removed ObjC method when a
+// new-only method on the same class and kind shares its first selector keyword:
+// a signature collapse (CoreBluetooth +[CBDevice updateRemoteSendEvent:...]
+// 25G76 -> 27.0) is a rename, not a deletion. A removed selector with no
+// same-keyword new-side sibling stays.
+func filterRemovedFunctionObjCSelectorRename(oldFns, newFns []IPSWFunctionFingerprint) []IPSWFunctionFingerprint {
+	oldByKey := fingerprintMap(oldFns)
+	newOnly := make(map[string]bool)
+	for _, fn := range newFns {
+		if _, existed := oldByKey[functionKey(fn)]; existed {
+			continue
+		}
+		if class, kw, ok := removedFunctionObjCSelectorKey(fn.Symbol); ok {
+			newOnly[normalizeImageKey(fn.Image)+"|"+class+"|"+kw] = true
+		}
+	}
+	if len(newOnly) == 0 {
+		return oldFns
+	}
+	newByKey := fingerprintMap(newFns)
+	out := make([]IPSWFunctionFingerprint, 0, len(oldFns))
+	for _, fn := range oldFns {
+		if _, survives := newByKey[functionKey(fn)]; !survives {
+			if class, kw, ok := removedFunctionObjCSelectorKey(fn.Symbol); ok && newOnly[normalizeImageKey(fn.Image)+"|"+class+"|"+kw] {
+				continue
+			}
+		}
+		out = append(out, fn)
+	}
+	return out
+}

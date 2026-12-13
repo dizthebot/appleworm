@@ -358,6 +358,7 @@ func RunWithAdmission(ctx context.Context, input IPSWCrossVersionDiffInput, defa
 	}, func(fn IPSWFunctionFingerprint) (string, error) {
 		return disassembleIPSWFunction(ctx, toolPath, newCache, fn, input)
 	})
+	oldFns = filterRemovedFunctionObjCSelectorRename(oldFns, newFns)
 	admission := runImageAdmission(requestedImages, uuidResolved, oldFns, newFns, oldCache, newCache)
 	admission.MarkFingerprintGaps(input.TargetImages, oldFns, newFns)
 	// STRING-LITERAL CHANNEL. Runs independently of the function channel and of
