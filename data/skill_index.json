@@ -317,7 +317,7 @@
       "name": "auth-bypass",
       "path": "skills/auth-bypass/SKILL.md",
       "description": "Audit macOS authentication AND authorization boundaries for paths that accept arbitrary credentials, skip credential verification, confuse session state for identity, mishandle crypto-handshake state, or never evaluate an object's access-control list against the caller. Covers local Aqua/session-state auth, keychain ACL / partition-list / securityd ucsp authorization objects, AND network-facing authentication protocols.",
-      "sha256": "c9f296ad648f5f569d9c2d1849c50fcf7e1d3782059ac21d2431d5e9dd6eea8d"
+      "sha256": "334f3b68e8652d03d63caf5073c45ea3ee4f0c3335cc4fce00906fc035e8cf20"
     },
     {
       "name": "beta-lockdown-differential",
