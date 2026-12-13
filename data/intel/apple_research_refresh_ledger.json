@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-13T19:12:43Z",
+  "updated_at": "2026-12-13T19:46:12Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-13T19:12:43Z",
+      "last_fetched": "2026-12-13T19:46:11Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-miss-review-cve-2019-5598-ios-26-7-2-kernel",
@@ -1331,6 +1331,9 @@
         "apple-cve-miss-review-cve-2026-28935-tvos-27-kernel",
         "apple-cve-miss-review-cve-2026-28935-visionos-27-kernel",
         "apple-cve-miss-review-cve-2026-28935-watchos-27-kernel",
+        "apple-cve-miss-review-cve-2026-28936-ios-18-7-9-coreservices",
+        "apple-cve-miss-review-cve-2026-28936-ios-26-5-coreservices",
+        "apple-cve-miss-review-cve-2026-28936-visionos-26-5-coreservices",
         "apple-cve-miss-review-cve-2026-28937-macos-27-terminal",
         "apple-cve-miss-review-cve-2026-28938-ios-26-6-watch-app",
         "apple-cve-miss-review-cve-2026-28940-ios-18-7-9-model-i-o",
@@ -1684,6 +1687,9 @@
         "apple-cve-miss-review-cve-2026-43665-macos-15-7-8-screen-sharing-server",
         "apple-cve-miss-review-cve-2026-43666-ios-18-7-9-mdnsresponder",
         "apple-cve-miss-review-cve-2026-43666-ios-26-5-mdnsresponder",
+        "apple-cve-miss-review-cve-2026-43666-macos-14-8-7-mdnsresponder",
+        "apple-cve-miss-review-cve-2026-43666-macos-15-7-7-mdnsresponder",
+        "apple-cve-miss-review-cve-2026-43666-macos-26-5-mdnsresponder",
         "apple-cve-miss-review-cve-2026-43666-tvos-26-5-mdnsresponder",
         "apple-cve-miss-review-cve-2026-43666-visionos-26-5-mdnsresponder",
         "apple-cve-miss-review-cve-2026-43666-watchos-26-5-mdnsresponder",
@@ -6661,8 +6667,6 @@
         "apple-cve-variant-cve-2026-28934-macos-27-hfs",
         "apple-cve-variant-cve-2026-28935-macos-26-6-2-kernel",
         "apple-cve-variant-cve-2026-28937-macos-27-terminal",
-        "apple-cve-variant-cve-2026-28943-macos-14-8-7-iohidfamily",
-        "apple-cve-variant-cve-2026-28943-macos-15-7-7-iohidfamily",
         "apple-cve-variant-cve-2026-28945-macos-26-6-disk-images",
         "apple-cve-variant-cve-2026-28951-macos-26-5-kernel",
         "apple-cve-variant-cve-2026-28952-macos-26-5-kernel",
