@@ -17,6 +17,7 @@ import { codexArgsForRoute, resolveCodexBin, resolveCodexRoute, codexCapState } 
 import { runK3Agent, k3Available, isK3ProviderError } from "./k3-agent.mjs";
 import { runVeniceAgent, veniceAvailable, veniceProfileForRole, isVeniceProviderError } from "./venice-agent.mjs";
 import { ensureHeadroomProxy } from "./headroom.mjs";
+import { HEADLESS_CLAUDE_DISALLOWED_TOOLS } from "./lib/provider-spawn.mjs";
 import { pruneClaudeDebugLogs } from "./claude-debug.mjs";
 import { withOverseerSourceLease } from "./overseer-source-lease.mjs";
 import { drainDeclaredClosures } from "./overseer-source-request-drain.mjs";
@@ -5667,7 +5668,7 @@ if (deferredCapability) console.log(`[overseer] ${deferredCapability}`);
         permissionMode: "bypassPermissions",
         settingSources: ["project"],
         allowedTools: ["Read", "Grep", "Glob", "Bash", "Edit", "Write"],
-        disallowedTools: ["Bash(sudo *)", "Bash(rm -rf *)", "Bash(rm *)", "Bash(git rebase*)", "Bash(git reset --hard*)", "Bash(git push --force*)", "Bash(git push -f *)"],
+        disallowedTools: ["Bash(sudo *)", "Bash(rm -rf *)", "Bash(rm *)", "Bash(git rebase*)", "Bash(git reset --hard*)", "Bash(git push --force*)", "Bash(git push -f *)", ...HEADLESS_CLAUDE_DISALLOWED_TOOLS],
         cwd: ROOT,
       },
       })) {

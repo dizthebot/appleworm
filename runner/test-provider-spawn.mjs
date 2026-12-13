@@ -105,3 +105,9 @@ assert.deepEqual(headlessClaudeGuardArgs(), ["--disallowedTools", "ScheduleWakeu
 assert.match(src, /"--dangerously-skip-permissions", \.\.\.headlessClaudeGuardArgs\(\), "--model", effModel/);
 assert.equal((src.match(/"--model", model, \.\.\.headlessClaudeGuardArgs\(\)\]/g) || []).length, 2);
 console.log("test-provider-spawn headless guard: ok");
+
+// 7. The overseer's Agent SDK pass (bypassPermissions) carries the same self-scheduling guard.
+const overseerSrc = fs.readFileSync(new URL("./overseer.mjs", import.meta.url), "utf8");
+assert.match(overseerSrc, /import \{ HEADLESS_CLAUDE_DISALLOWED_TOOLS \} from "\.\/lib\/provider-spawn\.mjs"/);
+assert.match(overseerSrc, /"Bash\(git push -f \*\)", \.\.\.HEADLESS_CLAUDE_DISALLOWED_TOOLS\]/);
+console.log("test-provider-spawn overseer guard: ok");
