@@ -1,0 +1,15 @@
+{
+  "producer-absent": "static-input",
+  "prerequisite-missing": "static-input",
+  "hardware-absent": "runtime-lab",
+  "device-absent": "runtime-lab",
+  "companion-absent": "runtime-lab",
+  "consumer-absent": "runtime-lab",
+  "session-absent": "runtime-lab",
+  "gui-session": "runtime-lab",
+  "signing-profile": "runtime-lab",
+  "external-admission": "runtime-lab",
+  "tart-vm": "runtime-lab",
+  "host-policy": "runtime-lab",
+  "lab-base-absent": "runtime-lab"
+}

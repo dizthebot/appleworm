@@ -630,16 +630,12 @@ assert.match(
   /If a prerequisite is feasible through this host\/user\/session\/device\/signing setup[\s\S]*do not call feasible setup a terminal blocker or hard wall/,
   "yield queue prompt must treat feasible user/session/device/signing prerequisites as actionable setup, not blockers",
 );
-for (const subtype of [
-  "hardware-absent", "producer-absent", "prerequisite-missing", "consumer-absent",
-  "session-absent", "gui-session", "device-absent", "companion-absent",
-  "signing-profile", "external-admission", "tart-vm", "host-policy",
-]) {
-  assert.match(
-    source,
-    new RegExp(`HUNTER_PRETARGET_RESOURCE_BLOCKER_SUBTYPES = new Set\\([\\s\\S]*"${subtype}"`),
-    `hunter pre-target resource blocker subtype set must include ${subtype}`,
-  );
+{
+  const { RESOURCE_ABSENCE_SUBTYPES } = await import("./resource-absence-subtypes.mjs");
+  for (const subtype of ["hardware-absent", "tart-vm", "host-policy", "lab-base-absent"]) {
+    assert.ok(RESOURCE_ABSENCE_SUBTYPES.has(subtype), `derived resource-absence set must include ${subtype}`);
+  }
+  assert.match(source, /HUNTER_PRETARGET_RESOURCE_BLOCKER_SUBTYPES = [^;]*RESOURCE_ABSENCE_SUBTYPES/, "hunter set must derive from the single module");
 }
 assert.match(
   feedbackSkill,

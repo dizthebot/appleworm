@@ -16,6 +16,7 @@
 
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { RESOURCE_ABSENCE_SUBTYPES } from "./resource-absence-subtypes.mjs";
 import path from "node:path";
 import fs from "node:fs";
 import crypto from "node:crypto";
@@ -1206,20 +1207,7 @@ const HUNTER_ACTIONABILITY_YIELD_SKIP_KINDS = globalThis.__APPLEWORM_TEST_QUEUE_
 const QUEUE_KIND_MODEL_EVAL_SKIP_KINDS = globalThis.__APPLEWORM_TEST_QUEUE_KINDS?.QUEUE_KIND_MODEL_EVAL_SKIP_KINDS || SHARED_QUEUE_KIND_MODEL_EVAL_SKIP_KINDS;
 const MODEL_AGREEMENT_REVIEW_TIMEOUT_MS = positiveInt(process.env.APPLEWORM_MODEL_AGREEMENT_REVIEW_TIMEOUT_MS, 15 * 60 * 1000);
 const MODEL_AGREEMENT_MAX_DEFER_COUNT = positiveInt(process.env.APPLEWORM_MODEL_AGREEMENT_MAX_DEFER_COUNT, 1);
-const HUNTER_PRETARGET_RESOURCE_BLOCKER_SUBTYPES = new Set([
-  "hardware-absent",
-  "producer-absent",
-  "prerequisite-missing",
-  "consumer-absent",
-  "session-absent",
-  "gui-session",
-  "device-absent",
-  "companion-absent",
-  "signing-profile",
-  "external-admission",
-  "tart-vm",
-  "host-policy",
-]);
+const HUNTER_PRETARGET_RESOURCE_BLOCKER_SUBTYPES = globalThis.__APPLEWORM_TEST_RESOURCE_ABSENCE_SUBTYPES || RESOURCE_ABSENCE_SUBTYPES;
 const DIRECT_YIELD_EXECUTE_KINDS = globalThis.__APPLEWORM_TEST_QUEUE_KINDS?.DIRECT_YIELD_EXECUTE_KINDS || SHARED_DIRECT_YIELD_EXECUTE_KINDS;
 const DIRECT_YIELD_EXECUTE_TIMEOUT_MS = positiveInt(process.env.APPLEWORM_DIRECT_YIELD_EXECUTE_TIMEOUT_MS, 35 * 60 * 1000);
 const DIRECT_YIELD_EXECUTE_TIMEOUT_GRACE_MS = positiveInt(process.env.APPLEWORM_DIRECT_YIELD_EXECUTE_TIMEOUT_GRACE_MS, 10 * 60 * 1000);

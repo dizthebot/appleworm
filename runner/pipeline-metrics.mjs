@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { RESOURCE_ABSENCE_SUBTYPES } from "./resource-absence-subtypes.mjs";
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -6871,20 +6872,7 @@ function locallyHeldTactic(row, root) {
 	}
 }
 
-const PIPELINE_PRETARGET_RESOURCE_BLOCKER_SUBTYPES = new Set([
-	"hardware-absent",
-	"producer-absent",
-	"prerequisite-missing",
-	"consumer-absent",
-	"session-absent",
-	"gui-session",
-	"device-absent",
-	"companion-absent",
-	"signing-profile",
-	"external-admission",
-	"tart-vm",
-	"host-policy",
-]);
+const PIPELINE_PRETARGET_RESOURCE_BLOCKER_SUBTYPES = RESOURCE_ABSENCE_SUBTYPES;
 
 const PIPELINE_INTENT_NOT_RUNNABLE_COOLDOWN_SEC = (() => {
 	const raw = Number(process.env.APPLEWORM_INTENT_NOT_RUNNABLE_COOLDOWN_SEC);
@@ -8769,7 +8757,7 @@ function movedItemSymptoms(items = [], groups = [], supportItems = items, opts =
 		const subtype = String(item.failure_subtype || item.failureSubtype || "").trim().toLowerCase();
 		const summary = String(item.summary || "");
 		if (/(?:doctor feedback watchdog|pairing-debt grace|without matching observation)/i.test(summary)) return false;
-		if (new Set(["hardware-absent", "producer-absent", "prerequisite-missing", "gui-session", "session-absent", "consumer-absent", "device-absent", "companion-absent", "signing-profile", "external-admission", "tart-vm", "host-policy"]).has(subtype)) return false;
+		if (RESOURCE_ABSENCE_SUBTYPES.has(subtype)) return false;
 		const unresolvedInvalidOutcome = outcome === "invalid" || outcome === "hold" || !outcome;
 		return (failure === "invalid-command" && unresolvedInvalidOutcome) || (outcome === "invalid" && /\b(?:clang|swiftc|compile|build|sdk|api|expects?\s+\d+\s+arguments?|too\s+(?:few|many)\s+arguments?|undeclared|undefined\s+symbol|header|linker|command\s+not\s+found|no\s+such\s+file)\b/i.test(summary));
 	};
@@ -8993,20 +8981,7 @@ function companionRecurringFeedbackLead(signature = "") {
   return match ? match[1] : "";
 }
 
-const RECURRING_FEEDBACK_RESOURCE_ABSENCE_SUBTYPES = new Set([
-  "hardware-absent",
-  "producer-absent",
-  "prerequisite-missing",
-  "consumer-absent",
-  "session-absent",
-  "gui-session",
-  "device-absent",
-  "companion-absent",
-  "signing-profile",
-  "external-admission",
-  "tart-vm",
-  "host-policy",
-]);
+const RECURRING_FEEDBACK_RESOURCE_ABSENCE_SUBTYPES = RESOURCE_ABSENCE_SUBTYPES;
 
 function recurringFeedbackSignatureField(signature = "", field = "") {
   const name = String(field || "").replace(/[^a-z0-9_-]/gi, "");

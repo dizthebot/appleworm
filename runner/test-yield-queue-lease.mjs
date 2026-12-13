@@ -9,6 +9,7 @@ import { actionabilityOrderedYieldRows, leadManifestBlocksLease } from "./hunt-a
 // This suite evaluates slices of the hunter source with new Function; expose
 // the production predicate that the sliced source now imports.
 globalThis.leadManifestBlocksLease = leadManifestBlocksLease;
+globalThis.__APPLEWORM_TEST_RESOURCE_ABSENCE_SUBTYPES = new Set(Object.keys(JSON.parse(fs.readFileSync(new URL("../config/resource-absence-subtypes.json", import.meta.url), "utf8"))));
 // nextYieldQueueItem also consults the over-cap intent ledger (work/variant-diff/over-cap-intents.jsonl); these
 // slices model leases with no queued intent. The pending-intent skip is covered in test-direct-yield-observation-shape.
 globalThis.yieldQueueOverCapIntentPending = () => null;

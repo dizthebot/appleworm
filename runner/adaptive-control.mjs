@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { RESOURCE_ABSENCE_SUBTYPES } from "./resource-absence-subtypes.mjs";
 import path from "node:path";
 import os from "node:os";
 import { appendJsonlLockedSync } from "./locked-file.mjs";
@@ -1606,20 +1607,7 @@ function invalidCommandRepairHint(summary = "") {
 	};
 }
 
-const RECURRING_FEEDBACK_RESOURCE_ABSENCE_SUBTYPES = new Set([
-  "hardware-absent",
-  "producer-absent",
-  "prerequisite-missing",
-  "consumer-absent",
-  "session-absent",
-  "gui-session",
-  "device-absent",
-  "companion-absent",
-  "signing-profile",
-  "external-admission",
-  "tart-vm",
-  "host-policy",
-]);
+const RECURRING_FEEDBACK_RESOURCE_ABSENCE_SUBTYPES = RESOURCE_ABSENCE_SUBTYPES;
 
 function recurringFeedbackSignatureField(signature = "", field = "") {
   const name = String(field || "").replace(/[^a-z0-9_-]/gi, "");
