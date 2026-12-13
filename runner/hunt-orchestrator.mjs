@@ -19,6 +19,9 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
 import crypto from "node:crypto";
+import os from "node:os";
+import { resolveUserBinary } from "./lib/user-bin.mjs";
+import { buildClaudeCommand, createProviderBreaker } from "./lib/provider-spawn.mjs";
 import { renderActionCard, renderPackageReadyCard, renderHeartbeat, classifyForReview, cardVariant, topBlockers, appendNeedsAudit, countJsonlLines } from "./notify.mjs";
 import { codexArgsForRoute, resolveCodexBin, resolveCodexRoute } from "./codex-model.mjs";
 import { k3Available, probeK3Health } from "./k3-agent.mjs";
@@ -160,14 +163,18 @@ const MEM_CMD_TIMEOUT_MS = positiveInt(process.env.APPLEWORM_MEM_CMD_TIMEOUT_MS,
 for (const d of ["/opt/homebrew/bin", "/opt/homebrew/sbin", "/usr/local/bin"]) {
   if (!(process.env.PATH || "").split(":").includes(d)) process.env.PATH = d + ":" + (process.env.PATH || "");
 }
-const CLAUDE_BIN = process.env.APPLEWORM_CLAUDE_BIN || path.join(process.env.HOME || "", ".local/bin/claude");
-const RTK_BIN = process.env.APPLEWORM_RTK_BIN || "rtk";
+// Resolved lazily on every use (cheap stat calls) so a binary installed/repaired after startup is picked
+// up, and a wrong $HOME or minimal PATH can never silently zero the hunter (see lib/user-bin.mjs).
+const claudeBinResolved = () => resolveUserBinary("claude", { envVar: "APPLEWORM_CLAUDE_BIN" });
+const rtkBinResolved = () => resolveUserBinary("rtk", { envVar: "APPLEWORM_RTK_BIN" });
+// String form for spawnSync probes: an unresolvable claude yields a path that fails with ENOENT.
+const claudeBin = () => claudeBinResolved() || "claude";
 const CLAUDE_RTK_PROXY = envFlag("APPLEWORM_CLAUDE_RTK_PROXY", envFlag("APPLEWORM_USE_RTK", true));
 // Opus for the reasoning-heavy hunt (PoC synth, binary analysis). Override per requirement
 // for cost (APPLEWORM_MODEL=claude-haiku-4-5 for light/triage cycles). Max subscription, so usage
 // is plan-limited, not per-token billed.
 const MODEL = process.env.APPLEWORM_MODEL || "claude-opus-5-5";           // deep cycles (synth / binary RE)
-const TRIAGE_MODEL = process.env.APPLEWORM_TRIAGE_MODEL || "claude-sonnet-5"; // breadth cycles (recall/brainstorm/triage)
+const TRIAGE_MODEL = process.env.APPLEWORM_TRIAGE_MODEL || "claude-sonnet-5-5"; // breadth cycles (recall/brainstorm/triage)
 // Escalation (depth-first exploit-building, highest payout) always uses the strong model; breadth
 // runs on the cheap TRIAGE_MODEL. Model choice follows task complexity, not a random cycle counter.
 // Override with APPLEWORM_ESCALATE_MODEL.
@@ -955,7 +962,7 @@ function foldSkepticDeps() {
     rechallengeLedgerPath: path.join(ROOT, "data", "learning", "fold_rechallenges.jsonl"),
     enabled: FOLD_SKEPTIC_ENABLED,
     memExec: (args) => { try { execText(MEM, args); } catch (e) { console.error(`[fold-skeptic] mem: ${String(e).slice(0, 120)}`); } },
-    runSkeptic: (prompt) => { pruneClaudeDebugBeforeModel("fold-skeptic"); const r = spawnSync(CLAUDE_BIN, ["-p", prompt, "--model", model], { encoding: "utf8", timeout: 180000, maxBuffer: 1 << 22, input: "" }); return `${r.stdout || ""}`; },
+    runSkeptic: (prompt) => { pruneClaudeDebugBeforeModel("fold-skeptic"); const r = spawnSync(claudeBin(), ["-p", prompt, "--model", model], { encoding: "utf8", timeout: 180000, maxBuffer: 1 << 22, input: "" }); return `${r.stdout || ""}`; },
   };
 }
 
@@ -3627,9 +3634,19 @@ function recordPromptPayload(cycle, backend, model, mode, scope, chars, extra = 
   return estTokens;
 }
 
+let rtkFallbackWarned = false;
 function claudeCommand(args) {
-  if (!CLAUDE_RTK_PROXY) return { command: CLAUDE_BIN, args, rtkProxy: false };
-  return { command: RTK_BIN, args: ["proxy", CLAUDE_BIN, ...args], rtkProxy: true };
+  const spec = buildClaudeCommand({
+    args,
+    claudeBin: claudeBinResolved(),
+    rtkBin: CLAUDE_RTK_PROXY ? rtkBinResolved() : null,
+    rtkProxy: CLAUDE_RTK_PROXY,
+  });
+  if (spec.rtkFallback && !rtkFallbackWarned) {
+    rtkFallbackWarned = true;
+    console.log("[provider] RTK proxy enabled but rtk binary not found; spawning claude directly (set APPLEWORM_RTK_BIN or APPLEWORM_CLAUDE_RTK_PROXY=0)");
+  }
+  return spec;
 }
 
 // Reads only the file tail (growing x4 until maxRows complete lines are present): feedback.jsonl
@@ -3879,8 +3896,10 @@ function appendModelOutcomeEvent(payload) {
   return true;
 }
 
-function providerFailureClassForAttempt({ backend, providerNoWork, killed, killedReason, onCodex, onVenice, onK3, onMLX, tail, attemptOut, exitCode }) {
+function providerFailureClassForAttempt({ backend, providerNoWork, killed, killedReason, onCodex, onVenice, onK3, onMLX, tail, attemptOut, exitCode, spawnFailureClass = "", spawnErrorCode = "" }) {
   if (killed) return killedReason || "killed";
+  if (spawnFailureClass) return spawnFailureClass;
+  if (spawnErrorCode && exitCode == null) return "spawn-error";
   if (!providerNoWork && exitCode === 0) return "none";
   if (!providerNoWork && exitCode !== 0 && exitCode != null) return "child-exit";
   if (onVenice || onK3) return "provider-unavailable";
@@ -5169,7 +5188,7 @@ function reChallengeFinding(ev) {
   try {
     const model = process.env.APPLEWORM_RECHALLENGE_MODEL || "claude-opus-5-5"; // frontier for the verdict (memory: frontier for all verdicts)
 pruneClaudeDebugBeforeModel("rechallenge");
-const r = spawnSync(CLAUDE_BIN, ["-p", prompt, "--model", model], { encoding: "utf8", timeout: 180000, maxBuffer: 1 << 22, input: "" });
+const r = spawnSync(claudeBin(), ["-p", prompt, "--model", model], { encoding: "utf8", timeout: 180000, maxBuffer: 1 << 22, input: "" });
     const out = `${r.stdout || ""}`.trim();
     const m = out.match(/VERDICT\s*=\s*(REFUTED|SURVIVES)\s*:?\s*([\s\S]*)/i);
     const refuted = !!(m && m[1].toUpperCase() === "REFUTED");
@@ -6423,7 +6442,7 @@ function buildEscalationPrompt(lead) {
     : "";
   return `You are APPLEWORM resuming a CONFIRMED lead. First read ./AGENTS.md (CLAUDE.md auto-loads as project memory — confirm the 'Apple Security Research — Rules of Engagement' rulebook is in your context; if it is NOT, read ./CLAUDE.md before doing anything), then read skills/feedback-loop-optimizer/SKILL.md, skills/appleworm-pass-provenance/SKILL.md, skills/apple-target-flags/SKILL.md, skills/push-harder/SKILL.md, and the domain skill for this surface, and FOLLOW them. Use '${MEM} feedback action|observation' for each conversion attempt; include -provenance for source/build/artifact identity and reuse the printed action id on the observation.
 
-RUNTIME HOST FACT: if cwd is /Users/example/appleworm and hostname is runtime-host, runtime-host, or runtime-host.example, you are already on the live M2 runtime host. Do NOT refuse because the literal hostname is not "m2", and do NOT SSH to m2/127.0.0.1 for local PoCs; run them directly in this checkout via '${MEM} verify-gate -- <cmd>' (or '${MEM} verify-vm ...' for panic-class work). Only SSH to m2 is needed from a different host.
+RUNTIME HOST FACT: this cycle runs in the live runtime checkout ${ROOT} on host ${os.hostname()}, so you ARE already on the live M2 runtime host. Do NOT refuse because the hostname is not literally "m2", and do NOT SSH to m2/127.0.0.1 for local PoCs; run them directly in this checkout via '${MEM} verify-gate -- <cmd>' (or '${MEM} verify-vm ...' for panic-class work). Only SSH to m2 is needed from a different host.
 
 ${STATEFUL_INSTRUMENTATION_CONTRACT}
 ${APP_SANDBOX_RUNTIME_CONTRACT}
@@ -6721,8 +6740,16 @@ function isClaudeProviderRejectOutput(out) {
 function claudeProviderRejected() {
   return Date.now() < claudeProviderRejectUntilMs;
 }
+// Environment-level unavailability: the claude binary cannot be found, or repeated deterministic spawn
+// failures (exit 126/127, ENOENT/EACCES) opened the breaker. Routes cycles to the fallback providers.
+const CLAUDE_BREAKER_THRESHOLD = positiveInt(process.env.APPLEWORM_PROVIDER_BREAKER_THRESHOLD, 5);
+const CLAUDE_BREAKER_COOLDOWN_MS = positiveInt(process.env.APPLEWORM_PROVIDER_BREAKER_COOLDOWN_MS, 15 * 60 * 1000);
+const providerBreaker = createProviderBreaker({ threshold: CLAUDE_BREAKER_THRESHOLD, cooldownMs: CLAUDE_BREAKER_COOLDOWN_MS });
+function claudeEnvironmentUnavailable() {
+  return !claudeBinResolved() || providerBreaker.isOpen("claude");
+}
 function claudeUnavailableForRouting() {
-  return claudeCapped || claudeProviderRejected();
+  return claudeCapped || claudeProviderRejected() || claudeEnvironmentUnavailable();
 }
 function claudeApiUsable() {
   return Boolean(CLAUDE_API_KEY) && claudeCapped && !claudeProviderRejected() && Date.now() >= claudeApiCooldownUntilMs;
@@ -6734,6 +6761,8 @@ function markClaudeProviderRejected(now = Date.now()) {
   return firstReject;
 }
 function claudeStatus() {
+  if (!claudeBinResolved()) return "binary-missing";
+  if (providerBreaker.isOpen("claude")) return "circuit-open";
   if (claudeCapped) return "capped";
   if (claudeProviderRejected()) return "prompt-reject";
   return "ok";
@@ -6775,7 +6804,7 @@ function maybeProbeClaudeReturn(env, model, intervalMs = CLAUDE_REPROBE_MS) {
   if (now - lastClaudeProbeMs < intervalMs) return;
   lastClaudeProbeMs = now;
   pruneClaudeDebugBeforeModel("return-probe");
-  const r = spawnSync(CLAUDE_BIN, ["-p", "Respond exactly: APPLEWORM_CLAUDE_OK", "--model", model],
+  const r = spawnSync(claudeBin(), ["-p", "Respond exactly: APPLEWORM_CLAUDE_OK", "--model", model],
     { cwd: ROOT, env, encoding: "utf8", timeout: 45000 });
   const probeOut = `${r.stdout || ""}\n${r.stderr || ""}`;
   if (isClaudeProviderRejectOutput(probeOut)) {
@@ -6800,7 +6829,7 @@ function maybeProbeClaudeReturn(env, model, intervalMs = CLAUDE_REPROBE_MS) {
 function probeClaudeStartupCap(env, model) {
   const now = Date.now();
 pruneClaudeDebugBeforeModel("startup-probe");
-const r = spawnSync(CLAUDE_BIN, ["-p", "Respond exactly: APPLEWORM_CLAUDE_OK", "--model", model],
+const r = spawnSync(claudeBin(), ["-p", "Respond exactly: APPLEWORM_CLAUDE_OK", "--model", model],
     { cwd: ROOT, env, encoding: "utf8", timeout: 45000 });
   const probeOut = `${r.stdout || ""}\n${r.stderr || ""}`;
   if (isClaudeProviderRejectOutput(probeOut)) {
@@ -7153,6 +7182,8 @@ let killDetail = {};
 let lastCpuSeconds = null;
 let childExitCode = null;
 let childExitSignal = null;
+let childSpawnErrorCode = "";
+let spawnFailureClass = ""; // typed pre-spawn failure (e.g. binary-missing); no child was started
 let promptEstTokensForCycle = 0;
 let providerNoWork = false;
 let currentProviderCall = null;
@@ -7344,6 +7375,7 @@ const spawnMLX = () => {
       c.on("error", (e) => {
         lastProgressMs = Date.now();
         out += "\n[spawn error] " + (e && e.message);
+        childSpawnErrorCode = String((e && e.code) || "");
         closeOnce();
       });
     };
@@ -7493,7 +7525,30 @@ const spawnMLX = () => {
           tail: currentAttemptTail,
           attemptOut: currentAttemptOut,
           exitCode: childExitCode,
+          spawnFailureClass,
+          spawnErrorCode: childSpawnErrorCode,
         });
+        if ((backendLabel === "claude" || backendLabel === "claude-api") && !killed) {
+          const br = providerBreaker.record("claude", {
+            ok: failureClass === "none",
+            failureClass,
+            exitCode: childExitCode,
+            spawnErrorCode: childSpawnErrorCode,
+          });
+          if (br.opened) {
+            const resolvedBin = claudeBinResolved() || "";
+            console.log(`[provider] claude circuit OPEN after ${br.consecutive} consecutive ${failureClass} exit=${childExitCode ?? childSpawnErrorCode} → fallback providers for ${Math.round(CLAUDE_BREAKER_COOLDOWN_MS / 60000)}m (resolved_bin=${resolvedBin || "none"} HOME=${process.env.HOME || ""})`);
+            appendProviderCallEvent("provider/circuit_open", {
+              provider: "claude",
+              failure_class: failureClass,
+              exit_code: childExitCode ?? null,
+              consecutive: br.consecutive,
+              resolved_bin: resolvedBin,
+              home: process.env.HOME || "",
+            });
+            try { slackOps(`:warning: APPLEWORM claude provider circuit OPEN: ${br.consecutive} consecutive ${failureClass} (exit=${childExitCode ?? childSpawnErrorCode}); resolved_bin=${resolvedBin || "none"}. Routing to fallback providers for ${Math.round(CLAUDE_BREAKER_COOLDOWN_MS / 60000)}m.`); } catch {}
+          }
+        }
         appendProviderCallEvent("provider_call/completed", {
           ...currentProviderCall,
           prompt_tokens_est: promptEstTokensForCycle,
@@ -7616,6 +7671,16 @@ const spawnMLX = () => {
       const args = ["-p", claudePayload, "--dangerously-skip-permissions", "--model", effModel, "--max-turns", String(maxTurns)];
       if (onClaudeApi) args.push("--max-budget-usd", "5");
       const claudeExec = claudeCommand(args);
+      if (claudeExec.missing) {
+        // claude cannot be resolved: do not spawn; record a typed failure so routing/breaker treat it as unavailable.
+        spawnFailureClass = "binary-missing";
+        childExitCode = 127;
+        providerNoWork = true;
+        out += `\n[cycle ${i}: claude binary not found (HOME=${process.env.HOME || ""}); not spawning — routing to fallback providers]`;
+        startProviderCall(backendLabel, effModel, 0);
+        finalize();
+        return;
+      }
       const claudeEstTokens = recordPromptPayload(i, backendLabel, effModel, promptMode, promptScope, claudePayload.length, `reasoning=${claudeReasoning}`, {
         effort: claudeReasoning,
         rtkUsed: claudeExec.rtkProxy,

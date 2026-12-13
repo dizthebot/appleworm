@@ -45,6 +45,6 @@ assert.match(hunterSource, /effort: meta\.effort \|\| promptEffortFromExtra\(ext
 assert.match(hunterSource, /if \(item\.rtkUsed\) args\.push\("-rtk"\)/);
 assert.match(hunterSource, /rtkUsed: claudeExec\.rtkProxy/);
 assert.match(hunterSource, /const CLAUDE_RTK_PROXY = envFlag\("APPLEWORM_CLAUDE_RTK_PROXY", envFlag\("APPLEWORM_USE_RTK", true\)\)/);
-assert.match(hunterSource, /function claudeCommand\(args\)[\s\S]*"proxy", CLAUDE_BIN/);
+assert.match(hunterSource, /function claudeCommand\(args\)[\s\S]*buildClaudeCommand\([\s\S]*rtkBinResolved\(\)/);
 
 console.log("ok - hunt prompt telemetry formatting");

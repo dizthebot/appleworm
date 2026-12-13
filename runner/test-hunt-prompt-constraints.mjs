@@ -721,7 +721,7 @@ assert.match(
 );
 assert.match(
   source,
-  /function claudeUnavailableForRouting\(\) \{[\s\S]*return claudeCapped \|\| claudeProviderRejected\(\);[\s\S]*\}/,
+  /function claudeUnavailableForRouting\(\) \{[\s\S]*return claudeCapped \|\| claudeProviderRejected\(\) \|\| claudeEnvironmentUnavailable\(\);[\s\S]*\}/,
   "hunter routing must treat prompt/context rejections as temporary Claude unavailability",
 );
 assert.match(

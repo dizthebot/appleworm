@@ -18,10 +18,11 @@ import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import path from "node:path";
 import { localLLMChat, localLLMEnabled, localLLMModel } from "./local-llm.mjs";
+import { resolveUserBinary } from "./lib/user-bin.mjs";
 import { appendJsonlLockedSync, writeJsonLockedAtomicSync } from "./locked-file.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CLAUDE_BIN = process.env.APPLEWORM_CLAUDE_BIN || path.join(process.env.HOME || "", ".local/bin/claude");
+const CLAUDE_BIN = resolveUserBinary("claude", { envVar: "APPLEWORM_CLAUDE_BIN" }) || "claude";
 const MEM = process.env.APPLEWORM_MEM_BIN || path.join(ROOT, "bin", "appleworm-mem");
 const OUT_DIR = path.join(ROOT, "data", "learning", "leadgen-eval");
 const MODEL_TASK_OUTCOMES = process.env.APPLEWORM_MODEL_TASK_OUTCOMES || path.join(ROOT, "data", "learning", "model_task_outcomes.jsonl");
@@ -313,7 +314,7 @@ async function cmdBenchmark(models) {
 }
 
 async function main() {
-  const models = { cloud: arg("-cloud", "claude-sonnet-5"), judge: arg("-judge", "claude-sonnet-5"), local: localLLMModel() };
+  const models = { cloud: arg("-cloud", "claude-sonnet-5-5"), judge: arg("-judge", "claude-sonnet-5-5"), local: localLLMModel() };
   const cmd = process.argv[2];
   const run = cmd === "compare" ? cmdCompare : cmd === "backtest" ? cmdBacktest : cmd === "benchmark" ? cmdBenchmark : null;
   if (!run) { console.error("usage: leadgen-eval.mjs {compare -class C [-n N] | backtest [-n N] | benchmark -findings F [-bench B]} [-cloud M] [-judge M]"); process.exit(2); }
