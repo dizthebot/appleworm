@@ -404,7 +404,7 @@
       "name": "device-served-parser",
       "path": "skills/device-served-parser/SKILL.md",
       "description": "Use when hunting the device-served attacker-length-field parser class: DriverKit (DEXT) RX handlers, USB/Thunderbolt descriptor walkers, and 802.11/NAN wireless attribute parsers that subtract or strip a header from an attacker-supplied length with no minimum-length check. This is the ONE attacker channel that bypasses the DriverKit userclient-access entitlement gate, so it is the only DEXT surface worth memory-safety effort. Counters chasing kernel-gated DEXT user clients, calling a leaf strip a bug without the caller trace, and printing the attacker's own device bytes as a \"leak\" (loopback trap).",
-      "sha256": "8f0c07d1a0e86da7c123dbae769987bc73307bda4ef72d90003b2290d6f13882"
+      "sha256": "77d7791d7da6b38a559edcf1008bc87a6cd49a865f4ca26bf4377ca7f8b6e34c"
     },
     {
       "name": "feedback-loop-optimizer",
@@ -572,7 +572,7 @@
       "name": "info-leak-aslr",
       "path": "skills/info-leak-aslr/SKILL.md",
       "description": "Hunt information disclosure that defeats ASLR/kASLR or leaks heap/other-process/kernel bytes: an uninitialized buffer, an over-long read (length \u003e populated), a struct with padding/handle/pointer fields copied out, or a size desync that returns slack memory to a less-privileged reader. The leaked bytes the attacker provably could NOT supply (a pointer, a slide, another process's or the kernel's data) ARE the artifact and a chain enabler. Grounded in the USDC _ReadTokens uninit-heap read and the device-served-data anti-pattern (attacker's own bytes are NOT a leak).",
-      "sha256": "8ef37fb3c84b81ef69768f5a065a3148ba76c77ceda805a55a8bbd8254385c0f"
+      "sha256": "5db8e43615b16694d5d9b9d10f97d657ee268a4e81326cf220b8a8f57aa3e94b"
     },
     {
       "name": "integer-overflow-alloc",
@@ -596,7 +596,7 @@
       "name": "known-walls",
       "path": "skills/known-walls/SKILL.md",
       "description": "Use BEFORE committing effort to any lead. The hard-won list of Apple-rejected classes, proven-dead leads, and policy boundaries from our own submissions. Skipping a known wall is the cheapest win there is.",
-      "sha256": "713aa11549ffbd7b1550fb1f2e903d235b8c8779f6149894785843bfa19d9fdf"
+      "sha256": "d86e9c452e019fc57966cdc48b28db8f5a2c6f7ce8c7855de60ea3f8575535cb"
     },
     {
       "name": "lead-brainstorm",
@@ -922,7 +922,7 @@
       "name": "wireless-proximity-chain",
       "path": "skills/wireless-proximity-chain/SKILL.md",
       "description": "Use for AWDL, AirDrop, BLE, Wi-Fi, Continuity, sharingd, wirelessproxd, rapportd, bluetoothd, or other proximity-triggered Apple daemon/parser leads targeting the high-value wireless proximity reward class.",
-      "sha256": "572559bb77cb0fef7ef0aec00a34ea7a63439f37e789faede5f8378c03339dbf"
+      "sha256": "ea385618e626b6bba8296f83c7c66f9bbce7a636139e6dd2ba85867687bf3d85"
     },
     {
       "name": "xnu-source-audit",
