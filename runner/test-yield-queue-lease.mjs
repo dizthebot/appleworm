@@ -4632,3 +4632,35 @@ console.log("nested-sandbox seat lease gate: ok");
   assert.match(src, /if \(stall\) clearInterval\(stall\);\s*clearInterval\(leaseRenew\);/);
   console.log("cycle lease renewal wiring: ok");
 }
+
+{
+  // 2026-12-13: the Go producer keys each convertible hold "capability-opportunity:critical-output-stale:<package>"
+  // (one lease per package, so a no-progress hold cools only that package). The lane matched only the bare key,
+  // so the per-package row sat at the top of the live queue (p=220) and was never served while the system
+  // reported "no submit-ready/triage-ready/sent package transition for 16d".
+  const pkgKey = "capability-opportunity:critical-output-stale:1793854039-sideeffect-tcc-spoofed-identity-bypass";
+  const calls = [];
+  function execText(bin, args) {
+    calls.push({ bin, args });
+    if (args[0] === "escalate-next") return "";
+    if (args[0] === "yield-plan" && args[1] === "next") {
+      return JSON.stringify([
+        { kind: "high-reward-lead", lead_key: "reachable-parser-hot-target", next_command: "yield-plan research -target quicklook", priority: 195, reward_ceiling_usd: 1000000 },
+        { kind: "capability-opportunity", lead_key: pkgKey, next_command: "yield-plan critical-output", priority: 220 },
+      ]);
+    }
+    if (args[0] === "lease") return "ok\n";
+    throw new Error(`unexpected execText call: ${bin} ${args.join(" ")}`);
+  }
+  function recentQueueService() { return { cycles_observed: 0 }; }
+  const schedulerStart = source.indexOf("const QUEUE_KIND");
+  const fn = new Function(
+    "execText", "MEM", "MEM_CMD_TIMEOUT_MS", "positiveInt", "actionabilityOrderedYieldRows", "recentQueueService", "ROOT",
+    `${source.slice(schedulerStart, end)}\nreturn nextEscalation("worker-critical-per-package", { includeHighRewardYieldQueue: true, includeCapSafeYieldQueue: true, includeYieldQueue: true });`,
+  );
+  const lead = fn(execText, "appleworm-mem", 1000, (_value, fallback) => fallback, actionabilityOrderedYieldRows, recentQueueService, root);
+  assert.equal(lead?.lead_key, pkgKey, "a per-package critical-output row must be served by the critical-output lane");
+  assert.equal(lead.cap_safe_yield, true);
+  assert.equal(calls.some((c) => c.args[0] === "lease" && c.args.includes("yield:reachable-parser-hot-target")), false);
+  console.log("per-package critical-output lane: ok");
+}

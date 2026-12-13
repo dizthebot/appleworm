@@ -1594,7 +1594,11 @@ function yieldQueueCriticalOutputRepairRow(item = {}, leadKey = "") {
     item?.lead,
     item?.oracle_contract?.target,
   ].map((value) => normalizedCycleLeadKey(value).toLowerCase());
-  return candidates.includes("capability-opportunity:critical-output-stale");
+  // The Go producer keys each convertible hold "<base>:<package>" (yield_next_critical_output.go
+  // criticalOutputTargetLeadKey: one lease per package); the bare key is the no-target form. Matching only
+  // the bare key left every per-package row unserved at the top of the queue.
+  const base = "capability-opportunity:critical-output-stale";
+  return candidates.some((key) => key === base || key.startsWith(`${base}:`));
 }
 
 function yieldQueueFeedbackCriticalOutputStaleEvidence(row = {}) {
@@ -2331,6 +2335,7 @@ function capSafeYieldRow(item = {}) {
   if (kind !== hunterQueueKind("CAPABILITY_OPPORTUNITY")) return false;
   const lead = normalizedCycleLeadKey(item?.lead_key || item?.target || item?.lead || "").toLowerCase();
   return lead === "capability-opportunity:critical-output-stale" ||
+    lead.startsWith("capability-opportunity:critical-output-stale:") ||
     lead.startsWith("capability-opportunity:harness-invalid-command-repair:") ||
     lead.startsWith("capability-opportunity:feedback-failure-class-remediation:") ||
     lead.startsWith("capability-opportunity:self-audit-critical:");
