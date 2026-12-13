@@ -4664,3 +4664,31 @@ console.log("nested-sandbox seat lease gate: ok");
   assert.equal(calls.some((c) => c.args[0] === "lease" && c.args.includes("yield:reachable-parser-hot-target")), false);
   console.log("per-package critical-output lane: ok");
 }
+
+{
+  // 2026-12-13: the CVE diff-state gate re-parked every cve-miss-review row whose CVE was already diffed
+  // (diffed/needs-triage): ~3300 "skip re-parked apple-cve" lines per row in the hunt.log tail while the
+  // self-audit reported miss-review debt required=78. Miss review has its own lifecycle: Go queues it for
+  // CVEs in every diff status and yield_execute.go judges runnability from miss_review_status alone.
+  const start = source.indexOf("function yieldQueueAppleCVEDiffedRunnableRow(");
+  const end = source.indexOf("\nfunction yieldQueueVariantMissReviewLeadId(", start);
+  assert.ok(start >= 0 && end > start);
+  let ledgerCalls = 0;
+  let currentRow = { lead_key: "apple-cve-test", status: "diffed", status_substatus: "needs-triage", miss_review_status: "in-progress" };
+  const check = new Function("execText", "MEM", "MEM_CMD_TIMEOUT_MS", "hunterQueueKindSet", "hunterQueueKind", "directYieldExecuteSpec", "hunterCanonicalPackageStatus", "HUNTER_APPLE_CVE_NON_RUNNABLE_STATUSES", "hunterDeferredYieldStatusBlocksRow", "parseJsonArrayFromMixedOutput", `${source.slice(start, end)}\nreturn yieldQueueCurrentAppleCVEBlocksLease;`)(
+    () => { ledgerCalls++; return JSON.stringify([currentRow]); },
+    "appleworm-mem", 1000, () => VARIANT_YIELD_KINDS, (name) => QUEUE_KIND[name], () => null,
+    (value) => String(value || "").toLowerCase(),
+    new Set(["blocked", "closed", "covered", "dead", "deferred", "diffed"]),
+    () => false, (raw) => JSON.parse(raw),
+  );
+  assert.equal(check("apple-cve-test", { kind: QUEUE_KIND.CVE_MISS_REVIEW, status: "in-progress" }), false,
+    "a miss review must stay leaseable when its CVE has already been diffed");
+  currentRow = { lead_key: "apple-cve-test", status: "needs-diff", status_substatus: "missing-version-cache", diff_blocker_code: "missing-version-cache" };
+  assert.equal(check("apple-cve-test", { kind: QUEUE_KIND.CVE_MISS_REVIEW, status: "required" }), false,
+    "a CVE diff blocker is not a miss-review blocker");
+  assert.equal(ledgerCalls, 0, "a miss-review row must not pay a CVE-ledger subprocess per lane visit");
+  assert.equal(check("apple-cve-test", { kind: QUEUE_KIND.VARIANT_TRIAGE, status: "needs-reach" }), true,
+    "the CVE diff-state gate still applies to variant work");
+  console.log("cve-miss-review bypasses CVE diff-state gate: ok");
+}

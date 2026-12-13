@@ -1772,6 +1772,11 @@ function yieldQueueResearchIntelCueTerminal(leadKey = "", statePath = "") {
 function yieldQueueCurrentAppleCVEBlocksLease(leadKey = "", item = {}) {
   const key = String(leadKey || "").trim();
   if (!key.startsWith("apple-cve-")) return false;
+  // cve-miss-review is APPLEWORM learning debt with its own lifecycle: Go queues it for CVEs in every diff
+  // status (yield_next.go miss-review windows use Status "all") and yield_execute.go decides runnability from
+  // miss_review_status alone. The CVE's diff lifecycle (diffed, deferred, missing-version-cache) is not a block
+  // for it; applying it here re-parked every miss review whose CVE had already been diffed.
+  if (String(item?.kind || "") === hunterQueueKind("CVE_MISS_REVIEW")) return false;
   try {
     const out = execText(MEM, ["apple-cves", "leads", "-lead", key, "-include-blocked", "-json"], Math.min(MEM_CMD_TIMEOUT_MS, 20000));
     const rows = parseJsonArrayFromMixedOutput(out);
