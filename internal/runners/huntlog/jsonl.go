@@ -11,7 +11,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -70,6 +69,17 @@ func (jl *jsonlLog) AppendBatch(ctx context.Context, events []HuntEvent) error {
 	return jl.AppendBatchChecked(ctx, events, nil)
 }
 
+// checkedAppendWindowBytes bounds how much of the log tail AppendBatchChecked
+// hands to its check function. The check runs while the cross-process lock is
+// held, so it must not scale with the size of the historical log.
+const checkedAppendWindowBytes = 64 << 20
+
+// AppendBatchChecked appends events like AppendBatch but first runs check under
+// the same cross-process lock. check receives only the events in a recent tail
+// window of the log (the last checkedAppendWindowBytes bytes, starting at the
+// first complete line inside the window), NOT the full history. It is therefore
+// suitable for recent-event checks such as idempotency/duplicate detection of
+// timestamped retries, not for checks that need the whole log.
 func (jl *jsonlLog) AppendBatchChecked(ctx context.Context, events []HuntEvent, check func([]HuntEvent) error) error {
 	if jl == nil {
 		return fmt.Errorf("huntlog: nil Log")
@@ -90,21 +100,18 @@ func (jl *jsonlLog) AppendBatchChecked(ctx context.Context, events []HuntEvent, 
 	}
 	defer unlock()
 
-	var tail []HuntEvent
-	var lastSeq int64
-	if check == nil {
-		lastSeq, err = jl.tailSeqLocked()
-	} else {
-		tail, err = jl.readAllLocked()
-		if len(tail) > 0 {
-			lastSeq = tail[len(tail)-1].Seq
-		}
-	}
+	// tailSeqLocked also repairs a corrupt final line, so the window read
+	// below never sees one.
+	lastSeq, err := jl.tailSeqLocked()
 	if err != nil {
 		return err
 	}
 	if check != nil {
-		if err := check(append([]HuntEvent(nil), tail...)); err != nil {
+		window, err := jl.readTailWindowLocked(checkedAppendWindowBytes)
+		if err != nil {
+			return err
+		}
+		if err := check(window); err != nil {
 			return err
 		}
 	}
@@ -169,12 +176,113 @@ func (jl *jsonlLog) ReadSinceContext(ctx context.Context, seq int64) ([]HuntEven
 		return nil, err
 	}
 	defer f.Close()
-	all, err := readEvents(io.LimitReader(f, info.Size()), jl.path)
+	size := info.Size()
+	start := int64(0)
+	if seq > 0 {
+		start, err = offsetAfterSeq(f, size, seq)
+		if err != nil {
+			return nil, err
+		}
+	}
+	all, err := readEvents(io.NewSectionReader(f, start, size-start), jl.path)
 	if err != nil {
 		return nil, err
 	}
 	i := sort.Search(len(all), func(i int) bool { return all[i].Seq > seq })
 	return all[i:], nil
+}
+
+const seqScanChunkBytes = 1 << 20
+
+// offsetAfterSeq returns the byte offset (a line boundary) of the first line
+// that may hold an event with Seq > seq, within the first size bytes of f. Seq
+// is monotonic, so it scans backward from size in chunks and stops at the
+// first parseable line whose Seq <= seq; the cost is proportional to the data
+// after that point, not to the file. Unparseable lines are skipped here and
+// left for readEvents to classify.
+func offsetAfterSeq(f *os.File, size, seq int64) (int64, error) {
+	var carry []byte // partial line head of the region already scanned
+	pos := size
+	for pos > 0 {
+		n := int64(seqScanChunkBytes)
+		if n > pos {
+			n = pos
+		}
+		base := pos - n
+		data := make([]byte, n+int64(len(carry)))
+		if _, err := f.ReadAt(data[:n], base); err != nil && err != io.EOF {
+			return 0, err
+		}
+		copy(data[n:], carry)
+		carry = nil
+		end := len(data)
+		for {
+			idx := bytes.LastIndexByte(data[:end], '\n')
+			if idx < 0 && base > 0 {
+				carry = data[:end]
+				break
+			}
+			line := bytes.TrimSpace(data[idx+1 : end])
+			if len(line) > 0 {
+				var head struct {
+					Seq int64 `json:"seq"`
+				}
+				if json.Unmarshal(line, &head) == nil && head.Seq <= seq {
+					off := base + int64(end) + 1
+					if off > size {
+						off = size
+					}
+					return off, nil
+				}
+			}
+			if idx < 0 {
+				break
+			}
+			end = idx
+		}
+		pos = base
+	}
+	return 0, nil
+}
+
+// readTailWindowLocked parses the events in roughly the last maxBytes bytes of
+// the log, starting at the first complete line inside the window. The caller
+// must hold the log lock.
+func (jl *jsonlLog) readTailWindowLocked(maxBytes int64) ([]HuntEvent, error) {
+	f, err := os.Open(jl.path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("huntlog: open %s: %w", jl.path, err)
+	}
+	defer f.Close()
+	info, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	size := info.Size()
+	if size <= maxBytes {
+		return readEvents(io.NewSectionReader(f, 0, size), jl.path)
+	}
+	// Begin one byte early so a window that starts exactly on a line boundary
+	// is recognized, then discard through the first newline.
+	from := size - maxBytes - 1
+	br := bufio.NewReaderSize(io.NewSectionReader(f, from, size-from), 64*1024)
+	for {
+		_, err := br.ReadSlice('\n')
+		if err == bufio.ErrBufferFull {
+			continue
+		}
+		if err != nil {
+			if err == io.EOF {
+				return nil, nil
+			}
+			return nil, err
+		}
+		break
+	}
+	return readEvents(br, jl.path)
 }
 
 // Project applies the named projection to the whole log and atomically writes
@@ -410,35 +518,34 @@ func (jl *jsonlLog) readAllLocked() ([]HuntEvent, error) {
 
 func readEvents(r io.Reader, path string) ([]HuntEvent, error) {
 	var events []HuntEvent
-	var lines []string
 	scanner := bufio.NewScanner(r)
 	scanner.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
+	// Only the final line is a recoverable corrupt tail, so an unparseable line
+	// is held until we know whether any line (even a blank one) follows it.
+	badLine := 0
+	var badErr error
+	lineNo := 0
 	for scanner.Scan() {
-		lines = append(lines, scanner.Text())
+		lineNo++
+		if badErr != nil {
+			return nil, fmt.Errorf("huntlog: unparseable line %d in %s: %w", badLine, path, badErr)
+		}
+		line := bytes.TrimSpace(scanner.Bytes())
+		if len(line) == 0 {
+			continue
+		}
+		var ev HuntEvent
+		if err := json.Unmarshal(line, &ev); err != nil {
+			badLine, badErr = lineNo, err
+			continue
+		}
+		events = append(events, ev)
 	}
 	if err := scanner.Err(); err != nil {
 		return nil, fmt.Errorf("huntlog: scan %s: %w", path, err)
 	}
 
-	var dropped bool
-	for i, line := range lines {
-		line = strings.TrimSpace(line)
-		if line == "" {
-			continue
-		}
-		var ev HuntEvent
-		if err := json.Unmarshal([]byte(line), &ev); err != nil {
-			// Only the final line is considered a recoverable corrupt tail.
-			if i == len(lines)-1 {
-				dropped = true
-				continue
-			}
-			return nil, fmt.Errorf("huntlog: unparseable line %d in %s: %w", i+1, path, err)
-		}
-		events = append(events, ev)
-	}
-
-	if dropped {
+	if badErr != nil {
 		log.Printf("huntlog: dropped corrupt tail line from %s", path)
 		return events, &corruptTailError{"dropped corrupt tail"}
 	}
