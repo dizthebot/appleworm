@@ -51,6 +51,14 @@ type fullInstallerStageDemand struct {
 	maxPriority    float64
 	requiredInputs map[string]bool
 	requiredImages []string
+	// componentPattern, when set, replaces requiredImages as the selector for standalone components: an
+	// absolute-path regexp (the variant-refresh COMPONENT_EXTRACT_PATTERN carrier shapes). It is only set by the
+	// components-repair mode, which also sets componentsDir/componentMarkers.
+	componentPattern string
+	// componentsDir is the exact <side>/<build>__<device>/components directory the caller will read.
+	componentsDir string
+	// componentsOnly forbids staging dyld/kernelcache as a side effect (repair of an already cache-backed build).
+	componentsOnly bool
 }
 
 type fullInstallerStageOptions struct {
@@ -67,7 +75,12 @@ type fullInstallerStageOptions struct {
 	all           bool
 	dryRun        bool
 	jsonOut       bool
+	resolve       bool
 	timeout       time.Duration
+	// repair* select the components-only repair mode (see runVariantComponentsRepair).
+	repairBuild   string
+	repairPattern string
+	repairDir     string
 }
 
 const (
@@ -132,6 +145,9 @@ const (
 	fullInstallerFetchSourceAppleDB fullInstallerFetchSource = "appledb-installassistant"
 	// fullInstallerFetchSourceSoftwareUpdate is softwareupdate --fetch-full-installer.
 	fullInstallerFetchSourceSoftwareUpdate fullInstallerFetchSource = "softwareupdate"
+	// fullInstallerFetchSourceCachedPackage is an InstallAssistant.pkg an earlier pass already downloaded into the
+	// full-installer cache. It is expanded offline: no catalog or AppleDB lookup, no download.
+	fullInstallerFetchSourceCachedPackage fullInstallerFetchSource = "cached-package"
 )
 
 // errFullInstallerCatalogMiss marks a sucatalog that parsed fine but lists no InstallAssistant.pkg for the
@@ -221,6 +237,10 @@ func cmdVariantFullInstallerStage(args []string) {
 	fs.BoolVar(&opts.all, "all", false, "process every source_type=full-installer manifest row, not only current typed demand")
 	fs.BoolVar(&opts.dryRun, "dry-run", false, "print intended work without fetching or extracting")
 	fs.BoolVar(&opts.jsonOut, "json", false, "emit JSON summary")
+	fs.BoolVar(&opts.resolve, "resolve", false, "with -dry-run: look up (metadata only, no package download) the catalog/AppleDB source and size of builds with no local source")
+	fs.StringVar(&opts.repairBuild, "repair-components", "", "components-only mode: stage the standalone components of this already cache-backed build from its local installer/OTA source (never fetches)")
+	fs.StringVar(&opts.repairPattern, "extract-pattern", "", "with -repair-components: absolute-path regexp selecting the components to stage")
+	fs.StringVar(&opts.repairDir, "components-dir", "", "with -repair-components: the components directory the caller reads (<side>/<build>__<device>/components)")
 	_ = fs.Parse(args)
 	if *noFetch {
 		opts.fetch = false
@@ -233,6 +253,14 @@ func cmdVariantFullInstallerStage(args []string) {
 	if strings.TrimSpace(opts.platform) != "macos" {
 		fmt.Fprintln(os.Stderr, "variant-full-installer-stage: only --platform macos is supported")
 		os.Exit(2)
+	}
+	if opts.repairBuild != "" {
+		opts.fetch = false
+		if err := runVariantComponentsRepair(opts); err != nil {
+			fmt.Fprintln(os.Stderr, "variant-full-installer-stage:", err)
+			os.Exit(1)
+		}
+		return
 	}
 	if err := runVariantFullInstallerStage(opts); err != nil {
 		fmt.Fprintln(os.Stderr, "variant-full-installer-stage:", err)
@@ -250,7 +278,15 @@ func runVariantFullInstallerStage(opts fullInstallerStageOptions) error {
 		demand = fullInstallerStageDemandMap()
 	}
 	sourceBlocked := loadFullInstallerSourceBlockedBuilds()
-	selected := selectFullInstallerRows(rows, demand, opts.all, 0)
+	selected := selectFullInstallerRows(rows, demand, opts.all, 0, func(row fullInstallerManifestRow) bool {
+		version, build := fullInstallerRowVersionBuild(row)
+		source, _ := fullInstallerOrderingSource(opts, version, build)
+		return source != ""
+	})
+	var remoteResolver func(version, build string) string
+	if opts.dryRun && opts.resolve {
+		remoteResolver = newFullInstallerRemoteSourceResolver(opts)
+	}
 	blocked := []fullInstallerBlockedBuild{}
 	visitedBuilds := map[string]bool{}
 	staged := []string{}
@@ -269,11 +305,7 @@ func runVariantFullInstallerStage(opts fullInstallerStageOptions) error {
 		if opts.limit > 0 && materialized >= opts.limit {
 			break
 		}
-		version := strings.TrimSpace(row.InstallAssistantVersion)
-		if version == "" {
-			version = strings.TrimSpace(row.Version)
-		}
-		build := strings.TrimSpace(row.Build)
+		version, build := fullInstallerRowVersionBuild(row)
 		if version == "" || build == "" {
 			blocked = append(blocked, fullInstallerBlockedBuild{Version: version, Build: build, Reason: "manifest-incomplete", Phase: "select", ObservedUnix: time.Now().Unix()})
 			continue
@@ -304,8 +336,9 @@ func runVariantFullInstallerStage(opts fullInstallerStageOptions) error {
 			break
 		}
 		if opts.dryRun {
-			fmt.Printf("DRY_RUN: would materialize macOS %s (%s) full installer inputs=%s images=%s\n",
-				version, build, fullInstallerInputList(need.requiredInputs), strings.Join(need.requiredImages, ","))
+			fmt.Printf("DRY_RUN: would materialize macOS %s (%s) full installer inputs=%s images=%s%s\n",
+				version, build, fullInstallerInputList(need.requiredInputs), strings.Join(need.requiredImages, ","),
+				fullInstallerSourceSuffix(opts, version, build, remoteResolver))
 			planned = append(planned, build)
 			materialized++
 			continue
@@ -313,6 +346,12 @@ func runVariantFullInstallerStage(opts fullInstallerStageOptions) error {
 		attempted++
 		result, stageErr := materializeFullInstallerBuild(opts, version, build, need)
 		if stageErr != nil {
+			// An earlier pass (or a concurrent one) may have staged every required input while this build was
+			// re-planned from a stale demand snapshot. Satisfied inputs are a skip, never a blocker.
+			if fullInstallerDemandAlreadyReady(build, need) {
+				skipped = append(skipped, build)
+				continue
+			}
 			reason := classifyFullInstallerStageError(stageErr)
 			blocked = append(blocked, fullInstallerBlockedBuildFromError(version, build, "materialize", stageErr))
 			if opts.limit > 0 && attempted >= opts.limit && fullInstallerStageBlockerConsumesAttempt(reason, opts) {
@@ -426,9 +465,27 @@ func fullInstallerStageDemandMap() map[string]fullInstallerStageDemand {
 	return out
 }
 
-func selectFullInstallerRows(rows []fullInstallerManifestRow, demand map[string]fullInstallerStageDemand, all bool, limit int) []fullInstallerManifestRow {
-	var selected []fullInstallerManifestRow
-	for _, row := range rows {
+// fullInstallerRowVersionBuild is the one derivation of the (version, build) a manifest row stages.
+func fullInstallerRowVersionBuild(row fullInstallerManifestRow) (version, build string) {
+	version = strings.TrimSpace(row.InstallAssistantVersion)
+	if version == "" {
+		version = strings.TrimSpace(row.Version)
+	}
+	return version, strings.TrimSpace(row.Build)
+}
+
+// selectFullInstallerRows orders the full-installer rows to stage. Typed demand priority leads; at equal priority a
+// build whose installer source is already on this host (localSource, nil means no preference) goes first, because it
+// costs no download and cannot burn the pass's attempt on an unreachable catalog; then the manifest's own order
+// (newest build first); then demand volume. limit > 0 truncates the ordered result.
+func selectFullInstallerRows(rows []fullInstallerManifestRow, demand map[string]fullInstallerStageDemand, all bool, limit int, localSource func(fullInstallerManifestRow) bool) []fullInstallerManifestRow {
+	type rankedRow struct {
+		row   fullInstallerManifestRow
+		index int
+		local bool
+	}
+	var ranked []rankedRow
+	for i, row := range rows {
 		build := strings.TrimSpace(row.Build)
 		if build == "" || normalizeAppleCVEVariantManifestSourceKind(row.SourceType) != "full-installer" {
 			continue
@@ -438,23 +495,108 @@ func selectFullInstallerRows(rows []fullInstallerManifestRow, demand map[string]
 				continue
 			}
 		}
-		selected = append(selected, row)
+		ranked = append(ranked, rankedRow{row: row, index: i, local: localSource != nil && localSource(row)})
 	}
-	sort.SliceStable(selected, func(i, j int) bool {
-		a := demand[strings.TrimSpace(selected[i].Build)]
-		b := demand[strings.TrimSpace(selected[j].Build)]
+	sort.SliceStable(ranked, func(i, j int) bool {
+		a := demand[strings.TrimSpace(ranked[i].row.Build)]
+		b := demand[strings.TrimSpace(ranked[j].row.Build)]
 		if a.maxPriority != b.maxPriority {
 			return a.maxPriority > b.maxPriority
+		}
+		if ranked[i].local != ranked[j].local {
+			return ranked[i].local
+		}
+		if ranked[i].index != ranked[j].index {
+			return ranked[i].index < ranked[j].index
 		}
 		if a.rows != b.rows {
 			return a.rows > b.rows
 		}
-		return strings.TrimSpace(selected[i].Build) < strings.TrimSpace(selected[j].Build)
+		return strings.TrimSpace(ranked[i].row.Build) < strings.TrimSpace(ranked[j].row.Build)
 	})
+	selected := make([]fullInstallerManifestRow, 0, len(ranked))
+	for _, r := range ranked {
+		selected = append(selected, r.row)
+	}
 	if limit > 0 && len(selected) > limit {
 		return selected[:limit]
 	}
 	return selected
+}
+
+// fullInstallerOrderingSource is the local-source probe used only to order the plan; tests that exercise
+// per-candidate behavior independent of ordering replace it.
+var fullInstallerOrderingSource = fullInstallerLocalSource
+
+// fullInstallerLocalSource reports the installer source for a build that is already on this host: an installer
+// root/app that can serve it, or an InstallAssistant.pkg cached by an earlier pass (with its size). Empty means the
+// build would have to be fetched.
+func fullInstallerLocalSource(opts fullInstallerStageOptions, version, build string) (fullInstallerFetchSource, int64) {
+	if len(fullInstallerInitialRootCandidates(opts.installerRoot, version, build)) > 0 {
+		return fullInstallerFetchSourceLocalRoot, 0
+	}
+	_, pkgPath, _ := fullInstallerPackageStagePaths(opts, build)
+	if info, err := os.Stat(pkgPath); err == nil && info.Mode().IsRegular() && info.Size() > 0 {
+		return fullInstallerFetchSourceCachedPackage, info.Size()
+	}
+	return "", 0
+}
+
+// fullInstallerSourceSuffix renders the dry-run source description: the local source and size when one exists,
+// otherwise the metadata-resolved remote source when -resolve is on, otherwise an explicit unresolved marker.
+func fullInstallerSourceSuffix(opts fullInstallerStageOptions, version, build string, remote func(version, build string) string) string {
+	if source, size := fullInstallerLocalSource(opts, version, build); source != "" {
+		return fmt.Sprintf(" source=%s size_bytes=%d", source, size)
+	}
+	if remote != nil {
+		return remote(version, build)
+	}
+	return " source=fetch size_bytes=unresolved"
+}
+
+// newFullInstallerRemoteSourceResolver returns a metadata-only resolver (sucatalog and distribution files, then the
+// AppleDB record). It never downloads a package. The catalog is read once per resolver.
+func newFullInstallerRemoteSourceResolver(opts fullInstallerStageOptions) func(version, build string) string {
+	timeout := minDuration(opts.timeout, 2*time.Minute)
+	var catalogJSON []byte
+	var catalogErr error
+	var once sync.Once
+	loadCatalog := func() {
+		catalogURL, err := fullInstallerCatalogURL()
+		if err != nil {
+			catalogErr = err
+			return
+		}
+		raw, err := readFullInstallerURL(catalogURL, timeout)
+		if err != nil {
+			catalogErr = fmt.Errorf("catalog fetch failed: %w", err)
+			return
+		}
+		catalogJSON, catalogErr = fullInstallerCatalogBytesToJSON(raw)
+	}
+	return func(version, build string) string {
+		once.Do(loadCatalog)
+		lastErr := catalogErr
+		if catalogErr == nil {
+			hint, _ := fullInstallerProductIDFromMetadata(version, build)
+			pkg, err := resolveFullInstallerCatalogPackage(catalogJSON, version, build, hint, func(rawURL string) ([]byte, error) {
+				return readFullInstallerURL(rawURL, timeout)
+			})
+			if err == nil {
+				return fmt.Sprintf(" source=%s size_bytes=%d", fullInstallerFetchSourceCatalog, pkg.Size)
+			}
+			lastErr = err
+		}
+		read := func(rawURL string) ([]byte, error) { return fullInstallerAppleDBReadURLFunc(rawURL, timeout) }
+		pkg, err := resolveAppleDBInstallAssistantPackage(version, build, read)
+		if err == nil {
+			return fmt.Sprintf(" source=%s size_bytes=%d", fullInstallerFetchSourceAppleDB, pkg.Size)
+		}
+		if lastErr == nil {
+			lastErr = err
+		}
+		return fmt.Sprintf(" source=none reason=%s", classifyFullInstallerStageError(lastErr))
+	}
 }
 
 func fullInstallerDemandAlreadyReady(build string, need fullInstallerStageDemand) bool {
@@ -538,6 +680,20 @@ func materializeFullInstallerBuild(opts fullInstallerStageOptions, version, buil
 			catalogErr = err
 		}
 	}
+	if len(roots) == 0 {
+		// Neither a local root nor a catalog/AppleDB package was available (fetch off, offline, or the build is
+		// superseded and unlisted). A package an earlier pass already downloaded is still on disk: expand it
+		// offline instead of reporting a source blocker for bytes the host holds.
+		cachedRoot, ok, err := expandCachedFullInstallerPackage(opts, build)
+		if err != nil {
+			return fullInstallerMaterializeResult{}, err
+		}
+		if ok {
+			roots = append(roots, fullInstallerRootCandidate{path: cachedRoot})
+			cleanupRoots = append(cleanupRoots, cachedRoot)
+			fetchSource = fullInstallerFetchSourceCachedPackage
+		}
+	}
 	if len(roots) == 0 && opts.fetch && fullInstallerSoftwareUpdateFallbackAllowed(catalogErr) {
 		if err := fetchFullInstallerFunc(version, opts.timeout); err != nil {
 			if removed := cleanupFullInstallerSoftwareUpdateStubs(); len(removed) > 0 {
@@ -585,6 +741,25 @@ func materializeFullInstallerBuild(opts fullInstallerStageOptions, version, buil
 		lastErr = errors.New("no usable full-installer root")
 	}
 	return fullInstallerMaterializeResult{}, lastErr
+}
+
+// expandCachedFullInstallerPackage expands the cached InstallAssistant.pkg for build, if one exists, into its
+// expanded root. ok=false with a nil error means there is no cached package. The package cache directory is keyed by
+// build and only ever receives a package after its size check (the download lands as .partial first).
+func expandCachedFullInstallerPackage(opts fullInstallerStageOptions, build string) (root string, ok bool, err error) {
+	_, pkgPath, expandedRoot := fullInstallerPackageStagePaths(opts, build)
+	info, statErr := os.Stat(pkgPath)
+	if statErr != nil || !info.Mode().IsRegular() || info.Size() <= 0 {
+		return "", false, nil
+	}
+	if err := ensureFullInstallerPackageDisk(opts, fullInstallerCatalogPackage{Size: info.Size()}); err != nil {
+		return "", false, &fullInstallerReasonError{reason: "disk-floor", err: err}
+	}
+	if err := expandFullInstallerPackage(pkgPath, expandedRoot, opts.timeout); err != nil {
+		_ = os.RemoveAll(expandedRoot)
+		return "", false, &fullInstallerReasonError{reason: "package-expand-failed", err: fmt.Errorf("cached package expand failed: %w", err)}
+	}
+	return expandedRoot, true, nil
 }
 
 func removeFullInstallerAfterStage(root string) error {
@@ -1928,6 +2103,13 @@ func fullInstallerRootCanSatisfy(root string, need fullInstallerStageDemand) boo
 		}
 	}
 	if need.requiredInputs["components"] {
+		if need.componentPattern != "" {
+			for _, marker := range []string{"System", "usr"} {
+				if info, err := os.Stat(filepath.Join(root, marker)); err == nil && info.IsDir() {
+					return true
+				}
+			}
+		}
 		for _, image := range need.requiredImages {
 			if _, err := os.Stat(filepath.Join(root, strings.TrimPrefix(image, "/"))); err == nil {
 				return true
@@ -1939,7 +2121,7 @@ func fullInstallerRootCanSatisfy(root string, need fullInstallerStageDemand) boo
 
 func copyFullInstallerInputs(opts fullInstallerStageOptions, root, build string, need fullInstallerStageDemand) (fullInstallerMaterializeResult, error) {
 	result := fullInstallerMaterializeResult{components: map[string]bool{}, source: root}
-	if len(need.requiredInputs) == 0 || need.requiredInputs["dyld"] || need.requiredInputs["components"] {
+	if len(need.requiredInputs) == 0 || need.requiredInputs["dyld"] || (need.requiredInputs["components"] && !need.componentsOnly) {
 		if cache, ok := findDyldCacheUnderRoot(root); ok {
 			if err := copyDyldCacheSet(cache, filepath.Join(opts.workDir, "new", build+"__MacOS"), build, "full-installer:"+root); err != nil {
 				return result, err
@@ -1947,8 +2129,21 @@ func copyFullInstallerInputs(opts fullInstallerStageOptions, root, build string,
 			result.dyld = true
 		}
 	}
-	if need.requiredInputs["components"] {
-		outRoot := filepath.Join(opts.workDir, "new", build+"__MacOS", "components")
+	if need.requiredInputs["components"] && need.componentPattern != "" {
+		re, err := regexp.Compile(need.componentPattern)
+		if err != nil {
+			return result, fmt.Errorf("component pattern: %w", err)
+		}
+		outRoot := fullInstallerComponentsOutRoot(opts, build, need)
+		staged, err := copyFullInstallerComponentTree(root, outRoot, re)
+		if err != nil {
+			return result, err
+		}
+		for _, image := range staged {
+			result.components[image] = true
+		}
+	} else if need.requiredInputs["components"] {
+		outRoot := fullInstallerComponentsOutRoot(opts, build, need)
 		for _, image := range need.requiredImages {
 			src := filepath.Join(root, strings.TrimPrefix(image, "/"))
 			if info, err := os.Stat(src); err == nil && info.Mode().IsRegular() {
@@ -2015,7 +2210,25 @@ func copyFullInstallerInputsFromOTAArchive(opts fullInstallerStageOptions, archi
 			result.kernel = true
 		}
 	}
-	if need.requiredInputs["components"] && len(need.requiredImages) > 0 {
+	if need.requiredInputs["components"] && need.componentPattern != "" {
+		out := filepath.Join(tmp, "components")
+		otaPattern, err := fullInstallerOTAPatternFromAbsolute(need.componentPattern)
+		if err != nil {
+			result.stepErrs["components"] = err
+		} else if err := runFullInstallerIPSWOTAExtract([]string{"ota", "extract", archive, "--pattern", otaPattern, "--confirm", "--output", out}, opts.timeout); err != nil {
+			result.stepErrs["components"] = err
+		} else {
+			// Every member the pattern selected is a component; stage them all beside the cache-backed build.
+			outRoot := fullInstallerComponentsOutRoot(opts, build, need)
+			staged, err := copyFullInstallerComponentTree(fullInstallerOTAExtractedRoot(out, build), outRoot, nil)
+			if err != nil {
+				return result, err
+			}
+			for _, image := range staged {
+				result.components[image] = true
+			}
+		}
+	} else if need.requiredInputs["components"] && len(need.requiredImages) > 0 {
 		out := filepath.Join(tmp, "components")
 		if err := extractFullInstallerOTAComponents(archive, out, need.requiredImages, opts.timeout); err != nil {
 			result.stepErrs["components"] = err
@@ -2023,7 +2236,7 @@ func copyFullInstallerInputsFromOTAArchive(opts fullInstallerStageOptions, archi
 			// ipsw lays payload members out under <build>__MacOS/<absolute path>; stage them where the diff engine
 			// (appleCVEMacOSStandaloneInputReady) looks: <build>__MacOS/components/<absolute path>.
 			extracted := fullInstallerOTAExtractedRoot(out, build)
-			outRoot := filepath.Join(opts.workDir, "new", build+"__MacOS", "components")
+			outRoot := fullInstallerComponentsOutRoot(opts, build, need)
 			for _, image := range need.requiredImages {
 				src := filepath.Join(extracted, strings.TrimPrefix(filepath.Clean("/"+image), "/"))
 				info, statErr := os.Stat(src)
@@ -2299,6 +2512,186 @@ func attachDMG(path string) ([]string, error) {
 	return mounts, nil
 }
 
+// fullInstallerComponentsOutRoot is where staged standalone components go: the caller-named directory in repair mode,
+// otherwise the new-side <build>__MacOS/components tree the diff engine reads.
+func fullInstallerComponentsOutRoot(opts fullInstallerStageOptions, build string, need fullInstallerStageDemand) string {
+	if dir := strings.TrimSpace(need.componentsDir); dir != "" {
+		return dir
+	}
+	return filepath.Join(opts.workDir, "new", build+"__MacOS", "components")
+}
+
+// copyFullInstallerComponentTree copies every non-empty regular file under root into outRoot at the same relative
+// path. A non-nil re further selects files by absolute path ("/"+relative). It returns the absolute paths staged.
+func copyFullInstallerComponentTree(root, outRoot string, re *regexp.Regexp) ([]string, error) {
+	var staged []string
+	err := filepath.WalkDir(root, func(path string, d os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return nil
+		}
+		if d.IsDir() || !d.Type().IsRegular() {
+			return nil
+		}
+		rel, err := filepath.Rel(root, path)
+		if err != nil || strings.HasPrefix(rel, "..") {
+			return nil
+		}
+		abs := "/" + filepath.ToSlash(rel)
+		if re != nil && !re.MatchString(abs) {
+			return nil
+		}
+		if info, err := d.Info(); err != nil || info.Size() == 0 {
+			return nil
+		}
+		if err := copyRegularFile(path, filepath.Join(outRoot, rel)); err != nil {
+			return err
+		}
+		staged = append(staged, abs)
+		return nil
+	})
+	sort.Strings(staged)
+	return staged, err
+}
+
+// fullInstallerOTAPatternFromAbsolute rewrites an absolute-path regexp of the form ^(/alt1|/alt2|...)$ (the shape
+// variant-refresh's COMPONENT_EXTRACT_PATTERN uses) into the relative form ipsw ota extract matches against: OTA
+// payload paths carry no leading slash. The rewrite removes exactly the one "/" that opens each top-level
+// alternative and leaves every other byte of the source untouched. It stays textual on purpose: ipsw hands the
+// pattern to Apple's `aa extract -include-regex` (POSIX ERE), which rejects the (?:...) / (?-ms:\A...) spellings a
+// regexp/syntax round trip emits. A pattern that is not of that shape, or whose alternative has no leading "/", is
+// an error, never a silent partial rewrite.
+func fullInstallerOTAPatternFromAbsolute(pattern string) (string, error) {
+	if !strings.HasPrefix(pattern, "^(") || !strings.HasSuffix(pattern, ")$") {
+		return "", errors.New("component pattern must have the form ^(/alt|/alt)$")
+	}
+	var out strings.Builder
+	out.WriteString("^(")
+	depth := 1
+	atAltStart := true
+	inBracket := false
+	body := pattern[2:]
+	for i := 0; i < len(body); i++ {
+		c := body[i]
+		if atAltStart {
+			if c != '/' {
+				return "", fmt.Errorf("component pattern alternative does not start with '/': %.40q", body[i:])
+			}
+			atAltStart = false
+			continue
+		}
+		out.WriteByte(c)
+		switch {
+		case c == '\\' && i+1 < len(body):
+			i++
+			out.WriteByte(body[i])
+		case inBracket:
+			if c == ']' {
+				inBracket = false
+			}
+		case c == '[':
+			inBracket = true
+			// '^' and a ']' right after '[' / '[^' are class members, not the end of the class.
+			if i+1 < len(body) && body[i+1] == '^' {
+				i++
+				out.WriteByte(body[i])
+			}
+			if i+1 < len(body) && body[i+1] == ']' {
+				i++
+				out.WriteByte(body[i])
+			}
+		case c == '(':
+			depth++
+		case c == ')':
+			depth--
+			if depth < 0 {
+				return "", errors.New("component pattern has unbalanced parentheses")
+			}
+		case c == '|' && depth == 1:
+			atAltStart = true
+		}
+	}
+	if depth != 0 || inBracket {
+		return "", errors.New("component pattern has unbalanced groups")
+	}
+	rel := out.String()
+	if _, err := regexp.Compile(rel); err != nil {
+		return "", fmt.Errorf("component pattern rewrite: %w", err)
+	}
+	return rel, nil
+}
+
+// runVariantComponentsRepair stages the standalone components of an already cache-backed build that has no raw IPSW
+// from the build's own installer: an installer app/root, or the InstallAssistant.pkg the full-installer stager cached.
+// It never fetches, never touches dyld or kernelcache, and writes no completion marker: the selector and destination
+// come from the caller (variant-refresh owns the carrier-shape pattern and decides, after its own verification, when
+// the tree counts as staged), so this mode holds neither a component list nor marker semantics of its own.
+func runVariantComponentsRepair(opts fullInstallerStageOptions) error {
+	build := strings.TrimSpace(opts.repairBuild)
+	if build == "" || strings.ContainsAny(build, "*?[/") {
+		return fmt.Errorf("-repair-components: invalid build %q", opts.repairBuild)
+	}
+	pattern := strings.TrimSpace(opts.repairPattern)
+	if pattern == "" {
+		return errors.New("-repair-components requires -extract-pattern")
+	}
+	if _, err := regexp.Compile(pattern); err != nil {
+		return fmt.Errorf("-extract-pattern: %w", err)
+	}
+	dir := strings.TrimSpace(opts.repairDir)
+	if dir == "" {
+		return errors.New("-repair-components requires -components-dir")
+	}
+	version := ""
+	if rows, err := loadFullInstallerManifest(opts.manifest); err == nil {
+		for _, row := range rows {
+			if strings.TrimSpace(row.Build) == build {
+				version, _ = fullInstallerRowVersionBuild(row)
+				break
+			}
+		}
+	}
+	need := fullInstallerStageDemand{
+		requiredInputs:   map[string]bool{"components": true},
+		componentPattern: pattern,
+		componentsDir:    dir,
+		componentsOnly:   true,
+	}
+	var remote func(version, build string) string
+	if opts.resolve {
+		remote = newFullInstallerRemoteSourceResolver(opts)
+	}
+	if opts.dryRun {
+		fmt.Printf("DRY_RUN: would repair components for %s (%s) into %s%s\n", version, build, dir, fullInstallerSourceSuffix(opts, version, build, remote))
+		return nil
+	}
+	free, ferr := fullInstallerObservedFreeGB(opts)
+	if ferr != nil {
+		return fmt.Errorf("components repair %s: disk probe failed: %w", build, ferr)
+	}
+	if free < opts.minFreeGB {
+		fmt.Printf("BLOCKED_COMPONENT_REPAIR: %s reason=disk-floor detail=free %dGB below floor %dGB\n", build, free, opts.minFreeGB)
+		return fmt.Errorf("components repair %s blocked: disk-floor", build)
+	}
+	if source, _ := fullInstallerLocalSource(opts, version, build); source == "" {
+		// Repair never fetches: name what a stage pass would have to download instead of guessing at it.
+		fmt.Printf("BLOCKED_COMPONENT_REPAIR: %s reason=installer-not-found detail=no local installer root or cached package;%s\n",
+			build, fullInstallerSourceSuffix(opts, version, build, remote))
+		return fmt.Errorf("components repair %s blocked: installer-not-found", build)
+	}
+	result, err := materializeFullInstallerBuild(opts, version, build, need)
+	if err == nil {
+		if missing := fullInstallerMissingInputsAfterMaterialize(need, result); len(missing) > 0 {
+			err = fmt.Errorf("components repair staged nothing: %s", strings.Join(missing, ","))
+		}
+	}
+	if err != nil {
+		fmt.Printf("BLOCKED_COMPONENT_REPAIR: %s reason=%s detail=%s\n", build, classifyFullInstallerStageError(err), err.Error())
+		return fmt.Errorf("components repair %s blocked", build)
+	}
+	fmt.Printf("REPAIRED_COMPONENTS: %s files=%d source=%s\n", build, len(result.components), result.fetchSource)
+	return nil
+}
+
 func copyRegularFile(src, dst string) error {
 	in, err := os.Open(src)
 	if err != nil {
@@ -2379,6 +2772,12 @@ func fullInstallerMissingInputsAfterMaterialize(need fullInstallerStageDemand, g
 				missing = append(missing, "kernelcache")
 			}
 		case "components":
+			if need.componentPattern != "" {
+				if len(got.components) == 0 {
+					missing = append(missing, "components")
+				}
+				break
+			}
 			for _, image := range need.requiredImages {
 				if !got.components[image] {
 					missing = append(missing, "component:"+image)

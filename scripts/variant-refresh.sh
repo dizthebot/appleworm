@@ -307,6 +307,27 @@ find_staged_ipsw_by_build() {
   return 1
 }
 
+# repair_components_from_installer stages a cache-backed macOS build's standalone binaries from the build's OWN full
+# installer (an installer app/root, or the InstallAssistant.pkg the full-installer stager cached) when no raw IPSW
+# for it exists. The Go stager owns source discovery, OTA extraction and the absolute->OTA pattern derivation; this
+# script only supplies its selector (the carrier shapes defined above) and destination, and still verifies the tree
+# and writes its own markers afterwards. It never fetches.
+repair_components_from_installer() {
+  local build="$1" out_dir="$2" pattern="$3" what="$4"
+  [ "$PLATFORM" = "macos" ] || return 1
+  [ -x "$MEM" ] || return 1
+  mkdir -p "$out_dir"
+  log "${what}_INSTALLER_REPAIR: $build staging from the build's own full installer (no raw IPSW staged)"
+  if "$MEM" variant-full-installer-stage --platform "$PLATFORM" --repair-components "$build" \
+      --extract-pattern "$pattern" --components-dir "$out_dir" --min-free-gb "$MIN_FREE_DISK_GB" \
+      --timeout-sec "${APPLEWORM_VARIANT_INSTALLER_REPAIR_TIMEOUT_SEC:-3600}" >> "$ROOT/logs/variant-refresh.log" 2>&1; then
+    log "${what}_INSTALLER_REPAIR_DONE: $build"
+    return 0
+  fi
+  log "WARN: ${what}_INSTALLER_REPAIR failed for $build; see logs/variant-refresh.log (BLOCKED_COMPONENT_REPAIR names the missing installer source)."
+  return 1
+}
+
 # extract_component_trees ensures standalone component Mach-Os are staged beside
 # the dyld cache for a given side. For IPSW inputs this runs ipsw extract --files.
 # For the LIVE HOST cache input the diff engine's live-filesystem fallback is the
@@ -356,6 +377,8 @@ extract_component_trees() {
     if [ -n "$extract_file" ]; then
       extract_kind="ipsw"
       log "COMPONENT_EXTRACT_REPAIR: $label $build using staged IPSW $extract_file beside cache $file"
+    else
+      repair_components_from_installer "$build" "$out_dir" "$COMPONENT_EXTRACT_PATTERN" "COMPONENT" || true
     fi
   fi
   if [ "$extract_kind" = "ipsw" ]; then
@@ -438,19 +461,23 @@ extract_app_bundle_binaries() {
   local out_dir="$side_dir/components"
   local marker="$out_dir/.app_bundles_extracted.$APP_BUNDLE_EXTRACT_MARKER_ID"
   local legacy_marker="$out_dir/.app_bundles_extracted"
+  local installer_repaired=0
   if [ -f "$marker" ]; then
     return 0
   fi
   if [ "$kind" != "ipsw" ]; then
     extract_file="$(find_staged_ipsw_by_build "$build" || true)"
     if [ -z "$extract_file" ]; then
-      # No IPSW available; cannot extract. Leave marker absent so a later pass with
-      # the IPSW will retry.
-      return 1
+      # No IPSW: stage the bundle executables from the build's own full installer. If that source is also
+      # absent, leave the marker absent so a later pass with the IPSW or installer will retry.
+      repair_components_from_installer "$build" "$out_dir" "$APP_BUNDLE_EXTRACT_PATTERN" "APP_BUNDLE" || return 1
+      installer_repaired=1
+    else
+      extract_kind="ipsw"
+      log "APP_BUNDLE_EXTRACT_REPAIR: $label $build using staged IPSW $extract_file beside cache $file"
     fi
-    extract_kind="ipsw"
-    log "APP_BUNDLE_EXTRACT_REPAIR: $label $build using staged IPSW $extract_file beside cache $file"
   fi
+  if [ "$installer_repaired" != "1" ]; then
   mkdir -p "$out_dir"
   local free_gb
   pressure_prune_extract_floor_once "$(extract_required_free_gb "$extract_file")" "APP_BUNDLE_EXTRACT" "$label" "$build"
@@ -475,6 +502,7 @@ extract_app_bundle_binaries() {
     (cd "$nested" && tar -cf - .) | (cd "$out_dir" && tar -xf -)
     rm -rf "$nested"
   done
+  fi
   local extracted=0
   local missing=0
   for target in "${APP_BUNDLE_EXTRACT_TARGETS[@]}"; do

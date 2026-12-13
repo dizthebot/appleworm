@@ -21,7 +21,7 @@ func TestFullInstallerSelectPrioritizesTypedDemand(t *testing.T) {
 		"25G229": {rows: 4, maxPriority: 118},
 		"24H23":  {rows: 350, maxPriority: 135},
 	}
-	got := selectFullInstallerRows(rows, demand, false, 1)
+	got := selectFullInstallerRows(rows, demand, false, 1, nil)
 	if len(got) != 1 || got[0].Build != "24H23" {
 		t.Fatalf("selected %+v, want highest-priority full-installer demand 24H23", got)
 	}
@@ -273,10 +273,11 @@ func TestFullInstallerLimitDoesNotLetBlockedRowStarveNextCandidate(t *testing.T)
 	if err == nil {
 		t.Fatalf("expected blocked first row to return nonzero")
 	}
-	if !strings.Contains(out, "would materialize macOS 15.7.9 (24G830)") {
-		t.Fatalf("lower candidate starved after blocked first row; output=%s", out)
+	// Equal priority orders by manifest position (newest first), so the first materializable row is 25G229.
+	if !strings.Contains(out, "would materialize macOS 26.7 (25G229)") {
+		t.Fatalf("next candidate starved after blocked first row; output=%s", out)
 	}
-	if strings.Contains(out, "25G229") {
+	if strings.Contains(out, "24G830") {
 		t.Fatalf("limit=1 should stop after one materializable candidate; output=%s", out)
 	}
 }
@@ -329,10 +330,13 @@ func TestFullInstallerSourceBlockerSkipsToNextCandidate(t *testing.T) {
 			limit:     1,
 			minFreeGB: 50,
 			freeGB:    100,
-		}); err != nil {
-			t.Fatalf("runVariantFullInstallerStage: %v", err)
+		}); err == nil {
+			t.Fatalf("a carried source blocker must still make the pass exit nonzero")
 		}
 	})
+	if !strings.Contains(out, "BLOCKED_FULL_INSTALLER: 15.8/24H23 reason=softwareupdate-fetch") {
+		t.Fatalf("fresh source blocker must still be reported; output=%s", out)
+	}
 	if strings.Contains(out, "would materialize macOS 15.8 (24H23)") {
 		t.Fatalf("fresh source blocker should not be retried; output=%s", out)
 	}
@@ -459,6 +463,10 @@ func TestFullInstallerLimitedRunPreservesUnvisitedSourceBlocker(t *testing.T) {
 }
 
 func TestFullInstallerCatalogMissDoesNotConsumeMaterializeLimit(t *testing.T) {
+	// Exercise the per-candidate limit accounting independent of the local-source ordering preference.
+	oldOrdering := fullInstallerOrderingSource
+	fullInstallerOrderingSource = func(fullInstallerStageOptions, string, string) (fullInstallerFetchSource, int64) { return "", 0 }
+	t.Cleanup(func() { fullInstallerOrderingSource = oldOrdering })
 	tmp := t.TempDir()
 	old, err := os.Getwd()
 	if err != nil {
