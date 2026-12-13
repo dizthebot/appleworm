@@ -5045,6 +5045,9 @@ function runEscalationReconcile() {
     const out = mem(["escalate-reconcile"]);
     const mm = /(\d+)\s+wrongful wall(?:\/hint repair)?\(s\)(?: re-opened)?,\s+(\d+)\s+stale row\(s\) walled/i.exec(out || "");
     if (mm && (Number(mm[1]) > 0 || Number(mm[2]) > 0)) notes.push(`${mm[1]} repaired, ${mm[2]} walled`);
+    // Crash re-gate summary (distinct phrase from the backfill parser's "new row(s)").
+    const rg = /crash re-gate:\s+(\d+)\s+routed,\s+(\d+)\s+surfaced/i.exec(out || "");
+    if (rg && (Number(rg[1]) > 0 || Number(rg[2]) > 0)) notes.push(`crash re-gate: ${rg[1]} routed, ${rg[2]} surfaced`);
   } catch {}
   // Wire the BACKLOG reconciliation into the periodic loop. The no-arg reconcile above only
   // repairs walls + walls finding-less rows; the stalled-no-progress + zero-attempt DEFERS live

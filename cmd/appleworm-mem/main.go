@@ -1854,6 +1854,15 @@ func cmdDoctor(args []string) {
 	ck(ignoredAudit.Suspicious == 0, false, "ignored-submission suspicious rows", ignoredAudit.Detail(5))
 	crashAudit := learning.AuditCrashCorpus(learning.CrashCorpusAuditOptions{Limit: 25})
 	ck(crashAudit.Suspicious == 0, false, "crash corpus suspicious signatures", crashAudit.Detail(5))
+	regateSurfaced := learning.RegateSurfaced()
+	regateDetail := fmt.Sprintf("%d banked crash artifact(s) fail the current gates", len(regateSurfaced))
+	for i, r := range regateSurfaced {
+		if i == 3 {
+			break
+		}
+		regateDetail += fmt.Sprintf("; %s (%s/%s)", r.Lead, r.Proc, r.Verdict)
+	}
+	ck(len(regateSurfaced) == 0, false, "crash re-gate: banked artifacts failing current gates", regateDetail+"; review with `appleworm-mem escalate-reconcile regate -dry-run`")
 	packageSweep := packageDoctorSweepSubmissions("submissions")
 	ck(len(packageSweep.AutoResolved) == 0, false, "package ready QA drift", packageSweep.readyDetail())
 	ck(len(packageSweep.ActiveLegacy) == 0, false, "legacy submission package shape", packageSweep.legacyDetail())
@@ -2954,6 +2963,10 @@ func cmdEscalateReconcile(args []string) {
 		fmt.Printf("reconciled aliases: %d open row(s) closed under an existing terminal or exact KILLED-FP verdict\n", n)
 		return
 	}
+	if len(args) > 0 && args[0] == "regate" {
+		cmdEscalateReconcileRegate(args[1:])
+		return
+	}
 	if len(args) > 0 && args[0] == "submitted-overlap" {
 		build := learning.CurrentHostBuild()
 		if len(args) > 1 && args[1] == "-apply" {
@@ -2982,6 +2995,35 @@ func cmdEscalateReconcile(args []string) {
 	// Separate line: the overseer's reconcile regex reads only the line above.
 	if clamped := learning.ClampUnprovenCeilingStages(); clamped > 0 {
 		fmt.Printf("reconciled stages: %d open escalation(s) clamped to the highest typed-provable rung (%s)\n", clamped, learning.StageFlag)
+	}
+	// Re-gate crash artifacts against the CURRENT gates every pass: a gate/classifier fix heals rows the
+	// old gate downgraded, and banked rows the new gate rejects are surfaced (never closed).
+	printRegateReport(learning.RegateCrashArtifacts(learning.RegateOptions{}), false, false)
+}
+
+func cmdEscalateReconcileRegate(args []string) {
+	fs := flag.NewFlagSet("escalate-reconcile regate", flag.ExitOnError)
+	dry := fs.Bool("dry-run", false, "evaluate only: write no escalation, finding, cache, or surfaced state")
+	jsonOut := fs.Bool("json", false, "emit JSON")
+	_ = fs.Parse(args)
+	printRegateReport(learning.RegateCrashArtifacts(learning.RegateOptions{DryRun: *dry}), *dry, *jsonOut)
+}
+
+// printRegateReport deliberately never prints the "N new row(s)" phrase the overseer's backfill parser
+// matches, and its summary line is parsed separately by the overseer.
+func printRegateReport(rep learning.RegateReport, dry, jsonOut bool) {
+	if jsonOut {
+		b, _ := json.MarshalIndent(rep, "", "  ")
+		fmt.Println(string(b))
+		return
+	}
+	verb := "routed"
+	if dry {
+		verb = "would route"
+	}
+	fmt.Printf("crash re-gate: %d %s, %d surfaced (%d scanned, cache_hit=%v)\n", rep.Routed, verb, rep.Surfaced, rep.Scanned, rep.CacheHit)
+	for _, r := range rep.Rows {
+		fmt.Printf("regate\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", r.Action, r.Lead, r.Proc, r.Verdict, r.FAR, r.Reason, r.Evidence)
 	}
 }
 
