@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-13T20:52:12Z",
+  "updated_at": "2026-12-13T21:26:38Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-13T20:52:12Z"
+      "last_seen": "2026-12-13T21:26:37Z"
     },
     {
       "id": "apple-security-releases",
@@ -16484,9 +16484,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-13T20:52:12Z"
+      "updated_at": "2026-12-13T21:26:37Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-43694-macos-14-8-8-quarantine",
@@ -16577,9 +16577,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-13T21:26:37Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-43710-macos-14-8-8-hfs",
@@ -16670,9 +16670,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-13T21:26:37Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-43757-ios-18-7-10-kernel",
@@ -17135,9 +17135,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-13T21:26:37Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-43778-ios-18-7-10-kernel",
@@ -22524,9 +22524,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff CoreStorage against the vulnerable predecessor for macOS 27.2. Target images: com.apple.driver.CoreStorage. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff CoreStorage against the vulnerable predecessor for macOS 27.2. Target images: com.apple.driver.CoreStorage. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -22539,10 +22539,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-13T20:52:12Z"
+      "updated_at": "2026-12-13T21:26:37Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-28982-macos-26-6-kernel",
@@ -22688,9 +22688,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff quarantine against the vulnerable predecessor for macOS 26.6. Target images: com.apple.security.quarantine. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff quarantine against the vulnerable predecessor for macOS 26.6. Target images: com.apple.security.quarantine. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -22703,10 +22703,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-11-10T07:07:39Z"
+      "updated_at": "2026-12-13T21:26:37Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-43710-macos-26-6-hfs",
@@ -22719,9 +22719,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.6. Target images: com.apple.filesystems.hfs.kext. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.6. Target images: com.apple.filesystems.hfs.kext. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -22734,10 +22734,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-11-10T07:07:39Z"
+      "updated_at": "2026-12-13T21:26:37Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-43757-macos-26-6-kernel",
@@ -22843,9 +22843,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.6. Target images: com.apple.filesystems.hfs.kext. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.6. Target images: com.apple.filesystems.hfs.kext. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -22858,10 +22858,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-11-10T07:07:39Z"
+      "updated_at": "2026-12-13T21:26:37Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-43778-ios-26-6-kernel",
@@ -30434,37 +30434,6 @@
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2025-20701-other-bluetooth",
-      "title": "CVE-2025-20701 · Other · Bluetooth · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Bluetooth",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "third_party_upstream/external dependency",
-      "primitive": "external dependency",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2025-20701-other-bluetooth: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2025-20701-other-bluetooth -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/127557"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-deferred",
-        "substatus-blocked"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
     },
@@ -79348,9 +79317,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-13T19:46:11Z"
+      "updated_at": "2026-12-13T21:26:37Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-43666-macos-26-5-mdnsresponder",
@@ -236533,9 +236502,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff mDNSResponder against the vulnerable predecessor for macOS 15.7.7. Target images: /usr/sbin/mDNSResponder. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff mDNSResponder against the vulnerable predecessor for macOS 15.7.7. Target images: /usr/sbin/mDNSResponder. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -236548,10 +236517,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-11-12T08:29:16Z"
+      "updated_at": "2026-12-13T21:26:37Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-43666-macos-26-5-mdnsresponder",

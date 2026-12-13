@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-13T20:52:12Z",
+  "updated_at": "2026-12-13T21:26:38Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-13T20:52:12Z",
+      "last_fetched": "2026-12-13T21:26:37Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-miss-review-cve-2019-5598-ios-26-7-2-kernel",
@@ -25,7 +25,6 @@
         "apple-cve-miss-review-cve-2025-14819-macos-14-8-8-curl",
         "apple-cve-miss-review-cve-2025-14819-macos-15-7-8-curl",
         "apple-cve-miss-review-cve-2025-14819-macos-26-5-curl",
-        "apple-cve-miss-review-cve-2025-20701-other-bluetooth",
         "apple-cve-miss-review-cve-2025-43325-macos-14-8-8-icons",
         "apple-cve-miss-review-cve-2025-43325-macos-15-7-8-icons",
         "apple-cve-miss-review-cve-2026-111497-ios-26-7-3-brotli",
