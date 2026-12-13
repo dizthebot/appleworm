@@ -3767,17 +3767,35 @@ func lockVerifyVMRunSlot(maxSlots int, timeout time.Duration) (func(), error) {
 		return f, true
 	}
 
+	// Advertise a waiter so base-build scripts (tart-cve-victim-stage.sh) do not take the
+	// slot ahead of a queued conversion. The marker is pid-keyed and removed on return.
+	waiterDir := tartLockPath("appleworm-verify-vm-waiters")
+	waiterPath := filepath.Join(waiterDir, fmt.Sprintf("%d.waiting", os.Getpid()))
+	waiterWritten := false
+	clearWaiter := func() {
+		if waiterWritten {
+			_ = os.Remove(waiterPath)
+		}
+	}
 	deadline := time.Now().Add(timeout)
 	for {
 		for i := 0; i < maxSlots; i++ {
 			if f, ok := tryLock(i); ok {
+				clearWaiter()
 				return func() {
 					_ = syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
 					_ = f.Close()
 				}, nil
 			}
 		}
+		if !waiterWritten {
+			_ = os.MkdirAll(waiterDir, 0o700)
+			if os.WriteFile(waiterPath, []byte(fmt.Sprintf("%d\n", os.Getpid())), 0o600) == nil {
+				waiterWritten = true
+			}
+		}
 		if time.Now().After(deadline) {
+			clearWaiter()
 			return nil, fmt.Errorf("no verify-vm run slot available within %v (cap=%d)", timeout, maxSlots)
 		}
 		time.Sleep(250 * time.Millisecond)

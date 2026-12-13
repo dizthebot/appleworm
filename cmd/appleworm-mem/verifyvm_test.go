@@ -2000,3 +2000,33 @@ func TestVerifyVMSmokeCustomRunConflict(t *testing.T) {
 		t.Fatalf("plain custom run rejected: %s", msg)
 	}
 }
+
+func TestVerifyVMRunSlotWaiterMarkerLifecycle(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("APPLEWORM_TART_LOCK_ROOT", root)
+	marker := filepath.Join(root, "appleworm-verify-vm-waiters", fmt.Sprintf("%d.waiting", os.Getpid()))
+
+	// Uncontended acquisition never leaves a waiter marker.
+	unlock, err := lockVerifyVMRunSlot(1, 50*time.Millisecond)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, statErr := os.Stat(marker); statErr == nil {
+		t.Fatal("uncontended acquisition left a waiter marker")
+	}
+
+	// While queued the marker exists; it is removed when the wait times out.
+	done := make(chan error, 1)
+	go func() { _, e := lockVerifyVMRunSlot(1, 600*time.Millisecond); done <- e }()
+	time.Sleep(350 * time.Millisecond)
+	if _, statErr := os.Stat(marker); statErr != nil {
+		t.Fatalf("queued verify-vm did not advertise a waiter marker: %v", statErr)
+	}
+	if e := <-done; e == nil {
+		t.Fatal("contended acquisition unexpectedly succeeded")
+	}
+	if _, statErr := os.Stat(marker); statErr == nil {
+		t.Fatal("waiter marker survived a timed-out wait")
+	}
+	unlock()
+}
