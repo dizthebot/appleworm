@@ -6156,6 +6156,132 @@ def check_launchd_env_drift(runner=None, fix=None, owner_uid=None, agents_dir="/
     return ("FAIL", "launchd-env-drift", detail, hint)
 
 
+# --- generic launchd job-failure detector (default-open over the whole com.appleworm.* fleet) ---
+# Explicit blacklist ONLY: label -> justification for jobs that legitimately exit non-zero.
+# Empty on purpose; every other job that exits non-zero, or whose plist exists but is not loaded, is flagged.
+LAUNCHD_FAILURE_ALLOW_NONZERO = {}
+LAUNCHD_FAILURE_STDERR_TAIL_BYTES = 8192
+_LAUNCHD_SECRET_RES = (
+    re.compile(r"(?i)\bBearer\s+\S+"),
+    re.compile(r"\bsk-[A-Za-z0-9_\-]{6,}"),
+    re.compile(r"[A-Za-z0-9+=_\-]{32,}"),  # long base64/hex/token run ("/" excluded so file paths survive)
+)
+
+
+def _redact_secrets(text):
+    for rx in _LAUNCHD_SECRET_RES:
+        text = rx.sub("<redacted>", text)
+    return text
+
+
+def _launchd_last_stderr_line(path, max_chars=160, max_bytes=LAUNCHD_FAILURE_STDERR_TAIL_BYTES):
+    if not path:
+        return ""
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, os.SEEK_END)
+            size = f.tell()
+            f.seek(max(0, size - max_bytes))
+            data = f.read().decode("utf-8", "replace")
+    except OSError:
+        return ""
+    for line in reversed(data.splitlines()):
+        line = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", line).strip()  # strip ANSI colour codes
+        if line:
+            return _redact_secrets(line)[:max_chars]
+    return ""
+
+
+def parse_launchctl_job_state(text):
+    out = {"state": "", "exit": None, "never_exited": False, "runs": None, "signal": ""}
+    for line in (text or "").splitlines():
+        s = line.strip()
+        m = re.match(r"^state = (.+)$", s)
+        if m and not out["state"]:
+            out["state"] = m.group(1).strip()
+            continue
+        m = re.match(r"^last exit code = (.+)$", s)
+        if m:
+            v = m.group(1).strip()
+            if re.fullmatch(r"-?\d+", v):
+                out["exit"] = int(v)
+            else:
+                out["never_exited"] = True
+            continue
+        m = re.match(r"^runs = (\d+)$", s)
+        if m:
+            out["runs"] = int(m.group(1))
+            continue
+        m = re.match(r"^last terminating signal = (.+)$", s)
+        if m:
+            out["signal"] = m.group(1).strip()
+    return out
+
+
+def check_launchd_job_failures(runner=None, owner_uid=None, agents_dir="/Library/LaunchAgents",
+                               daemons_dir="/Library/LaunchDaemons", stderr_reader=None, allow=None):
+    import plistlib
+    runner = runner or _launchd_run
+    stderr_reader = stderr_reader or _launchd_last_stderr_line
+    allow = LAUNCHD_FAILURE_ALLOW_NONZERO if allow is None else allow
+    uid = owner_uid if owner_uid is not None else os.getuid()
+    jobs = []
+    for d, domain in ((agents_dir, "gui/%d" % uid), (daemons_dir, "system")):
+        try:
+            names = sorted(n for n in os.listdir(d) if n.startswith("com.appleworm.") and n.endswith(".plist"))
+        except OSError:
+            continue
+        jobs += [(domain, n[:-len(".plist")], os.path.join(d, n)) for n in names]
+    if not jobs:
+        return ("OK", "launchd-job-failures", "no com.appleworm launchd plists found", "")
+    flagged, ok_n, probed = [], 0, 0
+    for domain, label, plist in jobs:
+        try:
+            with open(plist, "rb") as f:
+                pl = plistlib.load(f)
+        except Exception:
+            pl = {}
+        keepalive = bool(pl.get("KeepAlive"))
+        rc, out = _launchctl(runner, domain, "print", "%s/%s" % (domain, label))
+        if rc != 0:
+            if re.search(r"(?i)could not find service|not find", out or ""):
+                probed += 1
+                flagged.append((domain, label, "plist exists but job is not loaded", None, pl))
+            # otherwise the probe did not complete (no sudo, timeout, missing launchctl): not evidence
+            continue
+        probed += 1
+        if label in allow:
+            ok_n += 1
+            continue
+        st = parse_launchctl_job_state(out)
+        running = st["state"] == "running"
+        reasons, code = [], st["exit"]
+        if code not in (None, 0):
+            reasons.append("last exit code %d" % code)
+            if code in (126, 127):
+                reasons.append("executable/binary not found: check PATH/HOME in the loaded env and wrapper paths")
+        if st["signal"] and not running and not re.search(r"Terminated: 15|SIGTERM", st["signal"]):
+            reasons.append("killed by signal (%s)" % st["signal"])
+        if keepalive and not running and not reasons:
+            reasons.append("KeepAlive job is not running (state=%s)" % (st["state"] or "unknown"))
+        if reasons:
+            flagged.append((domain, label, "; ".join(reasons), code, pl))
+        else:
+            ok_n += 1
+    if probed == 0:
+        return ("SKIP", "launchd-job-failures", "launchctl print unavailable/incomplete for all %d job(s)" % len(jobs), "")
+    if not flagged:
+        return ("OK", "launchd-job-failures", "%d com.appleworm launchd job(s) have no failing exit state" % ok_n, "")
+    parts = []
+    for domain, label, why, code, pl in flagged:
+        tail = stderr_reader(pl.get("StandardErrorPath"))
+        parts.append("%s/%s: %s%s" % (domain, label, why, (" | stderr: " + tail) if tail else ""))
+    detail = "%d launchd job(s) failing: %s" % (len(flagged), " || ".join(parts))
+    hint = ("read each job's StandardErrorPath for the cause; env drift (exit 126/127) is auto-reloaded by "
+            "launchd-env-drift, other failures need a fix in the job/wrapper (report-only)")
+    return ("WARN", "launchd-job-failures", detail, hint)
+
+
 # --- scrub placeholder in runtime code (policy lives in scripts/scrub_path_policy.py) ---
 def check_runtime_placeholder_paths(root=None, runner=None):
     sys.path.insert(0, script_dir())
@@ -7386,7 +7512,7 @@ def audit():
         actions.append(ls_action)
 
     # ---- silent-outage detectors: real hunter call outcomes, launchd loaded-env drift, scrub placeholders ----
-    for _chk in (check_hunter_provider_calls, check_launchd_env_drift, check_runtime_placeholder_paths):
+    for _chk in (check_hunter_provider_calls, check_launchd_env_drift, check_launchd_job_failures, check_runtime_placeholder_paths):
         try:
             so_level, so_key, so_detail, so_action = _chk()
         except Exception as e:

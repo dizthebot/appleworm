@@ -7243,6 +7243,103 @@ def test_launchd_env_drift_fails_when_reload_does_not_clear_drift(tmp_path):
     assert level == "FAIL" and "reload did not clear drift" in detail and "bootstrap rc=5" in detail
 
 
+def _lj_fixture(tmp_path, jobs):
+    """jobs: label -> (plist_extra, print_text or None for not-loaded, stderr_text or None)."""
+    import plistlib
+    agents = tmp_path / "agents"
+    agents.mkdir()
+    prints = {}
+    for label, (extra, text, err) in jobs.items():
+        pl = dict(extra)
+        pl["Label"] = label
+        if err is not None:
+            ep = tmp_path / (label + ".err")
+            ep.write_text(err)
+            pl["StandardErrorPath"] = str(ep)
+        with open(agents / (label + ".plist"), "wb") as f:
+            plistlib.dump(pl, f)
+        prints["gui/501/" + label] = text
+
+    def runner(argv, timeout=15):
+        target = argv[-1]
+        text = prints.get(target)
+        if text is None:
+            return 113, "Could not find service \"%s\" in domain" % target
+        return 0, text
+    return str(agents), str(tmp_path / "no-daemons"), runner
+
+
+def _lj_print(state="not running", exit_line="last exit code = 0", extra=""):
+    return "gui/501/x = {\n\tstate = %s\n\truns = 3\n\t%s\n%s}\n" % (state, exit_line, extra)
+
+
+def test_launchd_job_failures_exit_127_hint_and_stderr_tail(tmp_path):
+    mod = load_self_audit()
+    agents, daemons, runner = _lj_fixture(tmp_path, {
+        "com.appleworm.headroom": ({}, _lj_print(exit_line="last exit code = 127"), "noise\nheadroom: command not found\n\n")})
+    level, key, detail, hint = mod.check_launchd_job_failures(runner=runner, owner_uid=501, agents_dir=agents, daemons_dir=daemons)
+    assert (level, key) == ("WARN", "launchd-job-failures")
+    assert "com.appleworm.headroom" in detail and "127" in detail and "PATH/HOME" in detail
+    assert "headroom: command not found" in detail and hint
+
+
+def test_launchd_job_failures_exit_1_stderr_tail_truncated(tmp_path):
+    mod = load_self_audit()
+    agents, daemons, runner = _lj_fixture(tmp_path, {
+        "com.appleworm.headroom-k3": ({"KeepAlive": True}, _lj_print(exit_line="last exit code = 1"),
+                                      "headroom-k3-wrapper: missing key file ~/.k3_key " + "x y " * 80)})
+    level, _k, detail, _h = mod.check_launchd_job_failures(runner=runner, owner_uid=501, agents_dir=agents, daemons_dir=daemons)
+    assert level == "WARN" and "last exit code 1" in detail and "missing key file" in detail
+    assert "PATH/HOME" not in detail
+    assert len(detail.split("stderr: ")[1]) <= 160
+
+
+def test_launchd_job_failures_never_exited_and_zero_are_ok(tmp_path):
+    mod = load_self_audit()
+    agents, daemons, runner = _lj_fixture(tmp_path, {
+        "com.appleworm.hunt": ({"KeepAlive": True}, _lj_print(state="running", exit_line="last exit code = (never exited)"), ""),
+        "com.appleworm.fuzz-slo": ({"StartInterval": 60}, _lj_print(), None)})
+    level, _k, detail, _h = mod.check_launchd_job_failures(runner=runner, owner_uid=501, agents_dir=agents, daemons_dir=daemons)
+    assert level == "OK", detail
+
+
+def test_launchd_job_failures_plist_present_but_not_loaded(tmp_path):
+    mod = load_self_audit()
+    agents, daemons, runner = _lj_fixture(tmp_path, {
+        "com.appleworm.hunt": ({"KeepAlive": True}, _lj_print(state="running"), None),
+        "com.appleworm.ghost": ({"RunAtLoad": True}, None, None)})
+    level, _k, detail, _h = mod.check_launchd_job_failures(runner=runner, owner_uid=501, agents_dir=agents, daemons_dir=daemons)
+    assert level == "WARN" and "com.appleworm.ghost" in detail and "not loaded" in detail
+    assert "com.appleworm.hunt" not in detail
+
+
+def test_launchd_job_failures_redacts_secrets(tmp_path):
+    mod = load_self_audit()
+    key = "A1b2C3d4" * 6
+    agents, daemons, runner = _lj_fixture(tmp_path, {
+        "com.appleworm.a": ({}, _lj_print(exit_line="last exit code = 1"), "auth failed key=%s Bearer abc123 sk-live_ABCDEF123456\n" % key)})
+    _l, _k, detail, _h = mod.check_launchd_job_failures(runner=runner, owner_uid=501, agents_dir=agents, daemons_dir=daemons)
+    assert key not in detail and "abc123" not in detail and "sk-live" not in detail and "<redacted>" in detail
+
+
+def test_launchd_job_failures_blacklist_honored(tmp_path):
+    mod = load_self_audit()
+    agents, daemons, runner = _lj_fixture(tmp_path, {
+        "com.appleworm.nothing-to-do": ({}, _lj_print(exit_line="last exit code = 3"), None)})
+    level, _k, _d, _h = mod.check_launchd_job_failures(
+        runner=runner, owner_uid=501, agents_dir=agents, daemons_dir=daemons,
+        allow={"com.appleworm.nothing-to-do": "documented exit 3 = nothing to do"})
+    assert level == "OK"
+
+
+def test_launchd_job_failures_skip_when_launchctl_unavailable(tmp_path):
+    mod = load_self_audit()
+    agents, daemons, _r = _lj_fixture(tmp_path, {"com.appleworm.a": ({}, _lj_print(), None)})
+    level, _k, _d, _h = mod.check_launchd_job_failures(
+        runner=lambda argv, timeout=15: (127, "launchctl missing"), owner_uid=501, agents_dir=agents, daemons_dir=daemons)
+    assert level == "SKIP"
+
+
 def test_parse_launchctl_print_ignores_default_environment_block():
     mod = load_self_audit()
     text = "x = {\n\tstate = running\n\tdefault environment = {\n\t\tHOME => /wrong\n\t}\n\tenvironment = {\n\t\tHOME => /right\n\t}\n}\n"
