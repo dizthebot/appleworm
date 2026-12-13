@@ -645,7 +645,17 @@ func applyFeedbackEscalationResourceStateLocked(m map[string]Escalation, r Feedb
 		return false
 	}
 	applies := func(e Escalation) bool {
-		return !historicalReplay || r.Unix <= 0 || e.OpenedUnix <= 0 || e.OpenedUnix <= r.Unix
+		if !historicalReplay {
+			return true
+		}
+		// A capability-proven re-probe supersedes every resource observation recorded at or before it.
+		// Replaying an older (or undated) absence row must not re-park the lead without a fresh retest:
+		// 2026-12-13, escalate-reconcile re-parked 6 leads re-probed at 14:54Z from Oct/Nov absence rows
+		// (last_attempt unchanged), and resource_reprobe_unix then excluded them as "young" for 7 days.
+		if e.ResourceReprobeUnix > 0 && (r.Unix <= 0 || r.Unix <= e.ResourceReprobeUnix) {
+			return false
+		}
+		return r.Unix <= 0 || e.OpenedUnix <= 0 || e.OpenedUnix <= r.Unix
 	}
 	setState := func(key string, e Escalation, blocked bool, blockerSubtype string) bool {
 		if !applies(e) || (e.PreTargetBlockedSet && e.PreTargetBlocked == blocked && e.ResourceBlockerSubtype == blockerSubtype) {
