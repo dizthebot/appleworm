@@ -6536,6 +6536,7 @@ push-harder: do NOT conclude dead/patched after one or two tries. Only FLAG_CAPT
   - CAPTURED (after the audit): '${MEM} observe -lead ${lead.lead_key} -surface ${lead.surface} -strategy target-flag:<kind> -outcome flagged -novel -evidence <ips> -note "FLAG_CAPTURED=<kind>: <evidence>; <pc|full RCE if reached>"' (banks + alert; the lead STAYS open so you keep climbing).
   - REAL hard wall ONLY: '${MEM} escalate-close -lead ${lead.lead_key} -wall "hard_wall:<primitive>; flag=<target>; failed=<conversion step>; alternate=<shaping tried>; root_cause=<why this primitive cannot reach the next tier>"'. A note missing any field, or saying "ran once / probably patched / out of budget", is REJECTED and the lead stays open — keep pushing.
   - no progress this cycle: '${MEM} observe -lead ${lead.lead_key} -surface ${lead.surface} -strategy <s> -outcome parsed -note "blocked at <step>; next=<mutation>"' (the lead stays open; you resume next cycle).
+${lead.impact_class ? "" : `  - UNCLASSIFIED payout impact (the critical-impact lane reserves yield slots only for typed classes): once the typed evidence proves one, stamp it — no attempt is counted: '${MEM} escalate-classify -lead ${lead.lead_key} -class <class>' (valid classes: '${MEM} escalate-classify -h'). Leave it unset when nothing proves a class.`}
 
 COST/DISK/HOST-SAFETY: route verbose output through rtk; write scratch under ./work/ and delete >25MB crafts; bound qlmanage/mdworker calls (timeout ~120s + pkill); no GPU/SceneKit/Metal/Preview.app render storms.
 
