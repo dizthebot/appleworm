@@ -254,8 +254,27 @@ func kernelFaultingFrame(panicMsg string) (fn, attribution string) {
 // abort), we do NOT downgrade — a real corruption primitive must stay the convertible "kernel-panic"
 // verdict even when a lock frame is in the message. Only a pure lock-invariant assertion, with no
 // corruption evidence, is folded to the recoverable-DoS class.
+// xnuPanicTrailerMarker is the fixed line XNU prints right after the panic message itself; every
+// line from it on is the standard trailer (OS/kernel versions, "Zone info:", panicked task/thread,
+// backtrace, kext list) that every panic carries regardless of cause.
+const xnuPanicTrailerMarker = "\nDebugger message:"
+
+// panicMessageSection returns the panic MESSAGE -- the "panic(cpu N caller ...): ..." headline plus
+// any continuation lines (a data abort's register dump) -- without the standard trailer. A
+// truncated panic with no marker is returned whole.
+func panicMessageSection(panicMsg string) string {
+	if i := strings.Index(panicMsg, xnuPanicTrailerMarker); i >= 0 {
+		return panicMsg[:i]
+	}
+	return panicMsg
+}
+
 func isDefensiveLockAssertion(panicMsg string) bool {
-	low := strings.ToLower(panicMsg)
+	// Both signature sets are read from the panic MESSAGE only. The trailer is identical for every
+	// panic and always contains "Zone info:", so scanning it matched the "zone" corruption word and
+	// returned false for every full-length lock assertion (live 2026-12-13: the UDF lock_mtx.c:165
+	// panic on 26C5056a classified as a bankable bare "kernel-panic").
+	low := strings.ToLower(panicMessageSection(panicMsg))
 	// Memory-corruption / hardware-fault signatures outrank the lock signature: never fold these.
 	for _, corrupt := range []string{
 		"data abort", "data_abort", "instruction abort", "translation fault",
