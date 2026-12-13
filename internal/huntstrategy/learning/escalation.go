@@ -1902,6 +1902,30 @@ func OpenPrimitiveEscalation(key, surface, evidence, note string) {
 	}
 	withEscalationLock(func() {
 		m := readEscalations()
+		if e, ok := m[key]; ok && e.Status == StatusOpen && e.Stage == StageBoundary {
+			// A reached primitive on a proven-boundary row is the rung climb OpenBoundaryEscalation
+			// promises (boundary -> primitive): promote it and credit progress. Counting it as a
+			// repeat hold left the Quarantine.kext XProtect-tamper lead at boundary with a typed
+			// primitive and runtime evidence (live 2026-12-13), invisible to the finishing lane.
+			now := time.Now().Unix()
+			e.Stage = StagePrimitive
+			e.Attempts++
+			e.AttemptsSinceProgress = 0
+			e.LastProgressUnix = now
+			e.LastAttemptUnix = now
+			if strings.TrimSpace(evidence) != "" {
+				e.Evidence = evidence
+			}
+			if note != "" {
+				e.NextMutation = note
+			}
+			if strings.TrimSpace(e.Surface) == "" {
+				e.Surface = surface
+			}
+			m[key] = e
+			writeEscalations(m)
+			return
+		}
 		if e, ok := m[key]; ok && e.Status == StatusOpen {
 			// A repeat hold on an already-open conversion lead is a NO-PROGRESS attempt, not a
 			// free refresh. Previously this branch wrote only NextMutation/LastAttemptUnix, so a
