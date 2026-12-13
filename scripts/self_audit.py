@@ -5811,6 +5811,251 @@ def check_lead_selection(now_unix=None, events_path=None, escalations_path=None,
     return ("OK", "lead-selection", summary, "")
 
 
+# ---- silent-outage detectors (2026-12-13) ----
+# From 2026-12-03 to 2026-12-13 every hunter Claude call exited 127 because the loaded hunt job kept a stale
+# HOME=<scrub placeholder> (launchd re-reads EnvironmentVariables only on bootout+bootstrap), while the
+# provider probe ran in another env and every check stayed green. These checks read the REAL outcomes.
+HUNTER_CALLS_WINDOW_SEC = 3 * 3600
+HUNTER_CALLS_MIN_SAMPLE = 10
+HUNTER_CALLS_STALE_OK_SEC = 6 * 3600
+HUNTER_CALLS_TAIL_BYTES = 16 * 1024 * 1024
+HUNTER_CALLS_ERROR_RATIO = 0.9
+
+
+def check_hunter_provider_calls(now_unix=None, events_path=None, max_bytes=HUNTER_CALLS_TAIL_BYTES):
+    now_unix = int(now_unix if now_unix is not None else now())
+    events_path = events_path or HUNT_LOG
+    text = read_tail_text(events_path, max_bytes)
+    try:
+        if os.path.getsize(events_path) > max_bytes:
+            text = text.split("\n", 1)[-1]  # drop the partial first line of a mid-file seek
+    except OSError:
+        pass
+    calls = []
+    for line in text.splitlines():
+        if "provider_call/completed" not in line:
+            continue
+        try:
+            ev = json.loads(line)
+        except Exception:
+            continue
+        if not isinstance(ev, dict) or ev.get("type") != "provider_call/completed":
+            continue
+        p = ev.get("payload") or {}
+        if p.get("role") != "hunter":
+            continue
+        calls.append((int(ev.get("unix") or 0), str(p.get("provider") or "?"), str(p.get("status") or ""),
+                      str(p.get("failure_class") or ""), p.get("exit_code")))
+    recent = [c for c in calls if now_unix - c[0] <= HUNTER_CALLS_WINDOW_SEC]
+    if len(recent) < HUNTER_CALLS_MIN_SAMPLE:
+        return ("OK", "hunter-provider-calls",
+                "%d hunter provider call(s) in 3h; need %d to judge" % (len(recent), HUNTER_CALLS_MIN_SAMPLE), "")
+    oks = [c for c in calls if c[2] == "ok"]
+    errs = [c for c in recent if c[2] != "ok"]
+    recent_ok = [c for c in recent if c[2] == "ok"]
+    last_ok = max((c[0] for c in oks), default=0)
+    last_ok_txt = (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(last_ok)) if last_ok else "none in tail")
+    ratio = len(errs) / float(len(recent))
+    stale_ok = (not last_ok) or (now_unix - last_ok > HUNTER_CALLS_STALE_OK_SEC)
+    if recent_ok and ratio < HUNTER_CALLS_ERROR_RATIO and not stale_ok:
+        return ("OK", "hunter-provider-calls",
+                "%d/%d hunter calls failed in 3h; last ok %s" % (len(errs), len(recent), last_ok_txt), "")
+    dom = {}
+    for c in errs:
+        dom[(c[1], c[3], c[4])] = dom.get((c[1], c[3], c[4]), 0) + 1
+    (dprov, dclass, dexit), dn = max(dom.items(), key=lambda kv: kv[1]) if dom else (("?", "", None), 0)
+    detail = ("hunter provider calls failing: %d/%d failed in 3h (dominant %s failure_class=%s exit_code=%s x%d); "
+              "last ok call %s" % (len(errs), len(recent), dprov, dclass or "-", dexit, dn, last_ok_txt))
+    hint = "inspect hunt_events provider_call/completed payloads and logs/hunt.err"
+    if str(dexit) == "127":
+        hint = ("executable not found: compare loaded launchd env `launchctl print gui/<uid>/com.appleworm.hunt` "
+                "with the plist; HOME/PATH drift (fix: bootout+bootstrap the job, kickstart -k does not re-read env)")
+    return ("FAIL", "hunter-provider-calls", detail, hint)
+
+
+# --- launchd loaded-env drift ---
+LAUNCHD_DRIFT_SELF_ONLY = ("com.appleworm.selfaudit", "com.appleworm.overseer")  # report only; reload needs a detached helper
+LAUNCHD_ENV_KEYS = ("HOME", "PATH")
+
+
+def _launchd_run(argv, timeout=15):
+    try:
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, (r.stdout or "") + (r.stderr or "" if r.returncode else "")
+    except Exception as e:
+        return 127, str(e)
+
+
+def _launchctl(runner, domain, *args):
+    # system domain needs root (sudo -n); a daemon running as the owner may not reach gui/<uid>
+    # directly, so try plain first and fall back to sudo -n.
+    if domain.startswith("system"):
+        return runner(["sudo", "-n", "launchctl", *args])
+    rc, out = runner(["launchctl", *args])
+    if rc != 0:
+        rc2, out2 = runner(["sudo", "-n", "launchctl", *args])
+        if rc2 == 0:
+            return rc2, out2
+    return rc, out
+
+
+def parse_launchctl_print(text):
+    env, in_env, running = {}, False, False
+    for line in (text or "").splitlines():
+        s = line.strip()
+        if re.match(r"^state = running$", s):
+            running = True
+        if not in_env:
+            if re.match(r"^environment = \{$", s):  # not "default environment" / "inherited environment"
+                in_env = True
+            continue
+        if s == "}":
+            in_env = False
+            continue
+        m = re.match(r"^(\w+) => (.*)$", s)
+        if m:
+            env[m.group(1)] = m.group(2)
+    return {"env": env, "running": running}
+
+
+def _plist_env(runner, plist):
+    out = {}
+    for key in LAUNCHD_ENV_KEYS:
+        rc, val = runner(["plutil", "-extract", "EnvironmentVariables." + key, "raw", "-o", "-", plist])
+        if rc == 0 and val.strip():
+            out[key] = val.strip()
+    return out
+
+
+def _plist_wants_running(runner, plist):
+    for key in ("RunAtLoad", "KeepAlive"):
+        rc, val = runner(["plutil", "-extract", key, "raw", "-o", "-", plist])
+        if rc == 0 and val.strip() not in ("", "false", "0"):
+            return True
+    return False
+
+
+def _launchd_job_drift(runner, domain, label, plist, dir_exists):
+    rc, out = _launchctl(runner, domain, "print", "%s/%s" % (domain, label))
+    if rc != 0:
+        return None  # not loaded
+    loaded = parse_launchctl_print(out)
+    want = _plist_env(runner, plist)
+    problems = []
+    for key in LAUNCHD_ENV_KEYS:
+        if key in want and loaded["env"].get(key) != want[key]:
+            problems.append("%s loaded=%s plist=%s" % (key, loaded["env"].get(key, "<unset>"), want[key]))
+    home = loaded["env"].get("HOME")
+    if home and not dir_exists(home):
+        problems.append("loaded HOME dir %s does not exist" % home)
+    return {"problems": problems, "running": loaded["running"]}
+
+
+def _launchd_reload_job(runner, domain, label, plist, sleep):
+    steps = []
+    _launchctl(runner, domain, "bootout", "%s/%s" % (domain, label))
+    for _ in range(10):
+        if _launchctl(runner, domain, "print", "%s/%s" % (domain, label))[0] != 0:
+            break
+        sleep(1)
+    rc, out = _launchctl(runner, domain, "bootstrap", domain, plist)
+    if rc != 0:
+        sleep(3)
+        rc, out = _launchctl(runner, domain, "bootstrap", domain, plist)
+    steps.append("bootstrap ok" if rc == 0 else "bootstrap rc=%s" % rc)
+    if rc == 0 and _plist_wants_running(runner, plist):
+        prc, pout = _launchctl(runner, domain, "print", "%s/%s" % (domain, label))
+        if prc != 0 or not parse_launchctl_print(pout)["running"]:
+            krc, _ = _launchctl(runner, domain, "kickstart", "%s/%s" % (domain, label))
+            steps.append("kickstart ok" if krc == 0 else "kickstart rc=%s" % krc)
+    return "%s/%s: %s" % (domain, label, ", ".join(steps))
+
+
+def check_launchd_env_drift(runner=None, fix=None, owner_uid=None, agents_dir="/Library/LaunchAgents",
+                            daemons_dir="/Library/LaunchDaemons", sleep=None, dir_exists=None):
+    runner = runner or _launchd_run
+    sleep = sleep or time.sleep
+    dir_exists = dir_exists or os.path.isdir
+    if fix is None:
+        fix = os.environ.get("APPLEWORM_SELFAUDIT_FIX_LAUNCHD_DRIFT", "1").strip().lower() not in ("0", "false", "no", "off")
+    uid = owner_uid if owner_uid is not None else os.getuid()
+    jobs = []
+    for d, domain in ((agents_dir, "gui/%d" % uid), (daemons_dir, "system")):
+        try:
+            names = sorted(n for n in os.listdir(d) if n.startswith("com.appleworm.") and n.endswith(".plist"))
+        except OSError:
+            continue
+        jobs += [(domain, n[:-len(".plist")], os.path.join(d, n)) for n in names]
+    if not jobs:
+        return ("OK", "launchd-env-drift", "no com.appleworm launchd plists found", "")
+    drifted, loaded_n = [], 0
+    for domain, label, plist in jobs:
+        d = _launchd_job_drift(runner, domain, label, plist, dir_exists)
+        if d is None:
+            continue
+        loaded_n += 1
+        if d["problems"]:
+            drifted.append((domain, label, plist, d["problems"]))
+    if not drifted:
+        return ("OK", "launchd-env-drift", "%d loaded job(s) match plist HOME/PATH" % loaded_n, "")
+    actions, still = [], []
+    for domain, label, plist, problems in drifted:
+        if not fix or label in LAUNCHD_DRIFT_SELF_ONLY:
+            still.append((domain, label, problems, "report-only" if fix else "auto-fix disabled"))
+            continue
+        actions.append(_launchd_reload_job(runner, domain, label, plist, sleep))
+        d2 = _launchd_job_drift(runner, domain, label, plist, dir_exists)
+        if d2 is None or d2["problems"]:
+            still.append((domain, label, d2["problems"] if d2 else ["not loaded after reload"], "reload did not clear drift"))
+    n = len(drifted)
+    if not still:
+        detail = "%d job(s) had stale loaded env and were reloaded: %s" % (n, "; ".join(actions))
+        return ("OK", "launchd-env-drift", detail, "launchd-env-drift auto-reloaded: " + "; ".join(actions))
+    parts = ["%s/%s [%s] (%s)" % (dom, lab, "; ".join(pr), why) for dom, lab, pr, why in still]
+    detail = "launchd loaded env drifted from plist for %d job(s): %s" % (len(still), " | ".join(parts))
+    if actions:
+        detail += "; actions: " + "; ".join(actions)
+    hint = ("bootout+bootstrap the job (launchctl kickstart -k does not re-read EnvironmentVariables); "
+            "selfaudit/overseer need a detached reload")
+    return ("FAIL", "launchd-env-drift", detail, hint)
+
+
+# --- scrub placeholder in runtime code ---
+PLACEHOLDER_HOME = "/Users/" + "example"
+PLACEHOLDER_SKIP_DIRS = {"docs", "data", "testdata"}
+
+
+def _placeholder_path_excluded(path):
+    parts = path.split("/")
+    base = parts[-1]
+    if base.endswith(".md") or any(x in PLACEHOLDER_SKIP_DIRS for x in parts[:-1]):
+        return True
+    if base.endswith("_test.go") or base.endswith(".test.mjs"):
+        return True
+    if base.startswith("test_") and base.endswith(".py"):
+        return True
+    if base.startswith("test-") and base.endswith((".mjs", ".sh")):
+        return True
+    if len(parts) == 2 and parts[0] == "scripts" and base.startswith("com.appleworm.") and base.endswith(".plist"):
+        return True  # launchd templates: install-launchd.sh substitutes these
+    return False
+
+
+def check_runtime_placeholder_paths(root=None, runner=None):
+    root = root or ROOT
+    runner = runner or _launchd_run
+    rc, out = runner(["git", "-C", root, "grep", "-lIF", PLACEHOLDER_HOME])
+    if rc not in (0, 1):
+        return ("OK", "runtime-placeholder-paths", "git grep unavailable (rc=%s); skipped" % rc, "")
+    hits = sorted(p for p in out.splitlines() if p.strip() and not _placeholder_path_excluded(p.strip()))
+    if not hits:
+        return ("OK", "runtime-placeholder-paths", "no scrub placeholder in tracked runtime sources", "")
+    shown = ", ".join(hits[:10]) + (" ... +%d more" % (len(hits) - 10) if len(hits) > 10 else "")
+    return ("WARN", "runtime-placeholder-paths",
+            "open-source scrub placeholder in runtime code (%d file(s)): %s" % (len(hits), shown),
+            "derive HOME/ROOT at runtime instead of hardcoding the placeholder")
+
+
 def check_false_positive_suppression_health():
     # A compiler-codegen-phantom only suppresses future variant-diff churn when it
     # carries a binary:function -location for the benign-codegen suppressor to key on;
@@ -7021,6 +7266,16 @@ def audit():
     add(ls_level, ls_key, ls_detail)
     if ls_action:
         actions.append(ls_action)
+
+    # ---- silent-outage detectors: real hunter call outcomes, launchd loaded-env drift, scrub placeholders ----
+    for _chk in (check_hunter_provider_calls, check_launchd_env_drift, check_runtime_placeholder_paths):
+        try:
+            so_level, so_key, so_detail, so_action = _chk()
+        except Exception as e:
+            so_level, so_key, so_detail, so_action = "OK", _chk.__name__.replace("check_", "").replace("_", "-"), "check errored: %s" % e, ""
+        add(so_level, so_key, so_detail)
+        if so_action:
+            actions.append(so_action)
 
     # Host disk census (2026-10-17): the reaper reclaims APPLEWORM-owned waste outside the variant caches; this surfaces what it
     # could not do and routes a held package that pins an idle Tart guest.

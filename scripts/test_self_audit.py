@@ -6916,6 +6916,259 @@ def test_keybag_locked_tart_blocker_does_not_block_deploy_but_other_tart_crit_do
     assert not mod.deploy_gate_crit_is_nonblocking(base + "sipon-ipsw-packer-failed: x")
 
 
+def _hpc_events(tmp_path, rows, junk=""):
+    path = tmp_path / "hunt_events.jsonl"
+    path.write_text(junk + "".join(json.dumps({
+        "type": r.get("type", "provider_call/completed"), "unix": r["unix"],
+        "payload": {"role": r.get("role", "hunter"), "provider": r.get("provider", "claude"),
+                    "status": r["status"], "failure_class": r.get("cls", ""), "exit_code": r.get("code")},
+    }) + "\n" for r in rows))
+    return str(path)
+
+
+def test_hunter_provider_calls_fails_when_every_call_exits_127(tmp_path):
+    mod = load_self_audit()
+    now_unix = 1_800_000_000
+    events = _hpc_events(tmp_path, [{"unix": now_unix - 60 * i, "status": "error", "cls": "child-exit", "code": 127}
+                                    for i in range(1, 21)])
+    level, key, detail, hint = mod.check_hunter_provider_calls(now_unix, events)
+    assert (level, key) == ("FAIL", "hunter-provider-calls")
+    assert "claude" in detail and "child-exit" in detail and "127" in detail and "20/20" in detail
+    assert "last ok call none" in detail
+    assert "executable not found" in hint and "launchctl print gui/<uid>/com.appleworm.hunt" in hint
+
+
+def test_hunter_provider_calls_ok_when_healthy_or_too_few_or_non_hunter(tmp_path):
+    mod = load_self_audit()
+    now_unix = 1_800_000_000
+    mixed = [{"unix": now_unix - 60 * i, "status": "ok" if i % 2 else "error", "cls": "timeout", "code": 1}
+             for i in range(1, 21)]
+    assert mod.check_hunter_provider_calls(now_unix, _hpc_events(tmp_path, mixed))[0] == "OK"
+    few = [{"unix": now_unix - 60 * i, "status": "error", "cls": "child-exit", "code": 127} for i in range(1, 10)]
+    assert mod.check_hunter_provider_calls(now_unix, _hpc_events(tmp_path, few))[0] == "OK"
+    other = [{"unix": now_unix - 60 * i, "status": "error", "role": "reviewer", "code": 127} for i in range(1, 30)]
+    assert mod.check_hunter_provider_calls(now_unix, _hpc_events(tmp_path, other))[0] == "OK"
+    old = [{"unix": now_unix - 4 * 3600 - i, "status": "error", "code": 127} for i in range(30)]
+    assert mod.check_hunter_provider_calls(now_unix, _hpc_events(tmp_path, old))[0] == "OK"
+
+
+def test_hunter_provider_calls_fails_on_error_ratio_with_a_lone_ok(tmp_path):
+    mod = load_self_audit()
+    now_unix = 1_800_000_000
+    rows = [{"unix": now_unix - 60 * i, "status": "error", "cls": "child-exit", "code": 2} for i in range(1, 20)]
+    rows.append({"unix": now_unix - 3600, "status": "ok"})
+    level, _k, detail, hint = mod.check_hunter_provider_calls(now_unix, _hpc_events(tmp_path, rows))
+    assert level == "FAIL" and "19/20" in detail and "last ok call 20" in detail
+    assert "executable not found" not in hint
+
+
+def test_hunter_provider_calls_tail_read_is_bounded(tmp_path):
+    mod = load_self_audit()
+    now_unix = 1_800_000_000
+    rows = [{"unix": now_unix - 60 * i, "status": "error", "cls": "child-exit", "code": 127} for i in range(1, 41)]
+    # 'ok' rows far before the seek window must not be read; a partial first line must not break parsing
+    junk = ('{"type":"provider_call/completed","unix":%d,"payload":{"role":"hunter","status":"ok"}}\n' % (now_unix - 100)) * 400
+    events = _hpc_events(tmp_path, rows, junk)
+    level, _k, detail, _h = mod.check_hunter_provider_calls(now_unix, events, max_bytes=3000)
+    assert level == "FAIL", detail
+
+
+class _FakeLaunchd:
+    """Stateful launchctl/plutil double. Nothing here can touch the real host."""
+
+    def __init__(self, loaded, running=(), bootstrap_fail_first=False):
+        self.loaded = {k: dict(v) for k, v in loaded.items()}  # "domain/label" -> env dict
+        self.running = set(running)
+        self.calls = []
+        self.plists = {}  # plist path -> parsed plist dict
+        self.bootstrap_fail_first = bootstrap_fail_first
+        self.bootstrapped = 0
+
+    def __call__(self, argv, timeout=15):
+        self.calls.append(list(argv))
+        argv = list(argv)
+        if argv[:2] == ["sudo", "-n"]:
+            argv = argv[2:]
+        if argv[0] == "plutil":
+            plist = self.plists[argv[-1]]
+            val = plist
+            for part in argv[2].split("."):
+                if not isinstance(val, dict) or part not in val:
+                    return 1, "no such key"
+                val = val[part]
+            return 0, ("true" if val is True else "false" if val is False else str(val)) + "\n"
+        assert argv[0] == "launchctl", argv
+        verb = argv[1]
+        if verb == "print":
+            target = argv[2]
+            if target not in self.loaded:
+                return 113, "Could not find service"
+            env = "".join("\t\t%s => %s\n" % kv for kv in self.loaded[target].items())
+            state = "running" if target in self.running else "not running"
+            return 0, ("%s = {\n\tstate = %s\n\tdefault environment = {\n\t\tPATH => /usr/bin\n\t}\n"
+                       "\tenvironment = {\n%s\t}\n}\n" % (target, state, env))
+        if verb == "bootout":
+            self.loaded.pop(argv[2], None)
+            self.running.discard(argv[2])
+            return 0, ""
+        if verb == "bootstrap":
+            self.bootstrapped += 1
+            if self.bootstrap_fail_first and self.bootstrapped <= 2:  # plain + sudo fallback both fail once
+                return 5, "Bootstrap failed: 5: Input/output error"
+            plist = self.plists[argv[3]]
+            self.loaded["%s/%s" % (argv[2], plist["Label"])] = dict(plist.get("EnvironmentVariables", {}))
+            return 0, ""
+        if verb == "kickstart":
+            assert "-k" not in argv, "must not use kickstart -k"
+            self.running.add(argv[2])
+            return 0, ""
+        raise AssertionError(argv)
+
+    def verbs(self):
+        return [c[c.index("launchctl") + 1] for c in self.calls if "launchctl" in c]
+
+
+def _drift_fixture(tmp_path, jobs):
+    agents, daemons = tmp_path / "agents", tmp_path / "daemons"
+    agents.mkdir()
+    daemons.mkdir()
+    fake = _FakeLaunchd({})
+    for domain_dir, label, env, extra in jobs:
+        plist = {"Label": label, "EnvironmentVariables": env, **extra}
+        path = str(domain_dir(agents, daemons) / (label + ".plist"))
+        fake.plists[path] = plist
+        Path(path).write_text("x")
+    return agents, daemons, fake
+
+
+GOOD = {"HOME": "/home/ok", "PATH": "/good/bin"}
+STALE = {"HOME": "/Users/placeholder", "PATH": "/good/bin"}
+
+
+def _agent(a, d):
+    return a
+
+
+def _daemon(a, d):
+    return d
+
+
+def test_launchd_env_drift_reloads_stale_job_and_kickstarts(tmp_path):
+    mod = load_self_audit()
+    agents, daemons, fake = _drift_fixture(tmp_path, [
+        (_agent, "com.appleworm.hunt", GOOD, {"KeepAlive": True}),
+        (_agent, "com.appleworm.headroom", GOOD, {"RunAtLoad": True}),
+        (_agent, "com.appleworm.idle", GOOD, {}),
+        (_daemon, "com.appleworm.host-reaper", GOOD, {}),
+    ])
+    fake.loaded.update({
+        "gui/501/com.appleworm.hunt": STALE,
+        "gui/501/com.appleworm.headroom": GOOD,
+        "system/com.appleworm.host-reaper": GOOD,
+        # com.appleworm.idle is not loaded -> skipped
+    })
+    fake.running.add("gui/501/com.appleworm.headroom")
+    fake.bootstrap_fail_first = True
+    sleeps = []
+    level, key, detail, action = mod.check_launchd_env_drift(
+        runner=fake, fix=True, owner_uid=501, agents_dir=str(agents), daemons_dir=str(daemons),
+        sleep=sleeps.append, dir_exists=lambda p: p != "/Users/placeholder")
+    assert (level, key) == ("OK", "launchd-env-drift"), detail
+    assert "gui/501/com.appleworm.hunt" in detail and "kickstart ok" in detail and action
+    assert fake.loaded["gui/501/com.appleworm.hunt"] == GOOD
+    assert "gui/501/com.appleworm.hunt" in fake.running
+    assert 3 in sleeps  # retried the bootstrap once after the I/O error
+    touched = {c[c.index("launchctl") + 2] for c in fake.calls if "launchctl" in c and c[c.index("launchctl") + 1] in ("bootout", "bootstrap", "kickstart") and len(c) > c.index("launchctl") + 2}
+    assert all("hunt" in t or t == "gui/501" for t in touched), touched  # never touches non-drifted jobs
+    assert not any("headroom" in " ".join(c) and "bootout" in c for c in fake.calls)
+    # system domain reads go through sudo -n
+    assert any(c[:4] == ["sudo", "-n", "launchctl", "print"] and c[4] == "system/com.appleworm.host-reaper" for c in fake.calls)
+
+
+def test_launchd_env_drift_reports_selfaudit_and_overseer_without_touching_them(tmp_path):
+    mod = load_self_audit()
+    agents, daemons, fake = _drift_fixture(tmp_path, [
+        (_daemon, "com.appleworm.selfaudit", GOOD, {"RunAtLoad": True}),
+        (_daemon, "com.appleworm.overseer", GOOD, {"KeepAlive": True}),
+    ])
+    fake.loaded.update({"system/com.appleworm.selfaudit": STALE, "system/com.appleworm.overseer": STALE})
+    level, key, detail, hint = mod.check_launchd_env_drift(
+        runner=fake, fix=True, owner_uid=501, agents_dir=str(agents), daemons_dir=str(daemons),
+        sleep=lambda s: None, dir_exists=lambda p: True)
+    assert (level, key) == ("FAIL", "launchd-env-drift")
+    assert "selfaudit" in detail and "overseer" in detail and "report-only" in detail and "HOME loaded=/Users/placeholder" in detail
+    assert not set(fake.verbs()) & {"bootout", "bootstrap", "kickstart"}
+
+
+def test_launchd_env_drift_fix_disabled_and_missing_home_dir(tmp_path):
+    mod = load_self_audit()
+    agents, daemons, fake = _drift_fixture(tmp_path, [(_agent, "com.appleworm.hunt", {"PATH": "/good/bin"}, {"KeepAlive": True})])
+    fake.loaded["gui/501/com.appleworm.hunt"] = {"HOME": "/gone", "PATH": "/good/bin"}
+    with patch.dict(os.environ, {"APPLEWORM_SELFAUDIT_FIX_LAUNCHD_DRIFT": "0"}):
+        level, _k, detail, _h = mod.check_launchd_env_drift(
+            runner=fake, owner_uid=501, agents_dir=str(agents), daemons_dir=str(daemons),
+            sleep=lambda s: None, dir_exists=lambda p: False)
+    assert level == "FAIL" and "auto-fix disabled" in detail and "does not exist" in detail
+    assert not set(fake.verbs()) & {"bootout", "bootstrap", "kickstart"}
+
+
+def test_launchd_env_drift_ok_when_everything_matches(tmp_path):
+    mod = load_self_audit()
+    agents, daemons, fake = _drift_fixture(tmp_path, [(_agent, "com.appleworm.hunt", GOOD, {})])
+    fake.loaded["gui/501/com.appleworm.hunt"] = GOOD
+    level, _k, detail, _a = mod.check_launchd_env_drift(
+        runner=fake, fix=True, owner_uid=501, agents_dir=str(agents), daemons_dir=str(daemons),
+        sleep=lambda s: None, dir_exists=lambda p: True)
+    assert level == "OK" and not set(fake.verbs()) & {"bootout", "bootstrap", "kickstart"}, detail
+
+
+def test_launchd_env_drift_fails_when_reload_does_not_clear_drift(tmp_path):
+    mod = load_self_audit()
+    agents, daemons, fake = _drift_fixture(tmp_path, [(_agent, "com.appleworm.hunt", GOOD, {})])
+    fake.loaded["gui/501/com.appleworm.hunt"] = STALE
+    real_call = fake.__call__
+
+    def never_bootstraps(argv, timeout=15):
+        if "bootstrap" in argv:
+            return 5, "I/O error"
+        return real_call(argv, timeout)
+    level, _k, detail, _h = mod.check_launchd_env_drift(
+        runner=never_bootstraps, fix=True, owner_uid=501, agents_dir=str(agents), daemons_dir=str(daemons),
+        sleep=lambda s: None, dir_exists=lambda p: True)
+    assert level == "FAIL" and "reload did not clear drift" in detail and "bootstrap rc=5" in detail
+
+
+def test_parse_launchctl_print_ignores_default_environment_block():
+    mod = load_self_audit()
+    text = "x = {\n\tstate = running\n\tdefault environment = {\n\t\tHOME => /wrong\n\t}\n\tenvironment = {\n\t\tHOME => /right\n\t}\n}\n"
+    parsed = mod.parse_launchctl_print(text)
+    assert parsed["running"] and parsed["env"] == {"HOME": "/right"}
+
+
+def test_runtime_placeholder_paths_warns_with_exclusions():
+    mod = load_self_audit()
+    ph = mod.PLACEHOLDER_HOME
+    hits = "\n".join([
+        "runner/foo.mjs", "scripts/bar.sh", "README.md", "docs/x.txt", "data/learning/a.json",
+        "cmd/x/testdata/f.txt", "cmd/x/main_test.go", "scripts/test_x.py", "runner/a.test.mjs",
+        "runner/test-a.mjs", "scripts/test-b.sh", "scripts/com.appleworm.hunt.plist",
+    ])
+    seen = []
+
+    def runner(argv, timeout=15):
+        seen.append(argv)
+        return 0, hits + "\n"
+    level, key, detail, action = mod.check_runtime_placeholder_paths(root="/r", runner=runner)
+    assert (level, key) == ("WARN", "runtime-placeholder-paths")
+    assert "runner/foo.mjs" in detail and "scripts/bar.sh" in detail and "2 file(s)" in detail
+    assert "test_x.py" not in detail and "hunt.plist" not in detail and "README" not in detail
+    assert action and seen[0][:4] == ["git", "-C", "/r", "grep"] and ph in seen[0]
+    many = "\n".join("runner/f%d.mjs" % i for i in range(15))
+    level, _k, detail, _a = mod.check_runtime_placeholder_paths(root="/r", runner=lambda a, timeout=15: (0, many))
+    assert level == "WARN" and "+5 more" in detail
+    assert mod.check_runtime_placeholder_paths(root="/r", runner=lambda a, timeout=15: (1, ""))[0] == "OK"
+
+
 if __name__ == "__main__":
     collected = {name for name, fn in globals().items() if name.startswith("test_") and callable(fn)}
     uncollected = sorted(_declared_test_names() - collected)

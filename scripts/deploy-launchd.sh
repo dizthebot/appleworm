@@ -169,6 +169,39 @@ fi
 done
 }
 
+# launchd only re-reads EnvironmentVariables on bootout+bootstrap, and a freshly
+# bootstrapped RunAtLoad/KeepAlive job can sit "not running" until it is kicked
+# (observed 2026-12-13 after the stale HOME=/Users/example outage). So after a
+# bootstrap, start the job if its plist wants it running and it is not.
+plist_wants_running() {
+  local file="$1" key v
+  for key in RunAtLoad KeepAlive; do
+    v="$(/usr/bin/plutil -extract "$key" raw -o - "$file" 2>/dev/null)" || continue
+    [[ -n "$v" && "$v" != false && "$v" != 0 ]] && return 0
+  done
+  return 1
+}
+
+label_running() {
+  local domain="$1" label="$2"
+  if [[ "$domain" == "system" ]]; then
+    sudo launchctl print "$domain/$label" 2>/dev/null | grep -q 'state = running'
+  else
+    launchctl print "$domain/$label" 2>/dev/null | grep -q 'state = running'
+  fi
+}
+
+kickstart_if_not_running() {
+  local domain="$1" file="$2" label="${2:t:r}"
+  plist_wants_running "$file" || return 0
+  label_running "$domain" "$label" && return 0
+  if [[ "$domain" == "system" ]]; then
+    sudo launchctl kickstart "$domain/$label" || true
+  else
+    launchctl kickstart "$domain/$label" || true
+  fi
+}
+
 bootstrap_local() {
   local domain="$1"
   shift
@@ -203,6 +236,7 @@ if (( ! loaded )); then
 echo "deploy-launchd: FAIL not loaded: $domain/$label" >&2
 return 1
 fi
+kickstart_if_not_running "$domain" "$file"
 done
 }
 
@@ -221,6 +255,20 @@ remote_uid="$1"
 sudo mkdir -p /Library/LaunchDaemons /Library/LaunchAgents
 tart_base_refresh_active() {
   ps -axo command= | awk '/scripts\/tart-base-refresh\.sh/ && !/awk/ { found=1 } END { exit found ? 0 : 1 }'
+}
+# After a bootstrap, start RunAtLoad/KeepAlive jobs that are not running (plain kickstart, no -k).
+kick_if_idle() {
+  local domain="\$1" plist="\$2" label="\$3" key v wants=0
+  for key in RunAtLoad KeepAlive; do
+    v="\$(/usr/bin/plutil -extract "\$key" raw -o - "\$plist" 2>/dev/null)" || continue
+    [[ -n "\$v" && "\$v" != false && "\$v" != 0 ]] && wants=1
+  done
+  (( wants )) || return 0
+  if [[ "\$domain" == system ]]; then
+    sudo launchctl print "\$domain/\$label" 2>/dev/null | grep -q 'state = running' || sudo launchctl kickstart "\$domain/\$label" || true
+  else
+    launchctl print "\$domain/\$label" 2>/dev/null | grep -q 'state = running' || launchctl kickstart "\$domain/\$label" || true
+  fi
 }
 for f in "\${AGENT_FILES[@]}"; do
   rm -f "\$HOME/Library/LaunchAgents/\$f" 2>/dev/null || true
@@ -265,6 +313,7 @@ for f in "\${DAEMON_FILES[@]}"; do
     if (( attempt < 5 )); then sleep 2; fi
   done
   if (( ! loaded )); then echo "deploy-launchd: FAIL not loaded: system/\$label" >&2; exit 1; fi
+  kick_if_idle system "/Library/LaunchDaemons/\$f" "\$label"
 done
 for f in "\${AGENT_FILES[@]}"; do
   label="\${f%.plist}"
@@ -283,6 +332,7 @@ for f in "\${AGENT_FILES[@]}"; do
     if (( attempt < 5 )); then sleep 2; fi
   done
   if (( ! loaded )); then echo "deploy-launchd: FAIL not loaded: gui/\$remote_uid/\$label" >&2; exit 1; fi
+  kick_if_idle "gui/\$remote_uid" "/Library/LaunchAgents/\$f" "\$label"
 done
 EOF
 }

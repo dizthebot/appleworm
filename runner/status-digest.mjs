@@ -325,6 +325,59 @@ function liveHunterProcessState() {
   };
 }
 
+// The `providers=claude:ok` token comes from a CLI probe that runs in a different environment than the
+// hunt job, so it stayed "ok" for 10 days (2026-12-03..13) while every real hunter call exited 127.
+// Override it with the real outcome: a provider whose last `minCalls` hunter provider_call/completed
+// rows all failed (newest within `maxAgeSec`) is shown as `failing(<failure_class>/<exit_code>)`.
+// Bounded tail read only; hunt_events.jsonl is multi-GB.
+function hunterProviderFailures(opts = {}) {
+  const out = {};
+  try {
+    const { file = path.join(ROOT, "data", "hunt_events.jsonl"), nowUnix = Math.floor(Date.now() / 1000), minCalls = 10, maxAgeSec = 6 * 3600, tailBytes = 16 * 1024 * 1024 } = opts;
+    const fd = fs.openSync(file, "r");
+    let text = "";
+    try {
+      const size = fs.fstatSync(fd).size;
+      const len = Math.min(size, tailBytes);
+      const buf = Buffer.alloc(len);
+      fs.readSync(fd, buf, 0, len, size - len);
+      text = buf.toString("utf8");
+      if (size > len) text = text.slice(text.indexOf("\n") + 1);
+    } finally {
+      fs.closeSync(fd);
+    }
+    const byProvider = new Map();
+    for (const line of text.split("\n")) {
+      if (!line.includes("provider_call/completed")) continue;
+      let ev;
+      try { ev = JSON.parse(line); } catch { continue; }
+      const p = ev && ev.payload;
+      if (!ev || ev.type !== "provider_call/completed" || !p || p.role !== "hunter" || !p.provider) continue;
+      if (p.status !== "ok" && p.status !== "error") continue;
+      if (!byProvider.has(p.provider)) byProvider.set(p.provider, []);
+      byProvider.get(p.provider).push({ unix: Number(ev.unix) || 0, ok: p.status === "ok", cls: String(p.failure_class || "error"), code: p.exit_code ?? "?" });
+    }
+    for (const [provider, rows] of byProvider) {
+      const recent = rows.slice(-minCalls);
+      if (recent.length < minCalls || recent.some((r) => r.ok)) continue;
+      if (nowUnix - recent[recent.length - 1].unix > maxAgeSec) continue;
+      const last = recent[recent.length - 1];
+      out[provider] = `${last.cls}/${last.code}`;
+    }
+  } catch {
+    return {};
+  }
+  return out;
+}
+
+function applyProviderFailures(providers, failures) {
+  let text = String(providers || "");
+  for (const [provider, why] of Object.entries(failures || {})) {
+    text = text.replace(new RegExp(`\\b${provider.replace(/[^A-Za-z0-9_-]/g, "")}:ok\\b`), `${provider}:failing(${why})`);
+  }
+  return text;
+}
+
 function lastDigest({ processState = liveHunterProcessState(), providerState = providerStateFromHuntLog() } = {}) {
   const ds = lines(read("hunt.log")).filter((l) => /^\[digest\s+/i.test(l));
   const line = ds.at(-1) || "";
@@ -337,7 +390,7 @@ function lastDigest({ processState = liveHunterProcessState(), providerState = p
     active_work: Number(processState.active_work || 0),
     active_work_items: Array.isArray(processState.active_work_items) ? processState.active_work_items : [],
     run_total: m ? Number(m[4]) : 0,
-    providers: m ? m[5] : providerState.providers,
+    providers: applyProviderFailures(m ? m[5] : providerState.providers, hunterProviderFailures()),
   };
 }
 

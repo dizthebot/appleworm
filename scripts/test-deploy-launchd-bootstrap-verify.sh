@@ -53,4 +53,32 @@ if bootout_local gui/501 com.appleworm.test; then
   echo 'bootout accepted a label that never unloaded' >&2
   exit 1
 fi
+# After a successful bootstrap, a RunAtLoad/KeepAlive job that is not running is kickstarted
+# (without -k); a loaded job whose plist wants nothing running, or that already runs, is left alone.
+tmpd="$(mktemp -d)"
+trap 'rm -rf "$tmpd"' EXIT
+cat > "$tmpd/com.appleworm.keep.plist" <<'PL'
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict><key>Label</key><string>com.appleworm.keep</string><key>KeepAlive</key><true/></dict></plist>
+PL
+cat > "$tmpd/com.appleworm.idle.plist" <<'PL'
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict><key>Label</key><string>com.appleworm.idle</string><key>StartInterval</key><integer>60</integer></dict></plist>
+PL
+typeset -a kicks
+kicks=()
+launchctl() {
+  case "$1" in
+    bootstrap) return 0 ;;
+    print) [[ "$running" == 1 ]] && echo '	state = running'; return 0 ;;
+    kickstart) kicks+=("$*"); return 0 ;;
+  esac
+  return 2
+}
+running=0
+bootstrap_local gui/501 "$tmpd/com.appleworm.keep.plist" "$tmpd/com.appleworm.idle.plist"
+[[ "${kicks[*]}" == "kickstart gui/501/com.appleworm.keep" ]] || { echo "expected one plain kickstart of keep, got: ${kicks[*]}" >&2; exit 1; }
+kicks=(); running=1
+bootstrap_local gui/501 "$tmpd/com.appleworm.keep.plist"
+(( ${#kicks} == 0 )) || { echo "kickstarted an already-running job: ${kicks[*]}" >&2; exit 1; }
 echo 'deploy-launchd bootstrap verification: PASS'
