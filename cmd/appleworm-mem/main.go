@@ -224,6 +224,8 @@ func main() {
 		cmdVariantFullInstallerStage(os.Args[2:])
 	case "variant-demand-stage":
 		cmdVariantDemandStage(os.Args[2:])
+	case "variant-ipsw-url":
+		cmdVariantIPSWURL(os.Args[2:])
 	case "variant-demand-app-bundles":
 		cmdVariantDemandAppBundles(os.Args[2:])
 	case "tokens":

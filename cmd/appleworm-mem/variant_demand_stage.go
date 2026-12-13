@@ -73,6 +73,7 @@ type variantDemandStageAppleDBImage struct {
 	URL     string
 	SHA256  string
 	Active  bool
+	Devices []string
 }
 
 type variantDemandStageBuildSortKey struct {
@@ -524,7 +525,12 @@ func loadVariantDemandStageAppleDB(ctx context.Context, opts variantDemandStageO
 
 func variantDemandStageAppleDBImages(raw []byte) []variantDemandStageAppleDBImage {
 	var payload any
-	if err := json.Unmarshal(raw, &payload); err != nil {
+	// ipsw writes a progress line to stderr, which runVariantDemandStageCommand merges into the
+	// captured bytes: decode the first JSON value and ignore the noise around it.
+	if i := bytes.IndexAny(raw, "{["); i >= 0 {
+		raw = raw[i:]
+	}
+	if err := json.NewDecoder(bytes.NewReader(raw)).Decode(&payload); err != nil {
 		return nil
 	}
 	var out []variantDemandStageAppleDBImage
@@ -566,6 +572,13 @@ func variantDemandStageAppleDBImages(raw []byte) []variantDemandStageAppleDBImag
 				url := firstNonEmpty([]string{stringFromAny(artifact["active_url"]), stringFromAny(artifact["url"])}, "")
 				artifactSHA := firstNonEmpty([]string{stringFromAny(artifact["sha256"]), stringFromAny(artifact["sha1"]), sha}, "")
 				if img, ok := variantDemandStageAppleDBImageFromURL(url, artifactSHA, true); ok {
+					if devs, ok := artifact["devices"].([]any); ok {
+						for _, d := range devs {
+							if name := strings.TrimSpace(stringFromAny(d)); name != "" {
+								img.Devices = append(img.Devices, name)
+							}
+						}
+					}
 					if releaseVersion != "" {
 						img.Version = firstNonEmpty([]string{img.Version, releaseVersion}, releaseVersion)
 					}

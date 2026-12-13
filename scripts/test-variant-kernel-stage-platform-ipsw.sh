@@ -28,6 +28,7 @@ env \
   APPLEWORM_IPADOS_KERNEL_STAGE_MIN_FREE_GB=999999 \
   APPLEWORM_KERNEL_EXTRACT_MIN_FREE_GB=1 \
   APPLEWORM_IPSW_MIN_FREE_RAM_GB=0 \
+  APPLEWORM_KERNEL_REMOTE_EXTRACT=0 \
   APPLEWORM_TEST_IPSW_CALLED="$tmp/ipsw-called.log" \
   bash scripts/variant-kernel-stage.sh --platform ipados > "$tmp/stdout" 2>&1
 

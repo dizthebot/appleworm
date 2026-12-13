@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.." || exit 1
 
 ROOT="$(pwd)"
 . "$ROOT/scripts/dyld-cache-lib.sh"
+. "$ROOT/scripts/appleworm-mem-bin-lib.sh"
 
 PLATFORM="macos"
 while [ "$#" -gt 0 ]; do
@@ -229,7 +230,70 @@ stage_live_kernel() {
   has_valid_kernelcache "$out"
 }
 
+REMOTE_TMP=""
+MEM_BIN="${APPLEWORM_MEM:-$ROOT/bin/appleworm-mem}"
+REMOTE_EXTRACT_ENABLED="${APPLEWORM_KERNEL_REMOTE_EXTRACT:-1}"
+REMOTE_EXTRACT_DEADLINE_SEC="${APPLEWORM_KERNEL_REMOTE_EXTRACT_DEADLINE_SEC:-900}"
+
+# No locally staged restore IPSW: pull only the kernelcaches from the restore IPSW on Apple's CDN
+# (`ipsw extract --remote --kernel`, ~1.5GB temp, no full download) and install the one kernelcache
+# this platform's local extraction would have selected (valid_kernelcache_path), at the same
+# $out/<board dir>/ layout. The URL comes from the Go resolver, the single AppleDB parser.
+# Returns 0 staged, 1 not resolvable (caller logs MISSING), 2 extract failed, 3 deferred on host resources.
+remote_extract_kernel() {
+  local version="$1" build="$2" device="$3" out="$4"
+  local url resolve_err reason rc cand rel
+  [ "$REMOTE_EXTRACT_ENABLED" = "1" ] || return 1
+  command -v ipsw >/dev/null 2>&1 || return 1
+  appleworm_mem_bin_ready "$MEM_BIN" || return 1
+  resolve_err="$ROOT/work/kernel-remote-resolve.$$"
+  url="$("$MEM_BIN" variant-ipsw-url -platform "$PLATFORM" -build "$build" -version "$version" ${device:+-device "$device"} 2>"$resolve_err")"
+  rc=$?
+  if [ "$rc" -ne 0 ] || [ -z "$url" ]; then
+    reason="$(sed -n 's/.*reason=\([a-z-]*\).*/\1/p' "$resolve_err" | head -1)"
+    rm -f "$resolve_err"
+    log "REMOTE_EXTRACT: unresolved ${PLATFORM} ${version} (${build}) reason=${reason:-resolver-exit-$rc}"
+    return 1
+  fi
+  rm -f "$resolve_err"
+  FREE_GB="$(free_disk_gb)"
+  if [ "${FREE_GB:-0}" -lt "$KERNEL_EXTRACT_MIN_FREE_GB" ]; then
+    mark_blocked "$version" "$build" "disk-floor"
+    log "DEFER: free ${FREE_GB}GB below hard kernel-extract floor ${KERNEL_EXTRACT_MIN_FREE_GB}GB before remote ${version}."
+    return 3
+  fi
+  if [ "$PRESSURE_BLOCKED" = 1 ]; then
+    mark_blocked "$version" "$build" "memory-pressure"
+    log "DEFER: memory pressure already deferred pass; ${version} (${build}) remote kernelcache not extracted."
+    return 3
+  fi
+  if ! appleworm_prepare_ipsw_heavy "$ROOT" "${PLATFORM} ${version} (${build}) remote kernelcache extract"; then
+    PRESSURE_BLOCKED=1
+    mark_blocked "$version" "$build" "memory-pressure"
+    return 3
+  fi
+  REMOTE_TMP="$ROOT/work/kernel-remote.$$.${build}"
+  rm -rf "$REMOTE_TMP"
+  mkdir -p "$REMOTE_TMP"
+  log "REMOTE_EXTRACT: ${PLATFORM} ${version} (${build}) kernelcaches from $url -> $out"
+  if "$ROOT/scripts/bounded-command.sh" --deadline "$REMOTE_EXTRACT_DEADLINE_SEC" -- \
+      ipsw extract --remote --kernel --output "$REMOTE_TMP" "$url" >> "$LOG" 2>&1; then
+    cand="$(valid_kernelcache_path "$REMOTE_TMP" || true)"
+    if [ -n "$cand" ]; then
+      rel="${cand#"$REMOTE_TMP"/}"
+      mkdir -p "$out/$(dirname "$rel")"
+      if mv -f "$cand" "$out/$rel" && has_valid_kernelcache "$out"; then
+        rm -rf "$REMOTE_TMP"; REMOTE_TMP=""
+        return 0
+      fi
+    fi
+  fi
+  rm -rf "$REMOTE_TMP"; REMOTE_TMP=""
+  return 2
+}
+
 cleanup() {
+  [ -n "$REMOTE_TMP" ] && rm -rf "$REMOTE_TMP"
   [ -n "$TARGET_LINES_FILE" ] && rm -f "$TARGET_LINES_FILE"
   [ -n "$BLOCKED_FILE" ] && rm -f "$BLOCKED_FILE"
   appleworm_release_ipsw_heavy "$ROOT"
@@ -311,8 +375,23 @@ while IFS=$'\t' read -r version build title device; do
 
   ipsw="$(resolve_ipsw "$version" "$build" "$device" || true)"
   if [ -z "$ipsw" ]; then
-    log "MISSING: ${PLATFORM} ${version} (${build}) no staged IPSW."
-    missing=$((missing+1))
+    remote_rc=1
+    remote_extract_kernel "$version" "$build" "$device" "$out" && remote_rc=0 || remote_rc=$?
+    case "$remote_rc" in
+      0)
+        log "DONE: staged ${PLATFORM} kernelcache ${version} (${build}) via remote restore IPSW"
+        staged=$((staged+1))
+        ;;
+      2)
+        log "ERROR: ${PLATFORM} remote kernelcache extract failed ${version} (${build}); see $LOG"
+        failed=$((failed+1))
+        ;;
+      3) ;;
+      *)
+        log "MISSING: ${PLATFORM} ${version} (${build}) no staged IPSW."
+        missing=$((missing+1))
+        ;;
+    esac
     continue
   fi
 
