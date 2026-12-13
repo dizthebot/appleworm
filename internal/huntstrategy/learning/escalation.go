@@ -657,7 +657,13 @@ func applyFeedbackEscalationResourceStateLocked(m map[string]Escalation, r Feedb
 			if !ok || e.Status != StatusOpen || !e.PreTargetBlocked {
 				continue
 			}
-			if sub := strings.ToLower(strings.TrimSpace(e.ResourceBlockerSubtype)); sub != "" && sub != labBaseAbsentSubtype {
+			sub := strings.ToLower(strings.TrimSpace(e.ResourceBlockerSubtype))
+			if sub != "" && sub != labBaseAbsentSubtype {
+				continue
+			}
+			// A typed lab-base park that carries its own demand is released only when THAT demand is
+			// registered; another build's refuted row does not speak for it.
+			if sub == labBaseAbsentSubtype && (e.RequiredBuild != "" || e.RequiredBase != "") && !labBaseParkRegistered(e) {
 				continue
 			}
 			if r.Unix > 0 && e.OpenedUnix > 0 && e.OpenedUnix > r.Unix {
@@ -694,11 +700,15 @@ func applyFeedbackEscalationResourceStateLocked(m map[string]Escalation, r Feedb
 		if !applies(e) {
 			return false
 		}
-		// Historical replay re-applies every absence row ever written, but a later ATTEMPT on the lead is
-		// recorded in the escalation, not in feedback. A lead that is live now and was attempted after this
-		// row has newer evidence than the row; re-parking it from history is the 2026-12-13 failure mode
-		// (stale Dec-3 lab-base rows would have parked the active OfficeImport leak conversion).
-		if historicalReplay && blocked && !e.PreTargetBlocked && r.Unix > 0 && e.LastAttemptUnix > r.Unix {
+		// Historical replay re-applies every resource row ever written, but a later ATTEMPT on the lead is
+		// recorded in the escalation (LastAttemptUnix, ParkEscalationPreTargetAttempt), not in feedback. When
+		// the lead was attempted after this row, the attempt is the newer evidence: the row may only fill in
+		// the TYPE of an untyped park (the attempt path drops subtypes it does not recognise). It must not park
+		// a live lead, release a park, or retype a typed park. 2026-12-13: stale Dec-3 lab-base rows would have
+		// parked the active OfficeImport leak conversion, and a Nov-9 "resource_delta + retry-later" lab-base
+		// row released a tart-vm park the lead's own attempt had recorded 6 minutes after it.
+		if historicalReplay && r.Unix > 0 && e.LastAttemptUnix > r.Unix &&
+			!(blocked && e.PreTargetBlocked && strings.TrimSpace(e.ResourceBlockerSubtype) == "") {
 			return false
 		}
 		reqBuild, reqBase, reqSIP := "", "", false

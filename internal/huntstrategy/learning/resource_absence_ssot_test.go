@@ -112,3 +112,38 @@ func TestRefutedLabBaseClaimReleasesOnlyThatLeadsLabBaseOrUntypedPark(t *testing
 		t.Fatalf("a park on another subtype must not be released by a lab-base refutation: %+v", m["lead-y"])
 	}
 }
+
+func TestHistoricalReplayNeverOverridesANewerAttemptPark(t *testing.T) {
+	// The lead's own attempt parked it tart-vm AFTER every feedback row (2026-12-13 tag-writetobuffer case).
+	m := map[string]Escalation{"lead-x": {LeadKey: "lead-x", Status: StatusOpen, OpenedUnix: 100, LastAttemptUnix: 500,
+		PreTargetBlocked: true, PreTargetBlockedSet: true, ResourceBlockerSubtype: "tart-vm"}}
+	applyFeedbackEscalationResourceStateLocked(m, labBaseAbsentRow(200), true)
+	delta := labBaseAbsentRow(300)
+	delta.ResourceDelta = true
+	applyFeedbackEscalationResourceStateLocked(m, delta, true)
+	if e := m["lead-x"]; !e.PreTargetBlocked || e.ResourceBlockerSubtype != "tart-vm" {
+		t.Fatalf("older rows must not retype or release a park recorded by a newer attempt: %+v", e)
+	}
+	newer := labBaseAbsentRow(600)
+	newer.ResourceDelta = true
+	applyFeedbackEscalationResourceStateLocked(m, newer, true)
+	m["lead-x"] = func(e Escalation) Escalation { e.ResourceBlockerSubtype = "lab-base-absent"; return e }(m["lead-x"])
+	applyFeedbackEscalationResourceStateLocked(m, newer, true)
+	if m["lead-x"].PreTargetBlocked {
+		t.Fatalf("an own-lead delta newer than the last attempt must still release the park: %+v", m["lead-x"])
+	}
+}
+
+func TestRefutedLabBaseRowDoesNotReleaseAParkWaitingOnAnotherBuild(t *testing.T) {
+	stubLabBaseRegistered(t, "26C5056a")
+	prev := labBaseParkRegistered
+	labBaseParkRegistered = func(e Escalation) bool { return e.RequiredBuild == "26C5056a" }
+	t.Cleanup(func() { labBaseParkRegistered = prev })
+	refuted := applyFeedbackCapabilityRefutation(labBaseAbsentRow(200))
+	m := map[string]Escalation{"lead-x": {LeadKey: "lead-x", Status: StatusOpen, OpenedUnix: 100, PreTargetBlocked: true,
+		PreTargetBlockedSet: true, ResourceBlockerSubtype: "lab-base-absent", RequiredBuild: "25G76"}}
+	applyFeedbackEscalationResourceStateLocked(m, refuted, true)
+	if !m["lead-x"].PreTargetBlocked {
+		t.Fatal("a park whose own demanded build is still absent must stay parked")
+	}
+}
