@@ -723,7 +723,7 @@ func tartVerifyVMSmokeIssue(base string, now time.Time) (string, bool, bool) {
 			if rec.PreTarget {
 				return "", false, false
 			}
-			return fmt.Sprintf("%s latest verify-vm smoke resource contention failure_subtype=tart-vm outcome=%s id=%s evidence=%s", base, emptyDoctorField(outcome), strings.TrimSpace(rec.ID), compactDoctorDetail(rec.OracleResult, 220)), false, false
+			return fmt.Sprintf("%s latest verify-vm smoke resource contention failure_subtype=%s outcome=%s id=%s evidence=%s", base, emptyDoctorField(strings.ToLower(strings.TrimSpace(rec.FailureSubtype))), emptyDoctorField(outcome), strings.TrimSpace(rec.ID), compactDoctorDetail(rec.OracleResult, 220)), false, false
 		}
 		if tartVerifyVMSmokeGuestReadinessTransient(rec) {
 			return fmt.Sprintf("%s latest verify-vm smoke guest-readiness transient outcome=%s id=%s evidence=%s", base, emptyDoctorField(outcome), strings.TrimSpace(rec.ID), compactDoctorDetail(rec.OracleResult, 220)), false, true
@@ -748,9 +748,13 @@ func tartVerifyVMSmokeBlocker(base string, now time.Time) string {
 }
 
 func tartVerifyVMSmokeResourceContention(rec learning.FeedbackRecord) bool {
+	if learning.AdmissionContentionSubtype(rec.FailureSubtype) {
+		return true
+	}
 	if strings.ToLower(strings.TrimSpace(rec.FailureSubtype)) != "tart-vm" {
 		return false
 	}
+	// Legacy rows written before verify-vm typed contention as tart-run-slot carry it only in prose.
 	text := strings.ToLower(strings.Join([]string{rec.OracleResult, rec.MemoryWrite}, "\n"))
 	return strings.Contains(text, "run-slot contention") ||
 		strings.Contains(text, "tart fleet full") ||

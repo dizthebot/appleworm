@@ -1541,6 +1541,25 @@ function yieldQueueFeedbackIntentNotRunnableBlocker(row = {}, nowUnix = Math.flo
   return nowUnix - unix < HUNTER_INTENT_NOT_RUNNABLE_COOLDOWN_SEC;
 }
 
+// verify-vm run-slot ADMISSION contention is typed failure_subtype=tart-run-slot (Go
+// learning.TartRunSlotSubtype): every Tart run slot was held by another VM, so the lead never reached
+// its target. It is not an absent resource and must not be withheld until a resource delta (typed
+// tart-vm it parked live conversions ~7 days on a 44-minute base build, 2026-12-13). Hold the lead
+// only for a bounded cooldown so it is re-leased once the holder exits.
+const HUNTER_RUN_SLOT_CONTENTION_COOLDOWN_SEC = (() => {
+  const raw = Number(process.env.APPLEWORM_RUN_SLOT_CONTENTION_COOLDOWN_SEC);
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 30 * 60;
+})();
+
+function yieldQueueFeedbackRunSlotContentionBlocker(row = {}, nowUnix = Math.floor(Date.now() / 1000)) {
+  if (String(row.kind || "") !== "observation") return false;
+  if (yieldQueueHasResourceDelta(row)) return false;
+  if (String(row.failure_subtype || "").trim().toLowerCase() !== "tart-run-slot") return false;
+  const unix = Number(row.unix || 0);
+  if (!Number.isFinite(unix) || unix <= 0) return false;
+  return nowUnix - unix < HUNTER_RUN_SLOT_CONTENTION_COOLDOWN_SEC;
+}
+
 function yieldQueueFeedbackInvalidCommandBlocker(row = {}) {
   if (String(row.kind || "") !== "observation") return false;
   if (yieldQueueHasResourceDelta(row)) return false;
@@ -1624,6 +1643,7 @@ function yieldQueueRecentFeedbackBlocksLease(item = {}, leadKey = "") {
     if (yieldQueueFeedbackPreTargetResourceBlocker(row)) return row;
     if (yieldQueueFeedbackInvalidCommandBlocker(row)) return row;
     if (yieldQueueFeedbackIntentNotRunnableBlocker(row)) return row;
+    if (yieldQueueFeedbackRunSlotContentionBlocker(row)) return row;
     if (yieldQueueFeedbackNestedSandboxSeatBlocker(row)) return row;
     if (yieldQueueFeedbackTerminalNoProgressBlocker(row)) return row;
   }

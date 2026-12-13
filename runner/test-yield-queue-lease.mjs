@@ -4532,6 +4532,47 @@ assert.equal(calls.some((c) => c.args[0] === "lease" && c.args.includes("yield:f
 }
 console.log("intent-not-runnable lease gate: ok");
 
+// Paired adversarial coverage for the run-slot contention lease gate.
+// RED (2026-12-13): verify-vm run-slot contention was typed tart-vm, so the pre-target resource gate
+// withheld the lead until a resource delta and live conversions sat parked behind a 44-minute base build.
+{
+  const helpers = [
+    "function yieldQueueStructuredBool(",
+    "function yieldQueueHasResourceDelta(",
+    "const HUNTER_RUN_SLOT_CONTENTION_COOLDOWN_SEC",
+    "function yieldQueueFeedbackRunSlotContentionBlocker(",
+  ].map((marker) => {
+    const s = source.indexOf(marker);
+    assert.ok(s >= 0, `could not locate ${marker}`);
+    let e = source.indexOf("\nfunction ", s + 1);
+    const c = source.indexOf("\nconst ", s + 1);
+    if (c > 0 && (e < 0 || c < e)) e = c;
+    const blockEnd = source.indexOf("\n//", s + 1);
+    if (blockEnd > 0 && blockEnd < e) e = blockEnd;
+    return source.slice(s, e);
+  }).join("\n");
+  const blocker = new Function(`${helpers}\nreturn yieldQueueFeedbackRunSlotContentionBlocker;`)();
+  const now = 1_800_000_000;
+  const base = {
+    unix: now - 60,
+    kind: "observation",
+    lead: "reachable-parser:x",
+    outcome: "hold",
+    failure_class: "transient-infra",
+    failure_subtype: "tart-run-slot",
+    next_action: "retry-later",
+    pre_target_blocked: true,
+    resource_delta: "",
+  };
+  assert.equal(blocker(base, now), true, "fresh run-slot contention must hold the lead briefly");
+  assert.equal(blocker({ ...base, unix: now - 31 * 60 }, now), false, "the contention cooldown must expire within the hour");
+  assert.equal(blocker({ ...base, resource_delta: "slot free" }, now), false, "a resource delta must release the hold immediately");
+  assert.equal(blocker({ ...base, failure_subtype: "tart-vm" }, now), false, "only typed run-slot contention uses this gate");
+  assert.equal(blocker({ ...base, kind: "action" }, now), false, "action rows never block");
+  assert.ok(/yieldQueueFeedbackRunSlotContentionBlocker\(row\)\) return row;/.test(source), "recent-feedback lease gate must consult the run-slot contention blocker");
+}
+console.log("run-slot contention lease gate: ok");
+
 // Paired adversarial coverage for the nested-sandbox seat host-policy gate.
 // RED: a hunter inside the protected-source sandbox cannot apply a nested sandbox-exec profile,
 // recorded transient-infra/host-policy/retry-later, and the resource gate parked the lead until a

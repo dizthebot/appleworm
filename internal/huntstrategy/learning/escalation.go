@@ -590,6 +590,20 @@ func applyFeedbackEscalationPreTargetClearLocked(m map[string]Escalation, r Feed
 // already-open escalation before Observe returns audit-only. Without this, the
 // outcome ledger correctly records no target execution, but the depth-first
 // scheduler can keep re-leasing the stale escalation snapshot.
+// TartRunSlotSubtype types verify-vm run-slot ADMISSION contention: every Tart run slot was held by
+// another VM (a base build, another lead's verify-vm), so the lead never reached its target. It is
+// NOT a resource absence: the fleet and the base exist and the holder releases the slot by itself.
+// Typed as tart-vm it parked live conversions behind the fleet-delta bound for the 7-day re-probe
+// window (2026-12-13: a 44-minute packer build parked the OfficeImport leak conversion at asp 20).
+const TartRunSlotSubtype = "tart-run-slot"
+
+// AdmissionContentionSubtype reports whether a typed failure subtype names transient admission
+// contention rather than an absent resource. Contention never parks an escalation and never counts
+// as an attempt: the lead was not attempted, only queued behind another holder.
+func AdmissionContentionSubtype(subtype string) bool {
+	return strings.EqualFold(strings.TrimSpace(subtype), TartRunSlotSubtype)
+}
+
 func ParkEscalationPreTargetAttempt(r AttemptResult) {
 	if !r.PreTargetBlockedSet || !r.PreTargetBlocked {
 		return
@@ -599,6 +613,9 @@ func ParkEscalationPreTargetAttempt(r AttemptResult) {
 		return
 	}
 	subtype := strings.ToLower(strings.TrimSpace(r.FailureSubtype))
+	if AdmissionContentionSubtype(subtype) {
+		return
+	}
 	now := time.Now().Unix()
 	withEscalationLock(func() {
 		m := readEscalations()

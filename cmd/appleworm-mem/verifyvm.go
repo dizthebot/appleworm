@@ -852,9 +852,7 @@ func cmdVerifyVM(args []string) {
 		},
 	)
 	if admissionErr != nil {
-		res["failure_subtype"] = "tart-vm"
-		res["pre_target"] = true
-		res["evidence"] = "verify-vm run-slot contention: " + admissionErr.Error()
+		verifyVMRunSlotContention(res, "verify-vm run-slot contention: "+admissionErr.Error())
 		emit()
 		os.Exit(1)
 	}
@@ -889,9 +887,7 @@ func cmdVerifyVM(args []string) {
 	runtimeUnlock, lockErr := lockVerifyVMRuntime(true, verifyVMRunLockTimeout(), tartCmd)
 	if lockErr != nil {
 		res["status"] = "run_error"
-		res["failure_subtype"] = "tart-vm"
-		res["pre_target"] = true
-		res["evidence"] = "verify-vm runtime VM lock contention: " + lockErr.Error()
+		verifyVMRunSlotContention(res, "verify-vm runtime VM lock contention: "+lockErr.Error())
 		finish(1)
 	}
 	cleanup = func() { runtimeUnlock(); runUnlock(); res["cleanup_complete"] = true; phase("cleanup") }
@@ -949,9 +945,7 @@ func cmdVerifyVM(args []string) {
 	// wait never happened at all -- the 30s one above ran before the reap and the one that mattered
 	// did not wait.
 	if fleetEvidence, fleetErr := waitForTartFleetRunCapacity(verifyVMMaxConcurrent(), verifyVMFleetSlotTimeout(), tartCmd, time.Sleep, time.Now); fleetErr != nil {
-		res["failure_subtype"] = "tart-vm"
-		res["pre_target"] = true
-		res["evidence"] = "verify-vm run-slot contention: " + fleetEvidence
+		verifyVMRunSlotContention(res, "verify-vm run-slot contention: "+fleetEvidence)
 		finish(1)
 	} else if strings.TrimSpace(fleetEvidence) != "" {
 		res["tart_fleet_preflight"] = fleetEvidence
@@ -3560,6 +3554,15 @@ func clipVerifyVMEvidence(s string) string {
 // were one timed-out VM leaking the single slot because reapOrphanClones() ran after the
 // fleet-capacity check rather than before it (fixed separately). Raising the cap would have masked
 // that bug and re-opened a worse one. Operators can still opt in per-host via the env var.
+// verifyVMRunSlotContention types run-slot / runtime-lock ADMISSION contention: another VM holds the
+// slot, so the run never reached its target. It is learning.TartRunSlotSubtype, never tart-vm, which
+// parks the calling lead as an absent resource until a resource delta or the 7-day re-probe.
+func verifyVMRunSlotContention(res map[string]any, evidence string) {
+	res["failure_subtype"] = learning.TartRunSlotSubtype
+	res["pre_target"] = true
+	res["evidence"] = evidence
+}
+
 func verifyVMMaxConcurrent() int {
 	s := strings.TrimSpace(os.Getenv("APPLEWORM_VERIFY_VM_MAX_CONCURRENT"))
 	if s == "" {
