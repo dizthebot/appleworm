@@ -7392,6 +7392,25 @@ def test_runtime_placeholder_paths_warns_with_exclusions():
     assert mod.check_runtime_placeholder_paths(root="/r", runner=lambda a, timeout=15: (1, ""))[0] == "OK"
 
 
+
+def test_launchd_job_failures_running_job_recovered_after_window(tmp_path):
+    """A KeepAlive job running steadily since a non-zero exit is recovered; a fresh restart (crash loop) is not."""
+    mod = load_self_audit()
+    agents = tmp_path / "agents"; agents.mkdir()
+    daemons = tmp_path / "daemons"; daemons.mkdir()
+    import plistlib
+    with open(agents / "com.appleworm.proxy.plist", "wb") as f:
+        plistlib.dump({"Label": "com.appleworm.proxy", "KeepAlive": True}, f)
+    out = "\tstate = running\n\tpid = 4242\n\truns = 3\n\tlast exit code = 1\n"
+    runner = lambda args, timeout=10: (0, out)
+    for uptime, want in ((3600, "OK"), (30, "WARN"), (None, "WARN")):
+        level, _k, detail, _a = mod.check_launchd_job_failures(
+            runner=runner, owner_uid=501, agents_dir=str(agents), daemons_dir=str(daemons),
+            stderr_reader=lambda pl: "", allow=set(), uptime_reader=lambda pid, u=uptime: u)
+        assert level == want, (uptime, level, detail)
+    assert mod._etime_seconds("1-02:03:04") == 93784 and mod._etime_seconds("05:06") == 306
+
+
 if __name__ == "__main__":
     collected = {name for name, fn in globals().items() if name.startswith("test_") and callable(fn)}
     uncollected = sorted(_declared_test_names() - collected)

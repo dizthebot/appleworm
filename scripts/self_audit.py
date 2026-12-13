@@ -6222,10 +6222,32 @@ def parse_launchctl_job_state(text):
     return out
 
 
+LAUNCHD_FAILURE_RECOVERED_SEC = int(env_float("APPLEWORM_LAUNCHD_FAILURE_RECOVERED_SEC", 600))
+
+
+def _etime_seconds(etime):
+    """ps etime ([[dd-]hh:]mm:ss) -> seconds, None when unparseable."""
+    m = re.match(r"^\s*(?:(\d+)-)?(?:(\d+):)?(\d+):(\d+)\s*$", etime or "")
+    if not m:
+        return None
+    d, h, mi, se = (int(x) if x else 0 for x in m.groups())
+    return ((d * 24 + h) * 60 + mi) * 60 + se
+
+
+def _launchd_pid_uptime(pid):
+    try:
+        proc = subprocess.run(["ps", "-o", "etime=", "-p", str(int(pid))], capture_output=True, text=True, timeout=5)
+    except Exception:
+        return None
+    return _etime_seconds(proc.stdout) if proc.returncode == 0 else None
+
+
 def check_launchd_job_failures(runner=None, owner_uid=None, agents_dir="/Library/LaunchAgents",
-                               daemons_dir="/Library/LaunchDaemons", stderr_reader=None, allow=None):
+                               daemons_dir="/Library/LaunchDaemons", stderr_reader=None, allow=None,
+                               uptime_reader=None):
     import plistlib
     runner = runner or _launchd_run
+    uptime_reader = uptime_reader or _launchd_pid_uptime
     stderr_reader = stderr_reader or _launchd_last_stderr_line
     allow = LAUNCHD_FAILURE_ALLOW_NONZERO if allow is None else allow
     uid = owner_uid if owner_uid is not None else os.getuid()
@@ -6260,7 +6282,14 @@ def check_launchd_job_failures(runner=None, owner_uid=None, agents_dir="/Library
         st = parse_launchctl_job_state(out)
         running = st["state"] == "running"
         reasons, code = [], st["exit"]
-        if code not in (None, 0):
+        recovered = False
+        if running and code not in (None, 0):
+            # A job running steadily since its last non-zero exit has recovered: the exit code is history
+            # (a KeepAlive proxy never exits 0). A crash-looping job restarts within the window and stays flagged.
+            pm = re.search(r"(?m)^\s*pid = (\d+)\s*$", out or "")
+            up = uptime_reader(int(pm.group(1))) if pm else None
+            recovered = up is not None and up >= LAUNCHD_FAILURE_RECOVERED_SEC
+        if code not in (None, 0) and not recovered:
             reasons.append("last exit code %d" % code)
             if code in (126, 127):
                 reasons.append("executable/binary not found: check PATH/HOME in the loaded env and wrapper paths")
