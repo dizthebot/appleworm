@@ -3430,3 +3430,31 @@ func TestNormalizeDisassemblyMasksInBodyAliasLabelsAndTargets(t *testing.T) {
 		t.Fatalf("external msgSend tail-call targets must remain distinct")
 	}
 }
+
+func TestIPSWDisasmMemoPathCanonicalizesCachePath(t *testing.T) {
+	dir := t.TempDir()
+	cache := filepath.Join(dir, "dsc")
+	if err := os.WriteFile(cache, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	wd := filepath.Join(dir, "wd")
+	fn := IPSWFunctionFingerprint{Address: "0x1000", Symbol: "s", Image: "i"}
+	cwd, _ := os.Getwd()
+	defer os.Chdir(cwd)
+	if err := os.Chdir(dir); err != nil {
+		t.Fatal(err)
+	}
+	rel := ipswDisasmMemoPath(wd, "dsc", fn)
+	abs := ipswDisasmMemoPath(wd, cache, fn)
+	if rel == "" || rel != abs {
+		t.Fatalf("relative %q != absolute %q", rel, abs)
+	}
+	other := filepath.Join(dir, "dsc2")
+	os.WriteFile(other, []byte("xy"), 0o644)
+	if ipswDisasmMemoPath(wd, other, fn) == abs {
+		t.Fatal("distinct caches must not share a key")
+	}
+	if ipswDisasmMemoPath(wd, filepath.Join(dir, "missing"), fn) != "" {
+		t.Fatal("missing cache must yield empty path")
+	}
+}

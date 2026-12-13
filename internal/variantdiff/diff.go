@@ -4515,6 +4515,13 @@ func ipswDisasmMemoPath(workDir, cachePath string, fn IPSWFunctionFingerprint) s
 	if err != nil || !st.Mode().IsRegular() {
 		return ""
 	}
+	// Canonicalize so relative and absolute spellings of the same cache share one memo store.
+	if abs, aerr := filepath.Abs(cachePath); aerr == nil {
+		cachePath = abs
+	}
+	if real, rerr := filepath.EvalSymlinks(cachePath); rerr == nil {
+		cachePath = real
+	}
 	cacheKey := sha256.Sum256([]byte(fmt.Sprintf("%s|%d|%d", cachePath, st.Size(), st.ModTime().UnixNano())))
 	fnKey := sha256.Sum256([]byte(strings.ToLower(strings.TrimSpace(fn.Address)) + "|" + fn.Symbol + "|" + fn.Image))
 	return filepath.Join(workDir, "cache", "disasm", hex.EncodeToString(cacheKey[:8]), hex.EncodeToString(fnKey[:12])+".txt")
