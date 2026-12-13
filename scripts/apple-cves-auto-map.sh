@@ -52,6 +52,10 @@ if [ "$DRY_RUN" = "1" ]; then
   args+=(-dry-run)
 fi
 
+if [ "$DRY_RUN" != "1" ]; then
+  "$MEM" apple-cves refresh-inventory -if-stale >> "$LOG" 2>&1 || log "WARN: refresh-inventory failed rc=$?"
+fi
+
 log "RUN: $MEM apple-cves auto-map ${args[*]}"
 if "$MEM" apple-cves auto-map "${args[@]}" >> "$LOG" 2>&1; then
   log "OK: auto-map completed"

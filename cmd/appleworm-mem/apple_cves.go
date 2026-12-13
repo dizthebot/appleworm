@@ -629,8 +629,20 @@ func cmdAppleCVEs(args []string) {
 	case "refresh-inventory":
 		fs := flag.NewFlagSet("apple-cves refresh-inventory", flag.ExitOnError)
 		out := fs.String("out", "", "inventory output path (default APPLEWORM_CVE_HOST_INVENTORY or data/intel/apple_cve_host_inventory.json)")
+		ifStale := fs.Bool("if-stale", false, "skip enumeration when the existing inventory matches the schema and host build")
 		_ = fs.Parse(args)
-		inv, err := refreshAppleCVEHostInventory(*out)
+		var inv *appleCVEHostInventory
+		var err error
+		if *ifStale {
+			var fresh bool
+			inv, fresh, err = refreshAppleCVEHostInventoryIfStale(*out)
+			if err == nil && fresh {
+				fmt.Printf("apple-cves refresh-inventory: fresh build=%s schema=%d\n", inv.Build, inv.Schema)
+				return
+			}
+		} else {
+			inv, err = refreshAppleCVEHostInventory(*out)
+		}
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "apple-cves refresh-inventory:", err)
 			os.Exit(1)

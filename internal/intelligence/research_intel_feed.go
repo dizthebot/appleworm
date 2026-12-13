@@ -1196,7 +1196,7 @@ func inferFeedBugClass(text string) string {
 	case containsAny(text, "cross-site scripting", " xss "):
 		return "xss"
 	case containsAny(text, "kernel memory disclosure", "kaslr", "information disclosure", "memory disclosure"):
-		return "kernel memory disclosure"
+		return AppleCVEVulnClassKernelMemoryDisclosure
 	case containsAny(text, "credential theft", "token theft", "token replay", "keychain", "passwords.app", "plaintext icloud secrets", "secrets in memory"):
 		return "credential leak"
 	case containsAny(text, "privilege escalation", "root", "auth bypass", "authorization bypass", "authorization deadline", "authorization cache"):

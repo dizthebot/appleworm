@@ -3265,9 +3265,9 @@ func classifyAppleCVE(component, impact, description string) (string, string) {
 	case componentName == "system" && strings.TrimSpace(strings.ToLower(impact)) == "an input validation issue was addressed":
 		return "variant_analysis", "input validation"
 	case appleCVEKernelMemoryDisclosure(impact):
-		return "information_disclosure", "kernel memory disclosure"
+		return "information_disclosure", AppleCVEVulnClassKernelMemoryDisclosure
 	case strings.Contains(t, "corrupt kernel memory") || strings.Contains(t, "write kernel memory"):
-		return "memory_corruption", "kernel memory corruption"
+		return "memory_corruption", AppleCVEVulnClassKernelMemoryCorruption
 	case strings.Contains(t, "corrupt coprocessor memory") || strings.Contains(t, "corrupt process memory") ||
 		strings.Contains(t, "corrupt memory of a system process"):
 		return "memory_corruption", "memory safety"
@@ -3517,7 +3517,7 @@ func classifyAppleCVE(component, impact, description string) (string, string) {
 			strings.Contains(t, "clipboard data")):
 		return "privacy_bypass", "protected data access"
 	case strings.Contains(t, "arbitrary code with kernel privileges"):
-		return "privilege_escalation", "kernel code execution"
+		return "privilege_escalation", AppleCVEVulnClassKernelCodeExecution
 	case strings.Contains(t, "bypass gatekeeper") || strings.Contains(t, "quarantine bypass") || strings.Contains(t, "bypass code signing"):
 		return "gatekeeper_bypass", "policy bypass"
 	case (strings.Contains(t, "authorization") || strings.Contains(t, "authentication")) &&
@@ -3570,7 +3570,7 @@ func classifyAppleCVE(component, impact, description string) (string, string) {
 		strings.Contains(t, "terminate the app") || strings.Contains(t, "terminate a process"):
 		return "denial_of_service", "availability"
 	case strings.Contains(strings.ToLower(component), "kernel"):
-		return "privilege_escalation", "kernel"
+		return "privilege_escalation", AppleCVEVulnClassKernel
 	// File/path verbs crossed with a filesystem noun. A bare "file"/"path" never classifies a row:
 	// CVE-2026-39869 ("crafted media file may terminate the process") parked at file-read/traversal
 	// off the noun alone. An impact that names neither a path verb nor a filesystem noun falls
@@ -4534,11 +4534,19 @@ func AppleCVEStatusReasonEchoesEvidence(row AppleCVEMatrixRow) bool {
 // appleCVEKernelVulnClasses is the typed kernel-side vuln_class taxonomy that classifyAppleCVE and
 // the research-intel feed emit. A row in one of these classes targets a kext, never a userspace image.
 var appleCVEKernelVulnClasses = map[string]bool{
-	"kernel":                   true,
-	"kernel code execution":    true,
-	"kernel memory corruption": true,
-	"kernel memory disclosure": true,
+	AppleCVEVulnClassKernel:                 true,
+	AppleCVEVulnClassKernelCodeExecution:    true,
+	AppleCVEVulnClassKernelMemoryCorruption: true,
+	AppleCVEVulnClassKernelMemoryDisclosure: true,
 }
+
+// Kernel-side vuln_class values; the single definition every producer and consumer shares.
+const (
+	AppleCVEVulnClassKernel                 = "kernel"
+	AppleCVEVulnClassKernelCodeExecution    = "kernel code execution"
+	AppleCVEVulnClassKernelMemoryCorruption = "kernel memory corruption"
+	AppleCVEVulnClassKernelMemoryDisclosure = "kernel memory disclosure"
+)
 
 // AppleCVEKernelVulnClass reports whether the structured vuln_class names a kernel-side bug.
 func AppleCVEKernelVulnClass(vulnClass string) bool {

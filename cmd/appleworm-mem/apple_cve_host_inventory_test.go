@@ -37,7 +37,10 @@ func useFakeHostInventory(t *testing.T, inv *appleCVEHostInventory, hostBuild st
 
 func fakeInventory(build string) *appleCVEHostInventory {
 	return &appleCVEHostInventory{
-		Build: build,
+		Build:        build,
+		Schema:       appleCVEHostInventorySchema,
+		AllKextNames: []string{"CoreStorage", "CoreStorageFsck", "IOStorageFamily", "AppleFoo", "AppleBar", "AppleBootless"},
+		AppNames:     []string{"Calendar"},
 		Kexts: []appleCVEInventoryKext{
 			{BundleID: "com.apple.driver.CoreStorage", Names: []string{"CoreStorage"}},
 			{BundleID: "com.apple.driver.CoreStorageFsck", Names: []string{"CoreStorageFsck"}},
@@ -60,6 +63,8 @@ func fakeInventory(build string) *appleCVEHostInventory {
 			"/bin/zsh",
 			"/usr/libexec/AppleBar",
 			"/usr/libexec/CoreStorage",
+			"/usr/bin/calendar",
+			"/usr/libexec/AppleBootless",
 		},
 	}
 }
@@ -182,5 +187,59 @@ func TestAppleCVEHostInventoryNameForms(t *testing.T) {
 	}
 	if !appleCVEInventoryNameMatches("Core Image", "/System/Library/Frameworks/CoreImage.framework/CoreImage") {
 		t.Fatal("space normalization wrong")
+	}
+}
+
+func TestAppleCVEInventoryNonKernelRowRefusesKextNameCollision(t *testing.T) {
+	useFakeHostInventory(t, fakeInventory("26C5056a"), "26C5056a")
+	// CoreStorage has a userspace executable AND a kext: a memory-safety row is a kernel panic, so refuse.
+	if got, _ := appleCVEComponentTargetsForRow(inventoryRow("CoreStorage", "memory safety")); len(got) != 0 {
+		t.Fatalf("non-kernel row with kext collision mapped: %#v", got)
+	}
+	// A non-boot-KC kext name (only in all_kext_names) vetoes too.
+	if got, _ := appleCVEComponentTargetsForRow(inventoryRow("AppleBootless", "memory safety")); len(got) != 0 {
+		t.Fatalf("all_kext_names veto ignored: %#v", got)
+	}
+	// Kernel-class rows keep mapping to the kext despite the userspace collision.
+	got, _ := appleCVEComponentTargetsForRow(inventoryRow("CoreStorage", "kernel memory corruption"))
+	if len(got) != 1 || got[0] != "com.apple.driver.CoreStorage" {
+		t.Fatalf("kernel row: %#v", got)
+	}
+}
+
+func TestAppleCVEInventoryAppNameVetoesEveryClass(t *testing.T) {
+	useFakeHostInventory(t, fakeInventory("26C5056a"), "26C5056a")
+	for _, class := range []string{"memory safety", "privacy bypass", "kernel memory disclosure"} {
+		if got, _ := appleCVEComponentTargetsForRow(inventoryRow("Calendar", class)); len(got) != 0 {
+			t.Fatalf("%s: app-named component mapped: %#v", class, got)
+		}
+	}
+}
+
+func TestAppleCVEInventorySchemaMismatchMapsNothing(t *testing.T) {
+	inv := fakeInventory("26C5056a")
+	inv.Schema = appleCVEHostInventorySchema + 1
+	useFakeHostInventory(t, inv, "26C5056a")
+	if got, _ := appleCVEComponentTargetsForRow(inventoryRow("configd", "privilege escalation")); len(got) != 0 {
+		t.Fatalf("schema mismatch mapped: %#v", got)
+	}
+}
+
+func TestAppleCVEInventoryRefreshIfStaleSkipsEnumerationWhenFresh(t *testing.T) {
+	path := useFakeHostInventory(t, fakeInventory("26C5056a"), "26C5056a")
+	_, fresh, err := refreshAppleCVEHostInventoryIfStale(path) // hook t.Fatal()s if called
+	if err != nil || !fresh {
+		t.Fatalf("fresh=%v err=%v", fresh, err)
+	}
+	// Stale build: must enumerate and rewrite.
+	stubHostOSForYieldNext(t, "27.2", "26C9999z")
+	called := false
+	appleCVEEnumerateHostInventory = func(build, version string) (*appleCVEHostInventory, error) {
+		called = true
+		return &appleCVEHostInventory{Build: build, Schema: appleCVEHostInventorySchema}, nil
+	}
+	_, fresh, err = refreshAppleCVEHostInventoryIfStale(path)
+	if err != nil || fresh || !called {
+		t.Fatalf("fresh=%v called=%v err=%v", fresh, called, err)
 	}
 }

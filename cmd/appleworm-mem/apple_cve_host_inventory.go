@@ -37,13 +37,22 @@ type appleCVEInventoryKext struct {
 	Names []string `json:"names"`
 }
 
+// appleCVEHostInventorySchema is bumped whenever the file's meaning changes; a mismatch loads as nil.
+const appleCVEHostInventorySchema = 2
+
 type appleCVEHostInventory struct {
-	Build       string                  `json:"build"`
-	Version     string                  `json:"version,omitempty"`
-	GeneratedAt string                  `json:"generated_at,omitempty"`
-	Kexts       []appleCVEInventoryKext `json:"kexts"`
-	DSC         []string                `json:"dsc_install_names"`
-	OnDisk      []string                `json:"on_disk_executables"`
+	Schema      int    `json:"schema"`
+	Build       string `json:"build"`
+	Version     string `json:"version,omitempty"`
+	GeneratedAt string `json:"generated_at,omitempty"`
+	// Kexts is the boot kernel collection only: the sole MAPPABLE kext set (diffable via kernelcache pairs).
+	Kexts []appleCVEInventoryKext `json:"kexts"`
+	// AllKextNames covers every bundle under /System/Library/Extensions; veto-only.
+	AllKextNames []string `json:"all_kext_names"`
+	// AppNames are system .app basenames; veto-only, never mapped.
+	AppNames []string `json:"app_names"`
+	DSC      []string `json:"dsc_install_names"`
+	OnDisk   []string `json:"on_disk_executables"`
 }
 
 // Test hooks. appleCVEEnumerateHostInventory is only ever reached from the refresh entry point.
@@ -98,7 +107,7 @@ func loadAppleCVEHostInventory() *appleCVEHostInventory {
 		appleCVEHostInventoryCacheMu.Unlock()
 	}
 	hostBuild := strings.TrimSpace(hostOSForYieldNext().Build)
-	if hostBuild == "" || !strings.EqualFold(strings.TrimSpace(inv.Build), hostBuild) {
+	if inv.Schema != appleCVEHostInventorySchema || hostBuild == "" || !strings.EqualFold(strings.TrimSpace(inv.Build), hostBuild) {
 		return nil
 	}
 	return inv
@@ -175,6 +184,11 @@ func appleCVEInventoryTargets(inv *appleCVEHostInventory, component, vulnClass s
 	if want == "" {
 		return nil
 	}
+	for _, n := range inv.AppNames {
+		if appleCVEInventoryNormalize(n) == want {
+			return nil
+		}
+	}
 	if intelligence.AppleCVEKernelVulnClass(vulnClass) {
 		var ids []string
 		for _, k := range inv.Kexts {
@@ -190,6 +204,13 @@ func appleCVEInventoryTargets(inv *appleCVEHostInventory, component, vulnClass s
 			return nil
 		}
 		return ids
+	}
+	// Veto: a component named like a kext (kernel-panic class of bug) or a system app is never
+	// resolved to a same-named userspace image.
+	for _, n := range inv.AllKextNames {
+		if appleCVEInventoryNormalize(n) == want {
+			return nil
+		}
 	}
 	byIdentity := map[string]string{}
 	for _, list := range [][]string{inv.DSC, inv.OnDisk} {
@@ -238,7 +259,7 @@ var appleCVEInventoryOnDiskRoots = []string{
 }
 
 func enumerateAppleCVEHostInventory(build, version string) (*appleCVEHostInventory, error) {
-	inv := &appleCVEHostInventory{Build: build, Version: version, GeneratedAt: time.Now().UTC().Format(time.RFC3339)}
+	inv := &appleCVEHostInventory{Schema: appleCVEHostInventorySchema, Build: build, Version: version, GeneratedAt: time.Now().UTC().Format(time.RFC3339)}
 	var err error
 	if inv.Kexts, err = enumerateAppleCVEInventoryKexts(); err != nil {
 		return nil, fmt.Errorf("kexts: %w", err)
@@ -247,6 +268,8 @@ func enumerateAppleCVEHostInventory(build, version string) (*appleCVEHostInvento
 		return nil, fmt.Errorf("dyld shared cache: %w", err)
 	}
 	inv.OnDisk = enumerateAppleCVEInventoryOnDisk()
+	inv.AllKextNames = enumerateAppleCVEInventoryAllKextNames()
+	inv.AppNames = enumerateAppleCVEInventoryAppNames()
 	return inv, nil
 }
 
@@ -393,4 +416,61 @@ func refreshAppleCVEHostInventory(outPath string) (*appleCVEHostInventory, error
 func appleCVEComponentImagesOnly(row intelligence.AppleCVEMatrixRow) []string {
 	images, _ := appleCVEComponentTargetsForRow(row)
 	return images
+}
+
+func enumerateAppleCVEInventoryAllKextNames() []string {
+	var names []string
+	for _, pattern := range []string{
+		"/System/Library/Extensions/*.kext",
+		"/System/Library/Extensions/*.kext/Contents/PlugIns/*.kext",
+	} {
+		matches, _ := filepath.Glob(pattern)
+		for _, kextDir := range matches {
+			names = append(names, strings.TrimSuffix(filepath.Base(kextDir), ".kext"))
+			if id := appleCVEBundleIdentifier(filepath.Join(kextDir, "Contents", "Info.plist")); id != "" {
+				names = append(names, id[strings.LastIndex(id, ".")+1:])
+			}
+		}
+	}
+	names = uniqueNonEmptyStrings(names)
+	sort.Strings(names)
+	return names
+}
+
+// System app roots only; /Applications holds host-specific third-party apps.
+var appleCVEInventoryAppRoots = []string{
+	"/System/Applications", "/System/Applications/Utilities", "/System/Library/CoreServices",
+	"/System/Library/CoreServices/Applications", "/System/Cryptexes/App/System/Applications",
+}
+
+func enumerateAppleCVEInventoryAppNames() []string {
+	var names []string
+	for _, root := range appleCVEInventoryAppRoots {
+		entries, _ := os.ReadDir(root)
+		for _, e := range entries {
+			if strings.HasSuffix(e.Name(), ".app") {
+				names = append(names, strings.TrimSuffix(e.Name(), ".app"))
+			}
+		}
+	}
+	names = uniqueNonEmptyStrings(names)
+	sort.Strings(names)
+	return names
+}
+
+// refreshAppleCVEHostInventoryIfStale skips enumeration when the file at outPath already loads
+// for the current schema and host build.
+func refreshAppleCVEHostInventoryIfStale(outPath string) (*appleCVEHostInventory, bool, error) {
+	if outPath == "" {
+		outPath = appleCVEHostInventoryPath()
+	}
+	prev := appleCVEHostInventoryPath
+	appleCVEHostInventoryPath = func() string { return outPath }
+	inv := loadAppleCVEHostInventory()
+	appleCVEHostInventoryPath = prev
+	if inv != nil {
+		return inv, true, nil
+	}
+	inv, err := refreshAppleCVEHostInventory(outPath)
+	return inv, false, err
 }
