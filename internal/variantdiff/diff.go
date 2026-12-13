@@ -4538,6 +4538,9 @@ func disassembleIPSWFunctionUncached(ctx context.Context, toolPath, cachePath st
 	if strings.TrimSpace(fn.Address) != "" {
 		args = append(args, "--vaddr", fn.Address)
 	} else if strings.TrimSpace(fn.Symbol) != "" {
+		if syntheticAddressSymbolHex(strings.TrimSpace(fn.Symbol)) != "" {
+			return "", fmt.Errorf("cannot disassemble %s in %s: address-synthesized name with no address is not a public symbol", fn.Symbol, fn.Image)
+		}
 		args = append(args, "--symbol", fn.Symbol)
 		if strings.TrimSpace(fn.Image) != "" {
 			args = append(args, "--symbol-image", fn.Image)
@@ -4568,6 +4571,11 @@ func disassembleIPSWFunctionUncached(ctx context.Context, toolPath, cachePath st
 			// provenance carried by the fingerprint.
 			if strings.TrimSpace(fn.Symbol) == "" || strings.TrimSpace(fn.Image) == "" {
 				return "", err
+			}
+			// An address-synthesized name is not a public symbol: the symbol-image lookup
+			// can only fail, so do not spend an ipsw invocation proving it again.
+			if syntheticAddressSymbolHex(strings.TrimSpace(fn.Symbol)) != "" {
+				return "", fmt.Errorf("%w; no symbol-image fallback for address-synthesized name %s", err, fn.Symbol)
 			}
 			fallback, fallbackErr := runIPSWCommand(ctx, timeout, toolPath,
 				"dsc", "disass", cachePath, "--json", "--quiet",
@@ -4654,18 +4662,25 @@ func attributionSymbolsMatch(got, want string) bool {
 	if got == want {
 		return true
 	}
-	synth := func(name string) string {
-		for _, prefix := range []string{"sub_", "func_", "loc_"} {
-			if rest, ok := strings.CutPrefix(name, prefix); ok && rest != "" {
-				if _, err := strconv.ParseUint(rest, 16, 64); err == nil {
-					return strings.ToLower(strings.TrimLeft(rest, "0"))
-				}
+	g := syntheticAddressSymbolHex(got)
+	return g != "" && g == syntheticAddressSymbolHex(want)
+}
+
+// syntheticAddressSymbolHex returns the lower-case hex (leading zeros trimmed) of an
+// address-synthesized name (sub_/func_/loc_<hex>), or "" for a real symbol. The fingerprinter
+// names unnamed function starts sub_<hex> and ipsw names them func_<hex>; neither is a public
+// symbol, so `dsc disass --symbol <name>` can never resolve one (measured 2026-12-13: "public
+// symbol sub_1a53acca4 not found in image JavaScriptCore", func_ identical). Real Mach-O symbols
+// carry a leading underscore, so "_sub_1000" is a real name, not a synthetic one.
+func syntheticAddressSymbolHex(name string) string {
+	for _, prefix := range []string{"sub_", "func_", "loc_"} {
+		if rest, ok := strings.CutPrefix(name, prefix); ok && rest != "" {
+			if _, err := strconv.ParseUint(rest, 16, 64); err == nil {
+				return strings.ToLower(strings.TrimLeft(rest, "0"))
 			}
 		}
-		return ""
 	}
-	g := synth(got)
-	return g != "" && g == synth(want)
+	return ""
 }
 
 func parseIPSWAddr2SymAttribution(output string) (image, symbol string, offset uint64, ok bool) {
