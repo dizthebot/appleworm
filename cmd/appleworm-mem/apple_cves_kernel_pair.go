@@ -7,6 +7,9 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
 
 	"github.com/hazcod/appleworm/internal/intelligence"
 )
@@ -130,6 +133,51 @@ func appleCVEParseKernelFuncDiff(data string) map[string]*appleCVEKernelKextDiff
 		}
 	}
 	return out
+}
+
+// appleCVEKernelFuncDiffParses counts real read+parse passes over a FUNC-DIFF artifact; the
+// memo below makes it one per (path, size, mtime) for the process lifetime.
+var appleCVEKernelFuncDiffParses atomic.Int64
+
+type appleCVEKernelFuncDiffCacheEntry struct {
+	size     int64
+	modTime  time.Time
+	sections map[string]*appleCVEKernelKextDiff // nil when the file is not a kernel-diff artifact
+}
+
+var (
+	appleCVEKernelFuncDiffCacheMu sync.Mutex
+	appleCVEKernelFuncDiffCache   = map[string]appleCVEKernelFuncDiffCacheEntry{}
+)
+
+func appleCVEKernelFuncDiffCacheReset() {
+	appleCVEKernelFuncDiffCacheMu.Lock()
+	appleCVEKernelFuncDiffCache = map[string]appleCVEKernelFuncDiffCacheEntry{}
+	appleCVEKernelFuncDiffCacheMu.Unlock()
+}
+
+// appleCVEKernelFuncDiffForPath returns the parsed FUNC-DIFF sections of the artifact at path,
+// memoized by (path, size, mtime) like the host-inventory loader. ok is false when the file is
+// missing, empty, or lacks the variant-kernel-diff magic. Callers must not mutate the result.
+func appleCVEKernelFuncDiffForPath(path string) (map[string]*appleCVEKernelKextDiff, bool) {
+	st, err := os.Stat(path)
+	if err != nil || st.IsDir() || st.Size() == 0 {
+		return nil, false
+	}
+	appleCVEKernelFuncDiffCacheMu.Lock()
+	defer appleCVEKernelFuncDiffCacheMu.Unlock()
+	if c, hit := appleCVEKernelFuncDiffCache[path]; hit && c.size == st.Size() && c.modTime.Equal(st.ModTime()) {
+		return c.sections, c.sections != nil
+	}
+	entry := appleCVEKernelFuncDiffCacheEntry{size: st.Size(), modTime: st.ModTime()}
+	if data, err := os.ReadFile(path); err == nil {
+		appleCVEKernelFuncDiffParses.Add(1)
+		if strings.HasPrefix(strings.TrimSpace(string(data)), appleCVEKernelArtifactMagic) {
+			entry.sections = appleCVEParseKernelFuncDiff(string(data))
+		}
+	}
+	appleCVEKernelFuncDiffCache[path] = entry
+	return entry.sections, entry.sections != nil
 }
 
 // autoDiffJoinKernelMatch is a kernel row's join against an existing kernel diff artifact.

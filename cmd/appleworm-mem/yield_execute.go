@@ -800,9 +800,12 @@ func singleLineForMutationPlan(value string, limit int) string {
 }
 
 type appleCVEVariantTriageAnalysis struct {
-	LeadCount       int
-	TargetBinary    string
-	ChangedLeaf     string
+	LeadCount    int
+	TargetBinary string
+	ChangedLeaf  string
+	// CandidateLeaves is every changed function of the chosen kext in artifact order
+	// ("<kext>:<function>"); ChangedLeaf is its first element. Kernel FUNC-DIFF evidence only.
+	CandidateLeaves []string
 	LeadType        string
 	TargetImages    []string
 	Markers         map[string]string
@@ -942,6 +945,9 @@ func analyzeAppleCVEVariantTriageEvidence(row intelligence.AppleCVEMatrixRow, in
 		applyAppleCVEVariantTriageJSON(&analysis, source)
 	}
 	analysis.TargetImages = preferredAppleCVEConcreteTargetsForComponent(uniqueNonEmptyStrings(analysis.TargetImages), row.Component)
+	if analysis.ChangedLeaf == "" {
+		applyAppleCVEKernelFuncDiffLeaf(&analysis, row, intent)
+	}
 	reachMarker := strings.TrimSpace(firstNonEmpty([]string{analysis.Markers["target_trigger_sent"], analysis.Markers["target_trigger"]}, ""))
 	failureClass := strings.TrimSpace(analysis.Markers["failure_class"])
 	analysis.TargetTriggered = appleCVEVariantTriageTriggerTruthy(reachMarker)
@@ -951,7 +957,9 @@ func analyzeAppleCVEVariantTriageEvidence(row intelligence.AppleCVEMatrixRow, in
 		analysis.ReadinessReason = "structured TARGET_TRIGGER_SENT=true marker present"
 	case analysis.ChangedLeaf != "":
 		analysis.ReadyForReach = true
-		analysis.ReadinessReason = "structured changed leaf present"
+		if analysis.ReadinessReason == "" {
+			analysis.ReadinessReason = "structured changed leaf present"
+		}
 	case reachMarker != "":
 		analysis.ReadyForReach = true
 		analysis.ReadinessReason = "structured TARGET_TRIGGER_SENT marker present"
@@ -962,6 +970,38 @@ func analyzeAppleCVEVariantTriageEvidence(row intelligence.AppleCVEMatrixRow, in
 		analysis.ReadinessReason = "no changed_leaf, TARGET_TRIGGER_SENT, or failure_class marker"
 	}
 	return analysis
+}
+
+// applyAppleCVEKernelFuncDiffLeaf derives the changed leaf of a kernel row from the variant-kernel
+// FUNC-DIFF artifact the evidence points at (the artifact lists, per kext, exactly the changed
+// functions). The first target kext, in target order, with semantic>0 and at least one function
+// wins. It reuses appleCVEParseKernelFuncDiff through the per-file memo; DSC/JSON evidence never
+// parses as a kernel artifact and is left untouched.
+func applyAppleCVEKernelFuncDiffLeaf(analysis *appleCVEVariantTriageAnalysis, row intelligence.AppleCVEMatrixRow, intent *appleCVEVariantTriageIntent) {
+	ref := strings.TrimSpace(intent.SourceEvidence)
+	if ref == "" || ref == appleCVEVariantTriageInlineEvidenceRef {
+		return
+	}
+	sections, ok := appleCVEKernelFuncDiffForPath(appleCVEResolveEvidenceRef(ref, row.LeadKey))
+	if !ok {
+		return
+	}
+	for _, kext := range analysis.TargetImages {
+		section := sections[kext]
+		if section == nil || section.Semantic <= 0 || len(section.Functions) == 0 {
+			continue
+		}
+		for _, fn := range section.Functions {
+			analysis.CandidateLeaves = append(analysis.CandidateLeaves, kext+":"+fn)
+		}
+		analysis.ChangedLeaf = analysis.CandidateLeaves[0]
+		reason := fmt.Sprintf("kernel FUNC-DIFF %s reports semantic=%d (%d changed functions) for %s", filepath.ToSlash(ref), section.Semantic, len(section.Functions), kext)
+		if section.CodegenContaminated {
+			reason += "; section is codegen-contaminated"
+		}
+		analysis.ReadinessReason = reason
+		return
+	}
 }
 
 func appleCVEVariantTriageTriggerTruthy(value string) bool {
@@ -1134,6 +1174,9 @@ func renderAppleCVEVariantTriageArtifact(row intelligence.AppleCVEMatrixRow, int
 	}
 	if analysis.ChangedLeaf != "" {
 		fmt.Fprintf(&b, "CHANGED_LEAF: %s\n", analysis.ChangedLeaf)
+	}
+	for _, leaf := range analysis.CandidateLeaves {
+		fmt.Fprintf(&b, "CANDIDATE_LEAF: %s\n", leaf)
 	}
 	if analysis.LeadType != "" {
 		fmt.Fprintf(&b, "LEAD_TYPE: %s\n", analysis.LeadType)
