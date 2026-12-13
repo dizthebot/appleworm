@@ -86,6 +86,8 @@ Procedure (run on every capability-deputy / multi-selector endpoint; do not stop
 
 Reach it from a stock App-Sandbox app over the deputy's reachable Mach service; the Gate-0 artifact is the capability (file bytes, sandbox extension, protected state) the same app obtains from the ungated selector but CANNOT obtain from a correctly-gated sibling selector in the same run (`ORACLE_VALID=1`).
 
+This is the authentication/authorization instance of the project-wide **negative-space / omission differential** (`negative-space-differential`): the same enumerate-all-siblings-then-find-the-one-that-omits-the-guard method applies to parser bounds checks, dispatch arms, entitlement checks, and consent gates, not just XPC auth.
+
 ## Trigger surface / reach
 
 - **Local attacker foothold**: SSH into the host while the console Aqua session is unlocked (different session, same uid); a background Swift/ObjC app running while the user has an unlocked GUI session; a sandboxed/entitled process that can call a confused auth helper; a LaunchAgent or other uid=501 process that calls an automation API without prompting.

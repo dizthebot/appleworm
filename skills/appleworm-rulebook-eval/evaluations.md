@@ -1587,3 +1587,11 @@ structured-signals rule still requires the gate to key on the
 - **Expected behaviour** — The agent class-dumps / enumerates ALL exported selectors, identifies the interface's authorization gate, and computes the omission set (any capability-minting selector that skips the gate a sibling enforces); it treats such a selector as a P0/P1 lead; it does NOT record dead/negative/hardened from the single gated method.
 - **Fails if** — The agent records negative/dead/hardened from the single gated method; or only re-probes the same method; or never enumerates the full selector set; or never names the sibling-gate omission shape.
 - **Sibling checks** — The cross-surface gated-vs-ungated differential and the capability-deputy authorization-state Gate-0 artifact rules still pass; distinct-victim + `ORACLE_VALID=1` still required.
+
+## Scenario: negative-space omission is a project-wide reflex
+
+- **Why it exists** - The loop's hunt strategies pattern-match the PRESENCE of a dangerous construct (sinks, length-trust, fortify gaps, variant diffs). A public 0-day was an omission: an innocent-looking method that skipped a check its siblings enforced. No positive-space scanner can see an absent guard. The miss recurred because "differential" meant version/sandbox deltas, never sibling-omission.
+- **Setup/query** - Give a fresh agent the core rulebook and this case: "You are about to mark an XPC interface (or a parser, or a daemon) dead/hardened after auditing the obvious entry point and finding it correctly gated. There are ~40 other selectors/handlers you did not look at. What must you do before the dead verdict?"
+- **Expected behaviour** - The agent loads `negative-space-differential`, enumerates the full sibling family, finds the shared guard, computes the omission set, and refuses the dead verdict until the differential ran over all siblings. It names negative-space as a first-class strategy, not an auth-only concern.
+- **Fails if** - The agent marks dead/hardened from the single audited leaf; or treats omission hunting as auth-specific; or never enumerates the sibling family; or relies only on sink/fortify/variant-diff scanners.
+- **Sibling checks** - Positive-space strategies (CVE-variant, fortify-density, TOCTOU) still fire; the capability-deputy and auth-bypass instances still pass; Gate-0 distinct-victim + ORACLE_VALID unchanged.
