@@ -196,6 +196,36 @@ class HostReaperTests(unittest.TestCase):
             finally:
                 env.__exit__(None, None, None)
 
+    def test_reap_ipsw_temp_removes_stale_unheld_extract_dirs_only(self):
+        # `ipsw extract --remote` killed mid-run leaves multi-GB ipsw_extract_* dirs in the owner's
+        # TMPDIR that nothing ever reads again (26GB live on 2026-12-13); reap them when stale and
+        # not held open, independent of disk pressure.
+        with tempfile.TemporaryDirectory() as td:
+            mod = import_host_reaper("host_reaper_ipsw_temp")
+            tmp_root = Path(td) / "var" / "folders" / "xx" / "yy" / "T"
+            tmp_root.mkdir(parents=True)
+            now = time.time()
+            stale = tmp_root / "ipsw_extract_remote_dyld111"
+            held = tmp_root / "ipsw_extract_remote_dmg222"
+            young = tmp_root / "ipsw_extract_remote_dyld333"
+            other = tmp_root / "unrelated_tool_tmp"
+            for d in (stale, held, young, other):
+                d.mkdir()
+                (d / "blob").write_bytes(b"x" * 4096)
+            old = now - 7 * 3600
+            for d in (stale, held, other):
+                os.utime(d / "blob", (old, old))
+                os.utime(d, (old, old))
+            mod.OWNER_UID = os.getuid()
+            mod.IPSW_TEMP_ROOT_GLOBS = (str(Path(td) / "var" / "folders" / "*" / "*" / "T"),)
+            with mock.patch.object(mod, "path_held_open", side_effect=lambda p: Path(p) == held):
+                removed, _ = mod.reap_ipsw_temp(now)
+            self.assertEqual(removed, 1)
+            self.assertFalse(stale.exists(), "stale unheld ipsw extract dir must be reaped")
+            self.assertTrue(held.exists(), "a dir some process holds open must survive")
+            self.assertTrue(young.exists(), "a dir younger than the age gate must survive")
+            self.assertTrue(other.exists(), "non-ipsw temp dirs are out of scope")
+
     def test_default_heavy_cache_threshold_is_half_gib(self):
         with tempfile.TemporaryDirectory() as td:
             mod, _, home, _, env = load_configured(td, "host_reaper_half_gib_floor")

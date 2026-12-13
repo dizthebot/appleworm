@@ -77,6 +77,11 @@ CLAUDE_DEBUG_KEEP = int(os.environ.get("APPLEWORM_CLAUDE_DEBUG_KEEP", "200"))
 CLAUDE_DEBUG_CAP_MB = int(os.environ.get("APPLEWORM_CLAUDE_DEBUG_CAP_MB", "128"))
 CORE_DIR = os.environ.get("APPLEWORM_CORE_DIR", "/cores")
 CORE_AGE_D = float(os.environ.get("APPLEWORM_CORE_AGE_D", "1")) # old crash dumps are disposable
+# `ipsw extract --remote` killed mid-run (cycle deadline, OOM) leaves GB-scale ipsw_extract_* scratch in
+# the owner's TMPDIR that no consumer ever reads again (7 dirs / ~26GB on 2026-12-13). Reap once stale.
+IPSW_TEMP_AGE_H = float(os.environ.get("APPLEWORM_IPSW_TEMP_AGE_H", "6"))
+IPSW_TEMP_ROOT_GLOBS = tuple(p.strip() for p in os.environ.get("APPLEWORM_IPSW_TEMP_ROOT_GLOBS", "/private/var/folders/*/*/T").split(":") if p.strip())
+IPSW_TEMP_PREFIX = "ipsw_extract_"
 _HEAVY_CACHE_FLOOR_OVERRIDE = os.environ.get("APPLEWORM_HEAVY_CACHE_FLOOR_GB", "").strip()
 _HEAVY_CACHE_TARGET_OVERRIDE = os.environ.get("APPLEWORM_HEAVY_CACHE_TARGET_GB", "").strip()
 HEAVY_CACHE_FLOOR_GB = float(_HEAVY_CACHE_FLOOR_OVERRIDE or "25")
@@ -752,6 +757,64 @@ def reap_cores(now, pressure):
     return removed, removed_bytes
 
 
+def path_held_open(path):
+    """True when any process holds a file under path open. Fails closed: an lsof error counts as held."""
+    try:
+        r = subprocess.run(["lsof", "+D", path], capture_output=True, text=True, timeout=60)
+    except Exception:
+        return True
+    if r.returncode not in (0, 1):
+        return True
+    return any(line.strip() for line in r.stdout.splitlines()[1:])
+
+
+def tree_newest_mtime_and_size(path):
+    newest, size = 0.0, 0
+    for dirpath, _dirs, files in os.walk(path):
+        try:
+            newest = max(newest, os.lstat(dirpath).st_mtime)
+        except OSError:
+            pass
+        for name in files:
+            try:
+                st = os.lstat(os.path.join(dirpath, name))
+            except OSError:
+                continue
+            newest = max(newest, st.st_mtime)
+            size += st.st_size
+    return newest, size
+
+
+def reap_ipsw_temp(now):
+    removed = 0
+    removed_bytes = 0
+    for root_glob in IPSW_TEMP_ROOT_GLOBS:
+        for root in glob.glob(root_glob):
+            try:
+                entries = list(os.scandir(root))
+            except OSError:
+                continue
+            for e in entries:
+                if not e.name.startswith(IPSW_TEMP_PREFIX):
+                    continue
+                try:
+                    if not e.is_dir(follow_symlinks=False) or e.stat(follow_symlinks=False).st_uid != OWNER_UID:
+                        continue
+                except OSError:
+                    continue
+                newest, size = tree_newest_mtime_and_size(e.path)
+                if now - newest < IPSW_TEMP_AGE_H * 3600:
+                    continue
+                if path_held_open(e.path):
+                    continue
+                if remove_path(e.path):
+                    removed += 1
+                    removed_bytes += size
+    if removed:
+        log("disk ipsw-temp-GC: removed %d stale ipsw extract dirs (%.1fGB)" % (removed, removed_bytes / (1024 ** 3)))
+    return removed, removed_bytes
+
+
 def heavy_cache_candidates(now, include_young=False):
     seen = set()
     out = []
@@ -1055,6 +1118,9 @@ def reap_disk():
     free = disk_free_gb()
     cores, _ = reap_cores(now, free < HEAVY_CACHE_FLOOR_GB)
     if cores:
+        free = disk_free_gb()
+    ipsw_tmp, _ = reap_ipsw_temp(now)
+    if ipsw_tmp:
         free = disk_free_gb()
     if free < VARIANT_RECLAIM_FLOOR_GB:
         if reap_variant_pressure_caches(VARIANT_RECLAIM_FLOOR_GB) > 0:
