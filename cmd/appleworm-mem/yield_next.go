@@ -19236,7 +19236,11 @@ func yieldNextStaticBreadthCompetitor(item yieldNextItem) bool {
 // one slot at the tail of the served window. They are coverage engines, not
 // payout lanes: they never out-rank concrete hunt work, so without an explicit
 // guarantee they are always sorted past the window and never served.
-var yieldNextTailCoverageKinds = []string{"known-wall", yieldQueueKindCVEMissReview, yieldQueueKindVariantNeedsDiff, yieldQueueKindVariantMissReview}
+// variant-map joined 2026-12-13: 52 actionable unmapped macOS 27.2/27.2.1 rows (root privesc,
+// sandbox escapes, 15 CoreStorage kernel rows) ranked ~50+ against the hunter's 40-row fetch
+// window, so the mapping entry point of the whole variant pipeline was never served and
+// none of those CVEs reached needs-diff. See variant_map_tail_coverage_test.go.
+var yieldNextTailCoverageKinds = []string{"known-wall", yieldQueueKindCVEMissReview, yieldQueueKindVariantNeedsDiff, yieldQueueKindVariantMissReview, yieldQueueKindVariantMap}
 
 // reassertYieldNextTailCoverage re-applies the single-slot tail guarantees.
 //
