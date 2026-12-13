@@ -28,6 +28,11 @@ LOG="$ROOT/logs/tart-vm-health-watchdog.log"
 FAILURES_BEFORE_REBOOT="${APPLEWORM_TART_HEALTH_FAILURES:-2}"
 REBOOT_COOLDOWN_HOURS="${APPLEWORM_TART_HEALTH_REBOOT_COOLDOWN:-4}"
 SMOKE_TIMEOUT_SECONDS="${APPLEWORM_TART_HEALTH_SMOKE_TIMEOUT_SECONDS:-1800}"
+# Periodic gui-session capability probe cadence (see run_gui_capability_probe).
+# 0 disables the probe. A failed probe is retried after the shorter retry window.
+GUI_PROBE_INTERVAL_SECONDS="${APPLEWORM_TART_GUI_PROBE_INTERVAL_SECONDS:-21600}"
+GUI_PROBE_RETRY_SECONDS="${APPLEWORM_TART_GUI_PROBE_RETRY_SECONDS:-3600}"
+GUI_PROBE_PROFILE="${APPLEWORM_TART_GUI_PROBE_PROFILE:-gui-victim}"
 TEST_VM="appleworm-tart-health-test-$$"
 NO_REBOOT="${APPLEWORM_TART_WATCHDOG_NO_REBOOT:-0}"
 
@@ -96,8 +101,17 @@ protected_bases() {
   run_as_owner "$MEM" lab-resources -config "$LAB_CONFIG" -protected-tart-bases 2>/dev/null || true
 }
 
+# The configured verify-vm clone prefix (tart.clone_prefix). Read from the lab
+# inventory, never re-typed here, so the shell reapers and the Go reaper agree.
+clone_prefix() {
+  run_as_owner "$MEM" lab-resources -config "$LAB_CONFIG" -clone-prefix 2>/dev/null || true
+}
+
 # Deletion candidates for deep_cleanup: APPLEWORM-owned EPHEMERAL clones only.
 #
+# Ownership is the `appleworm-` class OR the configured tart.clone_prefix, exactly as
+# ephemeralTartClonePID() derives it; matching only `appleworm-` never reaped an
+# orphaned verify-vm clone named with the live prefix (`avhs-vm-<pid>`).
 # This mirrors ephemeralTartClonePID() in cmd/appleworm-mem/verifyvm.go, documented
 # there as "the single derivation of clone, not retained guest": the segment
 # after the final `-` must parse as a positive integer owner pid, and the owner
@@ -107,20 +121,25 @@ protected_bases() {
 # A retained guest is registered or deleted by an operator, never reaped by a
 # health tick.
 appleworm_vms() {
-  local protected
+  local protected prefix
   protected="$(protected_bases)"
+  prefix="$(clone_prefix)"
   run_as_owner tart list --format json 2>/dev/null | \
-    APPLEWORM_TART_PROTECTED_BASES="$protected" python3 -c '
+    APPLEWORM_TART_PROTECTED_BASES="$protected" APPLEWORM_TART_CLONE_PREFIX="$prefix" python3 -c '
 import json, os, subprocess, sys
 try:
     rows = json.load(sys.stdin)
 except Exception:
     raise SystemExit(0)
 protected = set(os.environ.get("APPLEWORM_TART_PROTECTED_BASES", "").split())
+owner_prefixes = ["appleworm-"]
+clone_prefix = os.environ.get("APPLEWORM_TART_CLONE_PREFIX", "").strip()
+if clone_prefix and clone_prefix + "-" != "appleworm-":
+    owner_prefixes.append(clone_prefix + "-")
 
 
 def owner_pid(name):
-    if not name.startswith("appleworm-") or name in protected:
+    if name in protected or not any(name.startswith(p) and len(name) > len(p) for p in owner_prefixes):
         return None
     head, sep, tail = name.rpartition("-")
     if not sep or not tail.isdigit():
@@ -217,6 +236,7 @@ reap_stale_unmanaged_runners() {
     ps -axo pid=,ppid=,etime=,command= |
       python3 "$ROOT/scripts/reap-stale-tart-runners.py" \
         --protected "$protected" \
+        --clone-prefix "$(clone_prefix)" \
         --min-age-seconds 300
   )
 }
@@ -375,6 +395,76 @@ if [ -f "$STATE" ]; then
   failures="$(python3 -c "import json,sys; print(json.load(open('$STATE')).get('consecutive_failures',0))" 2>/dev/null || echo 0)"
 fi
 
+# Periodic gui-session capability probe. The gui-session resource re-probe gate
+# (internal/huntstrategy/learning/resource_reprobe.go) re-admits parked
+# gui-session escalations only while the measured gui_capable_sipon_aqua_session
+# capability is positive, and the ONLY producer of that measurement is a
+# verify-vm run whose profile has graphics. Parked gui-session leads are never
+# leased, so without a periodic producer the measurement is never taken and every
+# gui-session park deadlocks: on 2026-12-13 10 open escalations sat parked 10-45
+# days while the capability snapshot had never been written once. verify-vm
+# records the measurement both ways (1 on a live Aqua session, 0 on regression),
+# so this probe only supplies the cadence; it never asserts the capability itself,
+# and a failed probe is not a fleet failure.
+gui_probe_due() {
+  [ "$GUI_PROBE_INTERVAL_SECONDS" -gt 0 ] || return 1
+  python3 - "$STATE" "$GUI_PROBE_INTERVAL_SECONDS" "$GUI_PROBE_RETRY_SECONDS" <<'PYDUE'
+import json, sys, time
+path, interval, retry = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+try:
+    data = json.load(open(path))
+except Exception:
+    data = {}
+last = int(data.get("last_gui_probe") or 0)
+window = interval if int(data.get("last_gui_probe_rc") or 0) == 0 else min(interval, retry)
+sys.exit(0 if time.time() - last >= window else 1)
+PYDUE
+}
+
+record_gui_probe() {
+  python3 - "$STATE" "$1" <<'PYREC'
+import json, os, sys, time
+path, rc = sys.argv[1], int(sys.argv[2])
+os.makedirs(os.path.dirname(path), exist_ok=True)
+try:
+    data = json.load(open(path))
+except Exception:
+    data = {}
+data["last_gui_probe"] = int(time.time())
+data["last_gui_probe_rc"] = rc
+tmp = path + ".tmp"
+with open(tmp, "w") as f:
+    json.dump(data, f, indent=2)
+os.replace(tmp, path)
+PYREC
+}
+
+run_gui_capability_probe() {
+  if ! tart_fleet_has_capacity; then
+    log "GUI_PROBE_DEFER: fleet full; gui-session capability probe retried next tick"
+    return 0
+  fi
+  log "GUI_PROBE profile=$GUI_PROBE_PROFILE sip=on"
+  set +e
+  local out rc
+  out="$(
+    "$ROOT/scripts/bounded-command.sh" --deadline "$SMOKE_TIMEOUT_SECONDS" -- \
+      sudo -u "$OWNER_USER" env \
+        PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH" \
+        HOME="/Users/$OWNER_USER" \
+        "$MEM" verify-vm -smoke -sip-on -profile "$GUI_PROBE_PROFILE" -repair-method "watchdog-gui-$(date +%s)" 2>&1
+  )"
+  rc=$?
+  set -e
+  record_gui_probe "$rc"
+  if [ "$rc" -eq 0 ]; then
+    log "GUI_PROBE_OK: SIP-on guest reached an Aqua session; gui-session capability measured"
+  else
+    log "GUI_PROBE_FAIL rc=$rc: $(printf '%s' "$out" | tail -3 | tr '\n' ' ' | cut -c1-300)"
+  fi
+  return 0
+}
+
 # Run smoke tests for every protected base. A single base failure after retry
 # increments the consecutive-failure counter; fleet contention defers the tick.
 # verify-vm owns this same non-reentrant lifecycle lock, so release the
@@ -426,6 +516,12 @@ for b in "${bases[@]}"; do
     fi
   fi
 done
+
+# Only on a tick where the fleet itself is healthy: a stuck Virtualization.Framework
+# fails the gui probe for a reason that says nothing about Aqua.
+if [ "$tick_failures" -eq 0 ] && [ "$defer" -eq 0 ] && [ "$healthy" -gt 0 ] && gui_probe_due; then
+  run_gui_capability_probe
+fi
 
 if [ "$tick_failures" -eq 0 ]; then
   if [ "$healthy" -gt 0 ]; then

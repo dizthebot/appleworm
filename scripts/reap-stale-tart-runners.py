@@ -36,8 +36,29 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--protected", default="")
     parser.add_argument("--min-age-seconds", type=int, default=300)
+    # The configured tart.clone_prefix (`appleworm-mem lab-resources -clone-prefix`).
+    # Ownership mirrors ephemeralTartClonePID() in cmd/appleworm-mem/verifyvm.go:
+    # the `appleworm-` ownership class OR the configured clone prefix. Matching
+    # only `appleworm-` left every verify-vm clone (`avhs-vm-<pid>` on the live
+    # config) outside both the exec-ownership and orphan-runner rules.
+    parser.add_argument("--clone-prefix", default="")
     args = parser.parse_args()
     protected = set(args.protected.split())
+    owner_prefixes = ["appleworm-"]
+    clone_prefix = args.clone_prefix.strip()
+    if clone_prefix and clone_prefix + "-" != "appleworm-":
+        owner_prefixes.append(clone_prefix + "-")
+
+    def owned(name):
+        return any(name.startswith(p) and len(name) > len(p) for p in owner_prefixes)
+
+    def ephemeral_clone(name):
+        # Same single derivation as ephemeralTartClonePID: owned name whose
+        # segment after the final `-` is a positive integer owner pid.
+        if not owned(name):
+            return False
+        head, sep, tail = name.rpartition("-")
+        return bool(sep) and tail.isdigit() and int(tail) > 0
     rows = []
 
     for line in sys.stdin:
@@ -77,7 +98,7 @@ def main() -> int:
     stale_exec_pids = set()
     for row in rows:
         target = row["exec_target"]
-        if not target or (target not in protected and not target.startswith("appleworm-")):
+        if not target or (target not in protected and not owned(target)):
             continue
         root = orphan_tree_root(row)
         if root is None or not root["stale"]:
@@ -90,7 +111,7 @@ def main() -> int:
         for row in rows
         if row["exec_target"]
         and row["pid"] not in stale_exec_pids
-        and (row["exec_target"] in protected or row["exec_target"].startswith("appleworm-"))
+        and (row["exec_target"] in protected or owned(row["exec_target"]))
     }
 
     for row in rows:
@@ -100,7 +121,7 @@ def main() -> int:
             continue
         if not row["stale"]:
             continue
-        if row["ppid"] == "1" and vm.startswith("appleworm-vm-") and vm not in protected:
+        if row["ppid"] == "1" and (vm.startswith("appleworm-vm-") or ephemeral_clone(vm)) and vm not in protected:
             print(row["pid"])
             continue
         if row["ppid"] == "1" and vm.startswith("macos-") and vm not in live_exec_targets:

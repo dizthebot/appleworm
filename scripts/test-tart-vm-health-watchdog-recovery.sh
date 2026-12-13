@@ -64,14 +64,27 @@ cat >"$TMP/bin/appleworm-mem-stub" <<'STUB'
 #!/bin/bash
 sub="${1:-}"
 case "$sub" in
-  lab-resources) printf '%s\n' "base-a base-b"; exit 0 ;;
+  lab-resources)
+    case " $* " in
+      *" -clone-prefix "*) printf '%s\n' "test-vm" ;;
+      *) printf '%s\n' "base-a base-b" ;;
+    esac
+    exit 0 ;;
   feedback) printf '%s\n' "$*" >>"$APPLEWORM_TEST_STATE/feedback.calls"; exit 0 ;;
   intervene) printf '%s\n' "$*" >>"$APPLEWORM_TEST_STATE/intervene.calls"; exit 0 ;;
   verify-vm)
     base=""
+    profile=""
     while [ "$#" -gt 0 ]; do
-      case "$1" in -base) base="$2"; shift 2 ;; *) shift ;; esac
+      case "$1" in -base) base="$2"; shift 2 ;; -profile) profile="$2"; shift 2 ;; *) shift ;; esac
     done
+    if [ -n "$profile" ]; then
+      printf '%s\n' "$profile" >>"$APPLEWORM_TEST_STATE/gui.calls"
+      case "${APPLEWORM_TEST_GUI_PLAN:-pass}" in
+        pass) printf 'smoke ok\n'; exit 0 ;;
+        *) printf '{"status":"gui_session_absent"}\n'; exit 1 ;;
+      esac
+    fi
     printf '%s\n' "$base" >>"$APPLEWORM_TEST_STATE/verifyvm.calls"
     n="$(grep -c "^${base}$" "$APPLEWORM_TEST_STATE/verifyvm.calls" 2>/dev/null || echo 0)"
     case "${APPLEWORM_TEST_PLAN:-all-fail}" in
@@ -104,7 +117,7 @@ fi
 live_fleet_names() {
   command -v tart >/dev/null 2>&1 || return 0
   tart list --format json 2>/dev/null | \
-    python3 -c 'import json,re,sys
+    python3 -c 'import json,os,re,sys
 try: rows=json.load(sys.stdin)
 except Exception: raise SystemExit(0)
 names=[]
@@ -112,14 +125,24 @@ for r in rows:
     name=r.get("Name","")
     if re.fullmatch(r"appleworm-vm-[0-9]+", name):
         continue
+    live_prefix = os.environ.get("LIVE_CLONE_PREFIX", "").strip()
+    if live_prefix and re.fullmatch(re.escape(live_prefix) + r"-[0-9]+", name):
+        continue
     names.append(name)
 print("\n".join(sorted(names)))' 2>/dev/null || true
 }
+# The live verify-vm clone prefix comes from the real lab inventory; ephemeral
+# clones of either ownership class come and go with live hunter cycles.
+LIVE_CLONE_PREFIX="$("${APPLEWORM_LIVE_MEM_BIN:-$ROOT/bin/appleworm-mem}" lab-resources -config "$ROOT/config/lab-resources.yaml" -clone-prefix 2>/dev/null || true)"
+export LIVE_CLONE_PREFIX
 fleet_before="$(live_fleet_names)"
 
 run_tick() {
   # $1 = plan, $2 = tart list fixture file (may be empty string), $3 = optional stale failure seed
-  rm -rf "$TMP/state" "$TMP/work/tart-health-watchdog" "$TMP/logs/tart-vm-health-watchdog.log"
+  if [ "${APPLEWORM_TEST_KEEP_STATE:-0}" != "1" ]; then
+    rm -rf "$TMP/state" "$TMP/work/tart-health-watchdog"
+  fi
+  rm -f "$TMP/logs/tart-vm-health-watchdog.log" "$TMP/state/gui.calls" "$TMP/state/verifyvm.calls"
   mkdir -p "$TMP/state"
   if [ -n "${3:-}" ]; then
     mkdir -p "$TMP/work/tart-health-watchdog"
@@ -133,6 +156,9 @@ run_tick() {
   APPLEWORM_TART_NETWORK_PREFLIGHT=0 \
   APPLEWORM_TART_WATCHDOG_NO_REBOOT=1 \
   APPLEWORM_TART_HEALTH_SMOKE_TIMEOUT_SECONDS=30 \
+  APPLEWORM_TART_GUI_PROBE_INTERVAL_SECONDS="${APPLEWORM_TEST_GUI_INTERVAL:-0}" \
+  APPLEWORM_TART_GUI_PROBE_RETRY_SECONDS="${APPLEWORM_TEST_GUI_RETRY:-3600}" \
+  APPLEWORM_TEST_GUI_PLAN="${APPLEWORM_TEST_GUI_PLAN:-pass}" \
   APPLEWORM_TEST_STATE="$TMP/state" \
   APPLEWORM_TEST_PLAN="$1" \
   APPLEWORM_TEST_TART_LIST="${2:-}" \
@@ -149,7 +175,7 @@ logged() { grep -qF "$1" "$TMP/logs/tart-vm-health-watchdog.log" 2>/dev/null; }
 echo '[]' >"$TMP/empty-fleet.json"
 # A stopped fleet holding one ephemeral verify-vm clone (dead owner pid), one
 # RETAINED named CVE-victim guest, and one protected base.
-printf '%s\n' '[{"Name":"appleworm-vm-999999","State":"stopped"},{"Name":"appleworm-vm-25f71-yarr","State":"stopped"},{"Name":"base-a","State":"stopped"}]' >"$TMP/mixed-fleet.json"
+printf '%s\n' '[{"Name":"appleworm-vm-999999","State":"stopped"},{"Name":"appleworm-vm-25f71-yarr","State":"stopped"},{"Name":"base-a","State":"stopped"},{"Name":"test-vm-999998","State":"stopped"},{"Name":"test-vm-retained-guest","State":"stopped"}]' >"$TMP/mixed-fleet.json"
 printf '%s\n' '[{"Name":"appleworm-vm-busy","State":"running"}]' >"$TMP/full-fleet.json"
 
 # 1. RED case the defect produced: every smoke fails. The ladder must run.
@@ -194,6 +220,37 @@ logged "CLEANUP: starting stuck-state recovery" || fail "recovery must run for t
 grep -q "delete appleworm-vm-999999" "$TMP/state/tart.calls" || fail "orphaned ephemeral clone was not reaped"
 ! grep -q "delete appleworm-vm-25f71-yarr" "$TMP/state/tart.calls" || fail "retained CVE-victim guest was deleted by a health tick"
 ! grep -q "delete base-a" "$TMP/state/tart.calls" || fail "protected base was deleted by a health tick"
+grep -q "delete test-vm-999998" "$TMP/state/tart.calls" || fail "orphaned clone with the configured clone prefix was not reaped"
+! grep -q "delete test-vm-retained-guest" "$TMP/state/tart.calls" || fail "retained guest with the configured clone prefix was deleted"
+
+# 6. gui-session capability probe: a healthy tick with the probe due runs exactly
+#    one graphics-profile SIP-on smoke and stamps the watchdog state.
+gui_calls() { [ -f "$TMP/state/gui.calls" ] || { echo 0; return; }; wc -l <"$TMP/state/gui.calls" | tr -d ' '; }
+gui_state() { python3 -c "import json;print(json.load(open('$TMP/work/tart-health-watchdog/state.json')).get('$1'))" 2>/dev/null || echo missing; }
+APPLEWORM_TEST_GUI_INTERVAL=3600 run_tick all-pass "$TMP/empty-fleet.json"
+[ "$(gui_calls)" = "1" ] || fail "due gui probe must run exactly once on a healthy tick, got $(gui_calls)"
+grep -qx "gui-victim" "$TMP/state/gui.calls" || fail "gui probe must use the graphics profile"
+logged "GUI_PROBE_OK" || fail "successful gui probe must log GUI_PROBE_OK"
+[ "$(gui_state last_gui_probe_rc)" = "0" ] || fail "gui probe rc not recorded, got $(gui_state last_gui_probe_rc)"
+case "$(gui_state last_gui_probe)" in 0|missing|None) fail "gui probe stamp missing" ;; esac
+[ "$(calls)" = "2" ] || fail "gui probe must not change the base smoke count, got $(calls)"
+
+# 6b. Within the interval the probe is not repeated.
+APPLEWORM_TEST_KEEP_STATE=1 APPLEWORM_TEST_GUI_INTERVAL=3600 run_tick all-pass "$TMP/empty-fleet.json"
+[ "$(gui_calls)" = "0" ] || fail "gui probe repeated inside its interval, got $(gui_calls)"
+
+# 6c. A failed probe is recorded, is not a fleet failure, and retries after the retry window.
+APPLEWORM_TEST_GUI_PLAN=absent APPLEWORM_TEST_GUI_INTERVAL=3600 run_tick all-pass "$TMP/empty-fleet.json"
+logged "GUI_PROBE_FAIL rc=1" || fail "failed gui probe must log GUI_PROBE_FAIL"
+[ "$(failures)" = "0" ] || fail "failed gui probe must not count as a fleet failure, got $(failures)"
+[ "$(gui_state last_gui_probe_rc)" = "1" ] || fail "failed gui probe rc not recorded"
+[ ! -s "$TMP/state/feedback.calls" ] || fail "failed gui probe must not emit a NO_REBOOT alert"
+APPLEWORM_TEST_KEEP_STATE=1 APPLEWORM_TEST_GUI_RETRY=0 APPLEWORM_TEST_GUI_INTERVAL=3600 run_tick all-pass "$TMP/empty-fleet.json"
+[ "$(gui_calls)" = "1" ] || fail "failed gui probe must retry after the retry window, got $(gui_calls)"
+
+# 6d. An unhealthy fleet tick never runs the gui probe.
+APPLEWORM_TEST_GUI_INTERVAL=3600 run_tick all-fail "$TMP/empty-fleet.json"
+[ "$(gui_calls)" = "0" ] || fail "gui probe ran on an unhealthy fleet tick"
 
 # Safety checker: the live Tart fleet must be byte-identical after the run.
 fleet_after="$(live_fleet_names)"

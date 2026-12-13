@@ -181,6 +181,31 @@ result = subprocess.run(
 if result.stdout.split() != ["401", "403"]:
     raise SystemExit(f"reaper must select the stale heredoc Tart tree, got: {result.stdout!r}")
 
+clone_prefix_fixture = """\
+501 1 01:00:00 tart run avhs-vm-4242 --no-graphics
+502 1 01:00:00 tart run avhs-vm-retained-guest --no-graphics
+503 1 01:00:00 /opt/homebrew/bin/tart exec avhs-vm-4242 /bin/sh -c stale
+504 77 01:00:00 tart run avhs-vm-5151 --no-graphics
+"""
+result = subprocess.run(
+    [sys.executable, str(reaper), "--protected", "macos-27.0-26a5388g-sipon", "--clone-prefix", "avhs-vm", "--min-age-seconds", "300"],
+    input=clone_prefix_fixture,
+    text=True,
+    capture_output=True,
+    check=True,
+)
+if result.stdout.split() != ["501", "503"]:
+    raise SystemExit(f"reaper must reap orphaned configured-prefix clones and their stale exec only, got: {result.stdout!r}")
+result = subprocess.run(
+    [sys.executable, str(reaper), "--protected", "macos-27.0-26a5388g-sipon", "--min-age-seconds", "300"],
+    input=clone_prefix_fixture,
+    text=True,
+    capture_output=True,
+    check=True,
+)
+if result.stdout.split() != []:
+    raise SystemExit(f"without --clone-prefix the configured-prefix clones are not owned, got: {result.stdout!r}")
+
 young_heredoc_tree_fixture = """\
 411 1 00:02:00 zsh -c "V=macos-27.0-26a5388g-sipon; cat heredoc
 412 411 00:01:59 /opt/homebrew/bin/tart exec macos-27.0-26a5388g-sipon /bin/sh -c live
