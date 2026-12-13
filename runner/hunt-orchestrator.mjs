@@ -7184,6 +7184,7 @@ try {
     "--type", "cycle/started", "--payload", JSON.stringify({
       run_id: RUN_ID, cycle: i, worker, backend,
       lead_key: lead?.lead_key || "", queue_kind: lead?.yield_queue ? lead.surface : "",
+      impact_class: lead?.impact_class || "", critical_reserved: Boolean(lead?.critical_reserved),
     }),
   ], MEM_CMD_TIMEOUT_MS);
 } catch (e) {
@@ -7246,6 +7247,8 @@ const startProviderCall = (provider, modelName, estTokens = 0) => {
     prompt_scope: promptScope,
     lead_key: lead?.lead_key || "",
     queue_kind: lead ? (lead.yield_queue ? lead.surface : "escalation") : "",
+    impact_class: lead?.impact_class || "",
+    critical_reserved: Boolean(lead?.critical_reserved),
     selection_lanes: selectionTrace.slice(0, 32),
     prompt_tokens_est: Math.max(0, Number(estTokens || 0)),
     status: "started",

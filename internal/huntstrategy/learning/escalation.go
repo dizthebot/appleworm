@@ -405,19 +405,22 @@ const (
 
 // Escalation is one confirmed lead being driven depth-first up the impact ladder.
 type Escalation struct {
-	LeadKey        string                `json:"lead_key"`
-	Surface        string                `json:"surface"`
-	Strategy       string                `json:"strategy,omitempty"`
-	Build          string                `json:"build,omitempty"`
-	Stage          Stage                 `json:"stage"`
-	TargetFlag     string                `json:"target_flag,omitempty"`
-	ComponentClass string                `json:"component_class,omitempty"`
-	Boundary       string                `json:"boundary,omitempty"`
-	Primitive      string                `json:"primitive,omitempty"`
-	ExploitStage   *ExploitStageContract `json:"exploit_stage,omitempty"`
-	Status         EscStatus             `json:"status"`
-	FAR            string                `json:"far,omitempty"`
-	Evidence       string                `json:"evidence,omitempty"`
+	LeadKey        string `json:"lead_key"`
+	Surface        string `json:"surface"`
+	Strategy       string `json:"strategy,omitempty"`
+	Build          string `json:"build,omitempty"`
+	Stage          Stage  `json:"stage"`
+	TargetFlag     string `json:"target_flag,omitempty"`
+	ComponentClass string `json:"component_class,omitempty"`
+	Boundary       string `json:"boundary,omitempty"`
+	Primitive      string `json:"primitive,omitempty"`
+	// ImpactClass is the TYPED payout-impact class (impact_class.go), stamped by the producer
+	// (SetEscalationImpactClass) from typed signals only; never parsed from Boundary/Surface prose.
+	ImpactClass  ImpactClass           `json:"impact_class,omitempty"`
+	ExploitStage *ExploitStageContract `json:"exploit_stage,omitempty"`
+	Status       EscStatus             `json:"status"`
+	FAR          string                `json:"far,omitempty"`
+	Evidence     string                `json:"evidence,omitempty"`
 	// EvidenceMissing is computed at list time (never persisted): Evidence names a
 	// filesystem path that no longer exists, so the banked artifact must be re-captured.
 	EvidenceMissing       bool   `json:"evidence_missing,omitempty"`
@@ -3192,6 +3195,7 @@ func routeEscalation(r AttemptResult) {
 		}
 	}
 	SetEscalationIdentity(key, r)
+	SetEscalationImpactClass(key, r)
 	if r.PreTargetBlockedSet {
 		// The recorded key keeps its own yield-alias fan-out; the credited twin is parked/unparked too.
 		SetEscalationPreTargetBlocked(recordedKey, r.PreTargetBlocked)

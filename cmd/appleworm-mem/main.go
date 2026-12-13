@@ -184,6 +184,8 @@ func main() {
 		cmdChallengeList(os.Args[2:])
 	case "escalate-reopen":
 		cmdEscalateReopen(os.Args[2:])
+	case "escalate-classify":
+		cmdEscalateClassify(os.Args[2:])
 	case "wall-audit":
 		cmdWallAudit(os.Args[2:])
 	case "escalate-impact-tier":
@@ -4821,6 +4823,7 @@ func cmdObserve(args []string) {
 	targetFlag := fs.String("target-flag", "", "commpage-user|commpage-kernel|tcc|n/a (informational)")
 	componentClass := fs.String("component-class", "", "structured duplicate identity: Apple component/victim class")
 	boundary := fs.String("boundary", "", "structured duplicate identity: delivery/privilege boundary")
+	impactClass := fs.String("impact-class", "", "typed payout-impact class: "+impactClassFlagUsage()+" (optional; otherwise derived from typed fields)")
 	primitive := fs.String("primitive", "", "structured duplicate identity: primitive/root cause")
 	rootCauseLocation := fs.String("root-cause-location", "", "structured duplicate identity: exact selector/check/parser location")
 	class := fs.String("class", "", "coverage bug-class (integer-overflow|type-confusion|parser-memory-safety|...)")
@@ -4982,11 +4985,17 @@ func cmdObserve(args []string) {
 	// Count confirmed findings around the call so we can report whether this claim actually banked
 	// one, rather than inferring it from policy we would then have to keep in sync.
 	bankedBefore := len(learning.ConfirmedFindings())
+	if strings.TrimSpace(*impactClass) != "" {
+		if _, ok := learning.ParseImpactClass(*impactClass); !ok {
+			fmt.Fprintf(os.Stderr, "observe: invalid -impact-class %q (want one of %s)\n", *impactClass, impactClassFlagUsage())
+			os.Exit(2)
+		}
+	}
 	attempt := learning.AttemptResult{
 		Surface: *surface, Strategy: *strategy, Outcome: *outcome,
 		Novel: *novel, Converted: *converted, FAR: *far, Evidence: *evidence, Note: *note,
 		Lead: *lead, TargetFlag: *targetFlag,
-		ComponentClass: *componentClass, Boundary: *boundary, Primitive: *primitive,
+		ComponentClass: *componentClass, Boundary: *boundary, Primitive: *primitive, ImpactClass: *impactClass,
 		RootCauseLocation: *rootCauseLocation,
 		Class:             *class, Method: *method, Location: loc, CoverageKey: *coverageKey, Build: *build, Walled: *walled,
 		WallLead:    *wallLead,
@@ -7750,4 +7759,32 @@ func cmdKilledFPRetract(args []string) {
 		os.Exit(2)
 	}
 	fmt.Printf("retracted %d killed-fp row(s) sig=%s\n", n, s)
+}
+
+// impactClassFlagUsage renders the typed class vocabulary from the single learning.ImpactClasses list.
+func impactClassFlagUsage() string {
+	names := make([]string, 0, 8)
+	for _, c := range learning.ImpactClasses() {
+		names = append(names, string(c))
+	}
+	return strings.Join(names, "|")
+}
+
+// cmdEscalateClassify stamps the TYPED impact class on an open escalation (backfill for rows opened
+// before the producer derived it). It records no attempt and changes no stage.
+func cmdEscalateClassify(args []string) {
+	fs := flag.NewFlagSet("escalate-classify", flag.ExitOnError)
+	lead := fs.String("lead", "", "lead key")
+	class := fs.String("class", "", "impact class: "+impactClassFlagUsage())
+	_ = fs.Parse(args)
+	c, ok := learning.ParseImpactClass(*class)
+	if strings.TrimSpace(*lead) == "" || !ok {
+		fmt.Fprintf(os.Stderr, "escalate-classify: -lead and a valid -class (%s) are required\n", impactClassFlagUsage())
+		os.Exit(2)
+	}
+	if learning.SetEscalationImpactClassExplicit(*lead, c) {
+		fmt.Println("classified")
+	} else {
+		fmt.Println("unchanged")
+	}
 }

@@ -75,9 +75,11 @@ type AttemptResult struct {
 	// standing-protection gates match a submitted root cause without relying on prose or broad
 	// surface substrings, while sibling primitives and distinct root-cause locations under the same
 	// component stay huntable.
-	ComponentClass    string
-	Boundary          string
-	Primitive         string
+	ComponentClass string
+	Boundary       string
+	Primitive      string
+	// ImpactClass is the explicit typed payout class (observe -impact-class); see impact_class.go.
+	ImpactClass       string
 	ExploitStage      ExploitStageContract
 	RootCauseLocation string // exact selector/check/parser identity for conservative submitted-surface matching
 	Class             string // coverage bug-class (one of winClasses); empty = no coverage cell

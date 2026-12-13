@@ -258,16 +258,22 @@ func yieldNextProducerDeadlinePriority(name string) int {
 }
 
 type yieldNextItem struct {
-	Kind               string                   `json:"kind"`
-	HardwareGated      bool                     `json:"hardware_gated,omitempty"`
-	Priority           int                      `json:"priority"`
-	LeadKey            string                   `json:"lead_key,omitempty"`
-	LeaseKey           string                   `json:"lease_key,omitempty"`
-	ChangedLeaf        string                   `json:"-"`
-	CVEID              string                   `json:"cve_id,omitempty"`
-	CVEProduct         string                   `json:"cve_product,omitempty"`
-	CVEVersion         string                   `json:"cve_version,omitempty"`
-	CVEComponent       string                   `json:"cve_component,omitempty"`
+	Kind          string `json:"kind"`
+	HardwareGated bool   `json:"hardware_gated,omitempty"`
+	Priority      int    `json:"priority"`
+	LeadKey       string `json:"lead_key,omitempty"`
+	LeaseKey      string `json:"lease_key,omitempty"`
+	ChangedLeaf   string `json:"-"`
+	CVEID         string `json:"cve_id,omitempty"`
+	CVEProduct    string `json:"cve_product,omitempty"`
+	CVEVersion    string `json:"cve_version,omitempty"`
+	CVEComponent  string `json:"cve_component,omitempty"`
+	CVECategory   string `json:"cve_category,omitempty"`
+	// ImpactClass is the TYPED payout-impact class (learning.ImpactClass) derived from typed sources only;
+	// empty = unknown = default-open. CriticalReserved marks a row the reserved critical-impact lane
+	// promoted into the window. Both let provider_calls / the hunter attribute critical-lane work.
+	ImpactClass        string                   `json:"impact_class,omitempty"`
+	CriticalReserved   bool                     `json:"critical_reserved,omitempty"`
 	CVEAdvisoryURL     string                   `json:"cve_advisory_url,omitempty"`
 	CVEReleaseDate     string                   `json:"cve_release_date,omitempty"`
 	RelatedLeadKeys    []string                 `json:"related_lead_keys,omitempty"`
@@ -611,6 +617,7 @@ func yieldNextItems(opts yieldNextOptions) []yieldNextItem {
 		items = annotateTartVerificationBlockedItems(items)
 	}
 	items = annotateYieldNextStructuralContracts(items)
+	items = annotateYieldImpactClass(items, criticalImpactEscalationIndex(opts.openEscalations, opts.outcomes))
 	if opts.Autonomous {
 		items = append(items, yieldNextBlockerUnlockItems(items, feedbackRecordsForYieldNext(0))...)
 		items = filterAutonomousBlockedProducerRows(items)
@@ -634,6 +641,7 @@ func yieldNextItems(opts yieldNextOptions) []yieldNextItem {
 	if d := time.Since(t0); d > 2*time.Second {
 		fmt.Fprintf(os.Stderr, "[yield-plan next] diversify took %v\n", d.Round(time.Millisecond))
 	}
+	items = reserveCriticalImpactSlots(items, opts.Limit, criticalImpactSharePct(), buildCriticalImpactGates(opts))
 	if opts.Autonomous {
 		items = prependYieldNextAllBlockedQueueRecovery(items)
 	}
@@ -2891,6 +2899,7 @@ func appleCVEVariantMutationContinuationItem(row intelligence.AppleCVEMatrixRow,
 		CVEProduct:       row.Product,
 		CVEVersion:       row.Version,
 		CVEComponent:     row.Component,
+		CVECategory:      row.Category,
 		CVEAdvisoryURL:   row.AdvisoryURL,
 		CVEReleaseDate:   row.ReleaseDate,
 		Stage:            "runtime-mutation",
@@ -4889,6 +4898,7 @@ func yieldNextItemForAppleCVE(row intelligence.AppleCVEMatrixRow, kind string) y
 		CVEProduct:       row.Product,
 		CVEVersion:       row.Version,
 		CVEComponent:     row.Component,
+		CVECategory:      row.Category,
 		CVEAdvisoryURL:   row.AdvisoryURL,
 		CVEReleaseDate:   row.ReleaseDate,
 		Stage:            status,
@@ -8811,25 +8821,14 @@ func yieldNextFromFinishingLane(opts yieldNextOptions) []yieldNextItem {
 			}
 		}
 	}
+	criticalIdx := criticalImpactEscalationIndex(opts.openEscalations, opts.outcomes)
 	for i := range cands {
 		finishingLaneEnrich(&cands[i], graphNodes, lanes)
+		if e, ok := criticalIdx[learning.EscalationQueueKey(cands[i].esc.LeadKey)]; ok {
+			cands[i].esc.ImpactClass = learning.MaxImpactClass(cands[i].esc.ImpactClass, e.ImpactClass)
+		}
 	}
-	sort.SliceStable(cands, func(i, j int) bool {
-		a, b := cands[i], cands[j]
-		if (a.victim != "") != (b.victim != "") {
-			return a.victim != ""
-		}
-		if a.priority != b.priority {
-			return a.priority > b.priority
-		}
-		if a.esc.AttemptsSinceProgress != b.esc.AttemptsSinceProgress {
-			return a.esc.AttemptsSinceProgress < b.esc.AttemptsSinceProgress
-		}
-		if a.esc.LastProgressUnix != b.esc.LastProgressUnix {
-			return a.esc.LastProgressUnix > b.esc.LastProgressUnix
-		}
-		return a.key < b.key
-	})
+	sortFinishingLaneCandidates(cands)
 
 	resourceFeedback := opts.bountyFeedback
 	if len(resourceFeedback) == 0 {
@@ -21361,4 +21360,30 @@ func reassertYieldNextFinishMeFloor(items []yieldNextItem, limit int) []yieldNex
 		next = candidate + 1
 	}
 	return out
+}
+
+// sortFinishingLaneCandidates orders the finishing lane's candidates before its row cap. A known
+// top-tier impact class (typed, learning.EscalationImpactClass) sorts first so the cap can never crowd
+// a kernel/sandbox/TCC lead out behind unclassified rows; within a class the original order holds.
+// Unknown class ranks 0, so nothing is hidden -- the lane only gains priority for known classes.
+func sortFinishingLaneCandidates(cands []finishingLaneCandidate) {
+	sort.SliceStable(cands, func(i, j int) bool {
+		a, b := cands[i], cands[j]
+		if ra, rb := learning.EscalationImpactClass(a.esc).Rank(), learning.EscalationImpactClass(b.esc).Rank(); ra != rb {
+			return ra > rb
+		}
+		if (a.victim != "") != (b.victim != "") {
+			return a.victim != ""
+		}
+		if a.priority != b.priority {
+			return a.priority > b.priority
+		}
+		if a.esc.AttemptsSinceProgress != b.esc.AttemptsSinceProgress {
+			return a.esc.AttemptsSinceProgress < b.esc.AttemptsSinceProgress
+		}
+		if a.esc.LastProgressUnix != b.esc.LastProgressUnix {
+			return a.esc.LastProgressUnix > b.esc.LastProgressUnix
+		}
+		return a.key < b.key
+	})
 }
