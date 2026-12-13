@@ -26,7 +26,14 @@ export OPENROUTER_API_KEY="$KEY"
 export APPLEWORM_K3_API_KEY="$KEY"
 export MOONSHOT_API_KEY="$KEY"
 
-exec /Users/example/.local/bin/headroom proxy \
+# Resolve the headroom binary: explicit override, then PATH, then ~/.local/bin under
+# the account's real home (HOME may be stale or point at a scrubbed path).
+REAL_HOME="$HOME"
+[[ -d "$REAL_HOME" ]] || REAL_HOME="$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory 2>/dev/null | awk '{print $2}')"
+HEADROOM_BIN="${APPLEWORM_HEADROOM_BIN:-$(command -v headroom 2>/dev/null || true)}"
+[[ -n "$HEADROOM_BIN" && -x "$HEADROOM_BIN" ]] || HEADROOM_BIN="$REAL_HOME/.local/bin/headroom"
+
+exec "$HEADROOM_BIN" proxy \
   --port 8789 \
   --mode token \
   --lossless \

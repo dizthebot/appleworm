@@ -4,7 +4,11 @@
 
 set -euo pipefail
 
-MINIBROWSER="${1:-/Users/example/Source/research/apple/hunts/webkit-hunt/WebKit/WebKitBuild/Release/MiniBrowser.app}"
+MINIBROWSER="${1:-${APPLEWORM_MINIBROWSER:-}}"
+if [[ -z "$MINIBROWSER" ]]; then
+  echo "usage: run.sh /path/to/MiniBrowser.app [PORT] [QUERY_STRING] (or set APPLEWORM_MINIBROWSER)" >&2
+  exit 2
+fi
 PORT="${2:-18080}"
 QUERY="${3:-}"
 

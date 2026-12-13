@@ -90,11 +90,11 @@ On the M2, Ghidra is discovered at `/Applications/Ghidra.app/Contents/Resources/
 
 **M2 Java note:** Ghidra requires a working JDK. If `java -version` crashes with `SIGBUS` or a fatal JVM error, the provider returns a typed limitation naming the JDK failure. On the current M2 runtime host the crash is **not** a bad JDK install: every tested vendor (Temurin 17/21, Zulu 21, Corretto 21, Homebrew OpenJDK 21/27) fails with `SIGBUS (BUS_ADRALN)` in `CodeHeap::allocate` during JVM init. The trigger is `amfi_get_out_of_my_way=1` in the host's `boot-args`; with that flag set the kernel returns executable-memory mappings that the JVM code cache cannot use. The host now runs `cs_enforcement_disable=1 keepsyms=1` (AMFI disable removed).
 
-**PyGhidra note:** The headless script is written in Python and must run through PyGhidra. The provider auto-detects a Python interpreter with `pyghidra` installed in this order: `APPLEWORM_GHIDRA_PYTHON`, `/Users/example/.pyghidra-venv/bin/python`, then `python3.13`, `python3.12`, `python3.11`, `python3`. To create the venv used on the M2:
+**PyGhidra note:** The headless script is written in Python and must run through PyGhidra. The provider auto-detects a Python interpreter with `pyghidra` installed in this order: `APPLEWORM_GHIDRA_PYTHON`, `~/.pyghidra-venv/bin/python`, then `python3.13`, `python3.12`, `python3.11`, `python3`. To create the venv used on the M2:
 
 ```bash
-python3.13 -m venv /Users/example/.pyghidra-venv
-/Users/example/.pyghidra-venv/bin/pip install --no-index \
+python3.13 -m venv ~/.pyghidra-venv
+~/.pyghidra-venv/bin/pip install --no-index \
   -f /Applications/Ghidra.app/Contents/Resources/ghidra/Ghidra/Features/PyGhidra/pypkg/dist \
   pyghidra jpype1
 ```

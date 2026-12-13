@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { bashTimeoutCapMs, runBoundedCommand } from "./bounded-command.mjs";
 import { fileURLToPath } from "node:url";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { writeJsonLockedAtomicSync } from "./locked-file.mjs";
 
@@ -26,7 +27,7 @@ function k3ProviderStateFile() {
 function readK3KeyFile() {
   const candidates = [
     process.env.APPLEWORM_K3_KEY_FILE,
-    path.join(process.env.HOME || "/Users/example", ".appleworm_k3_key"),
+    path.join(process.env.HOME && fs.existsSync(process.env.HOME) ? process.env.HOME : os.userInfo().homedir, ".appleworm_k3_key"),
   ].filter(Boolean);
   for (const fp of candidates) {
     try {

@@ -230,11 +230,14 @@ int main(int argc, char **argv) {
         snprintf(ktx_path, sizeof(ktx_path),
                  "%s/work/coverage-fuzz/imageio-etc-xpc/seeds/template.ktx", root);
     } else {
-        snprintf(ktx_path, sizeof(ktx_path),
-                 "/Users/example/appleworm/work/coverage-fuzz/imageio-etc-xpc/seeds/template.ktx");
+        ktx_path[0] = '\0';
     }
     const char *env_ktx = getenv("APPLEWORM_ETC_KTX_TEMPLATE");
     if (env_ktx) snprintf(ktx_path, sizeof(ktx_path), "%s", env_ktx);
+    if (!ktx_path[0]) {
+        fprintf(stderr, "set APPLEWORM_ROOT or APPLEWORM_ETC_KTX_TEMPLATE\n");
+        return 2;
+    }
 
     if (!read_ktx(ktx_path)) {
         fprintf(stderr, "READ_KTX_FAILED %s\n", ktx_path);

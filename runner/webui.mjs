@@ -6,10 +6,13 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { collectPipelineMetrics } from "./pipeline-metrics.mjs";
 
-const ROOT = "/Users/example/appleworm";
+const ROOT = process.env.APPLEWORM_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const REAL_HOME = process.env.HOME && fs.existsSync(process.env.HOME) ? process.env.HOME : os.userInfo().homedir;
 const PORT = Number(process.env.APPLEWORM_WEB_PORT || 7070);
 const LEADS = path.join(ROOT, "work", "leads");
 
@@ -128,7 +131,7 @@ function components() {
     { name: "fuzzilli", kind: "on-demand", up: pgUp("fuzzilli"), purpose: "JS engine fuzzer" },
   ];
   // plist presence (so we flag a daemon whose plist exists but isn't running)
-  const plistOf = (nm) => { for (const base of ["/Library/LaunchDaemons/com.appleworm." + nm + ".plist", path.join(process.env.HOME || "/Users/example", "Library/LaunchAgents/com.appleworm." + nm + ".plist")]) { try { fs.accessSync(base); return true; } catch {} } return false; };
+  const plistOf = (nm) => { for (const base of ["/Library/LaunchDaemons/com.appleworm." + nm + ".plist", path.join(REAL_HOME, "Library/LaunchAgents/com.appleworm." + nm + ".plist")]) { try { fs.accessSync(base); return true; } catch {} } return false; };
   const rows = defs.map(d => ({ ...d, plist: plistOf(d.name), running: d.up }));
   return { rows, note: "status from real process/activity, not launchctl (which hides system daemons)" };
 }

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import crypto from "node:crypto";
+import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -2297,7 +2298,7 @@ export function summarizeVariantRefreshLine(line, mlxDetail = "") {
 }
 
 function ipswSearchRoots(platform = "macos") {
-  const home = process.env.HOME || "/Users/example";
+  const home = process.env.HOME && fs.existsSync(process.env.HOME) ? process.env.HOME : os.userInfo().homedir;
   const roots = [];
   const add = (root) => {
     if (root) roots.push(root);

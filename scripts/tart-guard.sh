@@ -15,6 +15,7 @@ else
 fi
 LOCKDIR="${APPLEWORM_TART_LOCKDIR:-$LOCKROOT/appleworm-tart-store.lock.d}"
 
+GUARD_ROOT="$(cd "$(dirname "$0")/.." 2>/dev/null && pwd)"
 op="${1:-}"
 target="${2:-}"
 
@@ -23,7 +24,7 @@ find_mem_bin() {
     printf '%s\n' "$APPLEWORM_MEM_BIN"
     return 0
   fi
-  for p in "$PWD/bin/appleworm-mem" "$HOME/appleworm/bin/appleworm-mem" "/Users/example/appleworm/bin/appleworm-mem"; do
+  for p in "$PWD/bin/appleworm-mem" "${APPLEWORM_ROOT:-$PWD}/bin/appleworm-mem" "$GUARD_ROOT/bin/appleworm-mem"; do
     if [ -x "$p" ]; then
       printf '%s\n' "$p"
       return 0
@@ -37,7 +38,7 @@ find_lab_config() {
     printf '%s\n' "$APPLEWORM_LAB_RESOURCES_CONFIG"
     return 0
   fi
-  for p in "$PWD/config/lab-resources.yaml" "$HOME/appleworm/config/lab-resources.yaml" "/Users/example/appleworm/config/lab-resources.yaml"; do
+  for p in "$PWD/config/lab-resources.yaml" "${APPLEWORM_ROOT:-$PWD}/config/lab-resources.yaml" "$GUARD_ROOT/config/lab-resources.yaml"; do
     if [ -f "$p" ]; then
       printf '%s\n' "$p"
       return 0

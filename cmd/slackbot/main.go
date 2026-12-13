@@ -54,14 +54,14 @@ func main() {
 		CodeRepoDir:         repo,
 		CodeProvider:        env("APPLEWORM_SLACK_CODE_PROVIDER", "codex"),
 		CodeModel:           env("APPLEWORM_SLACK_CODE_MODEL", ""),
-		CodeClaudeBin:       env("APPLEWORM_CLAUDE_BIN", "/Users/example/.local/bin/claude"),
+		CodeClaudeBin:       env("APPLEWORM_CLAUDE_BIN", slackbot.DefaultClaudeBin()),
 		CodeCodexBin:        env("APPLEWORM_CODEX_BIN", "codex"),
 		CodeTimeout:         12 * time.Minute,
 		LLMAnswersEnabled:   env("APPLEWORM_SLACK_LLM", "0") == "1",
 		LLMProvider:         env("APPLEWORM_SLACK_LLM_PROVIDER", "codex"),
 		LLMModel:            env("APPLEWORM_SLACK_LLM_MODEL", ""),
 		LLMTimeout:          45 * time.Second,
-		LLMClaudeBinaryPath: env("APPLEWORM_CLAUDE_BIN", "/Users/example/.local/bin/claude"),
+		LLMClaudeBinaryPath: env("APPLEWORM_CLAUDE_BIN", slackbot.DefaultClaudeBin()),
 		LLMCodexBinaryPath:  env("APPLEWORM_CODEX_BIN", "codex"),
 		// Dashboard data sources: point at the RUNNER repo (where data/learning/findings.jsonl +
 		// submissions/ actually live), not the retired daemon tree. Without these the status / lead /

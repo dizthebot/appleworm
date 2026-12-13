@@ -1,7 +1,7 @@
 # APPLEWORM Runner Agent Instructions
 
 Read and obey `./CLAUDE.md` before hunting. If that file is missing, read
-`/Users/example/Source/research/apple/CLAUDE.md`.
+`<local-research-root>/apple/CLAUDE.md`.
 
 Documentation tiers: standing orders live here and in `CLAUDE.md`; architecture
 and seam design live in `docs/architecture.md`, `docs/appleworm-seams.md`, and
@@ -9,12 +9,12 @@ and seam design live in `docs/architecture.md`, `docs/appleworm-seams.md`, and
 procedures live in `skills/<name>/SKILL.md`.
 
 Critical runtime-host rule: the live APPLEWORM hunter/overseer runs on the M2 at
-`m2:/Users/example/appleworm`. If the user asks to enable, re-enable,
+`m2:<runtime-root>`. `<runtime-root>` is the APPLEWORM checkout the hunter and overseer run from on the M2; the hunter prompt's RUNTIME HOST FACT line names the concrete path and hostname, so a cycle running in that checkout is on the runtime host even if the hostname is not literally `m2`. If the user asks to enable, re-enable,
 start, restart, or check APPLEWORM/the hunter/the overseer, operate on the M2 unless
 they explicitly say local/current host. Keep non-M2 staging checkouts disabled
 with `data/APPLEWORM_LOCAL_DISABLED` unless the user explicitly asks to run APPLEWORM
 there. Rulebook Markdown changes are not done until the corresponding APPLEWORM
-Markdown files have been pushed to `/Users/example/appleworm` on the M2
+Markdown files have been pushed to `<runtime-root>` on the M2
 and the M2 hunter/overseer state has been verified.
 
 Critical submission-state authority rule: APPLEWORM submission lifecycle state is

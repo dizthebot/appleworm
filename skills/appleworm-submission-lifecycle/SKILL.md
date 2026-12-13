@@ -2,7 +2,7 @@
 name: appleworm-submission-lifecycle
 description: >
   Manage, update, and archive Apple Security Bounty submissions inside the M2
-  APPLEWORM staging checkout (`/Users/example/appleworm`). Covers package
+  APPLEWORM staging checkout (`<runtime-root>`). Covers package
   status transitions, lint/zip refresh, portal-reply handling, archiving,
   research-intel state updates, and the local↔M2 sync/commit/push workflow.
 ---
@@ -16,7 +16,7 @@ sent/dead/duplicate on the M2 staging host.
 ## Scope and Host
 
 - The live APPLEWORM hunter/overseer runs on the M2 at
-  `/Users/example/appleworm` (see `AGENTS.md`).
+  `<runtime-root>` (see `AGENTS.md`).
 - Submission packages live at `submissions/<id>-<short-title>/`.
 - Apple-facing payload is under `submissions/<id>/apple/`.
 - `PACKAGE_STATUS.json` is the single source of truth for a package's internal
@@ -45,7 +45,7 @@ sent/dead/duplicate on the M2 staging host.
 
 ```bash
 ssh user@<m2-ip>
-cd /Users/example/appleworm
+cd <runtime-root>
 ./bin/appleworm-mem package-status -dir submissions/<id>-<title>
 ```
 
@@ -155,23 +155,23 @@ After changing tracked files (manifest, project memory, reports):
 
 ```bash
 rsync -avz --no-perms \
-  /Users/example/Source/research/apple/appleworm/appleworm/data/intel/apple_research_intel.json \
-  user@<m2-ip>:/Users/example/appleworm/data/intel/
+  <local-research-root>/apple/appleworm/appleworm/data/intel/apple_research_intel.json \
+  user@<m2-ip>:<runtime-root>/data/intel/
 
 rsync -avz --no-perms \
-  /Users/example/Source/research/apple/appleworm/appleworm/data/intel/apple_research_state.json \
-  user@<m2-ip>:/Users/example/appleworm/data/intel/
+  <local-research-root>/apple/appleworm/appleworm/data/intel/apple_research_state.json \
+  user@<m2-ip>:<runtime-root>/data/intel/
 
 rsync -avz --no-perms \
-  /Users/example/Source/research/apple/memory-snapshot/project_*.md \
-  user@<m2-ip>:/Users/example/appleworm/memory-snapshot/
+  <local-research-root>/apple/memory-snapshot/project_*.md \
+  user@<m2-ip>:<runtime-root>/memory-snapshot/
 ```
 
 Then on M2:
 
 ```bash
 ssh user@<m2-ip>
-cd /Users/example/appleworm
+cd <runtime-root>
 git add data/intel/apple_research_intel.json memory-snapshot/project_*.md
 git commit -m "appleworm: <short reason>"
 git pull --rebase && git push

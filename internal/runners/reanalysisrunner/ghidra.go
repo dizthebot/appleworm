@@ -258,13 +258,11 @@ func (r *ghidraRunner) findPyGhidra(ghidraHome string) (string, bool, error) {
 	}
 	// If the script is Python and we can discover a pyghidra-capable interpreter, use it.
 	if strings.HasSuffix(r.scriptName(), ".py") {
-		candidates := []string{
-			"/Users/example/.pyghidra-venv/bin/python",
-			"python3.13",
-			"python3.12",
-			"python3.11",
-			"python3",
+		candidates := []string{}
+		if home, err := os.UserHomeDir(); err == nil && home != "" {
+			candidates = append(candidates, filepath.Join(home, ".pyghidra-venv", "bin", "python"))
 		}
+		candidates = append(candidates, "python3.13", "python3.12", "python3.11", "python3")
 		for _, c := range candidates {
 			if c == "" {
 				continue

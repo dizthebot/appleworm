@@ -4,10 +4,24 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"time"
 )
+
+// DefaultClaudeBin resolves the claude CLI without a hardcoded home: PATH first, then
+// ~/.local/bin/claude under the current user's home directory.
+func DefaultClaudeBin() string {
+	if p, err := exec.LookPath("claude"); err == nil {
+		return p
+	}
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		return filepath.Join(home, ".local", "bin", "claude")
+	}
+	return "claude"
+}
 
 // isCodeCommand reports whether a (mention-stripped) message is a code-edit command.
 func isCodeCommand(s string) bool {
@@ -65,7 +79,7 @@ func (b *Bot) codeAgentCommand(ctx context.Context, repo, prompt string) (*exec.
 	case "claude":
 		bin := strings.TrimSpace(b.cfg.CodeClaudeBin)
 		if bin == "" {
-			bin = "/Users/example/.local/bin/claude"
+			bin = DefaultClaudeBin()
 		}
 		args := []string{"--print", "--dangerously-skip-permissions", "--no-session-persistence"}
 		if model != "" {

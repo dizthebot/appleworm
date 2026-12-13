@@ -17,7 +17,8 @@
 # 2026-06-03.
 import subprocess, time, os, signal
 
-LOG = "/Users/example/appleworm/logs/mem-watchdog.log"
+_ROOT = os.environ.get("APPLEWORM_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LOG = os.path.join(_ROOT, "logs", "mem-watchdog.log")
 INTERVAL = 5          # seconds between polls (the jetsam->panic gap was ~60-90 s)
 WARN_STREAK = 2       # warning-level polls in a row before acting
 MIN_FREE_GB = 2.0     # absolute free-RAM floor that triggers regardless of level

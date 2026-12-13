@@ -6,7 +6,11 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "$ROOT"
 
 REMOTE="${APPLEWORM_PACKAGE_SYNC_REMOTE:-${APPLEWORM_DEPLOY_REMOTE:-m2-appleworm}}"
-REMOTE_ROOT="${APPLEWORM_PACKAGE_SYNC_REMOTE_ROOT:-${APPLEWORM_DEPLOY_REMOTE_ROOT:-/Users/example/appleworm}}"
+REMOTE_ROOT="${APPLEWORM_PACKAGE_SYNC_REMOTE_ROOT:-${APPLEWORM_DEPLOY_REMOTE_ROOT:-}}"
+if [ -z "$REMOTE_ROOT" ]; then
+  echo "sync-submission-package: set APPLEWORM_PACKAGE_SYNC_REMOTE_ROOT (or APPLEWORM_DEPLOY_REMOTE_ROOT) to the runtime checkout path on the remote" >&2
+  exit 2
+fi
 EXECUTE=0
 
 . "$ROOT/scripts/appleworm-mem-bin-lib.sh"

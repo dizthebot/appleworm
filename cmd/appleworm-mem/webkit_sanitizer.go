@@ -306,8 +306,12 @@ func collectWebKitSanitizerArtifacts(opts webKitSanitizerScanOptions) ([]string,
 }
 
 func defaultWebKitSanitizerRoots() []string {
+	fuzzilliCrashes := "~/fuzzilli-m2/storage/crashes"
+	if root := strings.TrimSpace(os.Getenv("APPLEWORM_FUZZILLI_ROOT")); root != "" {
+		fuzzilliCrashes = filepath.Join(root, "storage", "crashes")
+	}
 	return []string{
-		"/Users/example/fuzzilli-m2/storage/crashes",
+		fuzzilliCrashes,
 		"logs",
 		"work/leads",
 		"~/Library/Logs/DiagnosticReports",

@@ -20,7 +20,14 @@ else
   echo "headroom-anthropic-wrapper: missing optional key file $KEY_FILE; starting without API key" >&2
 fi
 
-exec /Users/example/.local/bin/headroom proxy \
+# Resolve the headroom binary: explicit override, then PATH, then ~/.local/bin under
+# the account's real home (HOME may be stale or point at a scrubbed path).
+REAL_HOME="$HOME"
+[[ -d "$REAL_HOME" ]] || REAL_HOME="$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory 2>/dev/null | awk '{print $2}')"
+HEADROOM_BIN="${APPLEWORM_HEADROOM_BIN:-$(command -v headroom 2>/dev/null || true)}"
+[[ -n "$HEADROOM_BIN" && -x "$HEADROOM_BIN" ]] || HEADROOM_BIN="$REAL_HOME/.local/bin/headroom"
+
+exec "$HEADROOM_BIN" proxy \
   --port 8787 \
   --mode token \
   --lossless \

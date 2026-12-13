@@ -6,7 +6,7 @@
 #
 # Usage:
 #   scripts/deploy-m2.sh
-#   APPLEWORM_DEPLOY_REMOTE=m2 APPLEWORM_DEPLOY_REMOTE_ROOT=/Users/example/appleworm scripts/deploy-m2.sh
+#   APPLEWORM_DEPLOY_REMOTE=m2 APPLEWORM_DEPLOY_REMOTE_ROOT=<runtime-root> scripts/deploy-m2.sh
 #
 # Source deploy is reproducible by default: local source must be committed, the
 # commit object is relayed to the M2 repo, and the M2 index is reset to that
@@ -33,7 +33,11 @@ export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 LOCAL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 REMOTE="${APPLEWORM_DEPLOY_REMOTE:-m2-ts}"
-REMOTE_ROOT="${APPLEWORM_DEPLOY_REMOTE_ROOT:-/Users/example/appleworm}"
+REMOTE_ROOT="${APPLEWORM_DEPLOY_REMOTE_ROOT:-}"
+if [[ -z "$REMOTE_ROOT" ]]; then
+  echo "deploy-m2: set APPLEWORM_DEPLOY_REMOTE_ROOT to the runtime checkout path on the remote host" >&2
+  exit 2
+fi
 SSH_IDENTITY="${APPLEWORM_DEPLOY_SSH_KEY:-$HOME/.ssh/appleworm_verify}"
 DEPLOY_RESTART="${APPLEWORM_DEPLOY_RESTART:-1}"
 DEPLOY_VERIFY_MODE="${APPLEWORM_DEPLOY_VERIFY_MODE:-auto}"

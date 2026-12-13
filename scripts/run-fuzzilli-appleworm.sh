@@ -10,7 +10,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="${APPLEWORM_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}"
-FZ="${APPLEWORM_FUZZILLI_ROOT:-/Users/example/fuzzilli-m2}"
+FZ="${APPLEWORM_FUZZILLI_ROOT:-$HOME/fuzzilli-m2}"
 METHOD="webkit-fuzzilli"
 MARKER_FILE="$ROOT/data/active_methods.json"
 MARKER_ID="${$}-$(date +%s)-${RANDOM:-0}"
