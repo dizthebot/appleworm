@@ -10,6 +10,17 @@ export function buildClaudeCommand({ args, claudeBin, rtkBin, rtkProxy }) {
   return { command: rtkBin, args: ["proxy", claudeBin, ...args], rtkProxy: true, rtkFallback: false };
 }
 
+// Headless `claude -p` work orders are scheduled by the orchestrator, never by the model. Tools that let the CLI
+// outlive its work order (self-armed wakeups, session crons, remote triggers) keep the process alive after the
+// cycle finished: the worker slot idles, the cycle-boundary source reload blocks, and the model is re-invoked for
+// unleased self-directed ticks (observed 2026-12-13: hunter cycles armed ScheduleWakeup up to 1500s with the
+// autonomous-loop sentinel). Single source of truth for every multi-turn headless claude spawn.
+export const HEADLESS_CLAUDE_DISALLOWED_TOOLS = Object.freeze(["ScheduleWakeup", "CronCreate", "RemoteTrigger"]);
+// Place before another --option (or last): --disallowedTools is variadic and would swallow following positionals.
+export function headlessClaudeGuardArgs() {
+  return ["--disallowedTools", HEADLESS_CLAUDE_DISALLOWED_TOOLS.join(",")];
+}
+
 const ENV_EXIT_CODES = new Set([126, 127]);
 const ENV_SPAWN_ERRORS = new Set(["ENOENT", "EACCES"]);
 

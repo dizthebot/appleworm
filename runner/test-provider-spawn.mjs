@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { resolveUserBinary, binaryCandidates } from "./lib/user-bin.mjs";
-import { buildClaudeCommand, createProviderBreaker } from "./lib/provider-spawn.mjs";
+import { buildClaudeCommand, createProviderBreaker, HEADLESS_CLAUDE_DISALLOWED_TOOLS, headlessClaudeGuardArgs } from "./lib/provider-spawn.mjs";
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "provider-spawn-"));
 function mkbin(dir, name) {
@@ -97,3 +97,11 @@ assert.match(src, /RUNTIME HOST FACT: this cycle runs in the live runtime checko
 assert.doesNotMatch(src, /cwd is \/Users\/example/);
 assert.match(src, /APPLEWORM_TRIAGE_MODEL \|\| "claude-sonnet-5-5"/);
 console.log("test-provider-spawn wiring: ok");
+
+// 6. Headless work orders cannot self-schedule: ScheduleWakeup/CronCreate/RemoteTrigger kept `claude -p` alive past
+// its work order and re-invoked the model for unleased ticks. Guard precedes the next --option (variadic flag).
+assert.deepEqual([...HEADLESS_CLAUDE_DISALLOWED_TOOLS], ["ScheduleWakeup", "CronCreate", "RemoteTrigger"]);
+assert.deepEqual(headlessClaudeGuardArgs(), ["--disallowedTools", "ScheduleWakeup,CronCreate,RemoteTrigger"]);
+assert.match(src, /"--dangerously-skip-permissions", \.\.\.headlessClaudeGuardArgs\(\), "--model", effModel/);
+assert.equal((src.match(/"--model", model, \.\.\.headlessClaudeGuardArgs\(\)\]/g) || []).length, 2);
+console.log("test-provider-spawn headless guard: ok");

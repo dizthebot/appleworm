@@ -21,7 +21,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import os from "node:os";
 import { resolveUserBinary } from "./lib/user-bin.mjs";
-import { buildClaudeCommand, createProviderBreaker } from "./lib/provider-spawn.mjs";
+import { buildClaudeCommand, createProviderBreaker, headlessClaudeGuardArgs } from "./lib/provider-spawn.mjs";
 import { renderActionCard, renderPackageReadyCard, renderHeartbeat, classifyForReview, cardVariant, topBlockers, appendNeedsAudit, countJsonlLines } from "./notify.mjs";
 import { codexArgsForRoute, resolveCodexBin, resolveCodexRoute } from "./codex-model.mjs";
 import { k3Available, probeK3Health } from "./k3-agent.mjs";
@@ -962,7 +962,7 @@ function foldSkepticDeps() {
     rechallengeLedgerPath: path.join(ROOT, "data", "learning", "fold_rechallenges.jsonl"),
     enabled: FOLD_SKEPTIC_ENABLED,
     memExec: (args) => { try { execText(MEM, args); } catch (e) { console.error(`[fold-skeptic] mem: ${String(e).slice(0, 120)}`); } },
-    runSkeptic: (prompt) => { pruneClaudeDebugBeforeModel("fold-skeptic"); const r = spawnSync(claudeBin(), ["-p", prompt, "--model", model], { encoding: "utf8", timeout: 180000, maxBuffer: 1 << 22, input: "" }); return `${r.stdout || ""}`; },
+    runSkeptic: (prompt) => { pruneClaudeDebugBeforeModel("fold-skeptic"); const r = spawnSync(claudeBin(), ["-p", prompt, "--model", model, ...headlessClaudeGuardArgs()], { encoding: "utf8", timeout: 180000, maxBuffer: 1 << 22, input: "" }); return `${r.stdout || ""}`; },
   };
 }
 
@@ -5188,7 +5188,7 @@ function reChallengeFinding(ev) {
   try {
     const model = process.env.APPLEWORM_RECHALLENGE_MODEL || "claude-opus-5-5"; // frontier for the verdict (memory: frontier for all verdicts)
 pruneClaudeDebugBeforeModel("rechallenge");
-const r = spawnSync(claudeBin(), ["-p", prompt, "--model", model], { encoding: "utf8", timeout: 180000, maxBuffer: 1 << 22, input: "" });
+const r = spawnSync(claudeBin(), ["-p", prompt, "--model", model, ...headlessClaudeGuardArgs()], { encoding: "utf8", timeout: 180000, maxBuffer: 1 << 22, input: "" });
     const out = `${r.stdout || ""}`.trim();
     const m = out.match(/VERDICT\s*=\s*(REFUTED|SURVIVES)\s*:?\s*([\s\S]*)/i);
     const refuted = !!(m && m[1].toUpperCase() === "REFUTED");
@@ -7670,7 +7670,7 @@ const spawnMLX = () => {
       const claudePayload = finalBackendPromptPayload(prompt, (value) => claudePromptFor(value, lead), PROMPT_CAPS, Boolean(lead), "claude hunter payload");
       const claudeReasoning = claudeReasoningFor(lead);
       const maxTurns = lead ? MAX_TURNS : BREADTH_MAX_TURNS; // breadth pivots fast; escalation gets the deep budget
-      const args = ["-p", claudePayload, "--dangerously-skip-permissions", "--model", effModel, "--max-turns", String(maxTurns)];
+      const args = ["-p", claudePayload, "--dangerously-skip-permissions", ...headlessClaudeGuardArgs(), "--model", effModel, "--max-turns", String(maxTurns)];
       if (onClaudeApi) args.push("--max-budget-usd", "5");
       const claudeExec = claudeCommand(args);
       if (claudeExec.missing) {
