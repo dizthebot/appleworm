@@ -13540,15 +13540,7 @@ func resourceAbsenceSubtype(subtype string) bool {
 // signing identity that only an execution stage can consume. An unknown subtype
 // returns "" and is not an admission signal.
 func resourceAbsenceClass(subtype string) string {
-	switch strings.ToLower(strings.TrimSpace(subtype)) {
-	case "producer-absent", "prerequisite-missing":
-		return "static-input"
-	case "hardware-absent", "device-absent", "companion-absent",
-		"consumer-absent", "session-absent", "gui-session", "signing-profile", "external-admission", "tart-vm", "host-policy", "lab-base-absent":
-		return "runtime-lab"
-	default:
-		return ""
-	}
+	return learning.ResourceAbsenceClass(subtype)
 }
 
 // yieldStageConsumesResourceClass reports whether a queue kind can genuinely be

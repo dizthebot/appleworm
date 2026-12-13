@@ -233,6 +233,9 @@ func applyFeedbackCapabilityRefutation(r FeedbackRecord) FeedbackRecord {
 		metric, refuted = selfContradictedObserverBlocker(subtype, r)
 	}
 	if !refuted {
+		metric, refuted = labBaseDemandRegisteredRefutation(subtype, r)
+	}
+	if !refuted {
 		return r
 	}
 	r.FailureSubtype = ""
@@ -378,6 +381,23 @@ func selfContradictedObserverBlocker(subtype string, r FeedbackRecord) (string, 
 		if strings.Contains(text, denial) {
 			return "observer-exec-denied", true
 		}
+	}
+	return "", false
+}
+
+// labBaseDemandRegisteredRefutation refutes a lab-base-absent claim whose OWN typed demand
+// (RequiredBuild/RequiredBase/SIPEnabled) is now registered in config/lab-resources.yaml. It is the
+// read-time mirror of applyFeedbackLabBaseAbsentRetype, which only types a row lab-base-absent while the
+// demanded base is NOT registered: once the host auto-updates to that build (managed live-host bases) or
+// the base is staged, the claim is false and must stop parking the lead and gating its verify actions.
+// Nothing emits a lab-base resource_delta, so without this the 11 leads parked on 26C5056a while the host
+// was older stayed parked after the host reached 26C5056a (2026-12-13).
+func labBaseDemandRegisteredRefutation(subtype string, r FeedbackRecord) (string, bool) {
+	if !strings.EqualFold(strings.TrimSpace(subtype), labBaseAbsentSubtype) {
+		return "", false
+	}
+	if labBaseDemandRegistered(r) {
+		return LabBaseRegisteredCapabilityMetric, true
 	}
 	return "", false
 }

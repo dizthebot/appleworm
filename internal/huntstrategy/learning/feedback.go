@@ -1558,15 +1558,9 @@ func feedbackDeadlineTimeoutSubtype(subtype string) bool {
 }
 
 func feedbackExternalBlockerSubtype(subtype string) bool {
-	switch strings.ToLower(strings.TrimSpace(subtype)) {
-	// lab-base-absent: the exact build+role Tart base is not registered in the
-	// typed lab inventory. External/resource blocker like the rest of this set;
-	// distinct from tart-vm, which means a REGISTERED base failed to clone/boot.
-	case "hardware-absent", "producer-absent", "prerequisite-missing", "gui-session", "session-absent", "consumer-absent", "device-absent", "companion-absent", "signing-profile", "external-admission", "tart-vm", "host-policy", "lab-base-absent":
-		return true
-	default:
-		return false
-	}
+	// Derived from the single ResourceAbsenceClass definition (lab-base-absent included: the exact
+	// build+role Tart base is not registered in the typed lab inventory).
+	return ResourceAbsenceClass(subtype) != ""
 }
 
 func feedbackSigningProfileBlocker(text string) bool {

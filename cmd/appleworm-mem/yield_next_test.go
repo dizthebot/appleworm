@@ -14640,7 +14640,17 @@ func TestYieldNextChainUpgradeWaitsForLeadResourceDelta(t *testing.T) {
 		MemoryWrite:    "observe resource-delta lab-base-absent",
 		ResourceDelta:  true,
 	}
-	recordYieldNextFeedbackAction(t, recovered.ID, recovered.Lead)
+	// The lead is parked by its own lab-base-absent observation, so a plain verify action is refused
+	// (matchingActiveResourceBlock, the same gate as tart-vm/gui-session parks since lab-base-absent joined
+	// the single ResourceAbsenceClass definition). The sanctioned recovery is a resource-delta trigger action.
+	if _, err := recordLearningFeedbackForTest(t, learning.FeedbackRecord{
+		ID: recovered.ID, Kind: "action", Lead: recovered.Lead, ActionType: "verify", LoopKind: "proactive", LoopTrigger: "resource-delta",
+		ProgressMarker: "required base macos-26.6-25g72-sipon registered in typed tart.bases",
+		CheapFilter:    "yield-next fixture", Oracle: "yield-next fixture", ExpectedArtifact: "fixture observation",
+		StopRule: "fixture action is closed by the paired observation",
+	}); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := recordLearningFeedbackForTest(t, recovered); err != nil {
 		t.Fatal(err)
 	}

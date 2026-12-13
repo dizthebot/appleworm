@@ -40,6 +40,36 @@ import (
 
 const resourceReprobeCapabilityMetric = "adhoc_app_sandbox_producer_launch"
 
+// LabBaseRegisteredCapabilityMetric is the PER-PARK capability for lab-base-absent: the exact Tart
+// build/base this park's own typed demand names (Escalation.RequiredBuild/RequiredBase) is now
+// registered in config/lab-resources.yaml. It is not a host-wide AdmissionCapabilityValues metric:
+// a registered 26C5056a base re-admits only parks that demanded 26C5056a, never one waiting on an
+// absent historical victim base, and an undeclared demand never re-admits.
+const LabBaseRegisteredCapabilityMetric = "lab_base_registered_for_park"
+
+// labBaseDemandRegistered reports whether a row's OWN typed lab-base demand is registered in the typed
+// lab inventory. Undeclared demand or an unreadable inventory is never "registered".
+var labBaseDemandRegistered = func(r FeedbackRecord) bool {
+	registered, declared := FeedbackRequiredLabBaseRegistered(r)
+	return declared && registered
+}
+
+var labBaseParkRegistered = func(e Escalation) bool {
+	return labBaseDemandRegistered(FeedbackRecord{
+		RequiredBuild: e.RequiredBuild, RequiredBase: e.RequiredBase, SIPEnabled: e.RequiredSIPOn,
+	})
+}
+
+func resourceReprobeCapabilityValue(values map[string]int, metric string, e Escalation) int {
+	if metric == LabBaseRegisteredCapabilityMetric {
+		if labBaseParkRegistered(e) {
+			return 1
+		}
+		return 0
+	}
+	return values[metric]
+}
+
 // ResourceReprobeRow is one re-admitted (or candidate) lead.
 type ResourceReprobeRow struct {
 	Key           string `json:"key"`
@@ -90,6 +120,8 @@ var resourceReprobeSubtypes = map[string]string{
 	// parks (N-1 victim base absent) are not refuted by it and stay excluded
 	// via escalationLeadIsBuildPair.
 	"tart-vm": TartSIPOnGuestExecCapabilityMetric,
+	// lab-base-absent: gated PER PARK on its own typed demand (LabBaseRegisteredCapabilityMetric).
+	"lab-base-absent": LabBaseRegisteredCapabilityMetric,
 }
 
 // ResourceReprobeSubtypes returns a copy of the subtype -> measured-capability
@@ -261,7 +293,7 @@ func reprobeAppSandboxResourceParksAt(maxN int, rotDays float64, dryRun bool, no
 			// let one shared capability value stand in for the other.
 			metric := resourceReprobeRequiredCapability(e.ResourceBlockerSubtype)
 			seenMetrics[metric] = true
-			if values[metric] <= 0 {
+			if resourceReprobeCapabilityValue(values, metric, e) <= 0 {
 				res.CapabilityGated++
 				blocked[lead] = true
 				continue
@@ -314,7 +346,7 @@ func reprobeAppSandboxResourceParksAt(maxN int, rotDays float64, dryRun bool, no
 				Surface:       g.e.Surface,
 				AgeDays:       int((now - escalationParkAgeKey(g.e)) / 86400),
 				Capability:    metric,
-				CapabilityVal: values[metric],
+				CapabilityVal: resourceReprobeCapabilityValue(values, metric, g.e),
 			})
 			if dryRun {
 				continue

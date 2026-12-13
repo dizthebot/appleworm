@@ -439,6 +439,12 @@ type Escalation struct {
 	PreTargetBlocked       bool   `json:"pre_target_blocked,omitempty"`
 	PreTargetBlockedSet    bool   `json:"pre_target_blocked_set,omitempty"`
 	ResourceBlockerSubtype string `json:"resource_blocker_subtype,omitempty"`
+	// Typed lab-base demand carried by the feedback row that parked this lead (RequiredBuild/
+	// RequiredBase/SIPEnabled). The resource reprobe re-admits a lab-base-absent park only when THIS
+	// demand is registered in the typed lab inventory; cleared with the park.
+	RequiredBuild string `json:"required_build,omitempty"`
+	RequiredBase  string `json:"required_base,omitempty"`
+	RequiredSIPOn bool   `json:"required_sip_on,omitempty"`
 	// RetainedArtifactSHA is the sha256 of this lead's distinct-victim runtime
 	// artifact (crash IPS / captured side-effect). It is the EXACT join key to the
 	// sent-artifact ledger: an open escalation whose RetainedArtifactSHA matches a
@@ -640,6 +646,33 @@ func applyFeedbackEscalationResourceStateLocked(m map[string]Escalation, r Feedb
 	if !strings.EqualFold(strings.TrimSpace(r.Kind), "observation") {
 		return false
 	}
+	// A lab-base-absent claim refuted on read (labBaseDemandRegisteredRefutation: the row's own typed
+	// demand is now registered) releases THAT lead's park, like an own-lead resource_delta. Only parks
+	// that are untyped or typed lab-base-absent are released; a park on any other subtype keeps it.
+	if strings.EqualFold(strings.TrimSpace(r.FailureSubtypeRefuted), labBaseAbsentSubtype) &&
+		strings.TrimSpace(r.FailureSubtypeRefutedBy) == LabBaseRegisteredCapabilityMetric {
+		released := false
+		for _, key := range escalationResourceLeadKeys(r.Lead) {
+			e, ok := m[key]
+			if !ok || e.Status != StatusOpen || !e.PreTargetBlocked {
+				continue
+			}
+			if sub := strings.ToLower(strings.TrimSpace(e.ResourceBlockerSubtype)); sub != "" && sub != labBaseAbsentSubtype {
+				continue
+			}
+			if r.Unix > 0 && e.OpenedUnix > 0 && e.OpenedUnix > r.Unix {
+				continue
+			}
+			e.PreTargetBlocked = false
+			e.PreTargetBlockedSet = true
+			e.ResourceBlockerSubtype = ""
+			e.RequiredBuild, e.RequiredBase, e.RequiredSIPOn = "", "", false
+			m[key] = e
+			released = true
+		}
+		return released
+	}
+
 	subtype := strings.ToLower(strings.TrimSpace(r.FailureSubtype))
 	if !escalationResourceAbsenceSubtype(subtype) {
 		return false
@@ -658,12 +691,28 @@ func applyFeedbackEscalationResourceStateLocked(m map[string]Escalation, r Feedb
 		return r.Unix <= 0 || e.OpenedUnix <= 0 || e.OpenedUnix <= r.Unix
 	}
 	setState := func(key string, e Escalation, blocked bool, blockerSubtype string) bool {
-		if !applies(e) || (e.PreTargetBlockedSet && e.PreTargetBlocked == blocked && e.ResourceBlockerSubtype == blockerSubtype) {
+		if !applies(e) {
+			return false
+		}
+		// Historical replay re-applies every absence row ever written, but a later ATTEMPT on the lead is
+		// recorded in the escalation, not in feedback. A lead that is live now and was attempted after this
+		// row has newer evidence than the row; re-parking it from history is the 2026-12-13 failure mode
+		// (stale Dec-3 lab-base rows would have parked the active OfficeImport leak conversion).
+		if historicalReplay && blocked && !e.PreTargetBlocked && r.Unix > 0 && e.LastAttemptUnix > r.Unix {
+			return false
+		}
+		reqBuild, reqBase, reqSIP := "", "", false
+		if blocked {
+			reqBuild, reqBase, reqSIP = strings.TrimSpace(r.RequiredBuild), strings.TrimSpace(r.RequiredBase), r.SIPEnabled
+		}
+		if e.PreTargetBlockedSet && e.PreTargetBlocked == blocked && e.ResourceBlockerSubtype == blockerSubtype &&
+			e.RequiredBuild == reqBuild && e.RequiredBase == reqBase && e.RequiredSIPOn == reqSIP {
 			return false
 		}
 		e.ResourceBlockerSubtype = blockerSubtype
 		e.PreTargetBlocked = blocked
 		e.PreTargetBlockedSet = true
+		e.RequiredBuild, e.RequiredBase, e.RequiredSIPOn = reqBuild, reqBase, reqSIP
 		m[key] = e
 		return true
 	}
@@ -731,16 +780,29 @@ func escalationResourceAbsenceSubtype(subtype string) bool {
 // about every lead parked on the class -- see escalationFleetDeltaSpeaksForLead.
 // "static-input" is a PER-LEAD staged artifact. An unknown subtype returns "" and
 // is not an admission signal.
-func escalationResourceAbsenceClass(subtype string) string {
+// ResourceAbsenceClass is the ONE definition of the typed resource-absence subtypes and the
+// class of resource each names. Every consumer derives from it: the escalation park/clear path
+// (escalationResourceAbsenceClass), the feedback external-blocker set
+// (feedbackExternalBlockerSubtype) and the yield queue (cmd/appleworm-mem resourceAbsenceClass).
+// Until 2026-12-13 those were three hand-kept copies; the escalation copy lacked lab-base-absent
+// and external-admission, so applyFeedbackLabBaseAbsentRetype (tart-vm -> lab-base-absent) turned a
+// typed, reprobe-able park into an UNTYPED one: ParkEscalationPreTargetAttempt set pre_target_blocked
+// with no subtype, ApplyFeedbackEscalationResourceState ignored the rows, and the parks could never be
+// re-probed or cleared (8 open rows, incl. the 26C5056a NFSv4.1 and OfficeImport leak re-checks).
+func ResourceAbsenceClass(subtype string) string {
 	switch strings.ToLower(strings.TrimSpace(subtype)) {
 	case "producer-absent", "prerequisite-missing":
 		return "static-input"
-	case "hardware-absent", "consumer-absent", "session-absent",
-		"gui-session", "device-absent", "companion-absent", "signing-profile", "tart-vm", "host-policy":
+	case "hardware-absent", "device-absent", "companion-absent",
+		"consumer-absent", "session-absent", "gui-session", "signing-profile", "external-admission", "tart-vm", "host-policy", "lab-base-absent":
 		return "runtime-lab"
 	default:
 		return ""
 	}
+}
+
+func escalationResourceAbsenceClass(subtype string) string {
+	return ResourceAbsenceClass(subtype)
 }
 
 // escalationFleetScopedResourceDelta reports whether ONE lead proving a resource
