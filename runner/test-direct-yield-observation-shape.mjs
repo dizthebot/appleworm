@@ -292,7 +292,18 @@ console.log("ok - direct-yield-observation-shape timeout-is-transient-infra");
   assert.equal(helpers.yieldQueueOverCapIntentPending("zzz", file), null, "other leads are not blocked");
   assert.equal(helpers.yieldQueueOverCapIntentPending("", file), null, "empty lead key blocks nothing");
   assert.equal(helpers.directYieldHandoffOverCapIntent({ lead: "b", kind: "apple-cve-variant-diff" }, over, file).reason, "already-queued", "sibling rows sharing one artifact must dedup to one producer run");
-  assert.equal(fs.readFileSync(file, "utf8").trim().split("\n").length, 1);
+  // 2026-12-13: the sibling is recorded against the SAME artifact. The drain runs a shared artifact once and
+  // retires every row naming it (scripts/test-variant-over-cap-drain.sh "shared artifact must run exactly
+  // once"), so one producer run is preserved while a queue row with NO execution_intent artifact is still
+  // withheld by plain lead match instead of being re-leased every cycle (live: CVE-2026-112659 took 9 of 43
+  // cycles in 3 minutes behind CVE-2026-112623's queued artifact).
+  const intentRows = fs.readFileSync(file, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  assert.deepEqual(intentRows.map((r) => r.lead), ["a", "b"], "sibling lead recorded once against the shared artifact");
+  assert.ok(intentRows.every((r) => r.artifact === intentRows[0].artifact), "sibling row names the shared artifact");
+  assert.equal(intentRows[1].deadline_seconds, intentRows[0].deadline_seconds, "sibling inherits the drain deadline");
+  assert.equal(helpers.yieldQueueOverCapIntentPending("b", file)?.artifact, art, "sibling with no intent artifact is withheld by lead match");
+  assert.equal(helpers.directYieldHandoffOverCapIntent({ lead: "b", kind: "apple-cve-variant-diff" }, over, file).reason, "already-queued");
+  assert.equal(fs.readFileSync(file, "utf8").trim().split("\n").length, 2, "re-handoff of a recorded sibling appends nothing");
   assert.equal(helpers.directYieldHandoffOverCapIntent({ lead: "c", kind: "apple-cve-variant-diff" }, { ...over, artifact: "" }, file).queued, false, "no artifact means no handoff row");
   dry = { kind: "apple-cve-variant-diff", artifact: art, timeout_seconds: 300, deadline_seconds: 2700 };
   const atCap = helpers.directYieldBudgetPlan({ lead: "a" }, {});

@@ -3075,11 +3075,33 @@ function directYieldHandoffOverCapIntent(spec = {}, plan = {}, file = directYiel
   if (!artifact || !lead || !spec.kind) return { queued: false, reason: "missing-artifact-or-lead" };
   let existing = "";
   try { existing = fs.readFileSync(file, "utf8"); } catch {}
+  let sharedRow = null;
+  let leadRowQueued = false;
   for (const line of existing.split("\n")) {
     if (!line.trim()) continue;
     try {
-      if (directYieldArtifactIdentity(JSON.parse(line).artifact) === artifactIdentity) return { queued: false, reason: "already-queued" };
+      const row = JSON.parse(line);
+      if (directYieldArtifactIdentity(row?.artifact) !== artifactIdentity) continue;
+      sharedRow = sharedRow || row;
+      if (String(row?.lead || "").trim() === lead) leadRowQueued = true;
     } catch {}
+  }
+  if (sharedRow) {
+    // A sibling CVE already queued this executor artifact. Record THIS lead against the same artifact so
+    // yieldQueueOverCapIntentPending's lead match withholds it until the drain retires the artifact (the
+    // drain runs a shared artifact once and retires every row naming it). Without the row, a queue row
+    // carrying no execution_intent artifact re-leased the lead every cycle only to re-record
+    // over-cap-handoff-pending: live 2026-12-13, CVE-2026-112659 took 9 of 43 cycles in 3 minutes behind
+    // CVE-2026-112623's queued 26A434->26B123 WebKit artifact.
+    if (!leadRowQueued) {
+      const sibling = { artifact, lead, kind: spec.kind };
+      for (const field of ["deadline_seconds", "drain_deadline_seconds", "repeat_timeout", "cap_seconds"]) {
+        if (sharedRow[field] !== undefined) sibling[field] = sharedRow[field];
+      }
+      sibling.queued_unix = Math.floor(Date.now() / 1000);
+      try { fs.appendFileSync(file, `${JSON.stringify(sibling)}\n`); } catch {}
+    }
+    return { queued: false, reason: "already-queued" };
   }
   const deadlineSeconds = Math.ceil(Number(plan.budgetSeconds) || 0);
   // A repeat timeout already proved deadline_seconds is too short for this
