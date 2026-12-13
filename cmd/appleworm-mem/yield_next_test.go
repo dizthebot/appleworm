@@ -12385,8 +12385,10 @@ func TestExecuteAppleCVEVariantTriageCanonicalizesNeedsReach(t *testing.T) {
 	if row.Status != "diffed" || row.StatusSubstatus != intelligence.AppleCVESubstatusNeedsReach {
 		t.Fatalf("stored status=%q substatus=%q, want diffed/%s", row.Status, row.StatusSubstatus, intelligence.AppleCVESubstatusNeedsReach)
 	}
-	if row.DiffEvidence != result.Artifact {
-		t.Fatalf("stored evidence=%q, want generated artifact %q", row.DiffEvidence, result.Artifact)
+	// The generated triage index is the primary (first) evidence token; the source diff evidence is
+	// cited after it so diff certification keeps reading the real diff (appleCVEVariantTriageMarkEvidence).
+	if f := strings.Fields(row.DiffEvidence); len(f) < 2 || f[0] != result.Artifact {
+		t.Fatalf("stored evidence=%q, want generated artifact %q first, then the cited source", row.DiffEvidence, result.Artifact)
 	}
 }
 

@@ -903,7 +903,7 @@ func executeAppleCVEVariantTriageIntent(ctx context.Context, store *intelligence
 			Reason:    firstNonEmpty([]string{strings.TrimSpace(intent.StatusReason), analysis.ReadinessReason}, "variant diff leaf attributed; runtime reachability unresolved"),
 		}
 	}
-	mark, err := markAppleCVELeadWithCacheAdmissionContextAndBlocker(ctx, store, intent.LeadKey, "diffed", intent.TriageArtifact, override, "", targets...)
+	mark, err := markAppleCVELeadWithCacheAdmissionContextAndBlocker(ctx, store, intent.LeadKey, "diffed", appleCVEVariantTriageMarkEvidence(intent, row), override, "", targets...)
 	if err != nil {
 		return result, err
 	}
@@ -916,6 +916,25 @@ func executeAppleCVEVariantTriageIntent(ctx context.Context, store *intelligence
 		result.Status = "mutation-required"
 	}
 	return result, nil
+}
+
+// appleCVEVariantTriageMarkEvidence is the evidence the triage step cites when it re-marks a row
+// diffed/needs-reach: the rendered triage index FIRST (primary artifact), then the source diff
+// evidence it was derived from. Diff certification reads every cited path, and the index never
+// carries the diff body, so citing the index alone refused every com.apple.kernel row on the
+// XNU-core requirement its diff already met (live 2026-12-13: CVE-2026-43809/43810/43814). Citing
+// the source keeps every certification gate (XNU-core, sidecar admission, stale differ) judging
+// the real diff; it cannot launder a diff that fails them.
+func appleCVEVariantTriageMarkEvidence(intent *appleCVEVariantTriageIntent, row intelligence.AppleCVEMatrixRow) string {
+	parts := []string{strings.TrimSpace(intent.TriageArtifact)}
+	src := strings.TrimSpace(row.DiffEvidence)
+	if ref := strings.TrimSpace(intent.SourceEvidence); ref != "" && !strings.EqualFold(ref, appleCVEVariantTriageInlineEvidenceRef) && !strings.Contains(src, ref) {
+		src = strings.TrimSpace(ref + " " + src)
+	}
+	if src != "" && src != parts[0] {
+		parts = append(parts, src)
+	}
+	return strings.Join(parts, " ")
 }
 
 func analyzeAppleCVEVariantTriageEvidence(row intelligence.AppleCVEMatrixRow, intent *appleCVEVariantTriageIntent, source []byte) appleCVEVariantTriageAnalysis {
