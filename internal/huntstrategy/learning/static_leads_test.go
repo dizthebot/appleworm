@@ -92,3 +92,42 @@ func TestStaticLeadDuplicateIDListsNewestRowOnly(t *testing.T) {
 		t.Fatalf("StaticLeadByID missed canonical latest row: ok=%v row=%+v", ok, got)
 	}
 }
+
+func TestSupersedeStalePriorBuildLeads(t *testing.T) {
+	SetDataRoot(t.TempDir())
+	mk := func(id, build string) StaticLead {
+		return StaticLead{
+			ID:                      id,
+			TargetBuild:             build,
+			ImagePath:               "/x",
+			RuleID:                  "capability-deputy.intersection",
+			BacktestID:              "bt",
+			PatternKind:             "authorization-state-confusion",
+			RequiredRuntimeArtifact: "Gate-0 proof: x",
+			Status:                  "open",
+		}
+	}
+	if _, err := ImportStaticLead(mk("static-lead:capability-deputy-old:aaa", "26B118")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ImportStaticLead(mk("static-lead:capability-deputy-new:bbb", "26C5056a")); err != nil {
+		t.Fatal(err)
+	}
+	n, err := SupersedeStalePriorBuildLeads("capability-deputy.intersection", "26C5056a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n != 1 {
+		t.Fatalf("superseded=%d want 1", n)
+	}
+	status := map[string]string{}
+	for _, l := range StaticLeads() {
+		status[l.ID] = l.Status
+	}
+	if got := status["static-lead:capability-deputy-old:aaa"]; got != "superseded" {
+		t.Fatalf("old-build lead status=%q want superseded", got)
+	}
+	if got := status["static-lead:capability-deputy-new:bbb"]; got != "open" {
+		t.Fatalf("current-build lead status=%q want open", got)
+	}
+}

@@ -54,6 +54,14 @@ func cmdCapabilityDeputies(args []string) {
 			}
 			imported = append(imported, row.ID)
 		}
+		superseded, serr := learning.SupersedeStalePriorBuildLeads("capability-deputy.intersection", census.Build)
+		if serr != nil {
+			fmt.Fprintln(os.Stderr, "capability-deputies: supersede stale leads:", serr)
+			os.Exit(1)
+		}
+		if superseded > 0 {
+			fmt.Println("capability-deputies: superseded", superseded, "stale prior-build lead(s) for build="+census.Build)
+		}
 	}
 
 	if *asJSON {

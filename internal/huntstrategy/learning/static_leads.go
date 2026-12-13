@@ -80,6 +80,44 @@ func ImportStaticLead(lead StaticLead) (StaticLead, error) {
 	return lead, nil
 }
 
+// SupersedeStalePriorBuildLeads marks every open static lead carrying the given
+// ruleID whose TargetBuild differs from currentBuild as superseded. A static
+// lead ID is build-scoped, so a fresh full re-enumeration on a new build would
+// otherwise orphan the entire prior build's census as permanently-open rows.
+// Append-only + latest-per-ID read means re-appending the row with
+// Status=superseded wins. Returns the number of leads superseded.
+func SupersedeStalePriorBuildLeads(ruleID, currentBuild string) (int, error) {
+	ruleID = strings.TrimSpace(ruleID)
+	currentBuild = strings.TrimSpace(currentBuild)
+	if ruleID == "" || currentBuild == "" {
+		return 0, nil
+	}
+	n := 0
+	for _, lead := range StaticLeads() {
+		if lead.RuleID != ruleID {
+			continue
+		}
+		if strings.ToLower(strings.TrimSpace(lead.Status)) != "open" {
+			continue
+		}
+		if strings.EqualFold(strings.TrimSpace(lead.TargetBuild), currentBuild) {
+			continue
+		}
+		lead.Status = "superseded"
+		lead.Unix = time.Now().Unix()
+		note := strings.TrimRight(strings.TrimSpace(lead.Notes), ";")
+		if note != "" {
+			note += "; "
+		}
+		lead.Notes = note + "superseded by " + ruleID + " census build=" + currentBuild
+		if _, err := ImportStaticLead(lead); err != nil {
+			return n, err
+		}
+		n++
+	}
+	return n, nil
+}
+
 func ValidateStaticLead(lead StaticLead) error {
 	lead = normalizeStaticLead(lead)
 	var missing []string
