@@ -2361,7 +2361,11 @@ func bodyAliasLabel(raw string) string {
 		raw = raw[:semi]
 	}
 	f := strings.Fields(raw)
-	if len(f) != 1 || !strings.HasSuffix(f[0], ":") || strings.HasPrefix(strings.ToLower(f[0]), "0x") {
+	if len(f) != 1 || strings.HasPrefix(strings.ToLower(f[0]), "0x") {
+		return ""
+	}
+	// ipsw prints the inserted selector alias both with and without a colon.
+	if !strings.HasSuffix(f[0], ":") && !strings.HasPrefix(f[0], "_objc_msgSend$") {
 		return ""
 	}
 	return strings.TrimSuffix(f[0], ":")
@@ -2395,8 +2399,19 @@ func normalizeDisassemblyForFingerprint(disassembly string) string {
 		// ("0x1b38a16e4:  7f 23 03 d5   pacibsp"). Those bytes encode the
 		// PC-relative immediates this normalizer exists to mask, so a relocated
 		// body would never hash equal. Drop up to four leading byte columns.
+		var opBytes []string
 		for dropped := 0; dropped < 4 && len(fields) > 1 && disassemblyOpcodeByteRe.MatchString(fields[0]); dropped++ {
+			opBytes = append(opBytes, fields[0])
 			fields = fields[1:]
+		}
+		// ipsw can rewrite the whole operand list of tbz/tbnz to a lone
+		// "_objc_msgSend$sel" alias; recover the register from the opcode bytes.
+		if len(fields) == 2 && len(opBytes) == 4 && strings.HasPrefix(fields[1], "_objc_msgSend$") {
+			if m := strings.ToLower(fields[0]); m == "tbz" || m == "tbnz" {
+				if w, err := strconv.ParseUint(opBytes[3]+opBytes[2]+opBytes[1]+opBytes[0], 16, 32); err == nil && (w>>25)&0x3f == 0x1b {
+					fields = []string{m, "x" + strconv.Itoa(int(w&0x1f)) + ",", "#0x0,", "0x0"}
+				}
+			}
 		}
 		line = strings.Join(fields, " ")
 		if len(fields) == 0 {

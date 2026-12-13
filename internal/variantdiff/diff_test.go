@@ -3458,3 +3458,16 @@ func TestIPSWDisasmMemoPathCanonicalizesCachePath(t *testing.T) {
 		t.Fatal("missing cache must yield empty path")
 	}
 }
+
+func TestNormalizeAliasLabelTbzPhantom(t *testing.T) {
+	oldBody := "+[X y]:\n0x1000:  d0 07 1e ca   eor\tx16, lr, lr, lsl #0x1\n0x1004:  50 00 f0 b6   tbz\tx16, #0x3e, loc_1010 ; ⤵ 0x8\n0x1008:  20 8e 38 d4   brk\t#0xc471\n0x100c:  ; loc_100c\n0x100c:  c0 03 5f d6   ret\n"
+	newBody := "+[X y]:\n0x2000:  d0 07 1e ca   eor\tx16, lr, lr, lsl #0x1\n_objc_msgSend$groupContainerURLs\n0x2004:  50 00 f0 b6   tbz\t_objc_msgSend$groupContainers\n0x2008:  20 8e 38 d4   brk\t#0xc471\n\n_objc_msgSend$groupContainers\n0x200c:  ; loc_200c\n0x200c:  c0 03 5f d6   ret\n"
+	if a, b := normalizeDisassemblyForFingerprint(oldBody), normalizeDisassemblyForFingerprint(newBody); a != b {
+		t.Fatalf("phantom not equalized:\n%s\n---\n%s", a, b)
+	}
+	// opposite edge: a different tested register must still differ.
+	diff := strings.Replace(newBody, "50 00 f0 b6", "51 00 f0 b6", 1)
+	if normalizeDisassemblyForFingerprint(oldBody) == normalizeDisassemblyForFingerprint(diff) {
+		t.Fatal("register change must not be masked")
+	}
+}
