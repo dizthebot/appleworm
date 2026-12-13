@@ -2699,50 +2699,50 @@ function nextYieldQueueItem(worker, opts = {}) {
       const leaseLogSuffix = leaseLeadKey && leaseLeadKey !== normalizedCycleLeadKey(leadKey) ? ` lease_key=${leaseLeadKey}` : "";
       const feedbackBlocker = yieldQueueRecentFeedbackBlocksLease(item, leaseLeadKey);
       if (feedbackBlocker) {
-        console.log(`[yield-cache] skip feedback-blocked lead=${leadKey}${leaseLogSuffix}; failure_class=${feedbackBlocker.failure_class || ""} failure_subtype=${feedbackBlocker.failure_subtype || ""} next_action=${feedbackBlocker.next_action || ""} feedback_unix=${feedbackBlocker.unix || 0}`);
+        console.log(`[yield-cache] skip feedback-blocked lead=${leadKey}${leaseLogSuffix}; failure_class=${feedbackBlocker.failure_class || ""} failure_subtype=${feedbackBlocker.failure_subtype || ""} next_action=${feedbackBlocker.next_action || ""} feedback_unix=${feedbackBlocker.unix || 0} kind=${kind}`);
         continue;
       }
       const resolvedUnlock = yieldQueueBlockerUnlockResolvedAfterGeneration(item, leaseLeadKey, yieldQueueRecentJsonlRows("data/learning/feedback.jsonl"));
       if (resolvedUnlock) {
-        console.log(`[yield-cache] skip resolved blocker-unlock lead=${leadKey}${leaseLogSuffix}; resolution_key=${resolvedUnlock.resolution_key || ""} feedback_unix=${resolvedUnlock.unix || 0} queue_generated_unix_ms=${item.queue_generated_unix_ms}`);
+        console.log(`[yield-cache] skip resolved blocker-unlock lead=${leadKey}${leaseLogSuffix}; resolution_key=${resolvedUnlock.resolution_key || ""} feedback_unix=${resolvedUnlock.unix || 0} queue_generated_unix_ms=${item.queue_generated_unix_ms} kind=${kind}`);
         continue;
       }
       const freshKilledFP = yieldQueueKilledFPAfterGeneration(item, [leaseLeadKey, leadKey], yieldQueueRecentJsonlRows("data/learning/false_positives.jsonl", 500));
       if (freshKilledFP) {
-        console.log(`[yield-cache] skip lead=${leadKey}${leaseLogSuffix}; anchored killed-fp newer than queue snapshot fp_unix=${freshKilledFP.unix || 0} build=${freshKilledFP.build || freshKilledFP.provenance || ""} disproof_class=${freshKilledFP.disproof_class || ""} queue_generated_unix_ms=${item.queue_generated_unix_ms}`);
+        console.log(`[yield-cache] skip lead=${leadKey}${leaseLogSuffix}; anchored killed-fp newer than queue snapshot fp_unix=${freshKilledFP.unix || 0} build=${freshKilledFP.build || freshKilledFP.provenance || ""} disproof_class=${freshKilledFP.disproof_class || ""} queue_generated_unix_ms=${item.queue_generated_unix_ms} kind=${kind}`);
         continue;
       }
       if (yieldQueueLocalHoldBlocksLease(leaseLeadKey)) {
-        console.log(`[yield-cache] skip locally held lead=${leadKey}${leaseLogSuffix}; exact-build/anchor replay required before retry`);
+        console.log(`[yield-cache] skip locally held lead=${leadKey}${leaseLogSuffix}; exact-build/anchor replay required before retry kind=${kind}`);
         continue;
       }
       if (yieldQueueCurrentAppleCVEBlocksLease(leadKey, item)) {
-        console.log(`[yield-cache] skip re-parked apple-cve lead=${leadKey}; current apple-cves state is blocked/deferred`);
+        console.log(`[yield-cache] skip re-parked apple-cve lead=${leadKey}; current apple-cves state is blocked/deferred kind=${kind}`);
         continue;
       }
       const terminalCue = yieldQueueResearchIntelCueTerminal(leadKey);
       if (terminalCue) {
-        console.log(`[yield-cache] skip research-intel lead=${leadKey}; cue status=${terminalCue} in apple_research_state.json (stale cache row)`);
+        console.log(`[yield-cache] skip research-intel lead=${leadKey}; cue status=${terminalCue} in apple_research_state.json (stale cache row) kind=${kind}`);
         continue;
       }
       const pendingOverCap = yieldQueueOverCapIntentPending(item, leadKey);
       if (pendingOverCap) {
-        console.log(`[yield-cache] skip over-cap-pending lead=${leadKey}; out-of-cycle drain owns artifact=${pendingOverCap.artifact || ""} queued_unix=${pendingOverCap.queued_unix || 0}`);
+        console.log(`[yield-cache] skip over-cap-pending lead=${leadKey}; out-of-cycle drain owns artifact=${pendingOverCap.artifact || ""} queued_unix=${pendingOverCap.queued_unix || 0} kind=${kind}`);
         continue;
       }
       const activeDirect = yieldQueueActiveDirectExecuteBlocksLease(item, leadKey);
       if (activeDirect) {
-        console.log(`[yield-cache] skip active direct-yield lead=${leadKey}; execute_lock_pid=${activeDirect.pid || "unknown"}`);
+        console.log(`[yield-cache] skip active direct-yield lead=${leadKey}; execute_lock_pid=${activeDirect.pid || "unknown"} kind=${kind}`);
         continue;
       }
       const directCapacity = yieldQueueDirectExecuteCapacityBlocksLease(item, leadKey);
       if (directCapacity) {
-        console.log(`[yield-cache] skip direct-yield capacity lead=${leadKey}; active=${directCapacity.active_count}/${directCapacity.max_active} pids=${directCapacity.pids.join(",") || "unknown"}`);
+        console.log(`[yield-cache] skip direct-yield capacity lead=${leadKey}; active=${directCapacity.active_count}/${directCapacity.max_active} pids=${directCapacity.pids.join(",") || "unknown"} kind=${kind}`);
         continue;
       }
       const missReviewClass = yieldQueueCurrentVariantMissReviewClass(item, leadKey);
       if (missReviewClass && missReviewClass !== "tbd" && missReviewClass !== "unknown") {
-        console.log(`[yield-cache] skip classified variant-miss-review lead=${leadKey}; current miss-retrospective class=${missReviewClass}`);
+        console.log(`[yield-cache] skip classified variant-miss-review lead=${leadKey}; current miss-retrospective class=${missReviewClass} kind=${kind}`);
         continue;
       }
       const cooldown = modelNoProgressCooldownForKeys([leaseLeadKey, leadKey]);

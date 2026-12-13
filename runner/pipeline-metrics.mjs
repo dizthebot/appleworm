@@ -7681,6 +7681,20 @@ function queueKindForServiceLead(lead = "", stage = "", queueKindByIdentity = ne
   return queueKindFromServiceLeadPrefixGuess(lead);
 }
 
+// Feedback rows never carry queue_kind, so the name guess in queueKindForServiceLead credits every
+// apple-cve lead to variant-map. The explicit `kind=` on this run's YIELD line for the same lead is
+// the exact lane it was leased under and outranks the guess. Absent that line, behaviour is legacy.
+function feedbackServiceKind(feedback, serviceLead, queueKindByIdentity, yieldKindByIdentity) {
+  const { observation, action } = feedback;
+  const explicit = observation.queue_kind || action.queue_kind;
+  if (explicit) return String(explicit);
+  for (const key of queueServiceIdentityCandidates(serviceLead)) {
+    const leased = yieldKindByIdentity.get(key);
+    if (leased) return leased;
+  }
+  return String(queueKindForServiceLead(serviceLead, observation.stage || action.stage, queueKindByIdentity, observation.action_type || action.action_type) || "");
+}
+
 function queueKindFromServiceLead(lead = "", stage = "") {
   return queueKindFromServiceLeadNamespace(lead, stage) || queueKindFromServiceLeadPrefixGuess(lead);
 }
@@ -7762,6 +7776,8 @@ export function recentQueueService(root, queueRows = []) {
   const byKind = {};
   const byTarget = {};
   const recorded = new Set();
+  // Lane each lead was actually leased under this run, read from explicit `kind=` on YIELD/ESCALATE lines.
+  const yieldKindByIdentity = new Map();
   const recordService = (kind, serviceLead, cycle = cycles, extra = {}) => {
     const target = queueIdentityKey(serviceLead);
     if (!kind || !target) return;
@@ -7791,6 +7807,9 @@ export function recentQueueService(root, queueRows = []) {
         } catch {
           // Preserve legacy telemetry rather than dropping the whole service row.
         }
+      }
+      if (m[2]) {
+        for (const key of queueServiceIdentityCandidates(serviceLead)) yieldKindByIdentity.set(key, String(m[2]));
       }
       const kind = String(m[2] || queueKindForServiceLead(serviceLead, m[3], queueKindByIdentity) || "");
       if (!kind) continue;
@@ -7851,7 +7870,7 @@ export function recentQueueService(root, queueRows = []) {
       const feedback = feedbackByID.get(completed[1]);
       if (!feedback?.action || !feedback?.observation) continue;
       const serviceLead = String(feedback.observation.lead || feedback.action.lead || "");
-      const kind = String(feedback.observation.queue_kind || feedback.action.queue_kind || queueKindForServiceLead(serviceLead, feedback.observation.stage || feedback.action.stage, queueKindByIdentity, feedback.observation.action_type || feedback.action.action_type) || "");
+      const kind = feedbackServiceKind(feedback, serviceLead, queueKindByIdentity, yieldKindByIdentity);
       recordService(kind, serviceLead, cycles, { source: "feedback-log", latest_id: completed[1] });
     }
   }
@@ -7863,7 +7882,7 @@ export function recentQueueService(root, queueRows = []) {
     if (observedUnix > 0 && observedUnix < feedbackCutoff) continue;
     if (runStartUnix && (!observedUnix || observedUnix < runStartUnix)) continue;
     const serviceLead = String(feedback.observation.lead || feedback.action.lead || "");
-    const kind = String(feedback.observation.queue_kind || feedback.action.queue_kind || queueKindForServiceLead(serviceLead, feedback.observation.stage || feedback.action.stage, queueKindByIdentity, feedback.observation.action_type || feedback.action.action_type) || "");
+    const kind = feedbackServiceKind(feedback, serviceLead, queueKindByIdentity, yieldKindByIdentity);
     recordService(kind, serviceLead, cycles, { source: "feedback-ledger", latest_id: id });
   }
   for (const kind of Object.keys(byKind)) {
