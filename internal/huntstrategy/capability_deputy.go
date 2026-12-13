@@ -286,19 +286,19 @@ func (c CapabilityDeputyCensus) StaticLeads() []learning.StaticLead {
 			BacktestID:   "capability-deputy-known-finding:CVE-2026-84628,CVE-2026-84612",
 			PatternKind:  capabilityDeputyPatternKind,
 			TrustedField: "authorization-state",
-			MissingCheck: "daemon XPC/Mach endpoint does not re-authorize the caller against the protected object",
+			MissingCheck: "daemon XPC/Mach endpoint does not re-authorize the caller against the protected object, OR at least one exported selector mints a capability (bookmark->URL / FPSandboxingURLWrapper / sandbox_extension / security-scoped resource / file URL / inode / token) while omitting the access-specifier/entitlement/audit-token gate that a sibling selector on the same interface enforces (intra-interface authorization-gate omission)",
 			Sink:         capabilityDeputySink(d.Capabilities),
 			BoundaryHypothesis: fmt.Sprintf(
 				"App Sandbox -> %s (%s); reachable Mach service(s): %s",
 				d.Label, d.ProgramBase, strings.Join(d.ReachableNames, ", ")),
 			RequiredRuntimeArtifact: capabilityDeputyRequiredArtifact(d),
-			DisasmArtifact:          "capability-deputy census: application.sb global-name intersect capability entitlement holder",
+			DisasmArtifact:          "capability-deputy census: application.sb global-name intersect capability entitlement holder; REQUIRED next step: class-dump the deputy's XPC/MIG interface and diff per-selector authorization gates (intra-interface authorization-gate omission differential, see auth-bypass)",
 			ProvenanceSHA256:        capabilityDeputyProvenanceSHA(c, d),
 			Skill:                   capabilityDeputySkill,
 			RewardCeilingUSD:        capabilityDeputyReward(d),
 			Status:                  "open",
 			Notes: fmt.Sprintf(
-				"capability-deputy %s on %s; capabilities=%s; mach_services=%s; reachable=%s; root=%s",
+				"capability-deputy %s on %s; capabilities=%s; mach_services=%s; reachable=%s; root=%s; REQUIRED method: intra-interface authorization-gate omission differential across ALL exported selectors (auth-bypass)",
 				d.Label, c.Build, strings.Join(d.Capabilities, ","),
 				strings.Join(d.MachServices, ","),
 				strings.Join(d.ReachableNames, ","), d.Root),
@@ -320,7 +320,7 @@ func capabilityDeputySink(caps []string) string {
 
 func capabilityDeputyRequiredArtifact(d CapabilityDeputy) string {
 	return fmt.Sprintf(
-		"Gate-0 proof: a stock sandboxed app reaches %s (%s) over %s and observes unauthorized access to %s; distinct Apple victim/consumer required; static census alone is not proof",
+		"Gate-0 proof: class-dump ALL exported selectors of %s (%s) reachable over %s, find the selector that mints a capability (bookmark->URL / sandbox_extension / security-scoped resource / file URL / token) while omitting the access-specifier/entitlement/audit-token gate a sibling selector enforces, then from a stock sandboxed app drive that selector and observe unauthorized access to %s that the same app cannot obtain from a correctly-gated sibling in the same run (ORACLE_VALID=1); distinct Apple victim/consumer required; static census alone is not proof",
 		d.Label, d.ProgramBase, strings.Join(d.ReachableNames, ", "), capabilityDeputySink(d.Capabilities))
 }
 

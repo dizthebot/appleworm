@@ -113,6 +113,9 @@ func TestCapabilityDeputyCensusStaticLeads(t *testing.T) {
 	assert.Equal(t, 250000, devicecheck.RewardCeilingUSD)
 	assert.Contains(t, devicecheck.BoundaryHypothesis, "com.apple.devicecheckd")
 	assert.Contains(t, devicecheck.RequiredRuntimeArtifact, "Gate-0 proof")
+	assert.Contains(t, devicecheck.RequiredRuntimeArtifact, "selector", "lead must require enumerating all interface selectors")
+	assert.Contains(t, devicecheck.MissingCheck, "sibling", "lead must name the sibling-gate omission shape (intra-interface differential)")
+	assert.Contains(t, devicecheck.DisasmArtifact, "class-dump", "lead must route the lane into class-dumping the interface")
 
 	mediaremote := leads[1]
 	assert.Equal(t, 100000, mediaremote.RewardCeilingUSD)
