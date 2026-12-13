@@ -5331,9 +5331,28 @@ def test_escalation_rot_ok_when_producer_absent_on_host(monkeypatch, tmp_path):
     assert "correctly parked" in detail
 
 
-def test_escalation_rot_ok_below_threshold(monkeypatch, tmp_path):
+def test_escalation_rot_actuates_below_warn_threshold(monkeypatch, tmp_path):
+    """2026-12-13: ESCALATION_ROT_MIN=20 gated the actuator, so 17 eligible parks (9 tart-vm) with capability=1
+    were never re-probed. The actuator runs for ANY eligible rotting park; ROT_MIN is only the WARN threshold."""
     mod = load_self_audit()
     mod.ESCALATION_ROT_MIN = 20
+    _write_escalations_fixture(mod, tmp_path, _rotting_rows(mod, 5))
+    monkeypatch.setattr(mod, "adhoc_app_sandbox_producer_launches", lambda timeout=60: True)
+    called = []
+    def _act(timeout=60):
+        called.append(1)
+        return {"eligible": 5, "reprobed": [{"lead_key": "lead-0"}], "excluded_build_pair": 0,
+                "excluded_out_of_scope": 0, "excluded_young": 0}
+    monkeypatch.setattr(mod, "run_escalation_reprobe_actuator", _act)
+    level, _key, detail, _action = mod.run_escalation_resource_rot_audit()
+    assert called, "actuator must run below the WARN visibility threshold"
+    assert level == "OK", detail
+    assert "re-admitted 1 of 5" in detail
+
+
+def test_escalation_rot_ok_below_threshold(monkeypatch, tmp_path):
+    mod = load_self_audit()
+    mod.ESCALATION_REPROBE_MIN = 20
     _write_escalations_fixture(mod, tmp_path, _rotting_rows(mod, 5))
     # Oracle must not even be consulted below threshold.
     called = []
@@ -5350,6 +5369,7 @@ def test_escalation_rot_excludes_fresh_and_unrelated(monkeypatch, tmp_path):
     """Fresh parks and non-App-Sandbox subtypes (tart-vm) do not count toward producer rot."""
     mod = load_self_audit()
     mod.ESCALATION_ROT_MIN = 3
+    mod.ESCALATION_REPROBE_MIN = 3  # isolate exclusion counting from the (min-1) actuator gate
     rows = _rotting_rows(mod, 2)  # only 2 old producer-absent -> below MIN alone
     fresh = mod.now()
     rows["fresh-1"] = {"status": "open", "pre_target_blocked": True,

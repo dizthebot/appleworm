@@ -139,6 +139,10 @@ PACKAGE_HOLD_ENFORCER_INTERVAL_SEC = int(env_float("APPLEWORM_PACKAGE_HOLD_ENFOR
 ESCALATION_ROT_ENFORCER_INTERVAL_SEC = int(env_float("APPLEWORM_ESCALATION_ROT_ENFORCER_INTERVAL_SEC", 3600))
 ESCALATION_ROT_DAYS = env_float("APPLEWORM_ESCALATION_ROT_DAYS", 7)
 ESCALATION_ROT_MIN = int(env_float("APPLEWORM_ESCALATION_ROT_MIN", 20))
+# Actuator gate, separate from the WARN visibility threshold above. Any capability-refutable rotting park is
+# re-probed (escalate-reprobe is itself bounded per run and capability-gated). Gating the actuator on
+# ESCALATION_ROT_MIN=20 left 17 eligible parks (9 tart-vm) un-re-probed on 2026-12-13 while capability=1.
+ESCALATION_REPROBE_MIN = max(1, int(env_float("APPLEWORM_ESCALATION_REPROBE_MIN", 1)))
 ESCALATION_REPROBE_MAX = int(env_float("APPLEWORM_ESCALATION_REPROBE_MAX", 10))
 # Deliberately well past ESCALATION_ROT_DAYS (7): that window is "worth another bounded
 # retest"; this one is "has had many chances to clear on its own and still hasn't -- the
@@ -2786,7 +2790,7 @@ def _run_escalation_resource_rot_audit_reprobe(timeout=60):
         buckets.setdefault(sub, []).append(r)
     rotting = sum(len(v) for v in buckets.values())
     by_sub = ", ".join("%s=%d" % (k2, len(v)) for k2, v in sorted(buckets.items(), key=lambda kv: -len(kv[1])))
-    if rotting < ESCALATION_ROT_MIN:
+    if rotting < ESCALATION_REPROBE_MIN:
         return ("OK", key, "%d App-Sandbox-producer parked escalation(s) rotting past %dd" % (rotting, int(ESCALATION_ROT_DAYS)), "")
     launches = adhoc_app_sandbox_producer_launches()
     # gui-session rows are refuted by their own measured capability on the Go
