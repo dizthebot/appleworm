@@ -250,7 +250,7 @@
       "name": "appleworm-re",
       "path": "skills/appleworm-re/SKILL.md",
       "description": "Structured reverse-engineering seam for Apple binaries. Use when you need a disassembly anchor, candidate trusted fields, and cached RE output without repeating manual otool/ipsw slicing.",
-      "sha256": "cce70d9807b1b31ab4e17ed72c4ce796310f19568e38112c3ca1cc85c8a9a538"
+      "sha256": "3439f7ddd8952724667da642b874841c2f8833ccb174b65f4016526715e82712"
     },
     {
       "name": "appleworm-rulebook-eval",
@@ -261,8 +261,8 @@
     {
       "name": "appleworm-submission-lifecycle",
       "path": "skills/appleworm-submission-lifecycle/SKILL.md",
-      "description": "Manage, update, and archive Apple Security Bounty submissions inside the M2 APPLEWORM staging checkout (`/Users/example/appleworm`). Covers package status transitions, lint/zip refresh, portal-reply handling, archiving, research-intel state updates, and the local↔M2 sync/commit/push workflow.",
-      "sha256": "427c9136b04c38bf00b0cf876fc57ac0c473ecb6a493414f0346d6da7f637686"
+      "description": "Manage, update, and archive Apple Security Bounty submissions inside the M2 APPLEWORM staging checkout (`\u003cruntime-root\u003e`). Covers package status transitions, lint/zip refresh, portal-reply handling, archiving, research-intel state updates, and the local↔M2 sync/commit/push workflow.",
+      "sha256": "0ba0a888f0458b029acf80a7a5bb88ac01a9a022be4c735d5443de377b5899e1"
     },
     {
       "name": "attack-surface-map",
@@ -317,7 +317,7 @@
       "name": "auth-bypass",
       "path": "skills/auth-bypass/SKILL.md",
       "description": "Audit macOS authentication AND authorization boundaries for paths that accept arbitrary credentials, skip credential verification, confuse session state for identity, mishandle crypto-handshake state, or never evaluate an object's access-control list against the caller. Covers local Aqua/session-state auth, keychain ACL / partition-list / securityd ucsp authorization objects, AND network-facing authentication protocols.",
-      "sha256": "334f3b68e8652d03d63caf5073c45ea3ee4f0c3335cc4fce00906fc035e8cf20"
+      "sha256": "3b1adccb5aa3313283a83e5c6f162ce829b394ac672d14558dca1b2475531728"
     },
     {
       "name": "beta-lockdown-differential",
@@ -674,6 +674,12 @@
       "path": "skills/modelio-gltf-state/SKILL.md",
       "description": "Use when auditing Model I/O/libusd_ms glTF import/export paths for accessor-index OOB reads and poisoned animation state that downstream code trusts.",
       "sha256": "00c55948131862be2c227bd7f0d3e5c1d4c3d2afde650971148672cf0e7ce2e5"
+    },
+    {
+      "name": "negative-space-differential",
+      "path": "skills/negative-space-differential/SKILL.md",
+      "description": "Hunt omission bugs — the leaf that skips a check its siblings enforce — across XPC/MIG interfaces, parsers, entry points, dispatch tables, and consent/entitlement gates. Load before any dead/hardened/NEG verdict on a surface with sibling leaves.",
+      "sha256": "38ab1480968255840fd32a4f4f54ea89e3eae5c5ee12cc9b28319c04fee5d4f6"
     },
     {
       "name": "network-daemon-parser",
