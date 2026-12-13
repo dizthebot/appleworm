@@ -680,6 +680,14 @@ func cmdAppleCVEs(args []string) {
 		fmt.Printf("  leads: dir=%s files=%d unreadable=%d indexed=%d\n", result.LeadsDir, result.LeadFiles, result.LeadFilesSkipped, result.LeadsIndexed)
 		for _, j := range result.Joined {
 			fmt.Printf("- %s %s -> diffed targets=%s files=%d\n", j.CVEID, j.LeadKey, strings.Join(j.Targets, ","), len(j.LeadFiles))
+			kexts := make([]string, 0, len(j.ChangedFunctions))
+			for kext := range j.ChangedFunctions {
+				kexts = append(kexts, kext)
+			}
+			sort.Strings(kexts)
+			for _, kext := range kexts {
+				fmt.Printf("    %s changed: %s\n", kext, strings.Join(j.ChangedFunctions[kext], ", "))
+			}
 		}
 		printAutoDiffJoinSkipSummary(result.Skipped)
 	default:
@@ -1228,8 +1236,10 @@ type autoDiffJoinAppleCVEsEntry struct {
 	Targets   []string       `json:"targets,omitempty"`
 	LeadFiles []string       `json:"lead_files,omitempty"`
 	LeadTypes map[string]int `json:"lead_types,omitempty"`
-	Evidence  string         `json:"evidence,omitempty"`
-	Reason    string         `json:"reason,omitempty"`
+	// ChangedFunctions maps a kernel target kext to the changed functions its diff artifact lists.
+	ChangedFunctions map[string][]string `json:"changed_functions,omitempty"`
+	Evidence         string              `json:"evidence,omitempty"`
+	Reason           string              `json:"reason,omitempty"`
 }
 
 type autoDiffJoinAppleCVEsResult struct {
@@ -1392,6 +1402,15 @@ func (index *autoDiffJoinIndex) match(images []string, version string) autoDiffJ
 	return out
 }
 
+// autoDiffJoinEvidenceField renders one typed KEY: value line. An always-present key with no
+// trailing space keeps the schema stable when the value list is empty.
+func autoDiffJoinEvidenceField(key string, values []string) string {
+	if len(values) == 0 {
+		return key + ":"
+	}
+	return key + ": " + strings.Join(values, ", ")
+}
+
 // autoDiffJoinEvidence is the typed KEY: value block written to diff_evidence. Every line is a
 // structured field; none is prose. LEAD_FILES and LEAD_TYPE_COUNTS describe only the CONCRETE
 // leads that justified the mark, never the hash markers that were set aside. A row joins when
@@ -1407,12 +1426,7 @@ func autoDiffJoinEvidence(version string, targets, matchedImages, unmatched, lea
 	for _, leadType := range types {
 		counts = append(counts, fmt.Sprintf("%s=%d", leadType, leadTypes[leadType]))
 	}
-	field := func(key string, values []string) string {
-		if len(values) == 0 {
-			return key + ":" // an always-present key with no trailing space keeps the schema stable
-		}
-		return key + ": " + strings.Join(values, ", ")
-	}
+	field := autoDiffJoinEvidenceField
 	return strings.Join([]string{
 		"AUTO_DIFF_JOIN: " + appleCVEAutoDiffJoinEvidenceVersion,
 		"JOIN_VERSION: " + version,
@@ -1497,6 +1511,33 @@ func autoDiffJoinAppleCVEs(ctx context.Context, store *intelligence.AppleCVEStor
 		targets := preferredAppleCVEConcreteTargetsForComponent(row.TargetImages, row.Component)
 		if len(targets) == 0 {
 			skip(autoDiffJoinSkipNoTarget)
+			continue
+		}
+		// Kernel-target rows are not DSC pair-differ leads: join them to the kernel diff
+		// artifact of the pair the shared kernel helper resolves.
+		if appleCVERequiresKernelVariantInput(row) {
+			kernel, reason := autoDiffJoinKernelRow(row, targets)
+			if reason != "" {
+				skip(reason)
+				continue
+			}
+			evidence := autoDiffJoinKernelEvidence(version, targets, kernel)
+			if err := validateAppleCVEMarkEvidenceTyped("diffed", evidence, row.LeadKey, row.Component, row.TargetImages, row.DiffBlockerCode); err != nil {
+				skip("evidence validation: " + err.Error())
+				continue
+			}
+			if !opts.DryRun {
+				reason := fmt.Sprintf("variant diff joined from kernel diff artifact %s: %d target kexts with semantic changes", filepath.ToSlash(kernel.Artifact), len(kernel.Matched))
+				if err := store.MarkLeadTargetsWithBlocker(ctx, row.LeadKey, "diffed", appleCVEAutoDiffJoinSubstatus, reason, evidence, row.DiffBlockerCode, row.TargetImages); err != nil {
+					skip("mark failed: " + err.Error())
+					continue
+				}
+			}
+			result.Joined = append(result.Joined, autoDiffJoinAppleCVEsEntry{
+				CVEID: row.CVEID, LeadKey: row.LeadKey, Status: "diffed",
+				Targets: targets, LeadFiles: []string{filepath.ToSlash(kernel.Artifact)},
+				ChangedFunctions: kernel.Functions, Evidence: evidence,
+			})
 			continue
 		}
 		matched := index.match(targets, version)

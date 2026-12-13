@@ -5023,7 +5023,7 @@ func appleCVEKernelVariantDiffIntentForRow(row intelligence.AppleCVEMatrixRow) (
 	if !appleCVEHostActionableProduct(row) || !appleCVERequiresKernelVariantInput(row) || !appleCVEVariantKernelInputsReady(row) {
 		return nil, false
 	}
-	currentVersion, currentBuild, priorVersion, priorBuild := appleCVEMacOSVersionBuildPairForVersion(row.Version)
+	currentVersion, currentBuild, priorVersion, priorBuild := appleCVEMacOSKernelBuildPairForVersion(row.Version)
 	if strings.TrimSpace(currentBuild) == "" || strings.TrimSpace(priorBuild) == "" {
 		return nil, false
 	}
@@ -5032,7 +5032,7 @@ func appleCVEKernelVariantDiffIntentForRow(row intelligence.AppleCVEMatrixRow) (
 	}
 	oldCache, _ := appleCVEVariantKernelPathForBuild(priorBuild)
 	newCache, _ := appleCVEVariantKernelPathForBuild(currentBuild)
-	artifact := filepath.Join("work", "variant-kernel", "diff", priorBuild+"__"+currentBuild+".txt")
+	artifact := appleCVEKernelDiffArtifactPath(priorBuild, currentBuild)
 	return &appleCVEVariantDiffIntent{
 		LeadKey:         strings.TrimSpace(row.LeadKey),
 		Artifact:        artifact,
@@ -6864,6 +6864,10 @@ func appleCVEAutoMapTarget(row intelligence.AppleCVEMatrixRow) ([]string, string
 		version = "host-current"
 	}
 	macOSBuild, priorBuild := appleCVEMacOSBuildPairForVersion(version)
+	if appleCVETargetsRequireKernelcache(images) {
+		// Kernel targets read kernelcache dirs, so name the build whose kernel inputs are staged.
+		_, macOSBuild, _, priorBuild = appleCVEMacOSKernelBuildPairForVersion(version)
+	}
 	// A host fallback is safe only when the structured row version exactly
 	// matches the structured host version. Historical rows must not inherit it.
 	if macOSBuild == "" && normalizeAppleCVEVariantVersion(version) == normalizeAppleCVEVariantVersion(host.Version) {
@@ -7216,7 +7220,7 @@ func appleCVEVariantKernelInputsReady(row intelligence.AppleCVEMatrixRow) bool {
 			}
 		}
 	}
-	oldBuild, newBuild, ok := appleCVEMacOSAdjacentVariantBuildPair(row.Version)
+	oldBuild, newBuild, ok := appleCVEMacOSKernelAdjacentBuildPair(row.Version)
 	if ok {
 		if appleCVEVariantKernelBuildReady(oldBuild) {
 			readyBuilds[strings.ToUpper(strings.TrimSpace(oldBuild))] = true
