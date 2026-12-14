@@ -88,6 +88,7 @@ import {
   OVERSEER_SOURCE_REQUEST_DIR_SEGMENTS,
   HUNTER_PROTECTED_SOURCE_EDIT_SUFFIX,
 } from "./hunter-contracts.mjs";
+import { loadObserveTypedEnums, typedPositionContract } from "./lib/typed-positions.mjs";
 import { CLAUDE_CACHE_STABLE_ENV, WORK_ORDER_READ_TURNS, acquireWorkOrderSlot, stageWorkOrder } from "./lib/hunt-work-order.mjs";
 
 Object.assign(process.env, await ensureHeadroomProxy("anthropic"));
@@ -6537,6 +6538,7 @@ ${VARIANT_STAGING_CONTRACT}
 ${DYLD_CACHE_IMAGE_CONTRACT}
 ${HUNTER_SOURCE_MAINTENANCE_CONTRACT}
 ${PROJECT_SKILL_RESOLUTION_CONTRACT}
+${typedPositionContract(loadObserveTypedEnums(MEM))}
 
 
 RESUME THIS LEAD — do NOT brainstorm a new one:
@@ -6612,6 +6614,7 @@ ${VARIANT_STAGING_CONTRACT}
 ${DYLD_CACHE_IMAGE_CONTRACT}
 ${HUNTER_SOURCE_MAINTENANCE_CONTRACT}
 ${PROJECT_SKILL_RESOLUTION_CONTRACT}
+${typedPositionContract(loadObserveTypedEnums(MEM))}
 
 TOP YIELD ITEM:
 kind: ${item.surface}
@@ -6720,7 +6723,7 @@ function buildBasePrompt(caps) {
   // Claude CLI auto-loads project memory, but Codex/K3 runners prepend it explicitly.
   // Repeat it here so every backend sees AGENTS.md + CLAUDE.md reliably and no model
   // falls back to a stripped-down prompt if CLI context is trimmed.
-  return `${loadProjectMemory()}\n\nYou are APPLEWORM Claude. You MUST follow the project memory above (AGENTS.md + CLAUDE.md) exactly, read the relevant skills/<name>/SKILL.md files named in the base prompt, and ALWAYS use '${MEM} feedback action|observation' plus '${MEM} observe -lead <slug> ...' to close the loop.\n\n${body}`;
+  return `${loadProjectMemory()}\n\n${typedPositionContract(loadObserveTypedEnums(MEM))}\n\nYou are APPLEWORM Claude. You MUST follow the project memory above (AGENTS.md + CLAUDE.md) exactly, read the relevant skills/<name>/SKILL.md files named in the base prompt, and ALWAYS use '${MEM} feedback action|observation' plus '${MEM} observe -lead <slug> ...' to close the loop.\n\n${body}`;
 }
 
 function buildPrompt(focusClass, caps = PROMPT_CAPS) {
