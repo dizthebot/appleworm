@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-14T18:28:52Z",
+  "updated_at": "2026-12-14T19:06:45Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-14T18:27:28Z"
+      "last_seen": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-security-releases",
@@ -13199,6 +13199,438 @@
         "unvetted-external"
       ],
       "updated_at": "2026-12-14T15:42:02Z"
+    },
+    {
+      "id": "imageio-plugin-dimprod-multifactor-27-2",
+      "title": "ImageIO plugin 32-bit width x height alloc siblings of CVE-2026-28990 (multi-factor shaping)",
+      "status": "needs-run",
+      "priority": 150,
+      "component": "ImageIO.framework plugins (EXRReadPlugin, other *ReadPlugin decodeBlock*/decodeImage*) + libAppleEXR",
+      "boundary": "attacker image -> distinct Apple consumer full decode (Photos syndication, Preview, QuickLook preview, BlastDoor)",
+      "bug_class": "integer-overflow-alloc (32-bit dimension product -> undersized malloc -> heap OOB write)",
+      "primitive": "32-bit mul/madd of attacker width/height/channels/bpc feeding _malloc_type_malloc/calloc without umulh/overflow check, CVE-2026-28990 shape",
+      "attacker_model": "remote attacker sends image file",
+      "preconditions": "",
+      "harness_idea": "Disasm every ImageIO plugin decode entry on 27.2/26B118 for 32-bit size muls feeding malloc; for each, craft with EVERY factor below its own cap (e.g. width=2^16,height=2^16) rather than one factor at the cap; the 2026-05 EXR fold shaped height only and missed CVE-2026-28990",
+      "artifact_requirement": "crash IPS in distinct Apple consumer with plugin decode leaf on faulting thread, FAR past undersized MALLOC chunk",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26b118",
+        "operator-seeded"
+      ],
+      "yield_tier": "A",
+      "updated_at": "2026-11-05T07:51:39Z"
+    },
+    {
+      "id": "srvsvc-rpcsvchost-uid501-root-dcerpc",
+      "title": "RE-mapped 10-16: pre-auth make_sharepoint_key@0x3ecc (utf16_strlen NUL-scan, likely NDR-[string]-terminated=NEG, confirm via MIDL fmt string first) vs STRONGER make_sharepoint@0x5b3c _SECURITY_DESCRIPTOR SID subauth/ACE-count/ACL-size parse via NetrShareAdd/SetInfo (admin->root boundary)",
+      "status": "needs-run",
+      "priority": 150,
+      "component": "rpcsvchost/SRVSVC DCE-RPC (srvsvc.bundle 26A434)",
+      "boundary": "local uid-501 (or admin->root) via 0666 /var/rpc/ncacn_np/srvsvc to root rpcsvchost",
+      "bug_class": "memory-corruption",
+      "primitive": "RE-mapped 10-16: pre-auth make_sharepoint_key@0x3ecc (utf16_strlen NUL-scan, likely NDR-[string]-terminated=NEG, confirm via MIDL fmt string first) vs STRONGER make_sharepoint@0x5b3c _SECURITY_DESCRIPTOR SID subauth/ACE-count/ACL-size parse via NetrShareAdd/SetInfo (admin->root boundary)",
+      "attacker_model": "uid-501 for ungated opnums; group admin(80) for NetrShareAdd/SetInfo (admin->root still a boundary)",
+      "preconditions": "",
+      "harness_idea": "STEP1 read MIDL format string / NdrServerCall2 proc desc for NetrShareGetInfo NetName ([string]? => utf16_strlen safe). STEP2 build conn-oriented DCE-RPC NDR client over AF_UNIX, bind {4b324fc8-1670-01d3-1278-5a47bf6ee188} v3.0. STEP3 fuzz NetrShareAdd/SetInfo _SECURITY_DESCRIPTOR SID subauthority-count + ACE count/size (structure-preserving). RUN IN A SACRIFICIAL TART GUEST, never bare-metal M2.",
+      "artifact_requirement": "root rpcsvchost (uid 0) crash IPS, faulting frame in srvsvc.bundle (make_sharepoint/SD parse), from a uid-501/admin client in a Tart guest",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26a434",
+        "operator-seeded"
+      ],
+      "yield_tier": "A",
+      "updated_at": "2026-10-16T09:34:02Z"
+    },
+    {
+      "id": "accountsd-acdaccountstorefilter-negative-space-gate-differential",
+      "title": "accountsd ACDAccountStoreFilter: 72-selector entitlement-gate omission differential over raw NSXPC",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "accountsd ACDAccountStoreFilter (com.apple.accountsd.accountmanager)",
+      "boundary": "App Sandbox or unentitled uid501 app -> accountsd (gui/501) -> account objects/credentials gated by entitlement/TCC",
+      "bug_class": "auth-bypass/negative-space omission",
+      "bug_class_source": "typed-mark",
+      "primitive": "ACRemoteAccountStoreProtocol selector forwarded by ACDAccountStoreFilter without the entitlement/account-type gate siblings enforce (3 Accounts authz CVEs in 2026: 28877, 64733, 112446)",
+      "attacker_model": "local App Store-class app, no Accounts entitlement",
+      "preconditions": "",
+      "harness_idea": "Load skills/negative-space-differential. Enumerate all ACDAccountStoreFilter overrides on live dyld cache (ipsw dyld disass), classify gated vs passthrough (hasEntitlement:/_accessGrantedForClient:onAccountTypeID:/__ACDEntitlementLogSystem), then drive each passthrough over raw NSXPCConnection to com.apple.accountsd.accountmanager. credentialForAccountWithIdentifier:handler: already known passthrough (outcomes unix 1796314487). Needs unlocked console or gui-victim base with seeded IMAP account.",
+      "artifact_requirement": "denied baseline via public ACAccountStore plus raw-NSXPC readback of account/credential data the unentitled client cannot otherwise obtain, from a seeded account on SIP-on gui-victim",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26c5056a",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-12-14T14:26:33Z"
+    },
+    {
+      "id": "amfi-macos-task-policy-authorization-state-differential",
+      "title": "AMFI macos_task_policy task-port authorization state differential (CVE-2026-28824 class)",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "com.apple.driver.AppleMobileFileIntegrity:macos_task_policy / amfi_task_policy_state_t",
+      "boundary": "uid501 app -> TCC-entitled process memory (sensitive user data)",
+      "bug_class": "authorization-state confusion (task-port policy)",
+      "bug_class_source": "typed-mark",
+      "primitive": "unentitled or non-debuggable caller obtains task/read/inspect port of a TCC-entitled or hardened-runtime victim",
+      "attacker_model": "local unsandboxed or sandboxed app, same uid",
+      "preconditions": "",
+      "harness_idea": "Disasm macos_task_policy on live build; enumerate every entitlement arm + state bit (get-task-allow, hardened runtime, platform binary, cs.debugger*, system-task-ports*); negative-space differential vs task_read/task_inspect flavors and exec-transition state (_cred_label_update_execve). Probe arms where state set before exec/suid transition persists after.",
+      "artifact_requirement": "denied-baseline task_for_pid/task_read_for_pid failure vs bypass run reading victim memory (secret not attacker-supplied) on SIP-on current build",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-12-14T14:29:20Z"
+    },
+    {
+      "id": "calaccessd-forged-cadobjectid-calendar-tcc",
+      "title": "forged CADObjectID from a write-only (authValue=4) EventKit client reads cross-entity event metadata the grant should withhold",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "calaccessd / EventKit CADObjectID",
+      "boundary": "sandboxed Add-Events-Only app -> read third-party Calendar event PII (kTCCServiceCalendar bypass)",
+      "bug_class": "sandbox-tcc-bypass",
+      "primitive": "forged CADObjectID from a write-only (authValue=4) EventKit client reads cross-entity event metadata the grant should withhold",
+      "attacker_model": "App-Store-class sandboxed app holding only Add Events Only consent",
+      "preconditions": "",
+      "harness_idea": "OPERATOR-GATED: needs a real Add-Events-Only grant via the consent prompt on a SIP-on host (tccutil cannot create one; auto-click would itself be a consent bypass). Then re-run forged-objectid cross-entity sweep EK_REQUEST_WRITEONLY_RESPONDS=1; leakedRows>0 at authValue=4 => Tier B ship",
+      "artifact_requirement": "leakedRows>0 at authValue=4 under SIP-on: event title/notes/location/organizerEmail from a write-only grant",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26a434",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-10-16T06:53:29Z"
+    },
+    {
+      "id": "coreutils-pairing-consent-throttle-omission",
+      "title": "CoreUtils pairing: consent-skip / attempt-throttle omission differential (CVE-2026-113965/113964 class)",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "CoreUtils.framework pairing (CUNANPublisher/CUNANDataSession auto-pairing, CUPairingSession, CUBluetoothClient, rapportd PairSetup)",
+      "boundary": "adjacent-wireless (BT/NAN/AWDL peer) -> CoreUtils pairing in rapportd/sharingd/bluetoothd, no user interaction",
+      "bug_class": "auth-bypass/consent-skip + rate-limit bypass",
+      "bug_class_source": "typed-mark",
+      "primitive": "pairing persisted without user confirm, or unlimited PIN attempts",
+      "attacker_model": "attacker in Bluetooth/Wi-Fi range, no prior pairing",
+      "preconditions": "",
+      "harness_idea": "negative-space differential: enumerate CoreUtils pairing entry points, map which gate on prompt handler + _PairingThrottle and which skip; diff 26B8125->26B8132 CoreUtils once staged to locate the 'improved checks' leaf, then hunt sibling entry points lacking the same check",
+      "artifact_requirement": "runtime: pairing record persisted / paired session established on SIP-on target without prompt, or >N PIN attempts accepted, observed from privileged-side log + pairing store readback",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26c5056a",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-12-14T15:54:41Z"
+    },
+    {
+      "id": "devicelink-resolve-validate-path-tcc-deputy",
+      "title": "DeviceLink directory-path validation in TCC-entitled MobileDevice helpers (CVE-2026-28876 variant; lexical-only __DLResolveAndValidatePath)",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "DeviceLink.framework via AppleMobileDeviceHelper/AppleMobileSync",
+      "boundary": "uid501 app without Contacts consent -> helper holding com.apple.private.tcc.allow kTCCServiceAddressBook",
+      "bug_class": "privacy-bypass/path-validation",
+      "bug_class_source": "typed-mark",
+      "primitive": "relative path passing lexical '..' checks (symlinked component, '.'/empty component, normalization) resolved by DLStringByAppendingPathComponent outside root, read/written by the TCC deputy",
+      "attacker_model": "unsandboxed uid501 app, no TCC grants",
+      "preconditions": "",
+      "harness_idea": "Negative-space differential over DL* file-op entry points on 26C5056a: which reach DLStringByAppendingPathComponent without __DLResolveAndValidatePath @0x4f0c; map AppleMobileDeviceHelper --pipe AMS* request handlers that build paths from target identifiers under MobileSync/Backup; then denied-baseline run (probe direct AddressBook read denied vs helper-mediated read)",
+      "artifact_requirement": "AddressBook/Contacts bytes read back through helper effect by a probe with no Contacts grant; tccd log shows probe denied; ORACLE_VALID control",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26c5056a",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-12-14T14:46:54Z"
+    },
+    {
+      "id": "macos-linkd-app-intents-authz-variant-27-2",
+      "title": "macOS 27.2 linkd App Intents authorization-state variant of CVE-2026-113963 (iOS-only fix)",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "/usr/libexec/linkd (LinkServices/AppIntents)",
+      "boundary": "sandboxed third-party app -> linkd (TCC-allow AppleEvents/Desktop/Documents/Downloads) -> other app's intent/entity data",
+      "bug_class": "authorization bypass / state management",
+      "primitive": "app reads sensitive user data via linkd intent/entity query without authorization",
+      "attacker_model": "App-Store-class sandboxed app, uid 501, no TCC grants",
+      "preconditions": "",
+      "harness_idea": "Enumerate linkd Mach service listeners (registry, application-service, mediator, suggestedentities, transcript) and their client-entitlement/bundle-id checks with ipsw dyld disass on LinkServices; diff iOS 27.2 vs 27.2.1 LinkServices once staged; check whether macOS 27.2.1 already changed the same symbols",
+      "artifact_requirement": "denied-baseline vs bypass readback: same sandboxed app denied direct access, receives other-app/TCC-protected data via linkd XPC; linkd log line on privileged side",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26b118",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-11-12T05:00:41Z"
+    },
+    {
+      "id": "netfs-mountpath-directory-path-validation",
+      "title": "NetFS.framework directory/mount-path validation sandbox escape (3 missed CVEs: 2025-43364, 2026-28827, 2026-43772)",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "NetFSFramework",
+      "boundary": "App Sandbox app -> NetFS mount path handling (uid501 / mount helper)",
+      "bug_class": "sandbox-escape/path-validation",
+      "bug_class_source": "typed-mark",
+      "primitive": "sandboxed app supplies crafted directory/mount path (.., symlink, trailing component) that NetFS resolves outside container",
+      "attacker_model": "sandboxed app, no special entitlements",
+      "preconditions": "",
+      "harness_idea": "Negative-space differential over NetFS entry points taking mountpath/directory (NetFSMountURLSync/Async, open options, NetFSPlugins xpc.bundle/smb.bundle) on cache 26C5056a via bounded ipsw dyld disass/xref; diff against 26.3->26.4 and 26.5->26.6 if staged; then signed App Sandbox probe (LaunchServices recipe) with denied baseline.",
+      "artifact_requirement": "Sandboxed app causes mount or file write outside its container, unified log names NetFS/mount helper, denied baseline without the crafted path",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26c5056a",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-12-14T14:02:10Z"
+    },
+    {
+      "id": "packagekit-shove-nofollow-any-residual-variant",
+      "title": "PackageKit shove: RENAME_NOFOLLOW_ANY still conditional on 26B118 outside PKBundleComponent fix (CVE-2026-28912 residual variant)",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "PackageKit.framework PKCoreShove (system_installd/installd payload shove)",
+      "boundary": "uid=501 user -> root installer write (user-authorized pkg, attacker-planted intermediate dir symlink in user-writable destination)",
+      "bug_class": "privilege-escalation/symlink-follow-conditional-nofollow",
+      "primitive": "root renamex_np/chmod/chown/xattr via _relinkFile:dest:/shoveOneLevel:dest:/_propagateFileModification with flags=0 when _linkResolutionProhibitted false; 26.6 fix _PKSIPOpenPathSafely only at PKBundleComponent init, _PKSIPWriteDataSafely, PKObsoletionInstallOperation",
+      "attacker_model": "local unprivileged app/user prepares destination tree; Apple-signed or attacker-delivered pkg installed by admin",
+      "preconditions": "",
+      "harness_idea": "1) enumerate payload types reaching _relinkFile/shoveOneLevel without PKBundleComponent (flat pkg, non-bundle file components, relocatable components); 2) build flat pkg installing into ~/Library or /Users/Shared subdir with intermediate symlink to /Library/LaunchDaemons; 3) verify-vm -sip-on with installer -pkg -target / and privileged readback. Disasm anchors in work/leads/yield_apple-cve-cve-2026-28912-macos-14-8-7-packagekit/evidence/miss_review.md",
+      "artifact_requirement": "SIP-on VM: file written/renamed as root at a path outside the declared destination (root-owned readback via stat/ls -l by privileged recheck, ORACLE_VALID=1 control without the symlink) by stock /usr/sbin/installer or Installer.app, with fs_usage/dtrace of renamex_np in installd",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26b118",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-10-30T01:52:00Z"
+    },
+    {
+      "id": "pdfkit-pdfannotation-setupakadaptor-race-uaf",
+      "title": "lazy-init data race: page-draw thread + VoiceOver AX thread + main thread each reach objc_release on the same stale _adaptor; UNFIXED byte-identical sibling of the 26.5 PDFForm os_unfair_lock patch (15 PDFForm methods + 3 PDFDocument accessors got the lock; PDFAnnotation did not)",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "PDFKit -[PDFAnnotation setupAKAnnotationAdaptorIfNecessary]",
+      "boundary": "malicious PDF opened/AX-previewed -> PDFKit double-release UAF on _adaptor ivar (uid 501 process memory)",
+      "bug_class": "race-uaf",
+      "primitive": "lazy-init data race: page-draw thread + VoiceOver AX thread + main thread each reach objc_release on the same stale _adaptor; UNFIXED byte-identical sibling of the 26.5 PDFForm os_unfair_lock patch (15 PDFForm methods + 3 PDFDocument accessors got the lock; PDFAnnotation did not)",
+      "attacker_model": "PDF delivered via Mail/Messages/web/QuickLook; VoiceOver or concurrent page render drives the AX path",
+      "preconditions": "",
+      "harness_idea": "re-confirm setupAKAnnotationAdaptorIfNecessary still lacks os_unfair_lock on current 26A434 (was 0x1aff6be7c byte-identical 26.4.1/26.5); build a concurrent open+AX+draw harness on a malicious annotated PDF; capture a distinct-consumer UAF crash IPS (PDFKit/QuickLookUIService/Preview) with the freed _adaptor on the faulting thread",
+      "artifact_requirement": "UAF crash IPS in a distinct PDF consumer (QuickLookUIService/Preview/pboardd) faulting on the freed _adaptor, SIP-on 26A434",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26a434",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-10-16T09:26:14Z"
+    },
+    {
+      "id": "printing-app-sandbox-path-handling-27x",
+      "title": "App Sandbox -> Printing path-handling (CVE-2026-20688 class) on 27.x",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "Printing: PrintCore printtool, PrintKit, PrintingPrivate, cupsd file-path inputs from sandboxed print clients",
+      "boundary": "app-sandbox -> uid501 unsandboxed (printtool/cupsd act on paths supplied by a sandboxed app)",
+      "bug_class": "sandbox_escape/path handling",
+      "bug_class_source": "typed-mark",
+      "primitive": "sandbox-escape via path validation gap (print-to-file/PDF destination, spool/ppd/icon path, sandbox extension issuance)",
+      "attacker_model": "malicious App Store-class sandboxed app using public print APIs (NSPrintOperation/PMPrintSession) or cups IPP over its allowed print entitlement",
+      "preconditions": "",
+      "harness_idea": "1) diff printtool/PrintKit/cupsd 25D125->25E246 for the 20688 path-validation fix; 2) enumerate printtool XPC/mach entry points reachable from com.apple.security.print sandbox; 3) negative-space-differential across path-taking selectors on 26C5056a",
+      "artifact_requirement": "signed App Sandbox app writes/reads outside its container via printtool/cupsd (denied-baseline + readback), SIP-independent per rulebook",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26c5056a",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-12-14T13:38:57Z"
+    },
+    {
+      "id": "syncservices-tcc-client-symlink-race-variant",
+      "title": "SyncServices TCC-entitled clients follow symlinks in user-writable ~/Library/Application Support/SyncServices (CVE-2026-28924 sibling)",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "Sync Services: AddressBookSync (kTCCServiceAddressBook), EventKitExternalSyncTool (kTCCServiceCalendar/Reminders)",
+      "boundary": "unsandboxed uid=501 app without TCC grant -> TCC-entitled SyncServices client (Contacts/Calendar/Reminders)",
+      "bug_class": "race-toctou/symlink-follow TCC bypass",
+      "primitive": "TCC-entitled helper reads/writes attacker-placed symlink under non-TCC SyncServices store, copying protected Contacts/Calendar data into attacker-readable location",
+      "attacker_model": "local app, no Contacts/Calendar TCC grant, writes into ~/Library/Application Support/SyncServices/Local",
+      "preconditions": "",
+      "harness_idea": "load skills/race-toctou + skills/sandbox-tcc-bypass; diff AddressBookSync/SyncServices 26.4.1->26.5 for the symlink fix (O_NOFOLLOW/realpath/lstat added); then check whether EventKitExternalSyncTool and other SyncServices clients share the unfixed path on 27.2/26B118",
+      "artifact_requirement": "tccutil-denied baseline for attacker app + readback of protected Contacts/Calendar record bytes obtained only via the entitled helper, on SIP-on current build",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26b118",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-11-05T05:33:26Z"
+    },
+    {
+      "id": "calaccessd-ics-export-forged-cadobjectid-incomplete-fix",
+      "title": "CADDatabaseExportICSDataForCalendarItems:options:reply: and CADDatabaseExportICSForCalendarItemWithID:occurrenceDate:options:reply: accept forged event CADObjectIDs and return CalCreateiCalendarDataFromCalEntitiesWithOptions output without _CADObjectPassedOrSkippedAccessCheck (the CVE-2026-112678 fix covers only 10 CADObject getters on 26C5056a; single-item export checks only isCalendarRestricted:forAction:)",
+      "status": "needs-run",
+      "priority": 125,
+      "component": "calaccessd / CalendarDaemon CADXPCImplementation ICS export",
+      "boundary": "App-Sandbox app with no (eventAccessLevel=0) or Add-Events-Only (level=1) Calendar grant -> com.apple.CalendarAgent -> other-calendar event ICS (kTCCServiceCalendar bypass)",
+      "bug_class": "sandbox-tcc-bypass",
+      "primitive": "CADDatabaseExportICSDataForCalendarItems:options:reply: and CADDatabaseExportICSForCalendarItemWithID:occurrenceDate:options:reply: accept forged event CADObjectIDs and return CalCreateiCalendarDataFromCalEntitiesWithOptions output without _CADObjectPassedOrSkippedAccessCheck (the CVE-2026-112678 fix covers only 10 CADObject getters on 26C5056a; single-item export checks only isCalendarRestricted:forAction:)",
+      "attacker_model": "App-Store-class sandboxed app with com.apple.security.personal-information.calendars entitlement, user never granted full Calendar access",
+      "preconditions": "",
+      "harness_idea": "needs Aqua session: seed guest/host calendar with >=3 events in a non-attacker calendar, run CalICS with no grant (level 0) then Add-Events-Only (level 1, operator consent click); harness at work/leads/yield_research-intel-calaccessd-forged-cadobjectid-calendar-tcc/evidence/ics_variant_harness",
+      "harness_cmd": "./bin/avhs-mem verify-vm -sip-on -profile gui-victim -poc work/leads/yield_research-intel-calaccessd-forged-cadobjectid-calendar-tcc/evidence/ics_variant_harness/CalICS.app.zip -build 'ditto -x -k {{POC}} /tmp/ics && codesign -dv /tmp/ics/CalICS_1796283378.app' -run '/usr/bin/open -g -n /tmp/ics/CalICS_1796283378.app --args ics_out.txt 1 600 2; sleep 90; cat ~/Library/Containers/local.avhs.calics.r1796283378/Data/ics_out.txt'",
+      "artifact_requirement": "same-run: EventKit status!=3, BASELINE_GET_CALENDARS err=1013, gated getter denied, AND SINGLE_ICS/BATCH_ICS leakedRows>0 with BEGIN:VEVENT SUMMARY/ATTENDEE from other calendars, under SIP-on with Aqua session",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26c5056a",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-12-03T07:42:03Z"
+    },
+    {
+      "id": "libxpc-bundle-resolve-root-canonicalization-sibling",
+      "title": "libxpc __xpc_bundle_resolve_root still non-canonical (__resolve_and_stat_path) after CVE-2026-20607 realpath fix to executable",
+      "status": "needs-run",
+      "priority": 110,
+      "component": "libxpc.dylib:__xpc_bundle_resolve_root",
+      "boundary": "app (uid501/app-sandbox) -> TCC protected data via XPC service identity attribution",
+      "bug_class": "path-canonicalization/symlink identity confusion (negative-space sibling)",
+      "bug_class_source": "typed-mark",
+      "primitive": "XPC service bundle root resolved via stat of non-canonical path while executable is realpath'd",
+      "attacker_model": "local app embedding XPCServices bundle",
+      "preconditions": "",
+      "harness_idea": "On current live build: xref __resolve_and_stat_path vs __xpc_resolve_real_path in libxpc; if root still non-canonical, build app with XPCServices/x.xpc symlinked root, observe launch + tccd attribution",
+      "artifact_requirement": "tccd log showing access attributed to identity differing from executed binary, with denied baseline",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:25e246",
+        "operator-seeded"
+      ],
+      "yield_tier": "C",
+      "updated_at": "2026-12-14T18:28:52Z"
+    },
+    {
+      "id": "online-auth-agent-chlw-missing-entitlement-confused-deputy",
+      "title": "per-message dispatcher at 0x1000056a8 routes by type string; ping/auth/blov checkEntitlement but a sibling handler does not (runtime-confirmed resu=0 vs resu=16 gated siblings on 25F71)",
+      "status": "needs-run",
+      "priority": 110,
+      "component": "online-auth-agent (MobileIdentityService) com.apple.online-auth-agent.xpc",
+      "boundary": "uid-501 -> root confused deputy: XPC listener has no peer-entitlement requirement; a handler returns success (resu=0) without checkEntitlement",
+      "bug_class": "auth-bypass",
+      "primitive": "per-message dispatcher at 0x1000056a8 routes by type string; ping/auth/blov checkEntitlement but a sibling handler does not (runtime-confirmed resu=0 vs resu=16 gated siblings on 25F71)",
+      "attacker_model": "any local uid-501 process connecting to com.apple.online-auth-agent.xpc",
+      "preconditions": "",
+      "harness_idea": "re-verify on 26A434 which type handler returns resu=0 without xpc entitlement check; drive it to a concrete state change / data read a sandboxed/unentitled caller should not get (launch_warning DB or online-auth profile); load auth-bypass skill",
+      "artifact_requirement": "runtime: unentitled uid-501 client gets a privileged result/state change from online-auth-agent on SIP-on 26A434 (resu=0 on the ungated handler + observable effect)",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26a434",
+        "operator-seeded"
+      ],
+      "yield_tier": "C",
+      "updated_at": "2026-10-16T09:26:14Z"
+    },
+    {
+      "id": "mail-lockdown-remote-content-sibling-gate-27-2",
+      "title": "Mail Lockdown Mode remote-content gate: viewer-vs-compose/reply/forward/draft/print/QuickLook/notification sibling differential (CVE-2026-28929 variant-by-spec)",
+      "status": "needs-run",
+      "priority": 95,
+      "component": "Mail.app remote content policy (LoadRemoteContentLDM) / Email.framework LockdownMode link / MailWebProcessSupport",
+      "boundary": "remote email sender -> Mail.app WebKit render under Lockdown Mode (remote fetch = read receipt / IP / open-tracking leak)",
+      "bug_class": "privacy_bypass/lockdown mode policy bypass (privileged-sink-gap: gated viewer path vs ungated sibling render path)",
+      "primitive": "remote URL fetch from Mail render path while Lockdown Mode forces remote-content block",
+      "attacker_model": "remote attacker sends HTML email with remote <img>/CSS/font URLs to a victim with Lockdown Mode on",
+      "preconditions": "",
+      "harness_idea": "On 27.2/26B118 SIP-on GUI victim with real Lockdown Mode ON: enumerate every Mail render path that loads message HTML (viewer, reply, reply-all, forward, redirect, edit-as-new, draft reopen, print/PDF export, MailQuickLookExtension, MailNotificationContentExtension, Spotlight preview, Share sheet); disasm callers of LoadRemoteContentLDM / blockRemoteContent / allowLoadingRemoteContent:remoteContentSettingsEnabled:withProxySchemePrefix: and find render paths that skip the LDM check; per path send a unique-URL HTML mail and log HTTP hits. Gated control = viewer path no-hit.",
+      "artifact_requirement": "attacker HTTP server access log showing victim fetch of a unique per-path URL from Mail/WebContent with Lockdown Mode ON, plus same-run gated control (message viewer) showing no fetch",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26b118",
+        "operator-seeded"
+      ],
+      "yield_tier": "D",
+      "updated_at": "2026-11-05T15:18:52Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-64698-macos-26-6-cd9660",
@@ -42824,37 +43256,6 @@
       "updated_at": "2026-12-03T18:03:17Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-112539-macos-27-2-applemobilefileintegrity",
-      "title": "CVE-2026-112539 · macOS 27.2 · AppleMobileFileIntegrity · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "AppleMobileFileIntegrity",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "file-read/traversal/path handling",
-      "primitive": "path handling",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-112539-macos-27-2-applemobilefileintegrity: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-112539-macos-27-2-applemobilefileintegrity -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149521"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-112540-macos-15-8-2-scenekit",
       "title": "CVE-2026-112540 · macOS 15.8.2 · SceneKit · miss review",
       "status": "needs-run",
@@ -64104,10 +64505,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T12:18:29Z"
+      "updated_at": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20607-macos-15-7-5-libxpc",
@@ -64135,10 +64536,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T12:18:29Z"
+      "updated_at": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20607-macos-26-4-libxpc",
@@ -64166,10 +64567,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T12:18:29Z"
+      "updated_at": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20631-macos-26-4-packagekit",
@@ -69165,68 +69566,6 @@
         "substatus-needs-triage"
       ],
       "updated_at": "2026-12-14T14:34:46Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-28868-macos-14-8-5-kernel",
-      "title": "CVE-2026-28868 · macOS 14.8.5 · Kernel · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Kernel",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "information_disclosure/kernel memory disclosure",
-      "primitive": "kernel memory disclosure",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-28868-macos-14-8-5-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28868-macos-14-8-5-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
-      ],
-      "updated_at": "2026-12-14T12:18:29Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-28868-macos-15-7-5-kernel",
-      "title": "CVE-2026-28868 · macOS 15.7.5 · Kernel · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Kernel",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "information_disclosure/kernel memory disclosure",
-      "primitive": "kernel memory disclosure",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-28868-macos-15-7-5-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28868-macos-15-7-5-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
-      ],
-      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28868-macos-26-4-kernel",
@@ -126664,37 +127003,6 @@
       "updated_at": "2026-12-03T18:03:17Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-65405-macos-27-kernel",
-      "title": "CVE-2026-65405 · macOS 27 · Kernel · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Kernel",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "information_disclosure/kernel memory disclosure",
-      "primitive": "kernel memory disclosure",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-65405-macos-27-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-65405-macos-27-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149035"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-deferred",
-        "substatus-blocked"
-      ],
-      "updated_at": "2026-12-14T18:27:28Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-65405-tvos-27-kernel",
       "title": "CVE-2026-65405 · tvOS 27 · Kernel · miss review",
       "status": "needs-run",
@@ -130382,37 +130690,6 @@
         "substatus-missing-version-cache"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-84507-macos-27-kernel",
-      "title": "CVE-2026-84507 · macOS 27 · Kernel · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Kernel",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/kernel memory corruption",
-      "primitive": "kernel memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-84507-macos-27-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-84507-macos-27-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149035"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84507-tvos-27-kernel",
@@ -134316,9 +134593,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84538-macos-15-8-kernel",
@@ -136271,9 +136548,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84559-macos-15-8-coreservices",
@@ -139194,9 +139471,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84589-macos-27-tcc",
@@ -143196,99 +143473,6 @@
         "substatus-needs-target-map"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-84622-macos-15-8-kernel",
-      "title": "CVE-2026-84622 · macOS 15.8 · Kernel · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Kernel",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "information_disclosure/kernel memory disclosure",
-      "primitive": "kernel memory disclosure",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-84622-macos-15-8-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-84622-macos-15-8-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149043"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-covered",
-        "substatus-closed"
-      ],
-      "updated_at": "2026-12-14T18:27:28Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-84622-macos-26-7-kernel",
-      "title": "CVE-2026-84622 · macOS 26.7 · Kernel · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Kernel",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "information_disclosure/kernel memory disclosure",
-      "primitive": "kernel memory disclosure",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-84622-macos-26-7-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-84622-macos-26-7-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149042"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-covered",
-        "substatus-closed"
-      ],
-      "updated_at": "2026-12-14T18:27:28Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-84622-macos-27-kernel",
-      "title": "CVE-2026-84622 · macOS 27 · Kernel · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Kernel",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "information_disclosure/kernel memory disclosure",
-      "primitive": "kernel memory disclosure",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-84622-macos-27-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-84622-macos-27-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149035"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-covered",
-        "substatus-closed"
-      ],
-      "updated_at": "2026-12-14T18:27:28Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84622-tvos-27-kernel",
@@ -148563,37 +148747,6 @@
         "substatus-needs-target-map"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-86903-macos-27-kernel",
-      "title": "CVE-2026-86903 · macOS 27 · Kernel · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Kernel",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "information_disclosure/kernel memory disclosure",
-      "primitive": "kernel memory disclosure",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-86903-macos-27-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-86903-macos-27-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149035"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-deferred",
-        "substatus-blocked"
-      ],
-      "updated_at": "2026-12-14T18:27:28Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-86903-tvos-27-kernel",
@@ -164661,70 +164814,6 @@
       "updated_at": "2026-12-14T14:34:46Z"
     },
     {
-      "id": "apple-cve-variant-cve-2026-28868-macos-14-8-5-kernel",
-      "title": "CVE-2026-28868 · macOS 14.8.5 · Kernel · variant hunt",
-      "status": "new",
-      "priority": 110,
-      "component": "Kernel",
-      "boundary": "unprivileged app to kernel information-disclosure boundary",
-      "bug_class": "information_disclosure/kernel memory disclosure",
-      "primitive": "kernel memory disclosure",
-      "attacker_model": "attacker-controlled input reaching the affected Apple component",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 14.8.5. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "information-disclosure",
-        "kernel",
-        "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-variant-cve-2026-28868-macos-15-7-5-kernel",
-      "title": "CVE-2026-28868 · macOS 15.7.5 · Kernel · variant hunt",
-      "status": "new",
-      "priority": 110,
-      "component": "Kernel",
-      "boundary": "unprivileged app to kernel information-disclosure boundary",
-      "bug_class": "information_disclosure/kernel memory disclosure",
-      "primitive": "kernel memory disclosure",
-      "attacker_model": "attacker-controlled input reaching the affected Apple component",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 15.7.5. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "information-disclosure",
-        "kernel",
-        "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
       "id": "apple-cve-variant-cve-2026-28868-macos-26-4-kernel",
       "title": "CVE-2026-28868 · macOS 26.4 · Kernel · variant hunt",
       "status": "researching",
@@ -164961,7 +165050,7 @@
       "primitive": "kernel memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.smbfs. Current status reason: real fix = 25G83->25G342 _packattrblk/_smbfs_vnop_readdirattr (OOB varptr copyout); present on 26C5056a; kalloc_data->copyout sweep no variant; windows_read_symlink omission killed-fp (zero-on-free); TARGET_TRIGGER_SENT=0 producer-absent (compound CREATE/READ/CLOSE).",
+      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.smbfs. Current status reason: fix present 26C5056a; leaf entry=getdirentriesattr only; SIP-on guest mount+QUERY_DIRECTORY reached; leaf syscall TCC NetworkVolumes-denied in background seat; TARGET_TRIGGER_SENT=0 gui-session; retry verify-vm -profile gui-victim.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
       "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
@@ -164980,7 +165069,7 @@
         "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T18:27:28Z"
+      "updated_at": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-43722-ios-26-5-2-kernel",
@@ -165379,7 +165468,7 @@
       "primitive": "kernel memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.smbfs. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
+      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.smbfs. Current status reason: real pair 25G83->25G342 (_packattrblk ATTR_CMN_NAME clamp + new _readdirattr_entry_name); queue pair 26B5112a->26B118 is symlink-guard policy. Fix present 26C5056a. Runtime: VNOP_READDIRATTR reached via getdirentriesattr on attacker SMB2 mount (SIP-off guest, TCC grant); packattrblk packing not yet observed (count=0); next: AAPL READ_DIR_ATTR entry layout + pre-fix 25g76 n-day.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
       "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
@@ -165398,7 +165487,7 @@
         "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-65371-ios-26-6-kernel",
@@ -202081,9 +202170,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.smbfs. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.smbfs. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -202096,10 +202185,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-11-10T07:07:39Z"
+      "updated_at": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84538-macos-27-kernel",
@@ -202206,9 +202295,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 27. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 27. Target images: com.apple.kernel, com.apple.AppleFSCompression.AppleFSCompressionTypeZlib. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -202221,10 +202310,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-09T16:57:28Z"
+      "updated_at": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84560-ios-27-bluetooth",
@@ -202429,9 +202518,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 27. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 27. Target images: com.apple.kernel, com.apple.AppleFSCompression.AppleFSCompressionTypeZlib. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -202444,10 +202533,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-09T16:57:28Z"
+      "updated_at": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84601-macos-27-apple-intelligence",
@@ -231066,7 +231155,7 @@
     {
       "id": "apple-cve-variant-cve-2026-20607-macos-14-8-5-libxpc",
       "title": "CVE-2026-20607 · macOS 14.8.5 · libxpc · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 70,
       "component": "libxpc",
       "boundary": "App Sandbox to protected user data/TCC boundary",
@@ -231074,9 +231163,9 @@
       "primitive": "privacy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff libxpc against the vulnerable predecessor for macOS 14.8.5. Target images: /usr/lib/system/libxpc.dylib. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff libxpc against the vulnerable predecessor for macOS 14.8.5. Target images: /usr/lib/system/libxpc.dylib. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -231087,17 +231176,17 @@
         "apple-cve",
         "gate0",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-20607-macos-15-7-5-libxpc",
       "title": "CVE-2026-20607 · macOS 15.7.5 · libxpc · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 70,
       "component": "libxpc",
       "boundary": "App Sandbox to protected user data/TCC boundary",
@@ -231105,9 +231194,9 @@
       "primitive": "privacy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff libxpc against the vulnerable predecessor for macOS 15.7.5. Target images: /usr/lib/system/libxpc.dylib. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff libxpc against the vulnerable predecessor for macOS 15.7.5. Target images: /usr/lib/system/libxpc.dylib. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -231118,17 +231207,17 @@
         "apple-cve",
         "gate0",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-20607-macos-26-4-libxpc",
       "title": "CVE-2026-20607 · macOS 26.4 · libxpc · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 70,
       "component": "libxpc",
       "boundary": "App Sandbox to protected user data/TCC boundary",
@@ -231136,9 +231225,9 @@
       "primitive": "privacy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff libxpc against the vulnerable predecessor for macOS 26.4. Target images: /usr/lib/system/libxpc.dylib. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff libxpc against the vulnerable predecessor for macOS 26.4. Target images: /usr/lib/system/libxpc.dylib. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -231149,12 +231238,12 @@
         "apple-cve",
         "gate0",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T19:06:45Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-20633-macos-14-8-5-archive-utility",
@@ -263401,438 +263490,6 @@
         "variant-hunt"
       ],
       "updated_at": "2026-10-28T14:41:54Z"
-    },
-    {
-      "id": "imageio-plugin-dimprod-multifactor-27-2",
-      "title": "ImageIO plugin 32-bit width x height alloc siblings of CVE-2026-28990 (multi-factor shaping)",
-      "status": "needs-run",
-      "priority": 150,
-      "component": "ImageIO.framework plugins (EXRReadPlugin, other *ReadPlugin decodeBlock*/decodeImage*) + libAppleEXR",
-      "boundary": "attacker image -> distinct Apple consumer full decode (Photos syndication, Preview, QuickLook preview, BlastDoor)",
-      "bug_class": "integer-overflow-alloc (32-bit dimension product -> undersized malloc -> heap OOB write)",
-      "primitive": "32-bit mul/madd of attacker width/height/channels/bpc feeding _malloc_type_malloc/calloc without umulh/overflow check, CVE-2026-28990 shape",
-      "attacker_model": "remote attacker sends image file",
-      "preconditions": "",
-      "harness_idea": "Disasm every ImageIO plugin decode entry on 27.2/26B118 for 32-bit size muls feeding malloc; for each, craft with EVERY factor below its own cap (e.g. width=2^16,height=2^16) rather than one factor at the cap; the 2026-05 EXR fold shaped height only and missed CVE-2026-28990",
-      "artifact_requirement": "crash IPS in distinct Apple consumer with plugin decode leaf on faulting thread, FAR past undersized MALLOC chunk",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26b118",
-        "operator-seeded"
-      ],
-      "yield_tier": "A",
-      "updated_at": "2026-11-05T07:51:39Z"
-    },
-    {
-      "id": "srvsvc-rpcsvchost-uid501-root-dcerpc",
-      "title": "RE-mapped 10-16: pre-auth make_sharepoint_key@0x3ecc (utf16_strlen NUL-scan, likely NDR-[string]-terminated=NEG, confirm via MIDL fmt string first) vs STRONGER make_sharepoint@0x5b3c _SECURITY_DESCRIPTOR SID subauth/ACE-count/ACL-size parse via NetrShareAdd/SetInfo (admin->root boundary)",
-      "status": "needs-run",
-      "priority": 150,
-      "component": "rpcsvchost/SRVSVC DCE-RPC (srvsvc.bundle 26A434)",
-      "boundary": "local uid-501 (or admin->root) via 0666 /var/rpc/ncacn_np/srvsvc to root rpcsvchost",
-      "bug_class": "memory-corruption",
-      "primitive": "RE-mapped 10-16: pre-auth make_sharepoint_key@0x3ecc (utf16_strlen NUL-scan, likely NDR-[string]-terminated=NEG, confirm via MIDL fmt string first) vs STRONGER make_sharepoint@0x5b3c _SECURITY_DESCRIPTOR SID subauth/ACE-count/ACL-size parse via NetrShareAdd/SetInfo (admin->root boundary)",
-      "attacker_model": "uid-501 for ungated opnums; group admin(80) for NetrShareAdd/SetInfo (admin->root still a boundary)",
-      "preconditions": "",
-      "harness_idea": "STEP1 read MIDL format string / NdrServerCall2 proc desc for NetrShareGetInfo NetName ([string]? => utf16_strlen safe). STEP2 build conn-oriented DCE-RPC NDR client over AF_UNIX, bind {4b324fc8-1670-01d3-1278-5a47bf6ee188} v3.0. STEP3 fuzz NetrShareAdd/SetInfo _SECURITY_DESCRIPTOR SID subauthority-count + ACE count/size (structure-preserving). RUN IN A SACRIFICIAL TART GUEST, never bare-metal M2.",
-      "artifact_requirement": "root rpcsvchost (uid 0) crash IPS, faulting frame in srvsvc.bundle (make_sharepoint/SD parse), from a uid-501/admin client in a Tart guest",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26a434",
-        "operator-seeded"
-      ],
-      "yield_tier": "A",
-      "updated_at": "2026-10-16T09:34:02Z"
-    },
-    {
-      "id": "accountsd-acdaccountstorefilter-negative-space-gate-differential",
-      "title": "accountsd ACDAccountStoreFilter: 72-selector entitlement-gate omission differential over raw NSXPC",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "accountsd ACDAccountStoreFilter (com.apple.accountsd.accountmanager)",
-      "boundary": "App Sandbox or unentitled uid501 app -> accountsd (gui/501) -> account objects/credentials gated by entitlement/TCC",
-      "bug_class": "auth-bypass/negative-space omission",
-      "bug_class_source": "typed-mark",
-      "primitive": "ACRemoteAccountStoreProtocol selector forwarded by ACDAccountStoreFilter without the entitlement/account-type gate siblings enforce (3 Accounts authz CVEs in 2026: 28877, 64733, 112446)",
-      "attacker_model": "local App Store-class app, no Accounts entitlement",
-      "preconditions": "",
-      "harness_idea": "Load skills/negative-space-differential. Enumerate all ACDAccountStoreFilter overrides on live dyld cache (ipsw dyld disass), classify gated vs passthrough (hasEntitlement:/_accessGrantedForClient:onAccountTypeID:/__ACDEntitlementLogSystem), then drive each passthrough over raw NSXPCConnection to com.apple.accountsd.accountmanager. credentialForAccountWithIdentifier:handler: already known passthrough (outcomes unix 1796314487). Needs unlocked console or gui-victim base with seeded IMAP account.",
-      "artifact_requirement": "denied baseline via public ACAccountStore plus raw-NSXPC readback of account/credential data the unentitled client cannot otherwise obtain, from a seeded account on SIP-on gui-victim",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26c5056a",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-12-14T14:26:33Z"
-    },
-    {
-      "id": "amfi-macos-task-policy-authorization-state-differential",
-      "title": "AMFI macos_task_policy task-port authorization state differential (CVE-2026-28824 class)",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "com.apple.driver.AppleMobileFileIntegrity:macos_task_policy / amfi_task_policy_state_t",
-      "boundary": "uid501 app -> TCC-entitled process memory (sensitive user data)",
-      "bug_class": "authorization-state confusion (task-port policy)",
-      "bug_class_source": "typed-mark",
-      "primitive": "unentitled or non-debuggable caller obtains task/read/inspect port of a TCC-entitled or hardened-runtime victim",
-      "attacker_model": "local unsandboxed or sandboxed app, same uid",
-      "preconditions": "",
-      "harness_idea": "Disasm macos_task_policy on live build; enumerate every entitlement arm + state bit (get-task-allow, hardened runtime, platform binary, cs.debugger*, system-task-ports*); negative-space differential vs task_read/task_inspect flavors and exec-transition state (_cred_label_update_execve). Probe arms where state set before exec/suid transition persists after.",
-      "artifact_requirement": "denied-baseline task_for_pid/task_read_for_pid failure vs bypass run reading victim memory (secret not attacker-supplied) on SIP-on current build",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-12-14T14:29:20Z"
-    },
-    {
-      "id": "calaccessd-forged-cadobjectid-calendar-tcc",
-      "title": "forged CADObjectID from a write-only (authValue=4) EventKit client reads cross-entity event metadata the grant should withhold",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "calaccessd / EventKit CADObjectID",
-      "boundary": "sandboxed Add-Events-Only app -> read third-party Calendar event PII (kTCCServiceCalendar bypass)",
-      "bug_class": "sandbox-tcc-bypass",
-      "primitive": "forged CADObjectID from a write-only (authValue=4) EventKit client reads cross-entity event metadata the grant should withhold",
-      "attacker_model": "App-Store-class sandboxed app holding only Add Events Only consent",
-      "preconditions": "",
-      "harness_idea": "OPERATOR-GATED: needs a real Add-Events-Only grant via the consent prompt on a SIP-on host (tccutil cannot create one; auto-click would itself be a consent bypass). Then re-run forged-objectid cross-entity sweep EK_REQUEST_WRITEONLY_RESPONDS=1; leakedRows>0 at authValue=4 => Tier B ship",
-      "artifact_requirement": "leakedRows>0 at authValue=4 under SIP-on: event title/notes/location/organizerEmail from a write-only grant",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26a434",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-10-16T06:53:29Z"
-    },
-    {
-      "id": "coreutils-pairing-consent-throttle-omission",
-      "title": "CoreUtils pairing: consent-skip / attempt-throttle omission differential (CVE-2026-113965/113964 class)",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "CoreUtils.framework pairing (CUNANPublisher/CUNANDataSession auto-pairing, CUPairingSession, CUBluetoothClient, rapportd PairSetup)",
-      "boundary": "adjacent-wireless (BT/NAN/AWDL peer) -> CoreUtils pairing in rapportd/sharingd/bluetoothd, no user interaction",
-      "bug_class": "auth-bypass/consent-skip + rate-limit bypass",
-      "bug_class_source": "typed-mark",
-      "primitive": "pairing persisted without user confirm, or unlimited PIN attempts",
-      "attacker_model": "attacker in Bluetooth/Wi-Fi range, no prior pairing",
-      "preconditions": "",
-      "harness_idea": "negative-space differential: enumerate CoreUtils pairing entry points, map which gate on prompt handler + _PairingThrottle and which skip; diff 26B8125->26B8132 CoreUtils once staged to locate the 'improved checks' leaf, then hunt sibling entry points lacking the same check",
-      "artifact_requirement": "runtime: pairing record persisted / paired session established on SIP-on target without prompt, or >N PIN attempts accepted, observed from privileged-side log + pairing store readback",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26c5056a",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-12-14T15:54:41Z"
-    },
-    {
-      "id": "devicelink-resolve-validate-path-tcc-deputy",
-      "title": "DeviceLink directory-path validation in TCC-entitled MobileDevice helpers (CVE-2026-28876 variant; lexical-only __DLResolveAndValidatePath)",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "DeviceLink.framework via AppleMobileDeviceHelper/AppleMobileSync",
-      "boundary": "uid501 app without Contacts consent -> helper holding com.apple.private.tcc.allow kTCCServiceAddressBook",
-      "bug_class": "privacy-bypass/path-validation",
-      "bug_class_source": "typed-mark",
-      "primitive": "relative path passing lexical '..' checks (symlinked component, '.'/empty component, normalization) resolved by DLStringByAppendingPathComponent outside root, read/written by the TCC deputy",
-      "attacker_model": "unsandboxed uid501 app, no TCC grants",
-      "preconditions": "",
-      "harness_idea": "Negative-space differential over DL* file-op entry points on 26C5056a: which reach DLStringByAppendingPathComponent without __DLResolveAndValidatePath @0x4f0c; map AppleMobileDeviceHelper --pipe AMS* request handlers that build paths from target identifiers under MobileSync/Backup; then denied-baseline run (probe direct AddressBook read denied vs helper-mediated read)",
-      "artifact_requirement": "AddressBook/Contacts bytes read back through helper effect by a probe with no Contacts grant; tccd log shows probe denied; ORACLE_VALID control",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26c5056a",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-12-14T14:46:54Z"
-    },
-    {
-      "id": "macos-linkd-app-intents-authz-variant-27-2",
-      "title": "macOS 27.2 linkd App Intents authorization-state variant of CVE-2026-113963 (iOS-only fix)",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "/usr/libexec/linkd (LinkServices/AppIntents)",
-      "boundary": "sandboxed third-party app -> linkd (TCC-allow AppleEvents/Desktop/Documents/Downloads) -> other app's intent/entity data",
-      "bug_class": "authorization bypass / state management",
-      "primitive": "app reads sensitive user data via linkd intent/entity query without authorization",
-      "attacker_model": "App-Store-class sandboxed app, uid 501, no TCC grants",
-      "preconditions": "",
-      "harness_idea": "Enumerate linkd Mach service listeners (registry, application-service, mediator, suggestedentities, transcript) and their client-entitlement/bundle-id checks with ipsw dyld disass on LinkServices; diff iOS 27.2 vs 27.2.1 LinkServices once staged; check whether macOS 27.2.1 already changed the same symbols",
-      "artifact_requirement": "denied-baseline vs bypass readback: same sandboxed app denied direct access, receives other-app/TCC-protected data via linkd XPC; linkd log line on privileged side",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26b118",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-11-12T05:00:41Z"
-    },
-    {
-      "id": "netfs-mountpath-directory-path-validation",
-      "title": "NetFS.framework directory/mount-path validation sandbox escape (3 missed CVEs: 2025-43364, 2026-28827, 2026-43772)",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "NetFSFramework",
-      "boundary": "App Sandbox app -> NetFS mount path handling (uid501 / mount helper)",
-      "bug_class": "sandbox-escape/path-validation",
-      "bug_class_source": "typed-mark",
-      "primitive": "sandboxed app supplies crafted directory/mount path (.., symlink, trailing component) that NetFS resolves outside container",
-      "attacker_model": "sandboxed app, no special entitlements",
-      "preconditions": "",
-      "harness_idea": "Negative-space differential over NetFS entry points taking mountpath/directory (NetFSMountURLSync/Async, open options, NetFSPlugins xpc.bundle/smb.bundle) on cache 26C5056a via bounded ipsw dyld disass/xref; diff against 26.3->26.4 and 26.5->26.6 if staged; then signed App Sandbox probe (LaunchServices recipe) with denied baseline.",
-      "artifact_requirement": "Sandboxed app causes mount or file write outside its container, unified log names NetFS/mount helper, denied baseline without the crafted path",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26c5056a",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-12-14T14:02:10Z"
-    },
-    {
-      "id": "packagekit-shove-nofollow-any-residual-variant",
-      "title": "PackageKit shove: RENAME_NOFOLLOW_ANY still conditional on 26B118 outside PKBundleComponent fix (CVE-2026-28912 residual variant)",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "PackageKit.framework PKCoreShove (system_installd/installd payload shove)",
-      "boundary": "uid=501 user -> root installer write (user-authorized pkg, attacker-planted intermediate dir symlink in user-writable destination)",
-      "bug_class": "privilege-escalation/symlink-follow-conditional-nofollow",
-      "primitive": "root renamex_np/chmod/chown/xattr via _relinkFile:dest:/shoveOneLevel:dest:/_propagateFileModification with flags=0 when _linkResolutionProhibitted false; 26.6 fix _PKSIPOpenPathSafely only at PKBundleComponent init, _PKSIPWriteDataSafely, PKObsoletionInstallOperation",
-      "attacker_model": "local unprivileged app/user prepares destination tree; Apple-signed or attacker-delivered pkg installed by admin",
-      "preconditions": "",
-      "harness_idea": "1) enumerate payload types reaching _relinkFile/shoveOneLevel without PKBundleComponent (flat pkg, non-bundle file components, relocatable components); 2) build flat pkg installing into ~/Library or /Users/Shared subdir with intermediate symlink to /Library/LaunchDaemons; 3) verify-vm -sip-on with installer -pkg -target / and privileged readback. Disasm anchors in work/leads/yield_apple-cve-cve-2026-28912-macos-14-8-7-packagekit/evidence/miss_review.md",
-      "artifact_requirement": "SIP-on VM: file written/renamed as root at a path outside the declared destination (root-owned readback via stat/ls -l by privileged recheck, ORACLE_VALID=1 control without the symlink) by stock /usr/sbin/installer or Installer.app, with fs_usage/dtrace of renamex_np in installd",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26b118",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-10-30T01:52:00Z"
-    },
-    {
-      "id": "pdfkit-pdfannotation-setupakadaptor-race-uaf",
-      "title": "lazy-init data race: page-draw thread + VoiceOver AX thread + main thread each reach objc_release on the same stale _adaptor; UNFIXED byte-identical sibling of the 26.5 PDFForm os_unfair_lock patch (15 PDFForm methods + 3 PDFDocument accessors got the lock; PDFAnnotation did not)",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "PDFKit -[PDFAnnotation setupAKAnnotationAdaptorIfNecessary]",
-      "boundary": "malicious PDF opened/AX-previewed -> PDFKit double-release UAF on _adaptor ivar (uid 501 process memory)",
-      "bug_class": "race-uaf",
-      "primitive": "lazy-init data race: page-draw thread + VoiceOver AX thread + main thread each reach objc_release on the same stale _adaptor; UNFIXED byte-identical sibling of the 26.5 PDFForm os_unfair_lock patch (15 PDFForm methods + 3 PDFDocument accessors got the lock; PDFAnnotation did not)",
-      "attacker_model": "PDF delivered via Mail/Messages/web/QuickLook; VoiceOver or concurrent page render drives the AX path",
-      "preconditions": "",
-      "harness_idea": "re-confirm setupAKAnnotationAdaptorIfNecessary still lacks os_unfair_lock on current 26A434 (was 0x1aff6be7c byte-identical 26.4.1/26.5); build a concurrent open+AX+draw harness on a malicious annotated PDF; capture a distinct-consumer UAF crash IPS (PDFKit/QuickLookUIService/Preview) with the freed _adaptor on the faulting thread",
-      "artifact_requirement": "UAF crash IPS in a distinct PDF consumer (QuickLookUIService/Preview/pboardd) faulting on the freed _adaptor, SIP-on 26A434",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26a434",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-10-16T09:26:14Z"
-    },
-    {
-      "id": "printing-app-sandbox-path-handling-27x",
-      "title": "App Sandbox -> Printing path-handling (CVE-2026-20688 class) on 27.x",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "Printing: PrintCore printtool, PrintKit, PrintingPrivate, cupsd file-path inputs from sandboxed print clients",
-      "boundary": "app-sandbox -> uid501 unsandboxed (printtool/cupsd act on paths supplied by a sandboxed app)",
-      "bug_class": "sandbox_escape/path handling",
-      "bug_class_source": "typed-mark",
-      "primitive": "sandbox-escape via path validation gap (print-to-file/PDF destination, spool/ppd/icon path, sandbox extension issuance)",
-      "attacker_model": "malicious App Store-class sandboxed app using public print APIs (NSPrintOperation/PMPrintSession) or cups IPP over its allowed print entitlement",
-      "preconditions": "",
-      "harness_idea": "1) diff printtool/PrintKit/cupsd 25D125->25E246 for the 20688 path-validation fix; 2) enumerate printtool XPC/mach entry points reachable from com.apple.security.print sandbox; 3) negative-space-differential across path-taking selectors on 26C5056a",
-      "artifact_requirement": "signed App Sandbox app writes/reads outside its container via printtool/cupsd (denied-baseline + readback), SIP-independent per rulebook",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26c5056a",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-12-14T13:38:57Z"
-    },
-    {
-      "id": "syncservices-tcc-client-symlink-race-variant",
-      "title": "SyncServices TCC-entitled clients follow symlinks in user-writable ~/Library/Application Support/SyncServices (CVE-2026-28924 sibling)",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "Sync Services: AddressBookSync (kTCCServiceAddressBook), EventKitExternalSyncTool (kTCCServiceCalendar/Reminders)",
-      "boundary": "unsandboxed uid=501 app without TCC grant -> TCC-entitled SyncServices client (Contacts/Calendar/Reminders)",
-      "bug_class": "race-toctou/symlink-follow TCC bypass",
-      "primitive": "TCC-entitled helper reads/writes attacker-placed symlink under non-TCC SyncServices store, copying protected Contacts/Calendar data into attacker-readable location",
-      "attacker_model": "local app, no Contacts/Calendar TCC grant, writes into ~/Library/Application Support/SyncServices/Local",
-      "preconditions": "",
-      "harness_idea": "load skills/race-toctou + skills/sandbox-tcc-bypass; diff AddressBookSync/SyncServices 26.4.1->26.5 for the symlink fix (O_NOFOLLOW/realpath/lstat added); then check whether EventKitExternalSyncTool and other SyncServices clients share the unfixed path on 27.2/26B118",
-      "artifact_requirement": "tccutil-denied baseline for attacker app + readback of protected Contacts/Calendar record bytes obtained only via the entitled helper, on SIP-on current build",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26b118",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-11-05T05:33:26Z"
-    },
-    {
-      "id": "calaccessd-ics-export-forged-cadobjectid-incomplete-fix",
-      "title": "CADDatabaseExportICSDataForCalendarItems:options:reply: and CADDatabaseExportICSForCalendarItemWithID:occurrenceDate:options:reply: accept forged event CADObjectIDs and return CalCreateiCalendarDataFromCalEntitiesWithOptions output without _CADObjectPassedOrSkippedAccessCheck (the CVE-2026-112678 fix covers only 10 CADObject getters on 26C5056a; single-item export checks only isCalendarRestricted:forAction:)",
-      "status": "needs-run",
-      "priority": 125,
-      "component": "calaccessd / CalendarDaemon CADXPCImplementation ICS export",
-      "boundary": "App-Sandbox app with no (eventAccessLevel=0) or Add-Events-Only (level=1) Calendar grant -> com.apple.CalendarAgent -> other-calendar event ICS (kTCCServiceCalendar bypass)",
-      "bug_class": "sandbox-tcc-bypass",
-      "primitive": "CADDatabaseExportICSDataForCalendarItems:options:reply: and CADDatabaseExportICSForCalendarItemWithID:occurrenceDate:options:reply: accept forged event CADObjectIDs and return CalCreateiCalendarDataFromCalEntitiesWithOptions output without _CADObjectPassedOrSkippedAccessCheck (the CVE-2026-112678 fix covers only 10 CADObject getters on 26C5056a; single-item export checks only isCalendarRestricted:forAction:)",
-      "attacker_model": "App-Store-class sandboxed app with com.apple.security.personal-information.calendars entitlement, user never granted full Calendar access",
-      "preconditions": "",
-      "harness_idea": "needs Aqua session: seed guest/host calendar with >=3 events in a non-attacker calendar, run CalICS with no grant (level 0) then Add-Events-Only (level 1, operator consent click); harness at work/leads/yield_research-intel-calaccessd-forged-cadobjectid-calendar-tcc/evidence/ics_variant_harness",
-      "harness_cmd": "./bin/avhs-mem verify-vm -sip-on -profile gui-victim -poc work/leads/yield_research-intel-calaccessd-forged-cadobjectid-calendar-tcc/evidence/ics_variant_harness/CalICS.app.zip -build 'ditto -x -k {{POC}} /tmp/ics && codesign -dv /tmp/ics/CalICS_1796283378.app' -run '/usr/bin/open -g -n /tmp/ics/CalICS_1796283378.app --args ics_out.txt 1 600 2; sleep 90; cat ~/Library/Containers/local.avhs.calics.r1796283378/Data/ics_out.txt'",
-      "artifact_requirement": "same-run: EventKit status!=3, BASELINE_GET_CALENDARS err=1013, gated getter denied, AND SINGLE_ICS/BATCH_ICS leakedRows>0 with BEGIN:VEVENT SUMMARY/ATTENDEE from other calendars, under SIP-on with Aqua session",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26c5056a",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-12-03T07:42:03Z"
-    },
-    {
-      "id": "libxpc-bundle-resolve-root-canonicalization-sibling",
-      "title": "libxpc __xpc_bundle_resolve_root still non-canonical (__resolve_and_stat_path) after CVE-2026-20607 realpath fix to executable",
-      "status": "needs-run",
-      "priority": 110,
-      "component": "libxpc.dylib:__xpc_bundle_resolve_root",
-      "boundary": "app (uid501/app-sandbox) -> TCC protected data via XPC service identity attribution",
-      "bug_class": "path-canonicalization/symlink identity confusion (negative-space sibling)",
-      "bug_class_source": "typed-mark",
-      "primitive": "XPC service bundle root resolved via stat of non-canonical path while executable is realpath'd",
-      "attacker_model": "local app embedding XPCServices bundle",
-      "preconditions": "",
-      "harness_idea": "On current live build: xref __resolve_and_stat_path vs __xpc_resolve_real_path in libxpc; if root still non-canonical, build app with XPCServices/x.xpc symlinked root, observe launch + tccd attribution",
-      "artifact_requirement": "tccd log showing access attributed to identity differing from executed binary, with denied baseline",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:25e246",
-        "operator-seeded"
-      ],
-      "yield_tier": "C",
-      "updated_at": "2026-12-14T18:28:52Z"
-    },
-    {
-      "id": "online-auth-agent-chlw-missing-entitlement-confused-deputy",
-      "title": "per-message dispatcher at 0x1000056a8 routes by type string; ping/auth/blov checkEntitlement but a sibling handler does not (runtime-confirmed resu=0 vs resu=16 gated siblings on 25F71)",
-      "status": "needs-run",
-      "priority": 110,
-      "component": "online-auth-agent (MobileIdentityService) com.apple.online-auth-agent.xpc",
-      "boundary": "uid-501 -> root confused deputy: XPC listener has no peer-entitlement requirement; a handler returns success (resu=0) without checkEntitlement",
-      "bug_class": "auth-bypass",
-      "primitive": "per-message dispatcher at 0x1000056a8 routes by type string; ping/auth/blov checkEntitlement but a sibling handler does not (runtime-confirmed resu=0 vs resu=16 gated siblings on 25F71)",
-      "attacker_model": "any local uid-501 process connecting to com.apple.online-auth-agent.xpc",
-      "preconditions": "",
-      "harness_idea": "re-verify on 26A434 which type handler returns resu=0 without xpc entitlement check; drive it to a concrete state change / data read a sandboxed/unentitled caller should not get (launch_warning DB or online-auth profile); load auth-bypass skill",
-      "artifact_requirement": "runtime: unentitled uid-501 client gets a privileged result/state change from online-auth-agent on SIP-on 26A434 (resu=0 on the ungated handler + observable effect)",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26a434",
-        "operator-seeded"
-      ],
-      "yield_tier": "C",
-      "updated_at": "2026-10-16T09:26:14Z"
-    },
-    {
-      "id": "mail-lockdown-remote-content-sibling-gate-27-2",
-      "title": "Mail Lockdown Mode remote-content gate: viewer-vs-compose/reply/forward/draft/print/QuickLook/notification sibling differential (CVE-2026-28929 variant-by-spec)",
-      "status": "needs-run",
-      "priority": 95,
-      "component": "Mail.app remote content policy (LoadRemoteContentLDM) / Email.framework LockdownMode link / MailWebProcessSupport",
-      "boundary": "remote email sender -> Mail.app WebKit render under Lockdown Mode (remote fetch = read receipt / IP / open-tracking leak)",
-      "bug_class": "privacy_bypass/lockdown mode policy bypass (privileged-sink-gap: gated viewer path vs ungated sibling render path)",
-      "primitive": "remote URL fetch from Mail render path while Lockdown Mode forces remote-content block",
-      "attacker_model": "remote attacker sends HTML email with remote <img>/CSS/font URLs to a victim with Lockdown Mode on",
-      "preconditions": "",
-      "harness_idea": "On 27.2/26B118 SIP-on GUI victim with real Lockdown Mode ON: enumerate every Mail render path that loads message HTML (viewer, reply, reply-all, forward, redirect, edit-as-new, draft reopen, print/PDF export, MailQuickLookExtension, MailNotificationContentExtension, Spotlight preview, Share sheet); disasm callers of LoadRemoteContentLDM / blockRemoteContent / allowLoadingRemoteContent:remoteContentSettingsEnabled:withProxySchemePrefix: and find render paths that skip the LDM check; per path send a unique-URL HTML mail and log HTTP hits. Gated control = viewer path no-hit.",
-      "artifact_requirement": "attacker HTTP server access log showing victim fetch of a unique per-path URL from Mail/WebContent with Lockdown Mode ON, plus same-run gated control (message viewer) showing no fetch",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26b118",
-        "operator-seeded"
-      ],
-      "yield_tier": "D",
-      "updated_at": "2026-11-05T15:18:52Z"
     }
   ]
 }
