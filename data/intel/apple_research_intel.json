@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-14T14:02:10Z",
+  "updated_at": "2026-12-14T14:26:33Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -3115,7 +3115,7 @@
       "trust": "operator",
       "refresh": "manual",
       "notes": "Operator-authored confirmed-live leads; never feed-generated, never auto-retired.",
-      "last_seen": "2026-12-14T14:02:10Z"
+      "last_seen": "2026-12-14T14:26:33Z"
     },
     {
       "id": "upstream-brotli-decoder-commits",
@@ -265090,6 +265090,32 @@
       ],
       "yield_tier": "A",
       "updated_at": "2026-10-16T09:34:02Z"
+    },
+    {
+      "id": "accountsd-acdaccountstorefilter-negative-space-gate-differential",
+      "title": "accountsd ACDAccountStoreFilter: 72-selector entitlement-gate omission differential over raw NSXPC",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "accountsd ACDAccountStoreFilter (com.apple.accountsd.accountmanager)",
+      "boundary": "App Sandbox or unentitled uid501 app -> accountsd (gui/501) -> account objects/credentials gated by entitlement/TCC",
+      "bug_class": "auth-bypass/negative-space omission",
+      "bug_class_source": "typed-mark",
+      "primitive": "ACRemoteAccountStoreProtocol selector forwarded by ACDAccountStoreFilter without the entitlement/account-type gate siblings enforce (3 Accounts authz CVEs in 2026: 28877, 64733, 112446)",
+      "attacker_model": "local App Store-class app, no Accounts entitlement",
+      "preconditions": "",
+      "harness_idea": "Load skills/negative-space-differential. Enumerate all ACDAccountStoreFilter overrides on live dyld cache (ipsw dyld disass), classify gated vs passthrough (hasEntitlement:/_accessGrantedForClient:onAccountTypeID:/__ACDEntitlementLogSystem), then drive each passthrough over raw NSXPCConnection to com.apple.accountsd.accountmanager. credentialForAccountWithIdentifier:handler: already known passthrough (outcomes unix 1796314487). Needs unlocked console or gui-victim base with seeded IMAP account.",
+      "artifact_requirement": "denied baseline via public ACAccountStore plus raw-NSXPC readback of account/credential data the unentitled client cannot otherwise obtain, from a seeded account on SIP-on gui-victim",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26c5056a",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-12-14T14:26:33Z"
     },
     {
       "id": "calaccessd-forged-cadobjectid-calendar-tcc",
