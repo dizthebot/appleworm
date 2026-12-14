@@ -7963,6 +7963,24 @@ def audit():
             actions.append(sr_action)
         st["submitted_surface_enforcer_ts"] = now()
 
+    # ---- chain-loop effect guards (scripts/chain_health_audit.py, 2026-12-14) ----
+    # The overseer was blind to the single reason max-payout chains never land:
+    # `chain candidates` reports composable_now=0 while proven-tier chains exist (grant_rung
+    # starved), and 63 walls sit reopen_now while the reopener is orphaned. No chain-composition
+    # check existed here, so the self-improvement pass was never pointed at it. Effect-based
+    # (asserts the OUTCOME, not a caller) so indirect wiring can't produce a false OK.
+    try:
+        _chd = os.path.dirname(os.path.abspath(__file__))
+        if _chd not in sys.path:
+            sys.path.insert(0, _chd)
+        import chain_health_audit as _cha
+        for (_cl, _ck, _cd, _ca) in _cha.chain_health_findings():
+            add(_cl, _ck, _cd)
+            if _ca and _cl != "OK":
+                actions.append(_ca)
+    except Exception as _che:  # never let a guard failure crash the whole audit
+        add("WARN", "chain-health", "chain_health_audit guard failed: %s" % _che, "")
+
     # ---- persist + report ----
     findings = apply_warn_hysteresis(findings, st)
     crits = [f for f in findings if f[0] in ("CRIT", "FAIL")]
@@ -8256,6 +8274,11 @@ DEPLOY_NONBLOCKING_WARN_KEYS = (
     # cannot fix it, and gating the deploy channel on it would refuse the very code that
     # surfaces it. Stays in --strict so the overseer surfaces the operator action.
     "host-seed",
+    # Chain-loop methodology WARNs (2026-12-14): composable_now=0 is grant_rung starvation
+    # (the grant-rung backfill actuator fixes it), and wall-audit-effect is orphan wiring. No
+    # UNRELATED code deploy can fix either, so they must not deadlock the deploy channel (same
+    # reasoning as escalation-resource-rot). They stay red in --strict for the overseer to route.
+    "chain-composability", "wall-audit-effect", "chain-health",
 )
 DEPLOY_NONBLOCKING_WARN_SUBSTRINGS = (
     "coverage cells flat",

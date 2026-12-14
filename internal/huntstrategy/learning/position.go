@@ -390,6 +390,68 @@ func PositionsFromBoundary(boundary string) (requires, grants Position) {
 // Boundary prose. Deterministic and idempotent. It fills ONLY empty (or backfill-v1 "unknown") sides,
 // never touches a hunter-typed row, and stamps PositionProvenance=backfill-v1. dryRun computes the
 // report without writing.
+// GrantRungBackfillReport is the outcome of one BackfillEscalationGrantRungs pass.
+type GrantRungBackfillReport struct {
+	Examined int
+	Filled   int // rows whose empty GrantRung gained a crash-proven rung
+	Unknown  int // rows with no rung a crash artifact can prove (no live artifact / undecodable fault)
+	Skipped  int // rows already carrying a GrantRung, left untouched
+}
+
+// BackfillEscalationGrantRungs stamps GrantRung on rows that lack it, from the only rung a crash can
+// honestly prove: ips.Report.MaxProvableRung of the row's linked crash artifact (read via
+// classifyCrashArtifact on Evidence). It never reads Primitive/ImpactClass prose, never overwrites an
+// existing rung, and never claims an arbitrary read (no crash carries a read-back). CapabilityFromRung
+// then derives GrantCapability, so a stamped write/exec-fault row flips composable in the same pass.
+// Idempotent: a row whose artifact is gone stays Unknown and is retried when a fresh crash lands.
+func BackfillEscalationGrantRungs(dryRun bool) GrantRungBackfillReport {
+	var rep GrantRungBackfillReport
+	withEscalationLock(func() {
+		m := readEscalations()
+		keys := make([]string, 0, len(m))
+		for k := range m {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		changed := false
+		for _, k := range keys {
+			e := m[k]
+			rep.Examined++
+			if strings.TrimSpace(e.GrantRung) != "" {
+				rep.Skipped++
+				continue
+			}
+			rung := grantRungFromCrashArtifact(e)
+			if rung == "" {
+				rep.Unknown++
+				continue
+			}
+			e.GrantRung = rung
+			m[k] = e
+			rep.Filled++
+			changed = true
+		}
+		if changed && !dryRun {
+			writeEscalations(m)
+		}
+	})
+	return rep
+}
+
+// grantRungFromCrashArtifact returns the normalized rung the row's linked crash artifact can prove on
+// its own, or "" when there is no decodable artifact at Evidence.
+func grantRungFromCrashArtifact(e Escalation) string {
+	ev := strings.TrimSpace(e.Evidence)
+	if ev == "" {
+		return ""
+	}
+	kind, rep := classifyCrashArtifact(ev)
+	if kind == crashArtifactNone {
+		return ""
+	}
+	return NormalizeGrantRung(rep.MaxProvableRung())
+}
+
 func BackfillEscalationPositions(dryRun bool) PositionBackfillReport {
 	var rep PositionBackfillReport
 	withEscalationLock(func() {

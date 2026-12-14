@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""chain_health_audit.py -- effect-based standing guards for the chain/coverage loop.
+
+WHY THIS EXISTS (operator, 2026-12-14: "ensure everything is wired, we can't have ANY
+more of these gaps"): the overseer was blind to the single reason max-payout chains never
+land -- `appleworm-mem chain candidates` reports composable_now=0 while proven-tier chains
+exist, because grant_rung is populated on ~4/477 escalation rows and (until the grant-rung
+backfill actuator lands) nothing derives it. self_audit.py had NO chain-composition check,
+so the self-improvement pass was never pointed at it.
+
+DESIGN: every check asserts an OUTCOME (a loop EFFECT), never "does actuator X have a
+caller". A caller-grep guard floods false positives -- an actuator can be wired indirectly
+(wrapper scripts, Go-internal calls inside escalate-backfill, watchdog daemons); two
+sessions independently hit that trap on 2026-12-14. An effect check cannot be fooled by
+indirection: either composable_now>0 or it is not; either reopen_now walls sit unreopened
+or they do not.
+
+Each check returns a self_audit-compatible tuple (level, key, detail, action) with
+level in OK/WARN/CRIT, so it drops straight into audit()'s add(*finding). Standalone:
+    python3 scripts/chain_health_audit.py [--json] [--strict]
+Importable (wired into self_audit.py audit()):
+    from chain_health_audit import chain_health_findings
+    for f in chain_health_findings(): add(*f)
+"""
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.environ.get("APPLEWORM_ROOT") or os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__))
+)
+MEM = os.environ.get("APPLEWORM_MEM_BIN") or os.path.join(ROOT, "bin", "appleworm-mem")
+TIMEOUT = int(os.environ.get("APPLEWORM_CHAIN_HEALTH_TIMEOUT_SEC") or "60")
+
+
+def _mem_json(args):
+    """Run an appleworm-mem subcommand and parse its JSON. Returns (data, err)."""
+    try:
+        p = subprocess.run(
+            [MEM] + args,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=TIMEOUT,
+        )
+    except subprocess.TimeoutExpired:
+        return None, "timeout after %ss" % TIMEOUT
+    except Exception as e:  # noqa: BLE001 - surface any spawn failure as a WARN, never crash
+        return None, "spawn: %s" % e
+    if p.returncode != 0:
+        return None, "exit %d: %s" % (p.returncode, (p.stderr or "").strip()[:200])
+    try:
+        return json.loads(p.stdout or "{}"), ""
+    except Exception as e:  # noqa: BLE001
+        return None, "json: %s" % e
+
+
+def _link_lead(cand):
+    """Best-effort human label for the link that blocks this chain."""
+    for k in ("weakest_lead", "weakest_role"):
+        v = (cand.get(k) or "").strip()
+        if v:
+            return v
+    links = cand.get("links") or []
+    if links:
+        return (links[-1].get("lead_key") or links[-1].get("identity") or "").strip()
+    return (cand.get("id") or "").strip()[:60]
+
+
+def chain_composability_finding(data=None):
+    """composable_now>0 when candidate chains exist -- else grant_rung is starved."""
+    err = ""
+    if data is None:
+        data, err = _mem_json(["chain", "candidates", "-json", "-dry-run"])
+    if data is None:
+        return (
+            "WARN",
+            "chain-composability",
+            "chain candidates recompute failed (%s); composability unknown" % err,
+            "re-run `appleworm-mem chain candidates -json` from the runtime root and inspect",
+        )
+    cands = data.get("candidates") or []
+    composable = int(data.get("composable_now") or 0)
+    proven = [c for c in cands if (c.get("proven_tier") or "").strip()]
+    if not cands:
+        return ("OK", "chain-composability", "no chain candidates in the pool yet", "")
+    if composable > 0:
+        return (
+            "OK",
+            "chain-composability",
+            "%d composable-now chain(s) of %d candidate(s); %d proven-tier"
+            % (composable, len(cands), len(proven)),
+            "",
+        )
+    # The defect: candidates exist (often proven-tier) but ZERO compose.
+    top = ", ".join(_link_lead(c) for c in (proven or cands)[:4]) or "(see `chain gaps`)"
+    detail = (
+        "composable_now=0 of %d chain candidate(s) (%d proven-tier); every chain blocks on a "
+        "missing typed grant_rung on its proven link. Top links needing a proven -grant-rung: %s"
+        % (len(cands), len(proven), top)
+    )
+    action = (
+        "max-payout chains cannot form: grant_rung is unpopulated on proven links and no "
+        "actuator derives it. Land the grant-rung backfill actuator (derive grant_rung from the "
+        "linked IPS rung via internal/ips) in cmdEscalateBackfill, then verify composable_now>0. "
+        "Blocking links: %s" % top
+    )
+    return ("WARN", "chain-composability", detail, action)
+
+
+def wall_audit_effect_finding(data=None):
+    """False walls classified reopen_now must actually get reopened, not rot.
+
+    wall-audit -dry-run classifies prior walls without applying. If it finds walls that
+    SHOULD reopen (decision reopen_now) while nothing runs `wall-audit -apply` on a
+    schedule, those dead leads rot -- shrinking the pool that chains draw from.
+    """
+    err = ""
+    if data is None:
+        data, err = _mem_json(["wall-audit", "-dry-run", "-json"])
+    if data is None:
+        return (
+            "WARN",
+            "wall-audit-effect",
+            "wall-audit dry-run failed (%s); false-wall recovery unknown" % err,
+            "re-run `appleworm-mem wall-audit -dry-run -json` from the runtime root",
+        )
+    counts = data.get("counts") or data.get("Counts") or {}
+    reopen = int(counts.get("reopen_now") or 0)
+    requeue = int(counts.get("requeue_on_resource") or 0)
+    rows = int(data.get("rows") or len(data.get("entries") or data.get("Entries") or []))
+    if reopen == 0 and requeue == 0:
+        return (
+            "OK",
+            "wall-audit-effect",
+            "no false wall is classified reopen_now/requeue (rows=%d)" % rows,
+            "",
+        )
+    return (
+        "WARN",
+        "wall-audit-effect",
+        "wall-audit classifies %d wall(s) reopen_now + %d requeue, but the reopener has no "
+        "periodic caller (confirmed orphan 2026-12-14) -- these dead leads rot and shrink the "
+        "chain pool" % (reopen, requeue),
+        "wire `appleworm-mem wall-audit -apply` into the overseer periodic reconcile block "
+        "(next to escalate-reconcile), then confirm reopen_now drains to 0",
+    )
+
+
+def chain_health_findings():
+    """All chain-loop effect checks, for self_audit audit() to add(*f).
+
+    GAP D (high-signal coverage gaps surfaced but never leased for re-probe) is tracked
+    separately: `coverage -gaps` rows carry no priority/high-signal field, so an honest
+    check needs the advisory-priority join, and the fix lives in the lease queue (overseer
+    lane). Keeping a mis-keyed coverage check here would false-OK and mask the gap.
+    """
+    return [
+        chain_composability_finding(),
+        wall_audit_effect_finding(),
+    ]
+
+
+def main(argv):
+    as_json = "--json" in argv
+    strict = "--strict" in argv
+    findings = chain_health_findings()
+    if as_json:
+        print(
+            json.dumps(
+                [
+                    {"level": l, "key": k, "detail": d, "action": a}
+                    for (l, k, d, a) in findings
+                ],
+                indent=2,
+            )
+        )
+    else:
+        for (level, key, detail, action) in findings:
+            print("[%s] %s: %s" % (level, key, detail))
+            if action and level != "OK":
+                print("    -> %s" % action)
+    worst = {"OK": 0, "WARN": 1, "CRIT": 2}
+    rc = max((worst.get(l, 1) for (l, _, _, _) in findings), default=0)
+    return 1 if (strict and rc >= 1) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

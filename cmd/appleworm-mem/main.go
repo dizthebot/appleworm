@@ -2960,7 +2960,15 @@ func escalationIsOverseerOwned(e learning.Escalation, manifest *intelligence.Res
 }
 
 func cmdEscalateBackfill(args []string) {
-	_ = args
+	for _, a := range args {
+		if a == "-dry" || a == "-n" {
+			pos := learning.BackfillEscalationPositions(true)
+			gr := learning.BackfillEscalationGrantRungs(true)
+			fmt.Printf("DRY positions: filled=%d unknown=%d skipped-hunter=%d\n", pos.Filled, pos.Unknown, pos.SkippedHunter)
+			fmt.Printf("DRY grant_rung: filled=%d unknown=%d skipped=%d\n", gr.Filled, gr.Unknown, gr.Skipped)
+			return
+		}
+	}
 	findings := learning.BackfillEscalationsFromFindings()
 	discoveries := learning.BackfillBlockerUnlockDiscoveries()
 	// The overseer parses the first "N new row(s)" it sees as the pass's backfill count, so the
@@ -2972,6 +2980,8 @@ func cmdEscalateBackfill(args []string) {
 	// "N new row(s)" phrase the overseer parses above.
 	pos := learning.BackfillEscalationPositions(false)
 	fmt.Printf("  positions typed: filled=%d unknown=%d skipped-hunter=%d\n", pos.Filled, pos.Unknown, pos.SkippedHunter)
+	gr := learning.BackfillEscalationGrantRungs(false)
+	fmt.Printf("  grant_rung: filled=%d unknown=%d skipped=%d\n", gr.Filled, gr.Unknown, gr.Skipped)
 	// Chain candidates, steering bonuses and gap demand are recomputed from the CURRENT rows every pass
 	// so they can never go stale. Also omits the "N new row(s)" phrase.
 	cr := refreshChainCandidates(false)
