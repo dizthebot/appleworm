@@ -28,6 +28,7 @@ type Finding struct {
 	ComponentClass            string  `json:"component_class,omitempty"`
 	Boundary                  string  `json:"boundary,omitempty"`
 	Primitive                 string  `json:"primitive,omitempty"`
+	BasePackage               string  `json:"base_package,omitempty"`
 	ImpactBytesLeaked         int64   `json:"impact_bytes_leaked,omitempty"`
 	ImpactRowsExposed         int64   `json:"impact_rows_exposed,omitempty"`
 	ImpactRequestsAmplified   int64   `json:"impact_requests_amplified,omitempty"`
@@ -209,6 +210,7 @@ func recordFinding(r AttemptResult, reward float64) {
 			Unix: time.Now().Unix(), Lead: r.Lead, Surface: r.Surface, Strategy: r.Strategy,
 			Kind: kind, Reward: reward, FAR: r.FAR, Evidence: r.Evidence, Sig: sig, Note: r.Note,
 			ComponentClass: r.ComponentClass, Boundary: r.Boundary, Primitive: r.Primitive,
+			BasePackage:               NormalizeBasePackage(r.BasePackage),
 			ImpactBytesLeaked:         r.ImpactBytesLeaked,
 			ImpactRowsExposed:         r.ImpactRowsExposed,
 			ImpactRequestsAmplified:   r.ImpactRequestsAmplified,

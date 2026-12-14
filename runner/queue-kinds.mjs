@@ -27,6 +27,11 @@ export const QUEUE_KIND_ROLES = Object.freeze({
   CHAIN_ADVISORY: "chainAdvisory",
 });
 
+// Package statuses that mean "a human upload is the next action". The status digest surfaces every one of
+// them exactly like submit-ready: an addendum-ready package is a NEW package extending an already-sent
+// ticket (PACKAGE_STATUS base_package) and must reach the operator before Apple sets the award.
+export const OPERATOR_READY_PACKAGE_STATUSES = Object.freeze(new Set(["submit-ready", "addendum-ready"]));
+
 const R = QUEUE_KIND_ROLES;
 
 export const DISCOVERY_METHOD_DEFS = Object.freeze({

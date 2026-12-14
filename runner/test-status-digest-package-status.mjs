@@ -51,7 +51,7 @@ assert.ok(source.includes("packageIdentityExactMatches(readyIdentity, packageIde
 assert.ok(!source.includes("packageIdentityMatches(readyIdentity, packageIdentityFromRow(row))"), "package-ready gate must not block on broad token overlap");
 assert.ok(inbox.includes("!packageReadyBlockedByQueue(r, handoffQueue)"), "queue package-ready rows must not notify while same package has active full-queue work");
 assert.ok(inbox.includes("packageReadyBlockedByQueue(row, handoffQueue)"), "PACKAGE_STATUS-derived ready rows must not notify while same package has active full-queue work");
-assert.ok(inbox.includes('row.status !== "submit-ready"'), "status digest must derive ready rows from PACKAGE_STATUS submit-ready");
+assert.ok(inbox.includes("!OPERATOR_READY_PACKAGE_STATUSES.has(row.status)"), "status digest must derive ready rows from PACKAGE_STATUS submit-ready (and addendum-ready) via the shared operator-ready status set");
 assert.ok(inbox.includes("source=PACKAGE_STATUS.json"), "status-derived ready rows should identify PACKAGE_STATUS source");
 assert.ok(inbox.includes("const ready = [...queueReady, ...statusReady]"), "status digest must not depend only on yield-plan package-ready rows");
 assert.ok(source.includes("function packageNeedsHumanAction("), "status digest must centralize human-action package status routing");

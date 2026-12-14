@@ -78,6 +78,9 @@ type AttemptResult struct {
 	ComponentClass string
 	Boundary       string
 	Primitive      string
+	// BasePackage is the typed link from this lead to the SENT package it builds on
+	// (observe -base-package, normalized by NormalizeBasePackage). Never inferred from prose.
+	BasePackage string
 	// ImpactClass is the explicit typed payout class (observe -impact-class); see impact_class.go.
 	ImpactClass       string
 	ExploitStage      ExploitStageContract
@@ -1181,6 +1184,7 @@ type OutcomeEvent struct {
 	ComponentClass     string                `json:"component_class,omitempty"`
 	Boundary           string                `json:"boundary,omitempty"`
 	Primitive          string                `json:"primitive,omitempty"`
+	BasePackage        string                `json:"base_package,omitempty"`
 	ExploitStage       *ExploitStageContract `json:"exploit_stage,omitempty"`
 	RootCauseLocation  string                `json:"root_cause_location,omitempty"`
 	Class              string                `json:"class,omitempty"`
@@ -1307,6 +1311,7 @@ func RecordOutcome(r AttemptResult) float64 {
 		Outcome: r.Outcome, Lead: r.Lead, Novel: r.Novel, Converted: r.Converted, ImplicitConversion: r.ImplicitConversion, Reward: rw,
 		FAR: r.FAR, Evidence: r.Evidence, Note: r.Note,
 		ComponentClass: r.ComponentClass, Boundary: r.Boundary, Primitive: r.Primitive,
+		BasePackage:       NormalizeBasePackage(r.BasePackage),
 		ExploitStage:      mergeExploitStageContract(nil, r.ExploitStage),
 		RootCauseLocation: r.RootCauseLocation,
 		Class:             r.Class, Method: r.Method, Location: r.Location, CoverageKey: r.CoverageKey, Build: build,

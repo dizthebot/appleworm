@@ -11,6 +11,7 @@ import { collectPipelineMetrics, hardwareGateLabel, hardwareSynthesisPlan, patch
 import {
   PACKAGE_CONVERSION_REPAIR_KINDS as SHARED_PACKAGE_CONVERSION_REPAIR_KINDS,
   PACKAGE_READY_BLOCKING_KINDS as SHARED_PACKAGE_READY_BLOCKING_KINDS,
+  OPERATOR_READY_PACKAGE_STATUSES,
   QUEUE_KIND as SHARED_QUEUE_KIND,
   queueKindAutonomousConversionBlocker,
 } from "./queue-kinds.mjs";
@@ -684,6 +685,7 @@ function packageStatusFile(dir) {
         blocker_class: String(rec?.blocker_class || "").trim().toLowerCase(),
         owner: String(rec?.owner || "").trim().toLowerCase(),
         next_action: String(rec?.next_action || "").trim(),
+        base_package: String(rec?.base_package || "").trim(),
         source: PACKAGE_STATUS_JSON_FILE,
       };
     }
@@ -992,6 +994,7 @@ function submissionInbox(handoffQueue = [], opts = {}) {
       blocker_class: info.blocker_class || "",
       owner: info.owner || "",
       next_action: info.next_action || "",
+      base_package: info.base_package || "",
       source: info.source || PACKAGE_STATUS_FILE,
     });
   }
@@ -1005,11 +1008,13 @@ function submissionInbox(handoffQueue = [], opts = {}) {
 	const statusReadyCandidates = [];
 	if (handoffComplete) {
 		for (const row of statusRows) {
-			if (row.status !== "submit-ready" || readyNames.has(row.name) || packageReadyBlockedByQueue(row, handoffQueue)) continue;
+			if (!OPERATOR_READY_PACKAGE_STATUSES.has(row.status) || readyNames.has(row.name) || packageReadyBlockedByQueue(row, handoffQueue)) continue;
 			const dir = row.dir;
 			if (!packageLintOK(dir)) continue;
 			statusReadyCandidates.push({
 		kind: QUEUE_KIND.PACKAGE_READY,
+				status: row.status,
+				base_package: row.base_package || "",
 				priority: 0,
 				target: path.join("submissions", row.name),
 				next: `./bin/appleworm-mem package-status -dir ${path.join("submissions", row.name)} -status sent -note OE...`,
@@ -1018,11 +1023,13 @@ function submissionInbox(handoffQueue = [], opts = {}) {
 		}
 	} else {
 		for (const row of statusRows) {
-			if (row.status !== "submit-ready") continue;
+			if (!OPERATOR_READY_PACKAGE_STATUSES.has(row.status)) continue;
 			const dir = row.dir;
 			if (!packageLintOK(dir)) continue;
 			statusReadyCandidates.push({
 		kind: QUEUE_KIND.PACKAGE_READY,
+				status: row.status,
+				base_package: row.base_package || "",
 				priority: 0,
 				target: path.join("submissions", row.name),
 				next: `./bin/appleworm-mem package-status -dir ${path.join("submissions", row.name)} -status sent -note OE...`,
@@ -1762,13 +1769,14 @@ async function notifyPackageReady(data, args = new Set()) {
     const target = String(row.target || row.package_dir || path.join("submissions", name));
     const defaultNext = `./bin/appleworm-mem package-status -dir ${target} -status sent -note OE...`;
     const next = row.next_command || (row.kind === QUEUE_KIND.PACKAGE_READY ? defaultNext : row.next || defaultNext);
-    const reminder = first ? "" : `\nReminder: still submit-ready after ${Math.round(PACKAGE_READY_REMINDER_SEC / 3600)}h.`;
-    const text = `:rotating_light: *PACKAGE READY* — \`${name}\`\nStatus: \`submit-ready\`, \`package-lint\` OK, and full package queue clear. Upload to Apple, then mark it sent:\n\`${next}\`${reminder}`;
+    const readyStatus = OPERATOR_READY_PACKAGE_STATUSES.has(String(row.status || "")) ? row.status : "submit-ready";
+    const reminder = first ? "" : `\nReminder: still ${readyStatus} after ${Math.round(PACKAGE_READY_REMINDER_SEC / 3600)}h.`;
+    const text = `:rotating_light: *PACKAGE READY* — \`${name}\`\nStatus: \`${readyStatus}\`${row.base_package ? ` (addendum to sent \`${row.base_package}\`)` : ""}, \`package-lint\` OK, and full package queue clear. Upload to Apple, then mark it sent:\n\`${next}\`${reminder}`;
     const result = await postSlack(text, data, new Set([...args, "--force-slack"]));
     console.error(`[package-ready] ${name}: ${result}`);
     if (result === "slack-ok") {
       notified[name] = {
-        status: "submit-ready",
+        status: readyStatus,
         first_notified_unix: Number(rec.first_notified_unix || now),
         last_notified_unix: now,
         reminders: Number(rec.reminders || 0) + (first ? 0 : 1),

@@ -4364,6 +4364,7 @@ function readPackageStatus(dir, allText) {
         owner: String(rec?.owner || "").trim().toLowerCase(),
         next_action: String(rec?.next_action || "").trim(),
         reason: String(rec?.reason || "").trim(),
+        base_package: String(rec?.base_package || "").trim(),
       };
     }
   } catch {}
@@ -4392,6 +4393,15 @@ function packageReadinessPresentation(statusInfo) {
         silent: true,
       };
     }
+    case "addendum-ready":
+      // Same handling as submit-ready: the status digest owns the operator card (it gates on the full
+      // yield queue); a NEW package extending an already-sent ticket.
+      return {
+        action: "ADDENDUM READY - status digest queue-gated",
+        emoji: ":large_green_circle:",
+        next: `status-digest posts the upload card for the addendum to ${info.base_package || "the sent base package"}`,
+        silent: true,
+      };
     case "triage-ready": {
       const downgrade = packageReadinessImpactSignoffDowngrade("triage-ready", info);
       if (downgrade) return downgrade;
@@ -4771,7 +4781,7 @@ function packageReadinessSummary() {
     if (!rec) continue;
     counts.set(rec.status, (counts.get(rec.status) || 0) + 1);
   }
-  return ["submit-ready", "triage-ready", "gated-review", "sent"]
+  return ["submit-ready", "addendum-ready", "triage-ready", "gated-review", "sent"]
     .filter((status) => counts.get(status) > 0)
     .map((status) => `${status}=${counts.get(status)}`)
     .join(" ");

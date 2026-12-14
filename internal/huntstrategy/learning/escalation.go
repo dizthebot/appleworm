@@ -414,6 +414,10 @@ type Escalation struct {
 	ComponentClass string `json:"component_class,omitempty"`
 	Boundary       string `json:"boundary,omitempty"`
 	Primitive      string `json:"primitive,omitempty"`
+	// BasePackage is the typed link to the SENT package this lead builds on (submissions/<dir>).
+	// It is the only join from an escalation to a sent package; the sent-ticket addendum producer
+	// never infers it from evidence prose.
+	BasePackage string `json:"base_package,omitempty"`
 	// ImpactClass is the TYPED payout-impact class (impact_class.go), stamped by the producer
 	// (SetEscalationImpactClass) from typed signals only; never parsed from Boundary/Surface prose.
 	ImpactClass  ImpactClass           `json:"impact_class,omitempty"`
@@ -1084,6 +1088,9 @@ func SetEscalationIdentity(key string, r AttemptResult) {
 		if v := strings.TrimSpace(r.Primitive); v != "" {
 			e.Primitive = v
 		}
+		if v := NormalizeBasePackage(r.BasePackage); v != "" {
+			e.BasePackage = v
+		}
 		e.ExploitStage = mergeExploitStageContract(e.ExploitStage, r.ExploitStage)
 		m[key] = e
 		writeEscalations(m)
@@ -1096,6 +1103,7 @@ func attemptHasStructuredIdentity(r AttemptResult) bool {
 		strings.TrimSpace(r.ComponentClass) != "" ||
 		strings.TrimSpace(r.Boundary) != "" ||
 		strings.TrimSpace(r.Primitive) != "" ||
+		strings.TrimSpace(r.BasePackage) != "" ||
 		!normalizeExploitStageContract(r.ExploitStage).Empty()
 }
 
@@ -1725,6 +1733,7 @@ func BackfillEscalationsFromFindings() int {
 				ComponentClass:   f.ComponentClass,
 				Boundary:         f.Boundary,
 				Primitive:        f.Primitive,
+				BasePackage:      f.BasePackage,
 				OpenedUnix:       f.Unix,
 				LastProgressUnix: f.Unix,
 				LastAttemptUnix:  f.Unix,
@@ -1814,7 +1823,7 @@ func attemptFromOutcomeEvent(ev OutcomeEvent) AttemptResult {
 	r := AttemptResult{
 		Surface: ev.Surface, Strategy: ev.Strategy, Outcome: ev.Outcome, Lead: ev.Lead,
 		Evidence: ev.Evidence, Note: ev.Note, ComponentClass: ev.ComponentClass, Boundary: ev.Boundary,
-		Primitive: ev.Primitive, Build: ev.Build,
+		Primitive: ev.Primitive, Build: ev.Build, BasePackage: ev.BasePackage,
 		PreTargetBlocked: ev.PreTargetBlocked, PreTargetBlockedSet: ev.PreTargetBlockedSet,
 	}
 	if ev.ExploitStage != nil {
@@ -3276,4 +3285,45 @@ func escalationResourceLeadKeys(lead string) []string {
 		}
 	}
 	return keys
+}
+
+// NormalizeBasePackage canonicalizes a base-package reference to "submissions/<dir>" (the shape of
+// packageYieldLeadKey). Empty in, empty out.
+func NormalizeBasePackage(p string) string {
+	p = strings.TrimSpace(p)
+	if p == "" {
+		return ""
+	}
+	base := filepath.Base(filepath.Clean(p))
+	if base == "" || base == "." || base == string(filepath.Separator) {
+		return ""
+	}
+	return "submissions/" + base
+}
+
+// StageAtOrAboveArtifact reports whether the stage is a distinct-victim artifact rung or higher.
+func StageAtOrAboveArtifact(s Stage) bool { return stageRank(s) >= stageRank(StageArtifact) }
+
+// SetEscalationBasePackage sets (or, with an empty pkg, clears) the typed base-package link on an
+// existing escalation. It returns the updated row and whether the key exists. It validates nothing
+// about the package: callers that own the submissions root do that.
+func SetEscalationBasePackage(key, pkg string) (Escalation, bool) {
+	key = strings.TrimSpace(key)
+	var out Escalation
+	found := false
+	if key == "" {
+		return out, false
+	}
+	withEscalationLock(func() {
+		m := readEscalations()
+		e, ok := m[key]
+		if !ok {
+			return
+		}
+		e.BasePackage = NormalizeBasePackage(pkg)
+		m[key] = e
+		writeEscalations(m)
+		out, found = e, true
+	})
+	return out, found
 }

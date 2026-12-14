@@ -10,6 +10,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/hazcod/appleworm/internal/huntstrategy/learning"
 )
 
 const packageStatusJSONFilename = "PACKAGE_STATUS.json"
@@ -89,10 +91,13 @@ type packageStatusRecord struct {
 	RequiredBase  string `json:"required_base,omitempty"`
 	RequiredBuild string `json:"required_build,omitempty"`
 	RequiredSIP   string `json:"required_sip,omitempty"`
-	UpdatedUnix   int64  `json:"updated_unix,omitempty"`
-	UpdatedAt     string `json:"updated_at,omitempty"`
-	Path          string `json:"path,omitempty"`
-	JSONPath      string `json:"json_path,omitempty"`
+	// BasePackage is the typed link from an addendum package to the SENT package it extends
+	// (submissions/<dir>). Defined once here; the JS readers pass it through as base_package.
+	BasePackage string `json:"base_package,omitempty"`
+	UpdatedUnix int64  `json:"updated_unix,omitempty"`
+	UpdatedAt   string `json:"updated_at,omitempty"`
+	Path        string `json:"path,omitempty"`
+	JSONPath    string `json:"json_path,omitempty"`
 }
 
 func cmdPackageStatus(args []string) {
@@ -110,6 +115,7 @@ func cmdPackageStatus(args []string) {
 	requiredBase := fs.String("required-base", "", "typed Tart base name required to clear lab-base blockers")
 	requiredBuild := fs.String("required-build", "", "typed macOS build required to clear lab-base blockers")
 	requiredSIP := fs.String("required-sip", "", "typed SIP state required to clear lab-base blockers: on|off")
+	basePackage := fs.String("base-package", "", "addendum-ready only: the existing SENT package (submissions/<dir>) this addendum package extends")
 	jsonOut := fs.Bool("json", false, "emit JSON")
 	_ = fs.Parse(args)
 
@@ -213,6 +219,7 @@ func cmdPackageStatus(args []string) {
 		RequiredBase:  *requiredBase,
 		RequiredBuild: *requiredBuild,
 		RequiredSIP:   *requiredSIP,
+		BasePackage:   *basePackage,
 	})
 	if *jsonOut {
 		_ = json.NewEncoder(os.Stdout).Encode(rec)
@@ -427,7 +434,8 @@ func packageStatusRecordSemanticEqual(a, b packageStatusRecord) bool {
 		a.Lead == b.Lead &&
 		a.RequiredBase == b.RequiredBase &&
 		a.RequiredBuild == b.RequiredBuild &&
-		a.RequiredSIP == b.RequiredSIP
+		a.RequiredSIP == b.RequiredSIP &&
+		a.BasePackage == b.BasePackage
 }
 
 func writePackageStatusRecord(dir string, rec packageStatusRecord) packageStatusRecord {
@@ -444,6 +452,7 @@ func writePackageStatusRecord(dir string, rec packageStatusRecord) packageStatus
 	rec.RequiredBase = strings.TrimSpace(rec.RequiredBase)
 	rec.RequiredBuild = strings.TrimSpace(rec.RequiredBuild)
 	rec.RequiredSIP = strings.TrimSpace(rec.RequiredSIP)
+	rec.BasePackage = learning.NormalizeBasePackage(rec.BasePackage)
 	existing := readPackageStatusFile(dir)
 	if rec.Owner == "operator" && rec.OwnerReason == "" && packageStatusAttributedOperatorOwner(existing) {
 		rec.OwnerReason, rec.OwnerSetBy, rec.OwnerSetUnix = existing.OwnerReason, existing.OwnerSetBy, existing.OwnerSetUnix
@@ -464,6 +473,9 @@ func writePackageStatusRecord(dir string, rec packageStatusRecord) packageStatus
 	}
 	if rec.RequiredSIP == "" {
 		rec.RequiredSIP = strings.TrimSpace(existing.RequiredSIP)
+	}
+	if rec.BasePackage == "" {
+		rec.BasePackage = learning.NormalizeBasePackage(existing.BasePackage)
 	}
 	rec.JSONPath = filepath.Join(dir, packageStatusJSONFilename)
 	rec.Path = rec.JSONPath

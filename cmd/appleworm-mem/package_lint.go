@@ -702,8 +702,12 @@ func packageLintIssuesForStatus(dir, statusOverride string) []string {
 		issues = append(issues, packageSubmitReadyQAIssues(dir, combined, manifest)...)
 	}
 	issues = append(issues, packageReadinessDecisionConsistencyIssues(dir, status)...)
-	issues = append(issues, packageDuplicateAppleReportIssues(dir, status, combined)...)
-	if packageIdentityMatchesSubmittedSurface(dir) {
+	addendumIssues, addendumBaseValid := packageAddendumBaseIssues(dir, status)
+	issues = append(issues, addendumIssues...)
+	if !addendumBaseValid {
+		issues = append(issues, packageDuplicateAppleReportIssues(dir, status, combined)...)
+	}
+	if packageIdentityMatchesSubmittedSurface(dir) && !addendumBaseValid {
 		issues = append(issues, "apple/REPORT.md: matches submitted/dead surface denylist")
 	}
 	if issue := packageYieldIssue(combined); issue != "" {

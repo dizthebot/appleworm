@@ -321,6 +321,10 @@ type yieldNextItem struct {
 	// NextCommand. Kept so the already-run action stays visible as context
 	// without being served as the headline next action.
 	BlockedNextCommand string `json:"blocked_next_command,omitempty"`
+
+	// AddendumBasePackage marks a sent-ticket addendum row: the sent package (submissions/<dir>) whose
+	// finding a typed-linked escalation has since upgraded. Empty on every other row.
+	AddendumBasePackage string `json:"addendum_base_package,omitempty"`
 	// NextCommandPivot marks a row whose NextCommand was DELIBERATELY rewritten by
 	// a lane-specific no-progress pivot (variant-needs-diff staging repair,
 	// chain-compose rotation). Those pivots already replace the already-run lane
@@ -11069,6 +11073,7 @@ func yieldNextFromPackages(opts yieldNextOptions) []yieldNextItem {
 		}
 		items = append(items, item)
 	}
+	items = append(items, yieldNextSentAddenda(root)...)
 	return items
 }
 
@@ -20304,6 +20309,10 @@ func appendYieldNextRelatedLeadKey(keys []string, primary, candidate string) []s
 }
 
 func yieldNextDedupeKey(item yieldNextItem) string {
+	// One sent-ticket addendum row per (sent package, escalation): never collapsed onto the package dir.
+	if item.AddendumBasePackage != "" {
+		return "addendum:" + item.LeaseKey
+	}
 	switch item.Kind {
 	case "known-wall":
 		if key := yieldNextKnownWallSignature(item); key != "" {

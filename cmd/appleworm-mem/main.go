@@ -148,6 +148,8 @@ func main() {
 		cmdRenewWorker(os.Args[2:])
 	case "release-prefix":
 		cmdReleasePrefix(os.Args[2:])
+	case "escalate-link-base-package":
+		cmdEscalateLinkBasePackage(os.Args[2:])
 	case "escalate-next":
 		cmdEscalateNext(os.Args[2:])
 	case "escalate-list":
@@ -4827,6 +4829,7 @@ func cmdObserve(args []string) {
 	boundary := fs.String("boundary", "", "structured duplicate identity: delivery/privilege boundary")
 	impactClass := fs.String("impact-class", "", "typed payout-impact class: "+impactClassFlagUsage()+" (optional; otherwise derived from typed fields)")
 	primitive := fs.String("primitive", "", "structured duplicate identity: primitive/root cause")
+	basePackage := fs.String("base-package", "", "typed link to the SENT package (submissions/<dir>) this lead builds on; enables the sent-ticket addendum lane")
 	rootCauseLocation := fs.String("root-cause-location", "", "structured duplicate identity: exact selector/check/parser location")
 	class := fs.String("class", "", "coverage bug-class (integer-overflow|type-confusion|parser-memory-safety|...)")
 	method := fs.String("method", "", "coverage attack-method (llm-directed-parser-triage|structure-preserving-fuzz|disasm-diff|static-audit|differential|runtime-trace)")
@@ -4993,11 +4996,19 @@ func cmdObserve(args []string) {
 			os.Exit(2)
 		}
 	}
+	if strings.TrimSpace(*basePackage) != "" {
+		key, err := validateSentBasePackage(addendumPackageRoot, *basePackage)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "observe: invalid -base-package: %v\n", err)
+			os.Exit(2)
+		}
+		*basePackage = key
+	}
 	attempt := learning.AttemptResult{
 		Surface: *surface, Strategy: *strategy, Outcome: *outcome,
 		Novel: *novel, Converted: *converted, FAR: *far, Evidence: *evidence, Note: *note,
 		Lead: *lead, TargetFlag: *targetFlag,
-		ComponentClass: *componentClass, Boundary: *boundary, Primitive: *primitive, ImpactClass: *impactClass,
+		ComponentClass: *componentClass, Boundary: *boundary, Primitive: *primitive, BasePackage: *basePackage, ImpactClass: *impactClass,
 		RootCauseLocation: *rootCauseLocation,
 		Class:             *class, Method: *method, Location: loc, CoverageKey: *coverageKey, Build: *build, Walled: *walled,
 		WallLead:    *wallLead,
