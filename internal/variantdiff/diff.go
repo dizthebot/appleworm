@@ -73,6 +73,9 @@ func runIPSWSymbolCommand(ctx context.Context, timeout time.Duration, toolPath, 
 		return runIPSWCommand(ctx, timeout, toolPath, args...)
 	}
 	defer close(done)
+	// The warm-up builds the whole a2s cache: keep it on the guard's global (memory-capped) slot
+	// pool, never the wide per-function lane.
+	ctx = withoutDisasmLane(ctx)
 	warmTimeout := ipswSymbolCacheWarmTimeout
 	if warmTimeout < timeout {
 		warmTimeout = timeout
@@ -338,20 +341,59 @@ func RunWithAdmission(ctx context.Context, input IPSWCrossVersionDiffInput, defa
 	if err != nil {
 		return nil, ImageAdmission{}, fmt.Errorf("collect new function fingerprints: %w", err)
 	}
-	oldFns, newFns = refineEqualSizeFallbackFingerprints(oldFns, newFns, input.SecurityKeywords, input.MaxLeads, func(cacheLabel string, fn IPSWFunctionFingerprint) (string, error) {
-		cachePath := newCache
+	ctx = withIPSWDisasmPrefetch(ctx)
+	cachePathFor := func(cacheLabel string) string {
 		if cacheLabel == "old" {
-			cachePath = oldCache
+			return oldCache
 		}
-		return disassembleIPSWFunction(ctx, toolPath, cachePath, fn, input)
+		return newCache
+	}
+	disasmPlan := func(plan func(add func(cachePath string, fn IPSWFunctionFingerprint))) {
+		prefetchIPSWDisassemblyPlan(ctx, toolPath, input, plan)
+	}
+	disasmPlan(func(add func(string, IPSWFunctionFingerprint)) {
+		refineEqualSizeFallbackFingerprints(oldFns, newFns, input.SecurityKeywords, input.MaxLeads, func(cacheLabel string, fn IPSWFunctionFingerprint) (string, error) {
+			add(cachePathFor(cacheLabel), fn)
+			return "", errDisasmPlanOnly
+		})
+	})
+	oldFns, newFns = refineEqualSizeFallbackFingerprints(oldFns, newFns, input.SecurityKeywords, input.MaxLeads, func(cacheLabel string, fn IPSWFunctionFingerprint) (string, error) {
+		return disassembleIPSWFunction(ctx, toolPath, cachePathFor(cacheLabel), fn, input)
+	})
+	disasmPlan(func(add func(string, IPSWFunctionFingerprint)) {
+		filterRemovedFunctionDataStarts(oldFns, newFns, func(fn IPSWFunctionFingerprint) (string, error) {
+			add(oldCache, fn)
+			return "", errDisasmPlanOnly
+		})
 	})
 	oldFns = filterRemovedFunctionDataStarts(oldFns, newFns, func(fn IPSWFunctionFingerprint) (string, error) {
 		return disassembleIPSWFunction(ctx, toolPath, oldCache, fn, input)
+	})
+	// The next two stages are state-dependent (claimed survivors, early match exit). The plan runs them
+	// with bodies that never match, i.e. the no-match request set, which is what almost every removed
+	// function produces; a miss only costs a serial call, never a different result.
+	disasmPlan(func(add func(string, IPSWFunctionFingerprint)) {
+		filterRemovedFunctionMaskedBodySurvivors(oldFns, newFns, func(fn IPSWFunctionFingerprint) (string, error) {
+			add(oldCache, fn)
+			return "ret", nil
+		}, func(fn IPSWFunctionFingerprint) (string, error) {
+			add(newCache, fn)
+			return "", nil
+		})
 	})
 	oldFns = filterRemovedFunctionMaskedBodySurvivors(oldFns, newFns, func(fn IPSWFunctionFingerprint) (string, error) {
 		return disassembleIPSWFunction(ctx, toolPath, oldCache, fn, input)
 	}, func(fn IPSWFunctionFingerprint) (string, error) {
 		return disassembleIPSWFunction(ctx, toolPath, newCache, fn, input)
+	})
+	disasmPlan(func(add func(string, IPSWFunctionFingerprint)) {
+		filterRemovedFunctionRenamedCalleeSuperset(oldFns, newFns, func(fn IPSWFunctionFingerprint) (string, error) {
+			add(oldCache, fn)
+			return "bl _planA\nbl _planB\n", nil
+		}, func(fn IPSWFunctionFingerprint) (string, error) {
+			add(newCache, fn)
+			return "", nil
+		})
 	})
 	oldFns = filterRemovedFunctionRenamedCalleeSuperset(oldFns, newFns, func(fn IPSWFunctionFingerprint) (string, error) {
 		return disassembleIPSWFunction(ctx, toolPath, oldCache, fn, input)
@@ -375,12 +417,14 @@ func RunWithAdmission(ctx context.Context, input IPSWCrossVersionDiffInput, defa
 	base = mergeLeadRefs(input.MaxLeads, inventoryLeads, base)
 	modifiedLeads := collectModifiedSurfaceBinaryInventoryLeads(ctx, oldCache, newCache, oldFns, newFns, input)
 	base = mergeLeadRefs(input.MaxLeads, base, modifiedSurfaceBinaryLeadsWithoutExistingFunctionLead(modifiedLeads, base))
+	disasmPlan(func(add func(string, IPSWFunctionFingerprint)) {
+		refineIPSWCrossVersionLeadsWithDisassembly(base, changes, siblingIndex, func(cacheLabel string, fn IPSWFunctionFingerprint) (string, error) {
+			add(cachePathFor(cacheLabel), fn)
+			return "", errDisasmPlanOnly
+		})
+	})
 	refined, deliberate := refineIPSWCrossVersionLeadsWithDisassembly(base, changes, siblingIndex, func(cacheLabel string, fn IPSWFunctionFingerprint) (string, error) {
-		cachePath := newCache
-		if cacheLabel == "old" {
-			cachePath = oldCache
-		}
-		return disassembleIPSWFunction(ctx, toolPath, cachePath, fn, input)
+		return disassembleIPSWFunction(ctx, toolPath, cachePathFor(cacheLabel), fn, input)
 	})
 	// Disassembly refinement ENRICHES leads with added-guard / missing-guard evidence.
 	// When it deliberately ran and filtered everything out (e.g., every added guard is
@@ -1502,7 +1546,11 @@ func removeEmptyAddr2SymSidecar(cachePath string) error {
 	if info.Size() != 0 {
 		return nil
 	}
-	return os.Remove(sidecar)
+	// A concurrent worker (or another process) may have removed it already.
+	if rmErr := os.Remove(sidecar); rmErr != nil && !os.IsNotExist(rmErr) {
+		return rmErr
+	}
+	return nil
 }
 
 func collectIPSWImageFingerprints(ctx context.Context, toolPath, cachePath, image string, input IPSWCrossVersionDiffInput) ([]IPSWFunctionFingerprint, error) {
@@ -4573,16 +4621,43 @@ func disassembleIPSWFunction(ctx context.Context, toolPath, cachePath string, fn
 			return string(data), nil
 		}
 	}
-	text, err := disassembleIPSWFunctionUncached(ctx, toolPath, cachePath, fn, input)
-	if err == nil && memo != "" && strings.TrimSpace(text) != "" {
-		if mkErr := os.MkdirAll(filepath.Dir(memo), 0o755); mkErr == nil {
-			tmp := memo + ".tmp"
-			if os.WriteFile(tmp, []byte(text), 0o644) == nil {
-				_ = os.Rename(tmp, memo)
-			}
-		}
+	// A parallel prefetch that already ran this exact call hands back its (non-persisted) result once,
+	// so the serial stage sees what it would have computed itself and never repeats a failed call.
+	if text, err, ok := takePrefetchedDisasm(ctx, cachePath, fn); ok {
+		return text, err
 	}
+	text, _, err := disassembleIPSWFunctionFresh(ctx, toolPath, cachePath, fn, input, memo)
 	return text, err
+}
+
+// disassembleIPSWFunctionFresh runs the uncached disassembly and persists a non-empty success to memo.
+// persisted reports whether the result is now on disk.
+func disassembleIPSWFunctionFresh(ctx context.Context, toolPath, cachePath string, fn IPSWFunctionFingerprint, input IPSWCrossVersionDiffInput, memo string) (text string, persisted bool, err error) {
+	text, err = disassembleIPSWFunctionUncached(ctx, toolPath, cachePath, fn, input)
+	if err == nil && memo != "" && strings.TrimSpace(text) != "" {
+		persisted = writeIPSWDisasmMemo(memo, text)
+	}
+	return text, persisted, err
+}
+
+// writeIPSWDisasmMemo writes via a unique temp file and an atomic rename so concurrent writers and
+// readers (parallel workers, or another variantdiff process sharing the work dir) never see a torn file.
+func writeIPSWDisasmMemo(memo, text string) bool {
+	if os.MkdirAll(filepath.Dir(memo), 0o755) != nil {
+		return false
+	}
+	f, err := os.CreateTemp(filepath.Dir(memo), filepath.Base(memo)+".*.tmp")
+	if err != nil {
+		return false
+	}
+	tmp := f.Name()
+	_, werr := f.WriteString(text)
+	cerr := f.Close()
+	if werr != nil || cerr != nil || os.Chmod(tmp, 0o644) != nil || os.Rename(tmp, memo) != nil {
+		_ = os.Remove(tmp)
+		return false
+	}
+	return true
 }
 
 func ipswDisasmMemoPath(workDir, cachePath string, fn IPSWFunctionFingerprint) string {
@@ -4608,7 +4683,7 @@ func ipswDisasmMemoPath(workDir, cachePath string, fn IPSWFunctionFingerprint) s
 func disassembleIPSWFunctionUncached(ctx context.Context, toolPath, cachePath string, fn IPSWFunctionFingerprint, input IPSWCrossVersionDiffInput) (string, error) {
 	// Other materializers may leave an empty sidecar after the initial diff
 	// admission check. Inspect it at the point ipsw opens the cache as well.
-	if err := removeEmptyAddr2SymSidecar(cachePath); err != nil {
+	if err := checkAddr2SymSidecar(ctx, cachePath); err != nil {
 		return "", fmt.Errorf("reject empty addr2sym sidecar for %s: %w", cachePath, err)
 	}
 	timeout := disassemblyCommandTimeout(input.CommandTimeout)
@@ -6728,10 +6803,17 @@ func runIPSWCommandInDir(ctx context.Context, timeout time.Duration, cwd, toolPa
 	// Guard every ipsw exec. acquire = free-RAM preflight + concurrency cap;
 	// run = per-process RSS-cap SIGKILL + bounded output. ipsw parsing a
 	// dyld_shared_cache has hit ~49 GB and OOM-panicked the host.
-	if err := ipswG.acquire(cmdCtx); err != nil {
+	// Light per-function disassembly commands issued by the parallel prefetch run in
+	// their own bounded lane; every other command keeps the guard's global slot pool.
+	guard := ipswG
+	sem := guard.sem
+	if lane := disasmLaneFrom(ctx); lane != nil {
+		sem = lane
+	}
+	if err := guard.acquireSem(cmdCtx, sem); err != nil {
 		return "", fmt.Errorf("ipsw %s gated: %w", strings.Join(args, " "), err)
 	}
-	defer ipswG.release()
+	defer guard.releaseSem(sem)
 	cmd := exec.CommandContext(cmdCtx, toolPath, args...)
 	if cwd != "" {
 		cmd.Dir = cwd
@@ -6742,7 +6824,7 @@ func runIPSWCommandInDir(ctx context.Context, timeout time.Duration, cwd, toolPa
 	// at the source and strip any residual escapes defensively.
 	cmd.Env = append(os.Environ(), "NO_COLOR=1", "CLICOLOR=0", "TERM=dumb")
 	started := time.Now()
-	text, err := ipswG.run(cmdCtx, cmd)
+	text, err := guard.run(cmdCtx, cmd)
 	reportIPSWProgress(args, time.Since(started), err)
 	text = stripANSI(text)
 	if cmdCtx.Err() != nil {

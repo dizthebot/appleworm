@@ -66,6 +66,12 @@ func newIPSWGuard(cfg ipswGuardConfig) *ipswGuard {
 // ipsw onto an already-tight system), then takes a concurrency slot. Returns
 // ctx.Err() if the context is cancelled while waiting.
 func (g *ipswGuard) acquire(ctx context.Context) error {
+	return g.acquireSem(ctx, g.sem)
+}
+
+// acquireSem is acquire against an explicit concurrency semaphore. The free-RAM
+// preflight is identical; only the slot pool differs (see the disassembly lane).
+func (g *ipswGuard) acquireSem(ctx context.Context, sem chan struct{}) error {
 	for g.cfg.MinFreeKB > 0 && g.freeKB() < g.cfg.MinFreeKB {
 		t := time.NewTimer(g.cfg.PollEvery)
 		select {
@@ -76,16 +82,18 @@ func (g *ipswGuard) acquire(ctx context.Context) error {
 		}
 	}
 	select {
-	case g.sem <- struct{}{}:
+	case sem <- struct{}{}:
 		return nil
 	case <-ctx.Done():
 		return ctx.Err()
 	}
 }
 
-func (g *ipswGuard) release() {
+func (g *ipswGuard) release() { g.releaseSem(g.sem) }
+
+func (g *ipswGuard) releaseSem(sem chan struct{}) {
 	select {
-	case <-g.sem:
+	case <-sem:
 	default:
 	}
 }
