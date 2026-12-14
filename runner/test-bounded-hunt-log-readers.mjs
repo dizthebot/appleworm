@@ -160,6 +160,14 @@ assert.ok(fs.statSync(path.join(big, "hunt.log")).size > 4 * CAP, "fixture is fa
   assert.match(m.out.ld, /^\[digest 30m run=r-20260101/);
 }
 
+// Unbounded append-only logs must never be whole-file read in pipeline-metrics (must-fail guard).
+{
+  const src = fs.readFileSync(path.join(here, "pipeline-metrics.mjs"), "utf8");
+  for (const f of ["variant-refresh.log", "variant-refresh.launchd.out", "overseer.out", "mlx-ondemand.out"]) {
+    assert.ok(!new RegExp(`lines\\(read\\(root, "logs/${f.replace(/\./g, "\\.")}"\\)\\)`).test(src), `whole-file read of ${f}`);
+  }
+}
+
 fs.readFileSync = realReadFile; fs.readSync = realReadSync;
 for (const r of [big, small]) fs.rmSync(r, { recursive: true, force: true });
 console.log("ok test-bounded-hunt-log-readers");

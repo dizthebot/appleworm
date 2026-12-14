@@ -2276,11 +2276,14 @@ export function runtimeResourcePosture(root, hunter = {}, mlxDetail = "") {
     },
   };
 }
+const VARIANT_REFRESH_TAIL_MATCHES = 200;
 function variantRefreshLines(root) {
-  return [
-    ...lines(read(root, "logs/variant-refresh.log")),
-    ...lines(read(root, "logs/variant-refresh.launchd.out")),
-  ].filter((l) => /DONE:|STALLED|IDLE|ERROR|Killed|ABORT|DEFER/i.test(l));
+  // Bounded tail reads: variant-refresh.log reaches 100s of MB; consumers only use the newest matches.
+  const keep = (l) => /DONE:|STALLED|IDLE|ERROR|Killed|ABORT|DEFER/i.test(l);
+  const tailMatches = (rel) => readLogTailLines(path.join(root, rel), {
+    until: (ls) => ls.filter(keep).length >= VARIANT_REFRESH_TAIL_MATCHES,
+  }).filter(keep);
+  return [...tailMatches("logs/variant-refresh.log"), ...tailMatches("logs/variant-refresh.launchd.out")];
 }
 
 function mlxStatusDetail(root) {
@@ -7842,7 +7845,7 @@ function concreteOverseerCapabilityService(line = "") {
 }
 
 function recentOverseerCapabilityService(root) {
-  return lines(read(root, "logs/overseer.out"))
+  return readLogTailLines(path.join(root, "logs/overseer.out"), { until: (ls) => ls.length >= OVERSEER_SERVICE_LOG_LINES })
     .slice(-OVERSEER_SERVICE_LOG_LINES)
     .filter(concreteOverseerCapabilityService)
     .map((line) => clip(line, 240));
@@ -8394,7 +8397,7 @@ export function queueShapeAlerts(m, opts = {}) {
 
 function mlx(root, currentMLXDetail = "") {
   const detail = currentMLXDetail || mlxStatusDetail(root);
-  const out = lines(read(root, "logs/mlx-ondemand.out"));
+  const out = readLogTailLines(path.join(root, "logs/mlx-ondemand.out"), { maxBytes: 8 * 1024 * 1024 });
   const recent = out.filter((l) => {
     const m = l.match(/\[mlx-ondemand\]\s+([0-9T:.-]+Z)/);
     if (!m) return false;
