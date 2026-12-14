@@ -205,7 +205,20 @@ const BREADTH_MAX_TURNS = positiveInt(process.env.APPLEWORM_BREADTH_MAX_TURNS, 9
 // package, escalate) and any UNKNOWN stage get ESCALATE_MODEL (conservative — never under-power a stage we
 // can't classify). Escalation-queue stages: artifact/control/flag/pc/rce; yield-queue rows add kinds like
 // reproduce/triage/convert/package/escalate.
-const EARLY_ESCALATION_STAGES = new Set(["artifact", "reproduce", "triage"]);
+const EARLY_ESCALATION_STAGES = new Set([
+  "artifact", "reproduce", "triage",
+  // Mechanical maintenance/triage stages (added 2026-12-14): bookkeeping/repair/coverage work with no
+  // conversion depth. These ran on ESCALATE_MODEL (Opus) only because the yield lane passes `lead`, which
+  // defaulted every unclassified stage to Opus; live hunt.log showed finding-audit backlog running on
+  // Opus. They run on the cheap TRIAGE_MODEL now. candidate-audit (finding-audit ledger reconciliation)
+  // is included: it is dominated by deterministic path / submitted-ledger checks Sonnet handles. This set
+  // deliberately EXCLUDES verdict-bearing stages (miss-retrospective-classification suppression,
+  // verify-on-latest finding re-verdict, static-audit reachability) and all conversion/RE stages, which
+  // stay on ESCALATE_MODEL per the "frontier for all verdicts" rule. A NEW/unknown stage still defaults
+  // to Opus (conservative) — add one here only once confirmed mechanical.
+  "candidate-audit", "tool-contract-repair", "coverage-flat", "frame-stale",
+  "parser-neg-migration", "new-surface-admission",
+]);
 function escalationModelFor(lead) {
   const stage = String((lead && lead.stage) || "").toLowerCase();
   return EARLY_ESCALATION_STAGES.has(stage) ? TRIAGE_MODEL : ESCALATE_MODEL;
