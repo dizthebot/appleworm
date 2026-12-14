@@ -112,6 +112,34 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(rc, 0, ev)
         self.assertAlmostEqual(ev["stuck_since_unix"], first, delta=1)
 
+    def _stuck_language_lines(self):
+        # Live 26C5047e: the keyboard-driven Language step never matched, so no click ever succeeded;
+        # the static Language screen was re-OCR'd every few minutes for over an hour and the build held
+        # the only VM slot until its deadline. Only the probe can end it.
+        texts = ["Language", "English (UK)", "English", "English (Australia)", "Espa\u00f1ol"]
+        lines = []
+        for k in range(0, 45, 3):
+            h, m = 11 + (58 + k) // 60, (58 + k) % 60
+            lines += [obs(f"{h:02d}:{m:02d}:00", t) for t in texts]
+        return lines
+
+    def test_probe_fires_on_pre_click_stall_but_keeps_retry_kind(self):
+        first = datetime.datetime(2026, 12, 14, 11, 58, 0).timestamp()
+        rc, ev = self._probe(self._stuck_language_lines(), 900, first + 901)
+        self.assertEqual(rc, 0, ev)
+        self.assertEqual(ev["kind"], "vnc-stall", ev)
+        self.assertEqual(ev.get("stuck_reason"), "pre-click-stall", ev)
+
+    def test_probe_pre_click_quiet_before_window(self):
+        first = datetime.datetime(2026, 12, 14, 11, 58, 0).timestamp()
+        rc, ev = self._probe(self._stuck_language_lines(), 900, first + 600)
+        self.assertEqual(rc, 1, ev)
+
+    def test_probe_pre_click_single_frame_is_not_stuck(self):
+        lines = [obs("11:58:00", t) for t in ["Language", "English"]]
+        rc, ev = self._probe(lines, 900, datetime.datetime(2026, 12, 14, 13, 0, 0).timestamp())
+        self.assertEqual(rc, 1, ev)
+
     def test_probe_quiet_before_window(self):
         first = datetime.datetime(2026, 12, 14, 6, 14, 4).timestamp()
         rc, ev = self._probe(self._stuck_siri_lines(), 900, first + 600)

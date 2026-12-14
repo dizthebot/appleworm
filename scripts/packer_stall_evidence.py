@@ -4,8 +4,8 @@
 Usage: packer_stall_evidence.py [--stuck-seconds N] <packer-log>   (prints ONE JSON object)
 
 Without --stuck-seconds it always exits 0. With it, it is the live stall probe for
-scripts/bounded-command.sh --stall-probe: exit 0 only when the build shows the drift signature and the
-stuck screen has been re-observed for >= N seconds (now - stuck_since_unix); every other case, including
+scripts/bounded-command.sh --stall-probe: exit 0 only when the build shows the drift signature, or is stuck on a pre-click Setup Assistant
+screen, and that screen has been re-observed for >= N seconds (now - stuck_since_unix); every other case, including
 an unreadable log or a bad N, exits 1 so the probe can never kill a healthy build.
 
 Why: the tart Packer plugin has no timeout on `<wait>`/`<click>`. When Setup Assistant shows a screen
@@ -166,8 +166,18 @@ def main(argv):
     if probe:
         now = float(os.environ.get("APPLEWORM_STALL_PROBE_NOW") or time.time())
         since = out.get("stuck_since_unix")
-        stuck = (stuck_seconds is not None and stuck_seconds > 0 and out.get("kind") == "setup-screen-drift"
-                 and since is not None and now - float(since) >= stuck_seconds)
+        window = (stuck_seconds is not None and stuck_seconds > 0
+                  and since is not None and now - float(since) >= stuck_seconds)
+        drift_stuck = out.get("kind") == "setup-screen-drift"
+        # A pre-click stall (keyboard-driven Language step typed too early) is a retryable timing fault,
+        # but the plugin's <wait> never times out, so without this the build holds the VM slot until its
+        # deadline. Kill it once the same Setup Assistant screen has been re-observed for the window; the
+        # kind stays vnc-stall so the stage script still writes the retryable blocker.
+        pre_click_stuck = (out.get("phase") == "setup-assistant" and out.get("last_click") is None
+                           and int(out.get("last_screen_repeats") or 0) >= MIN_REPEATS_FOR_DRIFT)
+        stuck = window and (drift_stuck or pre_click_stuck)
+        if stuck:
+            out["stuck_reason"] = "drift" if drift_stuck else "pre-click-stall"
         out["stuck_for_seconds"] = int(now - float(since)) if since is not None else None
         rc = 0 if stuck else 1
     print(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
