@@ -964,7 +964,7 @@ assert.match(
 // Opposite edge: tart-vm must survive for the case it actually describes.
 assert.match(
   contracts,
-  /\\`-failure-subtype tart-vm\\` is reserved for a base that IS registered and failed to clone\/boot\/contend/,
+  /\\`-failure-subtype tart-vm\\` is reserved for a base that IS registered and failed to clone\/boot/,
   "tart-vm subtype must remain defined for registered bases that fail to clone or boot",
 );
 // A current-build repro lead (one that already has a Gate-0 artifact on the

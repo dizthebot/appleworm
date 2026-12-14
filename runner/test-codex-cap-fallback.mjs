@@ -15,11 +15,11 @@ process.env.APPLEWORM_CODEX_CAP_STATE = capFile;
 const { codexCapUntilFromText, codexCapUntilFromOutput, recordCodexCap, codexCapState, isCodexCapExitText, settleCodexExec, resolveCodexBin } =
   await import("./codex-model.mjs");
 
-const LIVE = "ERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 5:01 AM.";
+const LIVE = "ERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2035 5:01 AM.";
 const now = new Date(2026, 11, 14, 12, 0, 0).getTime();
 
 // parser
-assert.equal(codexCapUntilFromText(LIVE, now), new Date(2026, 11, 19, 5, 1, 0).getTime());
+assert.equal(codexCapUntilFromText(LIVE, now), new Date(2035, 11, 19, 5, 1, 0).getTime());
 assert.equal(codexCapUntilFromText("try again at Jan 2nd 11:30 PM.", now), new Date(2027, 0, 2, 23, 30, 0).getTime(), "no-year date in the past rolls to next year");
 assert.equal(codexCapUntilFromText("try again at Dec 20 12:05 AM", now), new Date(2026, 11, 20, 0, 5, 0).getTime());
 assert.equal(codexCapUntilFromText("try again at Dec 12th, 2026 5:01 AM", now), 0, "past time -> 0");
@@ -28,7 +28,7 @@ assert.equal(codexCapUntilFromText("", now), 0);
 
 // The reset time comes from the newest ERROR line, never from a prompt echo that quotes an older cap message.
 const echoed = `user\nlast pass log: try again at Dec 15th, 2026 1:00 AM\nold: try again at Dec 1st, 2026 1:00 AM\n${LIVE}\n`;
-assert.equal(codexCapUntilFromOutput(echoed, now), new Date(2026, 11, 19, 5, 1, 0).getTime(), "ERROR line beats prompt echo");
+assert.equal(codexCapUntilFromOutput(echoed, now), new Date(2035, 11, 19, 5, 1, 0).getTime(), "ERROR line beats prompt echo");
 assert.equal(codexCapUntilFromOutput("no error line, try again at Dec 20 12:05 AM", now), new Date(2026, 11, 20, 0, 5, 0).getTime(), "falls back to whole text");
 
 // strict detection: ERROR line only, not a prompt echo mentioning the phrase
@@ -70,7 +70,7 @@ function fake(name, body) {
 const run = (bin) => spawnSync(bin, ["exec", "-"], { input: "prompt", encoding: "utf8" });
 const capBin = fake("codex-capped", `echo "session header"; echo "user"; echo "prompt"; printf '%s\\n' '${LIVE}' >&2; exit 1`);
 assert.throws(() => settleCodexExec(run(capBin), {}), /usage-capped/);
-assert.equal(JSON.parse(fs.readFileSync(capFile, "utf8")).cappedUntil, new Date(2026, 11, 19, 5, 1, 0).getTime());
+assert.equal(JSON.parse(fs.readFileSync(capFile, "utf8")).cappedUntil, new Date(2035, 11, 19, 5, 1, 0).getTime());
 fs.rmSync(capFile);
 const okBin = fake("codex-ok", `echo "overseer did work"; exit 0`);
 assert.equal(settleCodexExec(run(okBin), {}).out, "overseer did work");
