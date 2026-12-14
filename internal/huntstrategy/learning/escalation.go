@@ -473,8 +473,11 @@ type Escalation struct {
 	// accreted phrases in the free-text LeadKey/Surface/NextMutation/WallReason blob, so
 	// rewording a wall note silently flipped a lead between resolved and open. Writers set
 	// this; the phrase matcher survives only for rows written before the field existed.
-	AuditResolution        string `json:"audit_resolution,omitempty"`
-	ImpactTierChange       bool   `json:"impact_tier_change,omitempty"`
+	AuditResolution  string `json:"audit_resolution,omitempty"`
+	ImpactTierChange bool   `json:"impact_tier_change,omitempty"`
+	// AddendumClosedUnix is the typed record that the sent-ticket addendum lane reviewed this escalation's
+	// progress and decided no new addendum is owed (impact tier unchanged). Progress after it re-opens the lane.
+	AddendumClosedUnix     int64  `json:"addendum_closed_unix,omitempty"`
 	PreTargetBlocked       bool   `json:"pre_target_blocked,omitempty"`
 	PreTargetBlockedSet    bool   `json:"pre_target_blocked_set,omitempty"`
 	ResourceBlockerSubtype string `json:"resource_blocker_subtype,omitempty"`
@@ -2638,6 +2641,32 @@ func SetEscalationImpactTierChange(key string, active bool) bool {
 		ReleaseLead(key)
 	}
 	return updated
+}
+
+// CloseEscalationAddendum records, as typed state, that the sent-ticket addendum lane reviewed the escalation's
+// latest progress and no new addendum is owed. The producer skips the escalation until it progresses again.
+func CloseEscalationAddendum(leadKey string, nowUnix int64) (Escalation, error) {
+	leadKey = strings.TrimSpace(leadKey)
+	var out Escalation
+	if leadKey == "" {
+		return out, fmt.Errorf("lead key is empty")
+	}
+	found := false
+	withEscalationLock(func() {
+		m := readEscalations()
+		e, ok := m[leadKey]
+		if !ok {
+			return
+		}
+		e.AddendumClosedUnix = nowUnix
+		m[leadKey] = e
+		writeEscalations(m)
+		out, found = e, true
+	})
+	if !found {
+		return out, fmt.Errorf("no escalation %q", leadKey)
+	}
+	return out, nil
 }
 
 func escalationAliasKey(key string) string {

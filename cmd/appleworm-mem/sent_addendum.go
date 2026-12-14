@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/hazcod/appleworm/internal/huntstrategy/learning"
 )
@@ -134,6 +135,11 @@ func sentPackageAddendumItems(root string, escalations []learning.Escalation) []
 		if !ok || esc.LastProgressUnix <= pkg.sentAt {
 			continue
 		}
+		// A typed closure (escalate-addendum-close) at or after the latest progress means the progress was
+		// reviewed and no new addendum is owed; later progress re-emits the row.
+		if esc.AddendumClosedUnix > 0 && esc.AddendumClosedUnix >= esc.LastProgressUnix {
+			continue
+		}
 		// One definition of "already covered by a newer addendum-ready/sent package": shared with the
 		// escalation lifecycle predicate (learning.EscalationAwaitingOperator).
 		if learning.PackageAddendumCovers(root, base, esc.LastProgressUnix) {
@@ -150,11 +156,11 @@ func sentPackageAddendumItems(root string, escalations []learning.Escalation) []
 			AddendumBasePackage: base,
 			RewardCeilingUSD:    reward,
 			Skill:               "apple-submission-report",
-			NextCommand: fmt.Sprintf("./bin/appleworm-mem workspace -lead %s -surface %s -json  # then build a NEW package dir and: ./bin/appleworm-mem package-status -dir <new-package-dir> -status addendum-ready -base-package %s",
-				shellQuote(esc.LeadKey), shellQuote(pkg.dir), shellQuote(base)),
+			NextCommand: fmt.Sprintf("if the impact tier did NOT change, close with: ./bin/appleworm-mem escalate-addendum-close -lead %s ; if it DID change: ./bin/appleworm-mem workspace -lead %s -surface %s -json  # then build a NEW package dir and: ./bin/appleworm-mem package-status -dir <new-package-dir> -status addendum-ready -base-package %s",
+				shellQuote(esc.LeadKey), shellQuote(esc.LeadKey), shellQuote(pkg.dir), shellQuote(base)),
 			Why: fmt.Sprintf("sent package %s has a typed-linked escalation (%s, stage=%s) that progressed after the package was sent; a higher-tier artifact on a sent ticket is only paid if the addendum is filed before Apple sets the award",
 				base, esc.LeadKey, esc.Stage),
-			RequiredArtifact: "NEW package dir with PACKAGE_STATUS status=addendum-ready and base_package=" + base + ", carrying its own Gate-0 runtime artifact for the higher tier (package-lint + red-team), or a typed closure recording the tier did not change",
+			RequiredArtifact: "NEW package dir with PACKAGE_STATUS status=addendum-ready and base_package=" + base + ", carrying its own Gate-0 runtime artifact for the higher tier (package-lint + red-team), or a typed closure (escalate-addendum-close) recording the tier did not change",
 			RejectIf:         "the sent package's status is mutated, the addendum reuses the base package's artifact, or the impact tier did not change",
 			Status:           addendumRequiredStatus,
 			Blockers:         []string{"addendum-base-package=" + base},
@@ -194,4 +200,23 @@ func packageAddendumBaseIssues(dir, status string) ([]string, bool) {
 		return []string{"PACKAGE_STATUS.json: addendum-ready base_package must be a different package dir than the addendum itself"}, false
 	}
 	return nil, true
+}
+
+// cmdEscalateAddendumClose records the typed closure: the lane reviewed the escalation's latest
+// progress and the impact tier did not change, so no new addendum is owed until it progresses again.
+func cmdEscalateAddendumClose(args []string) {
+	fs := flag.NewFlagSet("escalate-addendum-close", flag.ExitOnError)
+	lead := fs.String("lead", "", "escalation lead key whose progress was reviewed without a tier change")
+	_ = fs.Parse(args)
+	if strings.TrimSpace(*lead) == "" {
+		fmt.Fprintln(os.Stderr, "escalate-addendum-close: -lead required")
+		os.Exit(2)
+	}
+	now := time.Now().Unix()
+	esc, err := learning.CloseEscalationAddendum(*lead, now)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "escalate-addendum-close:", err)
+		os.Exit(2)
+	}
+	fmt.Printf("addendum-closed: lead=%s addendum_closed_unix=%d\n", esc.LeadKey, esc.AddendumClosedUnix)
 }

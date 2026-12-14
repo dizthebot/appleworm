@@ -192,6 +192,8 @@ func main() {
 		cmdWallAudit(os.Args[2:])
 	case "escalate-impact-tier":
 		cmdEscalateImpactTier(os.Args[2:])
+	case "escalate-addendum-close":
+		cmdEscalateAddendumClose(os.Args[2:])
 	case "escalate-impact-change":
 		cmdEscalateImpactChange(os.Args[2:])
 	case "verify-gate":
@@ -4669,6 +4671,7 @@ mark a crash-audit signature resolved after deterministic IPS/package/Gate-0 rev
   escalate-reopen -lead K -reason "..."                reopen a false wall without erasing attempt history
   wall-audit [-dry-run|-apply] [-n N] [-json]           classify previous walls and optionally reopen/requeue high-confidence false walls
 	escalate-impact-tier -lead K [-active=true|false]     explicitly allow/deny sent-package re-entry after an impact-tier change
+	escalate-addendum-close -lead K                       record that sent-ticket progress was reviewed with no impact-tier change (silences the addendum row until new progress)
 	escalate-impact-change -lead K [-enabled=true]        compatibility alias for typed sent-package impact change
   verify-gate -- CMD [args...]                        run CMD holding a machine-wide lock (serializes on-target PoCs)
   triage  -ips PATH                                    parse a .ips → JSON {proc,faulting_fn,far,verdict} with the §9d call
