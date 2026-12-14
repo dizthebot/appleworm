@@ -105,6 +105,9 @@ func TestTartLockPathAllowsExplicitStableRoot(t *testing.T) {
 }
 
 func TestVerifyVMMaxConcurrentDefaultsToOneGuest(t *testing.T) {
+	// Hermetic: the built-in default is under test, not the repo's tuned tart.max_concurrent.
+	t.Setenv(labresources.EnvConfigPath, filepath.Join(t.TempDir(), "absent.yaml"))
+	t.Setenv("APPLEWORM_TART_MAX_RUNNING", "")
 	t.Setenv("APPLEWORM_VERIFY_VM_MAX_CONCURRENT", "")
 	if got := verifyVMMaxConcurrent(); got != 1 {
 		t.Fatalf("default max concurrent=%d, want 1 to preserve guest-agent readiness on the M2", got)

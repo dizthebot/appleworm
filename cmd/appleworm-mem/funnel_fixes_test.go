@@ -1,10 +1,12 @@
 package main
 
 import (
+	"path/filepath"
 	"testing"
 	"time"
 
 	"github.com/hazcod/appleworm/internal/huntstrategy/learning"
+	"github.com/hazcod/appleworm/internal/labresources"
 )
 
 // Measured funnel, M2 ledger 2026-07-31 (7.6 days, 6881 observations):
@@ -61,6 +63,9 @@ func TestRewardOrderingEndToEnd(t *testing.T) {
 // failures historically (utimes EPERM on clone), and the fleet-full errors measured on 2026-07-31
 // were a leaked slot from a timed-out VM, not capacity pressure. Opt-in per host via env only.
 func TestVerifyVMCapStaysSerialByDefault(t *testing.T) {
+	// Hermetic: assert the built-in default, not the repo's tuned tart.max_concurrent.
+	t.Setenv(labresources.EnvConfigPath, filepath.Join(t.TempDir(), "absent.yaml"))
+	t.Setenv("APPLEWORM_TART_MAX_RUNNING", "")
 	t.Setenv("APPLEWORM_VERIFY_VM_MAX_CONCURRENT", "")
 	if got := verifyVMMaxConcurrent(); got != 1 {
 		t.Errorf("default cap = %d, want 1 (concurrent tart base access is the documented failure)", got)
