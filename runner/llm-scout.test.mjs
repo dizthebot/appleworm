@@ -19,6 +19,7 @@ const {
 
 {
   assert.equal(classifyScoutFailure("[llm-scout] all backends failed\n[llm-scout] claude: 401 OAuth access token has expired\n[llm-scout] codex: refresh token has expired\n[llm-scout] k3: 429 account is suspended due to insufficient balance\n[llm-scout] mlx: local MLX unhealthy"), "provider");
+  assert.equal(classifyScoutFailure("[llm-scout] all backends failed\n[llm-scout] claude: Failed to authenticate: OAuth token revoked. Please log in again"), "provider");
   assert.equal(classifyScoutFailure("[llm-scout] all backends failed\n[llm-scout] claude: invalid scout artifact: candidate 1 missing expected_gate0"), "contract");
   assert.equal(
     classifyScoutFailure("[llm-scout] all backends failed\n[llm-scout] venice: Venice API key not configured"),

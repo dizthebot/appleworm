@@ -448,7 +448,7 @@ async function readStdin() {
 function isProviderFailure(text) {
   if (text && typeof text === "object" && text.provider) return true;
   const message = text?.message || text;
-  return /usage limit|extra usage|weekly limit|monthly limit|plan limit|out of (?:usage|credits)|insufficient balance|account is suspended|(?:oauth |refresh )?token has expired|(?:invalid )?api key not configured|invalid api key|please run \/login|not authenticated|authentication failed|requires login|unauthorized|quota (?:cooldown active|exhausted)|local MLX unhealthy|process exited with code|spawn\b.*(?:claude|codex)|enoent|etimedout|socket hang up|econnreset|rate.?limit|temporarily unavailable/i.test(String(message || ""));
+  return /usage limit|extra usage|weekly limit|monthly limit|plan limit|out of (?:usage|credits)|insufficient balance|account is suspended|(?:oauth |refresh )?token has expired|(?:invalid )?api key not configured|invalid api key|please run \/login|not authenticated|authentication failed|failed to authenticate|(?:oauth )?token (?:has been )?revoked|please log in again|\b401\b|requires login|unauthorized|quota (?:cooldown active|exhausted)|local MLX unhealthy|process exited with code|spawn\b.*(?:claude|codex)|enoent|etimedout|socket hang up|econnreset|rate.?limit|temporarily unavailable/i.test(String(message || ""));
 }
 
 export function classifyScoutFailure(logText) {
