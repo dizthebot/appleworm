@@ -680,7 +680,7 @@ func applyFeedbackEscalationResourceStateLocked(m map[string]Escalation, r Feedb
 	// that are untyped or typed lab-base-absent are released; a park on any other subtype keeps it.
 	if strings.EqualFold(strings.TrimSpace(r.FailureSubtypeRefuted), labBaseAbsentSubtype) &&
 		strings.TrimSpace(r.FailureSubtypeRefutedBy) == LabBaseRegisteredCapabilityMetric {
-		released := false
+		changed := false
 		for _, key := range escalationResourceLeadKeys(r.Lead) {
 			e, ok := m[key]
 			if !ok || e.Status != StatusOpen || !e.PreTargetBlocked {
@@ -690,22 +690,34 @@ func applyFeedbackEscalationResourceStateLocked(m map[string]Escalation, r Feedb
 			if sub != "" && sub != labBaseAbsentSubtype {
 				continue
 			}
-			// A typed lab-base park that carries its own demand is released only when THAT demand is
-			// registered; another build's refuted row does not speak for it.
-			if sub == labBaseAbsentSubtype && (e.RequiredBuild != "" || e.RequiredBase != "") && !labBaseParkRegistered(e) {
-				continue
-			}
 			if r.Unix > 0 && e.OpenedUnix > 0 && e.OpenedUnix > r.Unix {
 				continue
+			}
+			// A typed lab-base park that carries its own demand is released only when THAT demand is
+			// registered; another build's refuted row does not speak for it. A refuted row that asked for this
+			// park's own demand first merges its host build (mergeParkHostBuild): FeedbackRecords refutes a
+			// host-exact row on read, so this branch is the only place the row that parked a legacy park can
+			// supersede it, while a specific requirement still holds.
+			if sub == labBaseAbsentSubtype && (e.RequiredBuild != "" || e.RequiredBase != "") {
+				if r.HostEnv != nil && sameResourceDemand(e, r) {
+					if merged := mergeParkHostBuild(e.RequiredHostBuild, r.HostEnv.Build, e.RequiredBuild); merged != e.RequiredHostBuild {
+						e.RequiredHostBuild = merged
+						m[key] = e
+						changed = true
+					}
+				}
+				if !labBaseParkRegistered(e) {
+					continue
+				}
 			}
 			e.PreTargetBlocked = false
 			e.PreTargetBlockedSet = true
 			e.ResourceBlockerSubtype = ""
 			e.RequiredBuild, e.RequiredBase, e.RequiredSIPOn, e.RequiredHostBuild = "", "", false, ""
 			m[key] = e
-			released = true
+			changed = true
 		}
-		return released
+		return changed
 	}
 
 	subtype := strings.ToLower(strings.TrimSpace(r.FailureSubtype))
@@ -738,8 +750,7 @@ func applyFeedbackEscalationResourceStateLocked(m map[string]Escalation, r Feedb
 		}
 		// A repeated typed park (same subtype and demand) MERGES its host build rather than taking the latest row's
 		// (mergeParkHostBuild), so replaying rows in any order converges and a reconcile never flip-flops it.
-		samePark := blocked && e.PreTargetBlocked && e.ResourceBlockerSubtype == blockerSubtype &&
-			e.RequiredBuild == reqBuild && e.RequiredBase == reqBase && e.RequiredSIPOn == reqSIP
+		samePark := blocked && e.PreTargetBlocked && e.ResourceBlockerSubtype == blockerSubtype && sameResourceDemand(e, r)
 		if samePark {
 			reqHost = mergeParkHostBuild(e.RequiredHostBuild, reqHost, reqBuild)
 		}
@@ -3439,4 +3450,11 @@ func mergeParkHostBuild(current, incoming, requiredBuild string) string {
 		return strings.TrimSpace(incoming)
 	}
 	return current
+}
+
+// sameResourceDemand reports whether a feedback row asked for exactly the typed demand (build, base, SIP mode) an
+// escalation is parked on: the one comparison shared by the park host-build merge and the refuted-row release.
+func sameResourceDemand(e Escalation, r FeedbackRecord) bool {
+	return e.RequiredBuild == strings.TrimSpace(r.RequiredBuild) && e.RequiredBase == strings.TrimSpace(r.RequiredBase) &&
+		e.RequiredSIPOn == r.SIPEnabled
 }

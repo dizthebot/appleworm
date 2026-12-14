@@ -293,3 +293,36 @@ func TestParkHostBuildMergeIsOrderIndependent(t *testing.T) {
 		t.Fatalf("the first specific host must be kept, got %q", got)
 	}
 }
+
+func TestRefutedHostExactRowReleasesItsOwnLegacyPark(t *testing.T) {
+	// FeedbackRecords refutes a host-exact lab-base row on read once the live host moved to a build with a
+	// registered base, which routes it to the refuted branch before setState. That branch must still merge the
+	// row's host build into the park it describes, or a legacy park is never superseded by the row that parked it.
+	writeLabInventory(t)
+	pinLiveHostBuild(t, "26A5425a")
+	park := Escalation{LeadKey: "lead-x", Status: StatusOpen, Stage: StagePrimitive, OpenedUnix: 100, LastAttemptUnix: 300,
+		PreTargetBlocked: true, PreTargetBlockedSet: true, ResourceBlockerSubtype: "lab-base-absent", RequiredBuild: "26C5035r"}
+	row := applyFeedbackCapabilityRefutation(hostExactAbsenceRow(200, "26C5035r", "26C5035r"))
+	if row.FailureSubtypeRefuted != "lab-base-absent" {
+		t.Fatalf("precondition: the host-exact row must be refuted on read: %+v", row)
+	}
+	m := map[string]Escalation{"lead-x": park}
+	if !applyFeedbackEscalationResourceStateLocked(m, row, true) || m["lead-x"].PreTargetBlocked {
+		t.Fatalf("the refuted row is this park's own demand: its host build must let supersession release it: %+v", m["lead-x"])
+	}
+	// A park a specific row asked for keeps its requirement under the same refuted host-exact row.
+	spec := park
+	spec.RequiredHostBuild = "26C5047e"
+	m2 := map[string]Escalation{"lead-x": spec}
+	applyFeedbackEscalationResourceStateLocked(m2, row, true)
+	if e := m2["lead-x"]; !e.PreTargetBlocked || e.RequiredHostBuild != "26C5047e" {
+		t.Fatalf("a specific requirement must survive a host-exact refutation: %+v", e)
+	}
+	// A refuted row for ANOTHER demand does not speak for this park.
+	other := applyFeedbackCapabilityRefutation(hostExactAbsenceRow(200, "25G76", "25G76"))
+	m3 := map[string]Escalation{"lead-x": park}
+	applyFeedbackEscalationResourceStateLocked(m3, other, true)
+	if e := m3["lead-x"]; !e.PreTargetBlocked || e.RequiredHostBuild != "" {
+		t.Fatalf("another demand's refuted row must leave this park untouched: %+v", e)
+	}
+}
