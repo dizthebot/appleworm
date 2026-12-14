@@ -3749,3 +3749,45 @@ func TestAppleCVEZlibComponentMapsToLibz(t *testing.T) {
 		t.Fatalf("zlibfoo must not map to libz")
 	}
 }
+
+func TestAppleCVEMissReviewParkedOnSourceRequest(t *testing.T) {
+	repo := t.TempDir()
+	if out, err := exec.Command("git", "init", repo).CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v: %s", err, out)
+	}
+	for _, d := range []string{"work/overseer-source-requests", "work/overseer-source-requests/resolved"} {
+		if err := os.MkdirAll(filepath.Join(repo, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	open := "work/overseer-source-requests/open.md"
+	done := "work/overseer-source-requests/resolved/done.md"
+	for _, f := range []string{open, done} {
+		if err := os.WriteFile(filepath.Join(repo, f), []byte("x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cwd, _ := os.Getwd()
+	if err := os.Chdir(repo); err != nil {
+		t.Fatal(err)
+	}
+	defer os.Chdir(cwd)
+	row := AppleCVEMatrixRow{MissReviewStatus: "in-progress", MissReviewAPPLEWORMChange: "source-request", MissReviewEvidence: open}
+	if !AppleCVEMissReviewParkedOnSourceRequest(row) {
+		t.Fatal("open request must park the row")
+	}
+	row.MissReviewEvidence = done
+	if AppleCVEMissReviewParkedOnSourceRequest(row) {
+		t.Fatal("resolved request must release the row")
+	}
+	row.MissReviewEvidence = open
+	row.MissReviewStatus = "required"
+	if AppleCVEMissReviewParkedOnSourceRequest(row) {
+		t.Fatal("required row must stay leasable")
+	}
+	row.MissReviewStatus = "in-progress"
+	row.MissReviewAPPLEWORMChange = "skill"
+	if AppleCVEMissReviewParkedOnSourceRequest(row) {
+		t.Fatal("non source-request change must stay leasable")
+	}
+}

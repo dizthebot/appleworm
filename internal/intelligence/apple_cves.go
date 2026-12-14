@@ -3942,6 +3942,14 @@ func appleCVEMissReviewEvidenceHasCommit(evidence string) bool {
 	return false
 }
 
+// AppleCVEMissReviewParkedOnSourceRequest reports whether a miss-review row is
+// in-progress and parked on a still-open overseer source request. Such a row
+// cannot be completed by a hunter, so lease gates and validation share this
+// single definition.
+func AppleCVEMissReviewParkedOnSourceRequest(row AppleCVEMatrixRow) bool {
+	return row.MissReviewStatus == "in-progress" && row.MissReviewAPPLEWORMChange == "source-request" && appleCVEMissReviewEvidenceHasSourceRequest(row.MissReviewEvidence)
+}
+
 func appleCVEMissReviewEvidenceHasSourceRequest(evidence string) bool {
 	rootBytes, err := exec.Command("git", "rev-parse", "--show-toplevel").Output()
 	if err != nil {

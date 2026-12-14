@@ -2817,6 +2817,9 @@ func yieldNextFromAppleCVEs(opts yieldNextOptions) []yieldNextItem {
 		missReviewRows = append(missReviewRows, interleaveAppleCVEMatrixRowWindows(windows)...)
 	}
 	for _, row := range dedupeAppleCVEMissReviewGroupRows(missReviewRows, 24) {
+		if intelligence.AppleCVEMissReviewParkedOnSourceRequest(row) {
+			continue
+		}
 		appendRow(row, yieldQueueKindCVEMissReview)
 	}
 	needsDiff, err := store.Matrix(ctx, intelligence.AppleCVEQuery{Product: "all", Status: "needs-diff", Limit: appleCVEVariantCandidateLimit(opts), NewestFirst: true})
