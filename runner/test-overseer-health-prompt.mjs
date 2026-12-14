@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
-import { tartTransientProvisioningBlocker } from "./adaptive-control.mjs";
+import { tartTransientProvisioningBlocker, tartTransientProvisioningKind } from "./adaptive-control.mjs";
 import { actionabilityOrderedYieldRows } from "./hunt-actionability.mjs";
 import {
   HUNTABLE_QUEUE_KINDS,
@@ -913,7 +913,7 @@ assert.match(source, /function tartUntriedLocalProvisioningRung\(lab = \{\}, blo
   const setImplMtime = (unix) => {
     for (const f of implFiles) fs.utimesSync(f, unix, unix);
   };
-  const ctx = vm.createContext({ fs, path, ROOT: fakeRoot, tartTransientProvisioningBlocker });
+  const ctx = vm.createContext({ fs, path, ROOT: fakeRoot, tartTransientProvisioningBlocker, tartTransientProvisioningKind });
   vm.runInContext(`${src.join("\n")}\nglobalThis.note = tartBaseRefreshBlockedNote;\nglobalThis.rung = tartUntriedLocalProvisioningRung;\nglobalThis.suppresses = tartRefreshBlockerSuppresses;\nglobalThis.reason = tartBaseRefreshReason;\nglobalThis.implFiles = tartRefreshImplementationFiles;\nglobalThis.srcMtime = tartRefreshSourceMtimeUnix;\nglobalThis.stale = tartRefreshBlockerSourceStale;\nglobalThis.warrant = tartRefreshRelaunchWarrant;`, ctx);
   const note = ctx.note;
   const rung = ctx.rung;
@@ -1078,6 +1078,12 @@ assert.match(source, /function tartUntriedLocalProvisioningRung\(lab = \{\}, blo
   assert.equal(suppresses(interrupted.lab_health), false, "an externally cancelled build must not suppress relaunch");
   assert.equal(note(interrupted), "", "an interrupted build must not emit the blocked note");
   assert.match(reason(interrupted), /exact restore IPSW ready at/, "an interrupted build must hand maybeLaunchTartBaseRefresh a launch reason");
+
+  // A host-side VNC frame stall (`*-vnc-stall`) is the same class of warrant: the Setup flow never failed.
+  const vncStall = JSON.parse(JSON.stringify(interrupted));
+  vncStall.lab_health.refresh_blocker.class = "sipon-ipsw-vnc-stall";
+  assert.match(ctx.warrant(vncStall.lab_health, vncStall.lab_health.refresh_blocker), /host-side VNC frame stall/, "a VNC stall must warrant a relaunch");
+  assert.equal(suppresses(vncStall.lab_health), false, "a VNC stall must not suppress relaunch");
 
   // Opposite edge: same fixture, same timestamps, real failure class. Must keep
   // suppressing -- the transient warrant may not become a blanket retry.

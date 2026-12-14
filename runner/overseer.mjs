@@ -29,7 +29,7 @@ import { appendJsonlLockedSync, writeFileLockedAtomicSync, writeJsonLockedAtomic
 import { collectPipelineMetrics, pipelineAlertFeedbackFingerprint, renderPipelinePrompt, runtimeResourcePosture } from "./pipeline-metrics.mjs";
 import { actionabilityOrderedYieldRows } from "./hunt-actionability.mjs";
 import { refreshPackageCompleteness } from "./package-audit.mjs";
-import { appendPipelineSnapshot, parseTartRunningVMs, tartTransientProvisioningBlocker } from "./adaptive-control.mjs";
+import { appendPipelineSnapshot, parseTartRunningVMs, tartTransientProvisioningKind } from "./adaptive-control.mjs";
 import { AGENTIC_REVIEW_LANE_CONTRACT, LOOP_ENGINEERING_CONTRACT, OVERSEER_OPERATOR_GOAL_CONTRACT, OVERSEER_RESOLVE_LOOP_CONTRACT, PROJECT_SKILL_RESOLUTION_CONTRACT, UNBOUNDED_SEARCH_CONTRACT } from "./hunter-contracts.mjs";
 import {
   OVERSEER_CONTINUE_EXIT_CODE,
@@ -5245,8 +5245,11 @@ function tartRefreshBlockerSourceStale(blocker = {}, sourceMtimeUnix) {
 // contract with scripts/tart-base-refresh.sh:packer_failure_class.
 function tartRefreshBlockerTransient(blocker = {}) {
   const klass = String(blocker.class || "").trim();
-  if (!tartTransientProvisioningBlocker(klass)) return "";
-  return `blocker class ${klass} records an externally cancelled build, not a source defect`;
+  const kind = tartTransientProvisioningKind(klass);
+  if (!kind) return "";
+  return kind === "vnc-stall"
+    ? `blocker class ${klass} records a host-side VNC frame stall, not a source defect`
+    : `blocker class ${klass} records an externally cancelled build, not a source defect`;
 }
 
 // Single predicate for "is relaunching progress rather than a repeat of the

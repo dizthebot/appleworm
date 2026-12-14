@@ -15,6 +15,8 @@ import {
   renderResourcePosture,
   resourcePosture,
   tartTransientProvisioningBlocker,
+  tartTransientProvisioningKind,
+  tartDurableProvisioningBlocker,
   TART_DURABLE_PROVISIONING_BLOCKER_CLASSES,
   STARVATION_DERIVED_CAPABILITY_KIND,
 } from "./adaptive-control.mjs";
@@ -557,6 +559,67 @@ const packerInterruptedRecurringOpps = capabilityOpportunities({
 		},
 	},
 }, { includeSuppressed: true });
+
+const setupDriftRecurringOpps = capabilityOpportunities({
+	feedback: {
+		recurring_errors: {
+			signatures: [{
+				signature: "method-blocker:verify-gate-sip-disabled:lead=research-intel-thumbnail-zero-click-victim-artifact-template:build=25f84",
+				count: 10,
+				lead_count: 1,
+			}],
+		},
+	},
+	lab_health: {
+		refresh_needed: true,
+		refresh_blocked: true,
+		host: { build: "25F84" },
+		refresh_blocker: {
+			class: "sipon-ipsw-setup-screen-drift",
+			host_build: "25F84",
+			rungs_attempted: "registry,softwareupdate,ipsw-packer",
+			reason: "SIP-on IPSW Packer build failed; packer_rc=1",
+			next_action: "retry this packer rung; the build was cancelled by an external terminate/interrupt",
+		},
+	},
+}, { includeSuppressed: true });
+assert.equal(setupDriftRecurringOpps.active.some((o) => o.kind === "recurring-feedback-error"), false);
+assert.equal(
+	setupDriftRecurringOpps.suppressed.some((o) => o.kind === "recurring-feedback-error" && /Tart refresh blocker/.test(o.suppressed_reason || "")),
+	true,
+	"a setup-screen-drift rung is a durable template defect and must be covered as a blocker",
+);
+
+const vncStallRecurringOpps = capabilityOpportunities({
+	feedback: {
+		recurring_errors: {
+			signatures: [{
+				signature: "method-blocker:verify-gate-sip-disabled:lead=research-intel-thumbnail-zero-click-victim-artifact-template:build=25f84",
+				count: 10,
+				lead_count: 1,
+			}],
+		},
+	},
+	lab_health: {
+		refresh_needed: true,
+		refresh_blocked: true,
+		host: { build: "25F84" },
+		refresh_blocker: {
+			class: "sipon-ipsw-vnc-stall",
+			host_build: "25F84",
+			rungs_attempted: "registry,softwareupdate,ipsw-packer",
+			reason: "SIP-on IPSW Packer build failed; packer_rc=1",
+			next_action: "retry this packer rung; the build was cancelled by an external terminate/interrupt",
+		},
+	},
+}, { includeSuppressed: true });
+assert.equal(vncStallRecurringOpps.active.some((o) => o.kind === "recurring-feedback-error"), false);
+assert.equal(
+	vncStallRecurringOpps.suppressed.some((o) => o.kind === "recurring-feedback-error" && /in-flight Tart refresh retry/.test(o.suppressed_reason || "")),
+	true,
+	"a vnc-stall rung is host-side and must be covered as an in-flight retry",
+);
+
 assert.equal(packerInterruptedRecurringOpps.active.some((o) => o.kind === "recurring-feedback-error"), false);
 assert.equal(
 	packerInterruptedRecurringOpps.suppressed.some(
@@ -572,6 +635,18 @@ assert.equal(tartTransientProvisioningBlocker("sipoff-recovery-packer-interrupte
 assert.equal(tartTransientProvisioningBlocker("sipon-ipsw-packer-failed"), false);
 assert.equal(tartTransientProvisioningBlocker("interrupted-source-verify-failed"), false);
 assert.equal(tartTransientProvisioningBlocker(""), false);
+// tart-base-refresh.sh packer_failure_class also emits `-vnc-stall` (the VZ VNC server stopped delivering
+// frames: host-side, retry) and `-setup-screen-drift` (the Setup Assistant flow drifted from the template:
+// a version-flow edit, durable). Both fell through the router as unroutable meta-evolve feedback.
+assert.equal(tartTransientProvisioningBlocker("sipon-ipsw-vnc-stall"), true);
+assert.equal(tartTransientProvisioningKind("sipon-ipsw-vnc-stall"), "vnc-stall");
+assert.equal(tartTransientProvisioningKind("sipon-ipsw-packer-interrupted"), "interrupted");
+assert.equal(tartTransientProvisioningKind("sipon-ipsw-packer-failed"), "");
+assert.equal(tartTransientProvisioningBlocker("sipon-ipsw-setup-screen-drift"), false);
+assert.equal(tartDurableProvisioningBlocker("sipon-ipsw-setup-screen-drift"), true);
+assert.equal(tartDurableProvisioningBlocker("sipon-ipsw-packer-failed"), true);
+assert.equal(tartDurableProvisioningBlocker("sipon-ipsw-vnc-stall"), false);
+assert.equal(tartDurableProvisioningBlocker("setup-screen-drift-note"), false);
 assert.equal(
 	TART_DURABLE_PROVISIONING_BLOCKER_CLASSES.has("sipon-ipsw-packer-template-invalid"),
 	true,

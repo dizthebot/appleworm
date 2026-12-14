@@ -1807,12 +1807,30 @@ export const TART_DURABLE_PROVISIONING_BLOCKER_CLASSES = new Set([
 
 // Typed suffix contract with scripts/tart-base-refresh.sh `packer_failure_class`:
 // a rung that failed because an external terminate/interrupt cancelled the build
-// records `<durable-class-without--failed>-interrupted`. That is host contention,
-// not a template/source defect, so it must route a retry instead of an operator
-// source change. Keying off the suffix (not a hardcoded class list) means a new
-// packer-driven rung inherits the correct routing automatically.
+// records `<durable-class-without--failed>-interrupted`, and one whose VZ VNC server
+// stopped delivering frames records `-vnc-stall`. Both are host-side contention,
+// not a template/source defect, so they route a retry instead of an operator
+// source change. A `-setup-screen-drift` rung is the opposite: the guest's Setup
+// Assistant flow no longer matches the template, a version-flow edit, so it is
+// durable like the `-packer-failed` class it refines. Keying off the suffix (not a
+// hardcoded class list) means a new packer-driven rung inherits the correct routing
+// automatically.
+const TART_TRANSIENT_PROVISIONING_SUFFIX = /-(interrupted|vnc-stall)$/;
+const TART_DURABLE_PROVISIONING_SUFFIX = /-setup-screen-drift$/;
+
+// The typed transient kind ("interrupted" | "vnc-stall"), or "" for any other class.
+export function tartTransientProvisioningKind(klass = "") {
+	const m = TART_TRANSIENT_PROVISIONING_SUFFIX.exec(String(klass).trim());
+	return m ? m[1] : "";
+}
+
 export function tartTransientProvisioningBlocker(klass = "") {
-	return /-interrupted$/.test(String(klass).trim());
+	return tartTransientProvisioningKind(klass) !== "";
+}
+
+export function tartDurableProvisioningBlocker(klass = "") {
+	const k = String(klass).trim();
+	return TART_DURABLE_PROVISIONING_BLOCKER_CLASSES.has(k) || TART_DURABLE_PROVISIONING_SUFFIX.test(k);
 }
 
 function tartRefreshBlockerAction(blocker = {}) {
@@ -1854,7 +1872,7 @@ export function tartRefreshBlocksFeedback(m = {}, topFeedbackError = {}) {
 	const blockerText = `${blocker.reason || ""} ${blocker.next_action || ""}`.toLowerCase();
 	const transientProvisioningBlocker = tartTransientProvisioningBlocker(klass);
 	const durableProvisioningBlocker =
-		TART_DURABLE_PROVISIONING_BLOCKER_CLASSES.has(klass) ||
+		tartDurableProvisioningBlocker(klass) ||
 		(klass === "softwareupdate-host-refresh-failed" && /sfr recovery volume|first-boot ipsw|guest-agent source/.test(blockerText));
 	// A transient (externally cancelled) rung still covers the Tart-dependent
 	// feedback for this cycle — the retry is already warranted by

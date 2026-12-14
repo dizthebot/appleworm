@@ -1691,7 +1691,9 @@ async function postSlack(text, data, args = new Set()) {
   const force = args.has("--force-slack") || process.env.APPLEWORM_STATUS_DIGEST_FORCE_SLACK === "1";
   if (!force && (process.env.APPLEWORM_STATUS_DIGEST_SLACK || "0") !== "1") return "slack-disabled";
   if (!force && !statusDigestActionable(data)) return "slack-skipped-non-actionable";
-  const url = process.env.APPLEWORM_SLACK_WEBHOOK || sh("bash", ["-lc", "grep -m1 slack_webhook config/runtime.yaml 2>/dev/null | sed -E 's/.*\"(https[^\"]+)\".*/\\1/'"]);
+  // One reader for the runtime webhook (scripts/slack-webhook-lib.sh): it prints only an https URL, so an empty
+  // value can no longer leak the raw `slack_webhook: ""` config line through as the URL.
+  const url = process.env.APPLEWORM_SLACK_WEBHOOK || sh("bash", ["-c", ". scripts/slack-webhook-lib.sh && appleworm_slack_webhook_from config/runtime.yaml"]);
   if (!url) return "no-webhook";
   const res = await fetch(url, {
     method: "POST",
