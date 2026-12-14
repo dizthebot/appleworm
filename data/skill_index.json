@@ -317,7 +317,7 @@
       "name": "auth-bypass",
       "path": "skills/auth-bypass/SKILL.md",
       "description": "Audit macOS authentication AND authorization boundaries for paths that accept arbitrary credentials, skip credential verification, confuse session state for identity, mishandle crypto-handshake state, or never evaluate an object's access-control list against the caller. Covers local Aqua/session-state auth, keychain ACL / partition-list / securityd ucsp authorization objects, AND network-facing authentication protocols.",
-      "sha256": "3b1adccb5aa3313283a83e5c6f162ce829b394ac672d14558dca1b2475531728"
+      "sha256": "91388f3f897c82e2f43e94d452e0a708c3eeaea6869203d5fc3e243b10e27bb0"
     },
     {
       "name": "beta-lockdown-differential",
@@ -596,7 +596,7 @@
       "name": "known-walls",
       "path": "skills/known-walls/SKILL.md",
       "description": "Use BEFORE committing effort to any lead. The hard-won list of Apple-rejected classes, proven-dead leads, and policy boundaries from our own submissions. Skipping a known wall is the cheapest win there is.",
-      "sha256": "d86e9c452e019fc57966cdc48b28db8f5a2c6f7ce8c7855de60ea3f8575535cb"
+      "sha256": "463f9e40d7fd54131807487f3117ccf1b9239e58a02b1df9a2dba8e2fc5e99ea"
     },
     {
       "name": "lead-brainstorm",
@@ -745,7 +745,7 @@
       "name": "rapportd",
       "path": "skills/rapportd/SKILL.md",
       "description": "Component dossier for rapportd / Continuity / Rapport.framework — the unauth-reachable pairing+OPACK 0-click surface. Load when hunting rapportd or re-diffing it after a build bump. Records what's already audited clean and the one residual, so you resume instead of cold-starting. NEG so far, but the pairing parser IS pre-auth-reachable on root, so it stays worth re-diffing.",
-      "sha256": "3390f2fe0762ac9fc46a65b3b8c78506d002ce12b28f0d1462f18c1624adf6ab"
+      "sha256": "2503caa1cc02d7dc4272089ac9b8dbeae6add9de9114317fa68c8e75bc776627"
     },
     {
       "name": "reachability-harness-generator",
