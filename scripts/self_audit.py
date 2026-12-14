@@ -6193,6 +6193,35 @@ def check_launchd_env_drift(runner=None, fix=None, owner_uid=None, agents_dir="/
 # Explicit blacklist ONLY: label -> justification for jobs that legitimately exit non-zero.
 # Empty on purpose; every other job that exits non-zero, or whose plist exists but is not loaded, is flagged.
 LAUNCHD_FAILURE_ALLOW_NONZERO = {}
+# KeepAlive auto-heal: launchd occasionally leaves a KeepAlive job dead after a clean exit (observed:
+# jackalope AFL got SIGTERM, exit 0, never respawned for ~11h). State is keyed "domain/label".
+LAUNCHD_KEEPALIVE_STATE = os.path.join(ROOT, "data", "launchd_keepalive_heal.json")
+LAUNCHD_KEEPALIVE_KICK_MIN_SEC = 1800
+
+
+def _launchd_disabled_labels(runner, domain):
+    """Labels disabled in `launchctl print-disabled <domain>`; None when the probe did not complete."""
+    rc, out = _launchctl(runner, domain, "print-disabled", domain)
+    if rc != 0:
+        return None
+    return {m.group(1) for m in re.finditer(r'"([^"]+)"\s*=>\s*(?:disabled|true)\b', out or "")}
+
+
+def _launchd_keepalive_state_load(path):
+    try:
+        with open(path) as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def _launchd_keepalive_state_save(path, state):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(state, f, indent=1, sort_keys=True)
+    os.replace(tmp, path)
 LAUNCHD_FAILURE_STDERR_TAIL_BYTES = 8192
 _LAUNCHD_SECRET_RES = (
     re.compile(r"(?i)\bBearer\s+\S+"),
@@ -6273,9 +6302,22 @@ def _launchd_pid_uptime(pid):
 
 def check_launchd_job_failures(runner=None, owner_uid=None, agents_dir="/Library/LaunchAgents",
                                daemons_dir="/Library/LaunchDaemons", stderr_reader=None, allow=None,
-                               uptime_reader=None):
+                               uptime_reader=None, fix=None, state_path=None, disabled_reader=None,
+                               sleep=None, clock=None, kick_min_sec=None):
     import plistlib
     runner = runner or _launchd_run
+    sleep = sleep or time.sleep
+    clock = clock or time.time
+    disabled_reader = disabled_reader or (lambda dom: _launchd_disabled_labels(runner, dom))
+    state_path = state_path or LAUNCHD_KEEPALIVE_STATE
+    if fix is None:
+        fix = os.environ.get("APPLEWORM_SELFAUDIT_FIX_LAUNCHD_KEEPALIVE", "1").strip().lower() not in ("0", "false", "no", "off")
+    if kick_min_sec is None:
+        try:
+            kick_min_sec = int(os.environ.get("APPLEWORM_LAUNCHD_KEEPALIVE_KICK_MIN_SEC", LAUNCHD_KEEPALIVE_KICK_MIN_SEC))
+        except ValueError:
+            kick_min_sec = LAUNCHD_KEEPALIVE_KICK_MIN_SEC
+    running_keys, heal_ok = set(), set()
     uptime_reader = uptime_reader or _launchd_pid_uptime
     stderr_reader = stderr_reader or _launchd_last_stderr_line
     allow = LAUNCHD_FAILURE_ALLOW_NONZERO if allow is None else allow
@@ -6324,20 +6366,96 @@ def check_launchd_job_failures(runner=None, owner_uid=None, agents_dir="/Library
                 reasons.append("executable/binary not found: check PATH/HOME in the loaded env and wrapper paths")
         if st["signal"] and not running and not re.search(r"Terminated: 15|SIGTERM", st["signal"]):
             reasons.append("killed by signal (%s)" % st["signal"])
+        if running:
+            running_keys.add("%s/%s" % (domain, label))
         if keepalive and not running and not reasons:
             reasons.append("KeepAlive job is not running (state=%s)" % (st["state"] or "unknown"))
+            # Heal only the pure KeepAlive-left-dead case: never a non-zero exit / crash signal (those stay
+            # report-only so a crash-loop is never kicked), a plist-disabled job, or the self-audit/overseer.
+            if not pl.get("Disabled") and label not in LAUNCHD_DRIFT_SELF_ONLY:
+                heal_ok.add("%s/%s" % (domain, label))
         if reasons:
             flagged.append((domain, label, "; ".join(reasons), code, pl))
         else:
             ok_n += 1
     if probed == 0:
         return ("SKIP", "launchd-job-failures", "launchctl print unavailable/incomplete for all %d job(s)" % len(jobs), "")
+    actions, healed = {}, set()
+    if fix:
+        hstate = _launchd_keepalive_state_load(state_path)
+        dirty = False
+        for k in list(hstate):
+            if k in running_keys:  # seen running: drop the paired-observation entry
+                del hstate[k]
+                dirty = True
+        disabled_cache = {}
+        for domain, label, why, code, pl in flagged:
+            key = "%s/%s" % (domain, label)
+            if key not in heal_ok:
+                continue
+            if domain not in disabled_cache:
+                try:
+                    disabled_cache[domain] = disabled_reader(domain)
+                except Exception:
+                    disabled_cache[domain] = None
+            dis = disabled_cache[domain]
+            if dis is None:
+                actions[key] = "no auto-kick (print-disabled unavailable)"
+                continue
+            if label in dis:
+                actions[key] = "no auto-kick (label disabled)"
+                continue
+            t = clock()
+            ent = hstate.get(key)
+            if not isinstance(ent, dict) or not ent.get("first_seen_down_unix"):
+                hstate[key] = {"first_seen_down_unix": int(t), "last_kick_unix": (ent or {}).get("last_kick_unix", 0) if isinstance(ent, dict) else 0}
+                dirty = True
+                actions[key] = "first observation down; will kickstart if still down after the window"
+                continue
+            try:
+                throttle = int(pl.get("ThrottleInterval") or 10)
+            except (TypeError, ValueError):
+                throttle = 10
+            window = max(2 * throttle, 600)
+            seen = t - ent["first_seen_down_unix"]
+            if seen < window:
+                actions[key] = "down %ds, kickstart after %ds" % (seen, window)
+                continue
+            since_kick = t - (ent.get("last_kick_unix") or 0)
+            if since_kick < kick_min_sec:
+                actions[key] = "kickstart rate-limited (last kick %ds ago, min %ds)" % (since_kick, kick_min_sec)
+                continue
+            rc, kout = _launchctl(runner, domain, "kickstart", key)
+            ent["last_kick_unix"] = int(t)
+            hstate[key] = ent
+            dirty = True
+            if rc != 0:
+                actions[key] = "launchctl kickstart rc=%d" % rc
+                continue
+            sleep(3)
+            rc2, out2 = _launchctl(runner, domain, "print", key)
+            if rc2 == 0 and parse_launchctl_job_state(out2)["state"] == "running":
+                healed.add(key)
+                actions[key] = "kickstarted, now running"
+            else:
+                actions[key] = "kickstarted, still not running"
+        if dirty:
+            try:
+                _launchd_keepalive_state_save(state_path, hstate)
+            except OSError as e:
+                actions["state"] = "state write failed: %s" % e
     if not flagged:
         return ("OK", "launchd-job-failures", "%d com.appleworm launchd job(s) have no failing exit state" % ok_n, "")
+    if healed and all("%s/%s" % (d_, l_) in healed for d_, l_, _w, _c, _p in flagged):
+        return ("OK", "launchd-job-failures",
+                "auto-kickstarted: %s" % ", ".join(sorted(healed)),
+                "launchd-job-failures auto-kickstarted KeepAlive job(s) launchd left dead: " + ", ".join(sorted(healed)))
     parts = []
     for domain, label, why, code, pl in flagged:
         tail = stderr_reader(pl.get("StandardErrorPath"))
-        parts.append("%s/%s: %s%s" % (domain, label, why, (" | stderr: " + tail) if tail else ""))
+        note = actions.get("%s/%s" % (domain, label))
+        parts.append("%s/%s: %s%s%s" % (domain, label, why, (" | stderr: " + tail) if tail else "",
+                                        (" | auto-heal: " + note) if note else ""))
     detail = "%d launchd job(s) failing: %s" % (len(flagged), " || ".join(parts))
     hint = ("read each job's StandardErrorPath for the cause; env drift (exit 126/127) is auto-reloaded by "
             "launchd-env-drift, other failures need a fix in the job/wrapper (report-only)")

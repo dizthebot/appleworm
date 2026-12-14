@@ -35,6 +35,7 @@ def load_self_audit():
     mod.ACTIVE_METHODS = str(data / "active_methods.json")
     mod.LOG = str(logs / "self-audit.log")
     mod.RESOURCE_GUARD_STATE = str(data / "resource_guard.json")
+    mod.LAUNCHD_KEEPALIVE_STATE = str(data / "launchd_keepalive_heal.json")
     mod.CAMPAIGN_METRICS = str(data / "campaign_metrics.jsonl")
     return mod
 
@@ -7432,6 +7433,130 @@ def test_reward_loop_stale_ledger_with_only_ingested_snapshots_asks_for_fresh_ex
     newer = tmp_path / "data" / "submitted_surfaces_portal_2026_12_10.json"; newer.write_text("{}")
     level, key, detail, action = mod.reward_loop_open_findings()
     assert "ingestion may be failing" in detail and "2026_12_10" in detail, detail
+
+
+def _ka_env(tmp_path, extra=None, print_text=None, label="com.appleworm.jackalope"):
+    """KeepAlive job fixture with a stateful fake launchctl: records argv, kickstart flips it to running."""
+    mod = load_self_audit()
+    pl = {"KeepAlive": True, "ThrottleInterval": 300}
+    pl.update(extra or {})
+    agents, daemons, _r = _lj_fixture(tmp_path, {label: (pl, "x", None)})
+    box = {"text": print_text or _lj_print(), "calls": [], "disabled": "", "kick_works": True}
+    key = "gui/501/" + label
+
+    def runner(argv, timeout=15):
+        box["calls"].append(list(argv))
+        if argv[-1] == key and argv[-2] == "print":
+            return 0, box["text"]
+        if "print-disabled" in argv:
+            return 0, "disabled services = {\n%s}\n" % box["disabled"]
+        if "kickstart" in argv:
+            if box["kick_works"]:
+                box["text"] = "\tstate = running\n\tpid = 99\n\truns = 4\n\tlast exit code = (never exited)\n"
+            return 0, ""
+        return 113, "Could not find service"
+    clock = {"t": 1_000_000}
+    kw = dict(runner=runner, owner_uid=501, agents_dir=agents, daemons_dir=daemons, stderr_reader=lambda p: "",
+              fix=True, state_path=str(tmp_path / "ka.json"), sleep=lambda s: None, clock=lambda: clock["t"],
+              uptime_reader=lambda pid: None)
+    return mod, kw, box, clock, key
+
+
+def _kicks(box):
+    return [c for c in box["calls"] if "kickstart" in c]
+
+
+def test_launchd_keepalive_first_observation_records_state_and_does_not_kick(tmp_path):
+    mod, kw, box, clock, key = _ka_env(tmp_path)
+    level, _k, detail, _h = mod.check_launchd_job_failures(**kw)
+    assert level == "WARN" and "KeepAlive job is not running" in detail and "first observation" in detail, detail
+    assert not _kicks(box)
+    st = json.loads(Path(kw["state_path"]).read_text())
+    assert st[key]["first_seen_down_unix"] == 1_000_000
+
+
+def test_launchd_keepalive_kicks_once_after_window_and_heals(tmp_path):
+    mod, kw, box, clock, key = _ka_env(tmp_path)
+    mod.check_launchd_job_failures(**kw)
+    clock["t"] += 599  # window = max(2*300, 600) = 600
+    level, _k, detail, _h = mod.check_launchd_job_failures(**kw)
+    assert level == "WARN" and not _kicks(box), detail
+    clock["t"] += 2
+    level, _k, detail, _h = mod.check_launchd_job_failures(**kw)
+    assert _kicks(box) == [["launchctl", "kickstart", key]], _kicks(box)
+    assert level == "OK" and detail.startswith("auto-kickstarted: ") and key in detail, (level, detail)
+
+
+def test_launchd_keepalive_disabled_label_never_kicked(tmp_path):
+    mod, kw, box, clock, key = _ka_env(tmp_path)
+    box["disabled"] = '\t"com.appleworm.jackalope" => disabled\n'
+    mod.check_launchd_job_failures(**kw)
+    clock["t"] += 5000
+    level, _k, detail, _h = mod.check_launchd_job_failures(**kw)
+    assert level == "WARN" and not _kicks(box) and "label disabled" in detail, detail
+    # plist Disabled=true is also never kicked
+    (tmp_path / "p").mkdir()
+    mod2, kw2, box2, clock2, _key2 = _ka_env(tmp_path / "p", extra={"Disabled": True})
+    mod2.check_launchd_job_failures(**kw2)
+    clock2["t"] += 5000
+    assert mod2.check_launchd_job_failures(**kw2)[0] == "WARN" and not _kicks(box2)
+
+
+def test_launchd_keepalive_nonzero_exit_never_kicked(tmp_path):
+    mod, kw, box, clock, key = _ka_env(tmp_path, print_text=_lj_print(exit_line="last exit code = 1"))
+    mod.check_launchd_job_failures(**kw)
+    clock["t"] += 5000
+    level, _k, detail, _h = mod.check_launchd_job_failures(**kw)
+    assert level == "WARN" and "last exit code 1" in detail and not _kicks(box), detail
+
+
+def test_launchd_keepalive_rate_limited_and_flag_off(tmp_path):
+    mod, kw, box, clock, key = _ka_env(tmp_path)
+    box["kick_works"] = False
+    mod.check_launchd_job_failures(**kw)
+    clock["t"] += 700
+    level, _k, detail, _h = mod.check_launchd_job_failures(**kw)
+    assert level == "WARN" and len(_kicks(box)) == 1 and "still not running" in detail, detail
+    clock["t"] += 700  # inside the 1800s default rate limit
+    level, _k, detail, _h = mod.check_launchd_job_failures(**kw)
+    assert level == "WARN" and len(_kicks(box)) == 1 and "rate-limited" in detail, detail
+    clock["t"] += 1200
+    mod.check_launchd_job_failures(**kw)
+    assert len(_kicks(box)) == 2
+    # opt-out: no kick, no state written
+    (tmp_path / "off").mkdir()
+    mod3, kw3, box3, clock3, _k3 = _ka_env(tmp_path / "off")
+    kw3["fix"] = False
+    mod3.check_launchd_job_failures(**kw3)
+    clock3["t"] += 5000
+    assert mod3.check_launchd_job_failures(**kw3)[0] == "WARN" and not _kicks(box3)
+    assert not Path(kw3["state_path"]).exists()
+
+
+def test_launchd_keepalive_running_job_clears_state(tmp_path):
+    mod, kw, box, clock, key = _ka_env(tmp_path)
+    mod.check_launchd_job_failures(**kw)
+    assert key in json.loads(Path(kw["state_path"]).read_text())
+    box["text"] = "\tstate = running\n\tpid = 7\n\truns = 2\n\tlast exit code = (never exited)\n"
+    level, _k, _d, _h = mod.check_launchd_job_failures(**kw)
+    assert level == "OK"
+    assert json.loads(Path(kw["state_path"]).read_text()) == {}
+
+
+def test_launchd_keepalive_not_loaded_job_never_bootstrapped_or_kicked(tmp_path):
+    mod = load_self_audit()
+    agents, daemons, runner = _lj_fixture(tmp_path, {"com.appleworm.retired": ({"KeepAlive": True}, None, None)})
+    calls = []
+    def rec(argv, timeout=15):
+        calls.append(list(argv))
+        return runner(argv, timeout)
+    kw = dict(runner=rec, owner_uid=501, agents_dir=agents, daemons_dir=daemons, stderr_reader=lambda p: "",
+              fix=True, state_path=str(tmp_path / "ka.json"), sleep=lambda s: None, clock=lambda: 1_000_000)
+    for _ in range(2):
+        level, _k, detail, _h = mod.check_launchd_job_failures(**kw)
+        kw["clock"] = lambda: 2_000_000
+    assert level == "WARN" and "not loaded" in detail
+    assert not [c for c in calls if "kickstart" in c or "bootstrap" in c or "print-disabled" in c], calls
 
 
 if __name__ == "__main__":
