@@ -148,6 +148,60 @@ def wall_audit_effect_finding(data=None):
     )
 
 
+# Cross-language contract with internal/huntstrategy/learning (Go is the single source of truth;
+# these two string values mirror the serialized enum — not a re-typed rung ladder):
+#   _GRANT_SOURCE_CRASH mirrors GrantRungSourceCrash  ("crash")
+#   _RUNG_FLOOR         mirrors ips.RungRegisterControl ("register-control"), the LOWEST rung.
+# Because register-control is the floor, "outranks register-control" == "any other known rung",
+# so the check needs ONLY these two values, never a parallel RungRank copy.
+_GRANT_SOURCE_CRASH = "crash"
+_RUNG_FLOOR = "register-control"
+
+
+def crash_grant_floor_finding(rows=None):
+    """No crash-sourced grant_rung may outrank register-control (the honest floor a crash proves).
+
+    A crash proves only that a leaf faulted with attacker influence = register-control. Attacker-
+    controlled value+address (arbitrary-write), a readback oracle (arbitrary-read), or PC/code
+    control are BEYOND what a fault shows, so a higher grant_rung must come from a vetted source
+    (observe / submitted-ledger), never a crash. Verifies the actuator's crash-floor cap holds every
+    pass: maker = the backfill actuator caps crash grants at the floor; checker = this assertion.
+    Keyed SPECIFICALLY on source==crash so legacy vetted rungs (source absent, pending tagging) and
+    genuinely vetted higher rungs are never flagged.
+    """
+    if rows is None:
+        try:
+            with open(os.path.join(ROOT, "data", "learning", "escalations.json")) as f:
+                store = json.load(f)
+            rows = list(store.values()) if isinstance(store, dict) else (store or [])
+        except Exception as e:  # noqa: BLE001 - surface as WARN, never crash the audit
+            return (
+                "WARN",
+                "crash-grant-floor",
+                "could not read escalations store to verify the crash-grant floor: %s" % e,
+                "check data/learning/escalations.json is readable from the runtime root",
+            )
+    crash = [r for r in rows if isinstance(r, dict) and r.get("grant_rung_source") == _GRANT_SOURCE_CRASH]
+    bad = [r for r in crash if (r.get("grant_rung") or "") not in ("", _RUNG_FLOOR)]
+    if not bad:
+        return (
+            "OK",
+            "crash-grant-floor",
+            "all %d crash-sourced grant_rung(s) honestly capped at register-control" % len(crash),
+            "",
+        )
+    sample = ", ".join("%s=%s" % (r.get("lead_key", "?"), r.get("grant_rung")) for r in bad[:4])
+    return (
+        "WARN",
+        "crash-grant-floor",
+        "%d crash-sourced grant_rung(s) OUTRANK register-control — a crash proves only register-control, "
+        "so a higher rung derived from a fault is an over-claim that manufactures fake chains: %s"
+        % (len(bad), sample),
+        "re-cap these to register-control (a crash can't prove attacker value+address); a vetted higher "
+        "rung must carry grant_rung_source=observe/submitted-ledger, never crash",
+    )
+
+
 def chain_health_findings():
     """All chain-loop effect checks, for self_audit audit() to add(*f).
 
@@ -159,6 +213,7 @@ def chain_health_findings():
     return [
         chain_composability_finding(),
         wall_audit_effect_finding(),
+        crash_grant_floor_finding(),
     ]
 
 
