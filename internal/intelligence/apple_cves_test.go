@@ -3791,3 +3791,15 @@ func TestAppleCVEMissReviewParkedOnSourceRequest(t *testing.T) {
 		t.Fatal("non source-request change must stay leasable")
 	}
 }
+
+func TestAppleCVEExactComponentTargets8021X(t *testing.T) {
+	for _, c := range []string{"802.1X", "EAP", "EAPOL"} {
+		got := appleCVEExactComponentTargets(c)
+		if len(got) != 3 || !strings.HasSuffix(got[0], "/eapolclient") {
+			t.Fatalf("%s: unexpected targets %v", c, got)
+		}
+	}
+	if got := appleCVEExactComponentTargets("802.11"); len(got) != 0 {
+		t.Fatalf("802.11 must not map to the 802.1X carriers: %v", got)
+	}
+}

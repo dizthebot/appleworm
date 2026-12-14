@@ -2727,6 +2727,12 @@ func appleCVEExactComponentTargets(component string) []string {
 		return []string{"com.apple.security.quarantine"}
 	case "openssh":
 		return []string{"/usr/bin/ssh", "/usr/sbin/sshd"}
+	case "802.1x", "eap", "eapol":
+		return []string{
+			"/System/Library/SystemConfiguration/EAPOLController.bundle/Contents/Resources/eapolclient",
+			"/System/Library/PrivateFrameworks/EAP8021X.framework/Versions/A/EAP8021X",
+			"/System/Library/SystemConfiguration/EAPOLController.bundle/Contents/MacOS/EAPOLController",
+		}
 	// CVE-2026-28920 is in Apple's zlib fork inflate_fast; libz.1.dylib is
 	// cache-only and resolved by `ipsw dyld image`.
 	case "zlib":
