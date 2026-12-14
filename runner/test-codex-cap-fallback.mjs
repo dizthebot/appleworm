@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "codex-cap-fallback-"));
 const capFile = path.join(tmp, "cap.json");
 process.env.APPLEWORM_CODEX_CAP_STATE = capFile;
-const { codexCapUntilFromText, recordCodexCap, codexCapState, isCodexCapExitText, settleCodexExec, resolveCodexBin } =
+const { codexCapUntilFromText, codexCapUntilFromOutput, recordCodexCap, codexCapState, isCodexCapExitText, settleCodexExec, resolveCodexBin } =
   await import("./codex-model.mjs");
 
 const LIVE = "ERROR: You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 5:01 AM.";
@@ -25,6 +25,11 @@ assert.equal(codexCapUntilFromText("try again at Dec 20 12:05 AM", now), new Dat
 assert.equal(codexCapUntilFromText("try again at Dec 12th, 2026 5:01 AM", now), 0, "past time -> 0");
 assert.equal(codexCapUntilFromText("ERROR: You’ve hit your usage limit. Upgrade to Pro.", now), 0, "no date -> 0");
 assert.equal(codexCapUntilFromText("", now), 0);
+
+// The reset time comes from the newest ERROR line, never from a prompt echo that quotes an older cap message.
+const echoed = `user\nlast pass log: try again at Dec 15th, 2026 1:00 AM\nold: try again at Dec 1st, 2026 1:00 AM\n${LIVE}\n`;
+assert.equal(codexCapUntilFromOutput(echoed, now), new Date(2026, 11, 19, 5, 1, 0).getTime(), "ERROR line beats prompt echo");
+assert.equal(codexCapUntilFromOutput("no error line, try again at Dec 20 12:05 AM", now), new Date(2026, 11, 20, 0, 5, 0).getTime(), "falls back to whole text");
 
 // strict detection: ERROR line only, not a prompt echo mentioning the phrase
 assert.equal(isCodexCapExitText(`header\n${LIVE}\n`), true);
@@ -78,7 +83,7 @@ const fn = ov.slice(ov.indexOf("async function runCodexOverseer"), ov.indexOf("a
 assert.match(fn, /settleCodexExec\(/);
 assert.match(fn, /codexCapState\(\)/, "capped codex is not spawned on the fallback path either");
 const hunt = fs.readFileSync(path.join(root, "runner", "hunt-orchestrator.mjs"), "utf8");
-assert.match(hunt, /codexCapUntilFromText\(/);
+assert.match(hunt, /codexCapUntilFromOutput\(/);
 assert.match(hunt, /recordCodexCap\(/);
 assert.equal(typeof resolveCodexBin(), "string");
 fs.rmSync(tmp, { recursive: true, force: true });

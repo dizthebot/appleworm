@@ -24,7 +24,7 @@ import os from "node:os";
 import { resolveUserBinary } from "./lib/user-bin.mjs";
 import { buildClaudeCommand, createProviderBreaker, headlessClaudeGuardArgs } from "./lib/provider-spawn.mjs";
 import { renderActionCard, renderPackageReadyCard, renderHeartbeat, classifyForReview, cardVariant, topBlockers, appendNeedsAudit, countJsonlLines } from "./notify.mjs";
-import { codexArgsForRoute, codexCapUntilFromText, recordCodexCap, resolveCodexBin, resolveCodexRoute } from "./codex-model.mjs";
+import { codexArgsForRoute, codexCapUntilFromOutput, recordCodexCap, resolveCodexBin, resolveCodexRoute } from "./codex-model.mjs";
 import { k3Available, probeK3Health } from "./k3-agent.mjs";
 import { localLLMHealthy, FAST_MODEL as MLX_FAST_MODEL, QUALITY_MODEL as MLX_QUALITY_MODEL } from "./local-llm.mjs";
 import { pruneClaudeDebugLogs } from "./claude-debug.mjs";
@@ -739,7 +739,7 @@ function loadPersistedCodexCap() {
 // capText: the codex output that triggered the cap; when it names Codex's reset time that wins over the short window.
 function persistCodexCap(cappedUntilMs, capText = "") {
   try {
-    recordCodexCap(codexCapUntilFromText(capText) || cappedUntilMs);
+    recordCodexCap(codexCapUntilFromOutput(capText) || cappedUntilMs);
   } catch {}
 }
 function clearPersistedCodexCap() {

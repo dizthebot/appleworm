@@ -378,6 +378,17 @@ export function codexCapUntilFromText(text, nowMs = Date.now()) {
   return Number.isFinite(t) && t > nowMs ? t : 0;
 }
 
+// Reset time from a whole Codex transcript. The transcript echoes the prompt, which can quote OLDER cap
+// messages, so the newest `ERROR:` line wins; the whole text is only a fallback when no ERROR line has a date.
+export function codexCapUntilFromOutput(out, nowMs = Date.now()) {
+  const errorLines = String(out || "").split("\n").filter((line) => /^\s*ERROR:/.test(line));
+  for (let i = errorLines.length - 1; i >= 0; i--) {
+    const t = codexCapUntilFromText(errorLines[i], nowMs);
+    if (t) return t;
+  }
+  return codexCapUntilFromText(out, nowMs);
+}
+
 // Write the shared cap file (read by codexCapState) atomically; never shortens an existing later cap.
 export function recordCodexCap(untilMs) {
   const until = Math.floor(Number(untilMs) || 0);
@@ -406,7 +417,7 @@ export function settleCodexExec(r, { timeoutMs = 0, nowMs = Date.now(), defaultC
   }
   if (r.error) throw r.error;
   if (r.status !== 0 && isCodexCapExitText(out)) {
-    const parsed = codexCapUntilFromText(out, nowMs);
+    const parsed = codexCapUntilFromOutput(out, nowMs);
     const until = parsed || nowMs + defaultCapMs;
     recordCodexCap(until);
     const err = new Error(`codex usage-capped until ${new Date(until).toISOString()} (${parsed ? "reset time from codex" : "default window"})`);
