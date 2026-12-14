@@ -40,8 +40,20 @@ if grep -Fq 'printf %s ${var.bootstrap_script_base64}' "$PACKER"; then
   exit 1
 fi
 
-grep -Fq "<leftCommandOn><spacebar><leftCommandOff>Terminal" "$PACKER" || {
-  echo "sipon packer must launch Terminal with Command-Space Spotlight before typing the guest bootstrap" >&2
+# Terminal is opened from Finder (Go > Utilities, type-select, Open), never Spotlight: on 27.2 (26B118, 26B123)
+# the Spotlight "Terminal<enter>" did not open Terminal, so the bootstrap was typed into the Spotlight field,
+# never ran, and the build waited forever for APPLEWORM_TART_BOOTSTRAP_DONE.
+FINDER_TERMINAL="<leftShiftOn><leftCommandOn>u<leftCommandOff><leftShiftOff><wait10s>Terminal<wait3s><leftCommandOn>o<leftCommandOff>"
+grep -Fq "$FINDER_TERMINAL" "$PACKER" || {
+  echo "sipon packer must launch Terminal from Finder Go>Utilities (Cmd-Shift-U, type-select Terminal, Cmd-O)" >&2
+  exit 1
+}
+if grep -Fq "<leftCommandOn><spacebar><leftCommandOff>Terminal" "$PACKER"; then
+  echo "sipon packer must not launch Terminal via Spotlight; on 27.2 it leaves the bootstrap typed into the Spotlight field" >&2
+  exit 1
+fi
+grep -A1 -F "$FINDER_TERMINAL" "$PACKER" | grep -Fq "<wait 'Shell'>" || {
+  echo "sipon packer must wait for Terminal's Shell menu before typing anything into Terminal" >&2
   exit 1
 }
 
@@ -238,7 +250,7 @@ if grep -A2 "<wait 'Get Started'>" "$PACKER" | grep -Fq "<leftAltOn><f5><leftAlt
   exit 1
 fi
 
-grep -A2 "<wait 'Get Started'>" "$PACKER" | grep -Fq "<wait10s><leftCommandOn><spacebar><leftCommandOff>Terminal" || {
+grep -A2 "<wait 'Get Started'>" "$PACKER" | grep -Fq "$FINDER_TERMINAL" || {
   echo "sipon packer must launch Terminal only after Finder appears" >&2
   exit 1
 }
