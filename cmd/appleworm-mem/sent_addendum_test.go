@@ -233,3 +233,22 @@ func TestSentAddendumRowsSurviveQueueDedupe(t *testing.T) {
 		t.Fatalf("queue dedupe collapsed addendum rows: %+v", rows)
 	}
 }
+
+// The addendum row must stay hunter-runnable. The hunter skips any queue row whose status is a terminal
+// package status (sent/suppressed/duplicate-*), so a row that copied the BASE package's `sent` status was
+// emitted but could never be leased: the lane was dead on arrival (live 2026-12-14).
+func TestSentAddendumRowStatusIsNotTerminal(t *testing.T) {
+	dir, root := addendumFixture(t)
+	flWriteEscalations(t, dir, []learning.Escalation{addendumEscalation("submissions/"+addendumTestSentDir, learning.StageFlag, addendumTestSentAt+500)})
+	rows := addendumRows(yieldNextFromPackages(yieldNextOptions{PackageRoot: root}))
+	if len(rows) != 1 {
+		t.Fatalf("want exactly one addendum row, got %d", len(rows))
+	}
+	switch canonicalYieldNextPackageStatus(rows[0].Status) {
+	case "sent", "suppressed", "duplicate-sent", "duplicate-suppressed", "follow-up-evidence", "addendum-ready":
+		t.Fatalf("addendum row status %q is terminal/quiet for the hunter; the row would never be leased", rows[0].Status)
+	}
+	if rows[0].Status != addendumRequiredStatus {
+		t.Fatalf("addendum row status = %q, want %q", rows[0].Status, addendumRequiredStatus)
+	}
+}

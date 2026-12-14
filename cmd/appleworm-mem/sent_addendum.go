@@ -165,13 +165,18 @@ func sentPackageAddendumItems(root string, escalations []learning.Escalation) []
 				base, esc.LeadKey, esc.Stage),
 			RequiredArtifact: "NEW package dir with PACKAGE_STATUS status=addendum-ready and base_package=" + base + ", carrying its own Gate-0 runtime artifact for the higher tier (package-lint + red-team), or a typed closure recording the tier did not change",
 			RejectIf:         "the sent package's status is mutated, the addendum reuses the base package's artifact, or the impact tier did not change",
-			Status:           "sent",
+			Status:           addendumRequiredStatus,
 			Blockers:         []string{"addendum-base-package=" + base},
 		})
 	}
 	sort.SliceStable(items, func(i, j int) bool { return items[i].LeaseKey < items[j].LeaseKey })
 	return items
 }
+
+// addendumRequiredStatus is the queue-row status of an addendum work item. The BASE package is `sent`,
+// but the work (build a NEW addendum package) is open, so the row must never carry a terminal package
+// status: the hunter skips terminal-status rows, which left the lane emitting a row nobody could lease.
+const addendumRequiredStatus = "addendum-required"
 
 // yieldNextSentAddenda loads the escalation ledger only when the package root holds a sent package.
 func yieldNextSentAddenda(root string) []yieldNextItem {
