@@ -148,6 +148,14 @@ func FeedbackRequiredLabBaseRegistered(r FeedbackRecord) (registered, declared b
 	return false, true
 }
 
+// hostExactRequirement reports whether a lab-base requirement asked for the build the host itself ran when the
+// row was written ("the live host's own base") rather than a specific historical victim build. The one
+// definition shared by the supersession rule and the escalation park backfill.
+func hostExactRequirement(hostBuild, requiredBuild string) bool {
+	required := labresources.NormalizeAppleBuild(requiredBuild)
+	return required != "" && strings.EqualFold(labresources.NormalizeAppleBuild(hostBuild), required)
+}
+
 // hostExactRequirementSuperseded reports whether a row's required build was the
 // live host's own build when the row was written, and the host has since moved to
 // a build whose base is registered.
@@ -165,10 +173,10 @@ func hostExactRequirementSuperseded(r FeedbackRecord, res labresources.Resources
 	if r.HostEnv == nil {
 		return false
 	}
-	required := labresources.NormalizeAppleBuild(r.RequiredBuild)
-	if required == "" || !strings.EqualFold(labresources.NormalizeAppleBuild(r.HostEnv.Build), required) {
+	if !hostExactRequirement(r.HostEnv.Build, r.RequiredBuild) {
 		return false
 	}
+	required := labresources.NormalizeAppleBuild(r.RequiredBuild)
 	live := labresources.NormalizeAppleBuild(liveHostBuild())
 	if live == "" || strings.EqualFold(live, required) {
 		return false

@@ -235,3 +235,61 @@ func TestHistoricalReplayBackfillsRequiredHostBuildOnLegacyPark(t *testing.T) {
 		t.Fatalf("a row without a host build must not backfill: %+v", none["lead-x"])
 	}
 }
+
+func TestHistoricalReplayBackfillLetsASpecificReassertionWin(t *testing.T) {
+	// Replay runs oldest-first. A lead parked host-exact on 26C5035r that later re-asserted 26C5035r from a
+	// 26C5047e host needs that old build specifically; the older host-exact row must not keep it releasable.
+	legacy := Escalation{LeadKey: "lead-x", Status: StatusOpen, OpenedUnix: 100, LastAttemptUnix: 500,
+		PreTargetBlocked: true, PreTargetBlockedSet: true, ResourceBlockerSubtype: "lab-base-absent", RequiredBuild: "26C5035r"}
+	m := map[string]Escalation{"lead-x": legacy}
+	applyFeedbackEscalationResourceStateLocked(m, hostExactAbsenceRow(200, "26C5035r", "26C5035r"), true)
+	applyFeedbackEscalationResourceStateLocked(m, hostExactAbsenceRow(300, "26C5047e", "26C5035r"), true)
+	if got := m["lead-x"].RequiredHostBuild; got != "26C5047e" {
+		t.Fatalf("a specific re-assertion must win the backfill, got %q", got)
+	}
+	// Stable on the next reconcile: replaying the same rows again changes nothing (no ledger rewrite churn).
+	if applyFeedbackEscalationResourceStateLocked(m, hostExactAbsenceRow(200, "26C5035r", "26C5035r"), true) ||
+		applyFeedbackEscalationResourceStateLocked(m, hostExactAbsenceRow(300, "26C5047e", "26C5035r"), true) {
+		t.Fatalf("a second replay must be a no-op: %+v", m["lead-x"])
+	}
+	if e := m["lead-x"]; !e.PreTargetBlocked || e.LastAttemptUnix != 500 || e.RequiredHostBuild != "26C5047e" {
+		t.Fatalf("backfill must change only RequiredHostBuild: %+v", e)
+	}
+}
+
+func TestParkHostBuildMergeIsOrderIndependent(t *testing.T) {
+	// A lead first parked from a 26C5047e host needing 26C5056a (specific), then re-parked host-exact once the
+	// host itself ran 26C5056a (a row newer than the last attempt). The build is the lead's real requirement, so
+	// the specific value holds, and replaying the same rows again must change nothing (no ledger rewrite churn).
+	legacy := Escalation{LeadKey: "lead-x", Status: StatusOpen, OpenedUnix: 100, LastAttemptUnix: 250,
+		PreTargetBlocked: true, PreTargetBlockedSet: true, ResourceBlockerSubtype: "lab-base-absent", RequiredBuild: "26C5056a"}
+	m := map[string]Escalation{"lead-x": legacy}
+	rows := []FeedbackRecord{hostExactAbsenceRow(200, "26C5047e", "26C5056a"), hostExactAbsenceRow(300, "26C5056a", "26C5056a")}
+	for _, r := range rows {
+		applyFeedbackEscalationResourceStateLocked(m, r, true)
+	}
+	if got := m["lead-x"].RequiredHostBuild; got != "26C5047e" {
+		t.Fatalf("a specific requirement must not be downgraded by a later host-exact row, got %q", got)
+	}
+	for _, r := range rows {
+		if applyFeedbackEscalationResourceStateLocked(m, r, true) {
+			t.Fatalf("a second replay must be a no-op, row %d changed: %+v", r.Unix, m["lead-x"])
+		}
+	}
+	// Two specific hosts mean the same thing: the first is kept and a replay is still a no-op.
+	m2 := map[string]Escalation{"lead-x": legacy}
+	two := []FeedbackRecord{hostExactAbsenceRow(200, "26C5047e", "26C5035r"), hostExactAbsenceRow(240, "26C5056a", "26C5035r")}
+	m2["lead-x"] = Escalation{LeadKey: "lead-x", Status: StatusOpen, OpenedUnix: 100, LastAttemptUnix: 500,
+		PreTargetBlocked: true, PreTargetBlockedSet: true, ResourceBlockerSubtype: "lab-base-absent", RequiredBuild: "26C5035r"}
+	for _, r := range two {
+		applyFeedbackEscalationResourceStateLocked(m2, r, true)
+	}
+	for _, r := range two {
+		if applyFeedbackEscalationResourceStateLocked(m2, r, true) {
+			t.Fatalf("two specific hosts must not flip-flop on replay: %+v", m2["lead-x"])
+		}
+	}
+	if got := m2["lead-x"].RequiredHostBuild; got != "26C5047e" {
+		t.Fatalf("the first specific host must be kept, got %q", got)
+	}
+}

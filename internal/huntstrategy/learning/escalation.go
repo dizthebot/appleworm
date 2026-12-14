@@ -736,12 +736,17 @@ func applyFeedbackEscalationResourceStateLocked(m map[string]Escalation, r Feedb
 				reqHost = strings.TrimSpace(r.HostEnv.Build)
 			}
 		}
-		// Backfill for parks written before RequiredHostBuild existed: the SAME typed park (identical
-		// subtype and demand) only gains the host build of the row that parked it. Nothing else changes,
-		// so a later attempt on the lead is not overwritten.
-		if historicalReplay && blocked && reqHost != "" && e.RequiredHostBuild == "" && e.PreTargetBlocked &&
-			e.ResourceBlockerSubtype == blockerSubtype && e.RequiredBuild == reqBuild && e.RequiredBase == reqBase &&
-			e.RequiredSIPOn == reqSIP {
+		// A repeated typed park (same subtype and demand) MERGES its host build rather than taking the latest row's
+		// (mergeParkHostBuild), so replaying rows in any order converges and a reconcile never flip-flops it.
+		samePark := blocked && e.PreTargetBlocked && e.ResourceBlockerSubtype == blockerSubtype &&
+			e.RequiredBuild == reqBuild && e.RequiredBase == reqBase && e.RequiredSIPOn == reqSIP
+		if samePark {
+			reqHost = mergeParkHostBuild(e.RequiredHostBuild, reqHost, reqBuild)
+		}
+		// Backfill for parks written before RequiredHostBuild existed: historical replay skips rows older than the
+		// lead's last attempt (below), so the same typed park only gains the merged host build here. Nothing else
+		// changes, so a later attempt on the lead is not overwritten.
+		if historicalReplay && samePark && e.RequiredHostBuild != reqHost {
 			e.RequiredHostBuild = reqHost
 			m[key] = e
 			return true
@@ -3413,4 +3418,25 @@ func SetEscalationBasePackage(key, pkg string) (Escalation, bool) {
 		out, found = e, true
 	})
 	return out, found
+}
+
+// mergeParkHostBuild joins the host build of a repeated typed park. Rank: none < host-exact (the row asked for the
+// parking host's own base) < specific (the row asked for this build from a host that did not run it). A specific
+// requirement is never downgraded: once any row asked for the build from another host it is the lead's real
+// requirement, and host-exact supersession must not release it. Equal ranks keep the current value (two specific
+// hosts mean the same thing), so the merge is order-independent and a second replay changes nothing.
+func mergeParkHostBuild(current, incoming, requiredBuild string) string {
+	rank := func(host string) int {
+		switch {
+		case strings.TrimSpace(host) == "":
+			return 0
+		case hostExactRequirement(host, requiredBuild):
+			return 1
+		}
+		return 2
+	}
+	if rank(incoming) > rank(current) {
+		return strings.TrimSpace(incoming)
+	}
+	return current
 }
