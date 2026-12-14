@@ -1,6 +1,8 @@
 {
   "_comment": "SINGLE SOURCE OF TRUTH for the fleet win-class FOCUS ROTATION (which classes a worker is assigned to hunt). Read by runner/hunt-orchestrator.mjs (WIN_CLASSES, MEMCORRUPT_CLASSES), runner/mlx-ondemand.mjs (WIN_CLASSES), and scripts/self_audit.py (FRAME_ROTATION_WIN_CLASSES, FRAME_ROTATION_DROPPED, FRAME_FOCUS_SEQUENCE). Do NOT re-type these lists in any language -- edit here only. This is a CURATED allocation list, distinct from internal/huntstrategy/learning.FlagCapableClasses() (the flag-capability CLASSIFIER) and from CoverageClassNames() (the full coverage taxonomy); every focus_class must be a CoverageClassNames() member or a meta_classes entry. Drift guards: TestFocusClassesSingleSource (Go), test_self_audit.py, runner/win-classes-single-source.test.mjs. paid_floor names the Apple-accepted/paid classes (2026-11-11 reward loop) that MUST stay focusable. History: before 2026-11-12 this list was hand-copied across the three files and drifted -- mlx-ondemand.mjs sat at the old 10-class set, missing 8 classes (see 2026-10-23 drift audit cluster #5).",
   "focus_classes": [
+    "negative-space-omission",
+    "open-ended-discovery",
     "tcc/sandbox-data",
     "target-flag-conversion",
     "integer-overflow",
@@ -30,6 +32,8 @@
     "race-toctou"
   ],
   "focus_frames": [
+    "open-ended-discovery,negative-space-omission,target-flag-conversion",
+    "negative-space-omission,auth-bypass,sandbox-escape",
     "prefer-memory",
     "kernel-memory-corruption,lifetime-uaf,target-flag-conversion",
     "memory-safety-codec,type-confusion,integer-overflow",
@@ -42,6 +46,8 @@
     "memory-safety-codec,deferred-metadata-trust-inversion,integer-overflow"
   ],
   "meta_classes": [
+    "negative-space-omission",
+    "open-ended-discovery",
     "target-flag-conversion"
   ],
   "paid_floor": [

@@ -177,6 +177,8 @@ Every campaign must also be coverage-guided (target uncovered code and record
 the ledger) and structure-preserving (mutate a decoding sample while keeping
 lengths and state consistent). This rule is mirrored in `CLAUDE.md` Gate 1.
 
+Critical open-ended-discovery rule: the enumerated win-class / focus-frame list is a priority RANKING, not an exhaustive definition of what is in scope; this is the project's default-OPEN rule (see "Single source of truth — no scattered shared state", prefer default-OPEN to a hand-maintained whitelist) applied to hunting. When assigned the `open-ended-discovery` or `negative-space-omission` focus, the hunter does NOT restrict itself to the enumerated classes: it enumerates the sibling/attack surface and hunts what is ANOMALOUS or OMITTED relative to siblings (a leaf missing a bound, gate, or validation its peers have). A concrete bug that does not map to any enumerated class is RECORDED as a new candidate class and surfaced to the operator, never discarded for "not fitting the taxonomy." The negative-space / omission differential is the first such method: load `skills/negative-space-differential/SKILL.md` when auditing any multi-leaf surface (XPC/MIG selectors, parser field handlers, daemon entry points, dispatch arms, consent/entitlement gates) before a dead/hardened/NEG verdict, or when assigned either focus, to enumerate the full sibling set and hunt the leaf that OMITS a check its siblings have. This rule is mirrored in `CLAUDE.md` Gate 1 and its skill load-triggers.
+
 Critical provenance rule: load `skills/appleworm-pass-provenance/SKILL.md` at APPLEWORM
 hunt/self-improvement pass start and before trusting cross-pass evidence,
 source diffs, generated repros, duplicate suppression, stale negative verdicts,
