@@ -448,3 +448,15 @@ func TestCStringNewGuardWithSpecifiersStillEmitted(t *testing.T) {
 		t.Fatalf("string conversion must not be folded with integer conversion")
 	}
 }
+
+func TestImageUnchangedByUUID(t *testing.T) {
+	const u = "94EDB2A6-E9BA-38EC-8019-40264A474D26"
+	if !imageUnchangedByUUID(u, strings.ToLower(u)) {
+		t.Fatal("equal UUIDs must mark the image unchanged")
+	}
+	for _, c := range [][2]string{{u, "11111111-E9BA-38EC-8019-40264A474D26"}, {"", u}, {u, ""}, {"", ""}} {
+		if imageUnchangedByUUID(c[0], c[1]) {
+			t.Fatalf("%v must fail open", c)
+		}
+	}
+}

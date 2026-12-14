@@ -577,6 +577,13 @@ func collectGuardStringDiffLeads(ctx context.Context, toolPath, oldCache, newCac
 	}
 	var oldAll, newAll []IPSWStringFingerprint
 	for _, image := range input.TargetImages {
+		// Claim-site twin of the LC_UUID pre-gate in the diff driver: an image whose
+		// LC_UUID is equal on both caches was not rebuilt, so it cannot have gained a
+		// literal. Any "added" literal there is a collector artifact (measured: IMCore
+		// GroupPhotoImage, 2457 old vs 2584 new literals from byte-identical images).
+		if imageUnchangedByUUID(readIPSWImageUUID(ctx, toolPath, oldCache, image, input), readIPSWImageUUID(ctx, toolPath, newCache, image, input)) {
+			continue
+		}
 		oldOne, err := collectIPSWImageStrings(ctx, toolPath, oldCache, image, input)
 		if err != nil {
 			continue
@@ -592,6 +599,13 @@ func collectGuardStringDiffLeads(ctx context.Context, toolPath, oldCache, newCac
 		return nil, nil
 	}
 	return BuildIPSWStringDiffLeads(oldAll, newAll, input), degenerateStringBaselineImages(oldAll, newAll)
+}
+
+// imageUnchangedByUUID is true only when both LC_UUIDs resolved and are equal; an
+// unresolved side fails open so a missing probe never hides a real change.
+func imageUnchangedByUUID(oldUUID, newUUID string) bool {
+	oldUUID, newUUID = strings.TrimSpace(oldUUID), strings.TrimSpace(newUUID)
+	return oldUUID != "" && strings.EqualFold(oldUUID, newUUID)
 }
 
 func shortImageName(image string) string {
