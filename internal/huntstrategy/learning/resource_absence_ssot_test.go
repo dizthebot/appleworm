@@ -147,3 +147,91 @@ func TestRefutedLabBaseRowDoesNotReleaseAParkWaitingOnAnotherBuild(t *testing.T)
 		t.Fatal("a park whose own demanded build is still absent must stay parked")
 	}
 }
+
+func hostExactAbsenceRow(unix int64, hostBuild, required string) FeedbackRecord {
+	r := labBaseAbsentRow(unix)
+	r.RequiredBuild, r.RequiredBase = required, ""
+	if hostBuild != "" {
+		r.HostEnv = &HostEnv{Build: hostBuild}
+	}
+	return r
+}
+
+func TestLabBaseAbsentParkRecordsTheParkingRowsHostBuild(t *testing.T) {
+	m := map[string]Escalation{"lead-x": {LeadKey: "lead-x", Status: StatusOpen, Stage: StagePrimitive, OpenedUnix: 100}}
+	if !applyFeedbackEscalationResourceStateLocked(m, hostExactAbsenceRow(200, "26C5035r", "26C5035r"), false) {
+		t.Fatal("a lab-base-absent observation must park the escalation")
+	}
+	if got := m["lead-x"].RequiredHostBuild; got != "26C5035r" {
+		t.Fatalf("park must record the parking row's host build, got %q", got)
+	}
+	noHost := map[string]Escalation{"lead-y": {LeadKey: "lead-y", Status: StatusOpen, OpenedUnix: 100}}
+	r := hostExactAbsenceRow(200, "", "26C5035r")
+	r.Lead = "lead-y"
+	applyFeedbackEscalationResourceStateLocked(noHost, r, false)
+	if got := noHost["lead-y"].RequiredHostBuild; got != "" {
+		t.Fatalf("a row without HostEnv must leave RequiredHostBuild empty, got %q", got)
+	}
+}
+
+func TestLabBaseParkClearedWithItsDemandDropsRequiredHostBuild(t *testing.T) {
+	m := map[string]Escalation{"lead-x": {LeadKey: "lead-x", Status: StatusOpen, OpenedUnix: 100}}
+	applyFeedbackEscalationResourceStateLocked(m, hostExactAbsenceRow(200, "26C5035r", "26C5035r"), false)
+	clear := hostExactAbsenceRow(300, "26C5035r", "26C5035r")
+	clear.ResourceDelta = true
+	clear.Outcome = "hold"
+	applyFeedbackEscalationResourceStateLocked(m, clear, false)
+	if e := m["lead-x"]; e.PreTargetBlocked || e.RequiredHostBuild != "" || e.RequiredBuild != "" {
+		t.Fatalf("a released park must drop its typed demand and host build: %+v", e)
+	}
+}
+
+func TestLabBaseParkRegisteredHonorsHostExactSupersession(t *testing.T) {
+	writeLabInventory(t)
+	pinLiveHostBuild(t, "26A5425a")
+	superseded := Escalation{RequiredBuild: "26C5035r", RequiredHostBuild: "26C5035r"}
+	if !labBaseParkRegistered(superseded) {
+		t.Fatal("a host-exact park must be re-admitted once the live host runs another build with a registered base")
+	}
+	specific := Escalation{RequiredBuild: "25G76", RequiredHostBuild: "26A5425a"}
+	if labBaseParkRegistered(specific) {
+		t.Fatal("a specific requirement (host build != required build) must stay parked")
+	}
+	legacy := Escalation{RequiredBuild: "26C5035r"}
+	if labBaseParkRegistered(legacy) {
+		t.Fatal("a legacy park with no RequiredHostBuild must behave as before (stay parked)")
+	}
+}
+
+func TestLabBaseParkHostExactStaysParkedWhileLiveHostBaseUnregistered(t *testing.T) {
+	writeLabInventory(t)
+	pinLiveHostBuild(t, "26C5056a") // host moved, no base registered for it
+	if labBaseParkRegistered(Escalation{RequiredBuild: "26C5035r", RequiredHostBuild: "26C5035r"}) {
+		t.Fatal("no registered base for the live host build: park must stay")
+	}
+}
+
+// Legacy open parks have no RequiredHostBuild. Historical replay of their parking row backfills it,
+// even when the lead was attempted after the row (the attempt guard must not block a pure backfill).
+func TestHistoricalReplayBackfillsRequiredHostBuildOnLegacyPark(t *testing.T) {
+	legacy := Escalation{LeadKey: "lead-x", Status: StatusOpen, OpenedUnix: 100, LastAttemptUnix: 300,
+		PreTargetBlocked: true, PreTargetBlockedSet: true, ResourceBlockerSubtype: "lab-base-absent", RequiredBuild: "26C5035r"}
+	m := map[string]Escalation{"lead-x": legacy}
+	if !applyFeedbackEscalationResourceStateLocked(m, hostExactAbsenceRow(200, "26C5035r", "26C5035r"), true) {
+		t.Fatal("replay must backfill the host build on a legacy lab-base-absent park")
+	}
+	e := m["lead-x"]
+	if e.RequiredHostBuild != "26C5035r" || !e.PreTargetBlocked || e.LastAttemptUnix != 300 {
+		t.Fatalf("backfill must set only RequiredHostBuild: %+v", e)
+	}
+	// A row for a different demand never backfills.
+	other := map[string]Escalation{"lead-x": legacy}
+	if applyFeedbackEscalationResourceStateLocked(other, hostExactAbsenceRow(200, "26A5425a", "25G76"), true) || other["lead-x"].RequiredHostBuild != "" {
+		t.Fatalf("a row with a different RequiredBuild must not backfill: %+v", other["lead-x"])
+	}
+	// A row without HostEnv leaves the park untouched (no supersession).
+	none := map[string]Escalation{"lead-x": legacy}
+	if applyFeedbackEscalationResourceStateLocked(none, hostExactAbsenceRow(200, "", "26C5035r"), true) || none["lead-x"].RequiredHostBuild != "" {
+		t.Fatalf("a row without a host build must not backfill: %+v", none["lead-x"])
+	}
+}

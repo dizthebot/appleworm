@@ -55,9 +55,13 @@ var labBaseDemandRegistered = func(r FeedbackRecord) bool {
 }
 
 var labBaseParkRegistered = func(e Escalation) bool {
-	return labBaseDemandRegistered(FeedbackRecord{
-		RequiredBuild: e.RequiredBuild, RequiredBase: e.RequiredBase, SIPEnabled: e.RequiredSIPOn,
-	})
+	rec := FeedbackRecord{RequiredBuild: e.RequiredBuild, RequiredBase: e.RequiredBase, SIPEnabled: e.RequiredSIPOn}
+	// The parking row's typed host build lets FeedbackRequiredLabBaseRegistered apply its single
+	// hostExactRequirementSuperseded rule; a park without one never supersedes.
+	if hb := strings.TrimSpace(e.RequiredHostBuild); hb != "" {
+		rec.HostEnv = &HostEnv{Build: hb}
+	}
+	return labBaseDemandRegistered(rec)
 }
 
 func resourceReprobeCapabilityValue(values map[string]int, metric string, e Escalation) int {

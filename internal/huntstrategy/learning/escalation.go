@@ -452,6 +452,11 @@ type Escalation struct {
 	RequiredBuild string `json:"required_build,omitempty"`
 	RequiredBase  string `json:"required_base,omitempty"`
 	RequiredSIPOn bool   `json:"required_sip_on,omitempty"`
+	// RequiredHostBuild is the typed HostEnv.Build of the feedback row that parked this lead. When it
+	// equals RequiredBuild the park asked for "the live host's own base", and the reprobe treats it as
+	// superseded once the host runs another build whose base is registered
+	// (hostExactRequirementSuperseded). Empty (legacy rows, no HostEnv) means no supersession.
+	RequiredHostBuild string `json:"required_host_build,omitempty"`
 	// RetainedArtifactSHA is the sha256 of this lead's distinct-victim runtime
 	// artifact (crash IPS / captured side-effect). It is the EXACT join key to the
 	// sent-artifact ledger: an open escalation whose RetainedArtifactSHA matches a
@@ -696,7 +701,7 @@ func applyFeedbackEscalationResourceStateLocked(m map[string]Escalation, r Feedb
 			e.PreTargetBlocked = false
 			e.PreTargetBlockedSet = true
 			e.ResourceBlockerSubtype = ""
-			e.RequiredBuild, e.RequiredBase, e.RequiredSIPOn = "", "", false
+			e.RequiredBuild, e.RequiredBase, e.RequiredSIPOn, e.RequiredHostBuild = "", "", false, ""
 			m[key] = e
 			released = true
 		}
@@ -724,6 +729,23 @@ func applyFeedbackEscalationResourceStateLocked(m map[string]Escalation, r Feedb
 		if !applies(e) {
 			return false
 		}
+		reqBuild, reqBase, reqSIP, reqHost := "", "", false, ""
+		if blocked {
+			reqBuild, reqBase, reqSIP = strings.TrimSpace(r.RequiredBuild), strings.TrimSpace(r.RequiredBase), r.SIPEnabled
+			if r.HostEnv != nil {
+				reqHost = strings.TrimSpace(r.HostEnv.Build)
+			}
+		}
+		// Backfill for parks written before RequiredHostBuild existed: the SAME typed park (identical
+		// subtype and demand) only gains the host build of the row that parked it. Nothing else changes,
+		// so a later attempt on the lead is not overwritten.
+		if historicalReplay && blocked && reqHost != "" && e.RequiredHostBuild == "" && e.PreTargetBlocked &&
+			e.ResourceBlockerSubtype == blockerSubtype && e.RequiredBuild == reqBuild && e.RequiredBase == reqBase &&
+			e.RequiredSIPOn == reqSIP {
+			e.RequiredHostBuild = reqHost
+			m[key] = e
+			return true
+		}
 		// Historical replay re-applies every resource row ever written, but a later ATTEMPT on the lead is
 		// recorded in the escalation (LastAttemptUnix, ParkEscalationPreTargetAttempt), not in feedback. When
 		// the lead was attempted after this row, the attempt is the newer evidence: the row may only fill in
@@ -735,18 +757,14 @@ func applyFeedbackEscalationResourceStateLocked(m map[string]Escalation, r Feedb
 			!(blocked && e.PreTargetBlocked && strings.TrimSpace(e.ResourceBlockerSubtype) == "") {
 			return false
 		}
-		reqBuild, reqBase, reqSIP := "", "", false
-		if blocked {
-			reqBuild, reqBase, reqSIP = strings.TrimSpace(r.RequiredBuild), strings.TrimSpace(r.RequiredBase), r.SIPEnabled
-		}
 		if e.PreTargetBlockedSet && e.PreTargetBlocked == blocked && e.ResourceBlockerSubtype == blockerSubtype &&
-			e.RequiredBuild == reqBuild && e.RequiredBase == reqBase && e.RequiredSIPOn == reqSIP {
+			e.RequiredBuild == reqBuild && e.RequiredBase == reqBase && e.RequiredSIPOn == reqSIP && e.RequiredHostBuild == reqHost {
 			return false
 		}
 		e.ResourceBlockerSubtype = blockerSubtype
 		e.PreTargetBlocked = blocked
 		e.PreTargetBlockedSet = true
-		e.RequiredBuild, e.RequiredBase, e.RequiredSIPOn = reqBuild, reqBase, reqSIP
+		e.RequiredBuild, e.RequiredBase, e.RequiredSIPOn, e.RequiredHostBuild = reqBuild, reqBase, reqSIP, reqHost
 		m[key] = e
 		return true
 	}
