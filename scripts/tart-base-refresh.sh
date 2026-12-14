@@ -397,7 +397,7 @@ delete_stale_managed_bases() {
   # unregistered victim to re-offer to -register-protected-tart-base, never drift to
   # reap. If the demand oracle cannot answer, fail closed and delete nothing.
   local demand_raw demand_builds
-  if ! demand_raw="$("$MEM" lab-resources -base-demand -limit 5000 2>/dev/null)"; then
+  if ! demand_raw="$("$MEM" lab-resources -base-demand 2>/dev/null)"; then
     log "SKIP_DELETE_STALE_MANAGED: base-demand oracle failed; refusing to reap without demand evidence"
     return 0
   fi

@@ -1581,7 +1581,7 @@ def reobtainable(version, build):
 def demanded(base_name, build):
     """Typed lab-base-absent demand naming this guest (what tart-base-refresh.sh's own stale-base reaper honors). None when
     the oracle fails: the caller fails closed. `-base-demand -json` prints `null` when nothing is demanded."""
-    rc, so, _ = run_cmd([mem_bin(), "lab-resources", "-base-demand", "-json", "-limit", "5000"], 120, owner=True)
+    rc, so, _ = run_cmd([mem_bin(), "lab-resources", "-base-demand", "-json"], 120, owner=True)
     try:
         rows = (json.loads(so) or []) if rc == 0 else None
     except ValueError:

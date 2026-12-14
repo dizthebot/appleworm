@@ -42,7 +42,7 @@ func cmdLabResources(args []string) {
 	unregisterProtectedTartBase := fs.Bool("unregister-protected-tart-base", false, "remove one registered role=cve-victim base (named by -base-name) from lab resources so the host-reaper census can tart-delete it")
 	baseDemand := fs.Bool("base-demand", false, "print deduplicated demand for absent lab guests, aggregated from typed failure_subtype=lab-base-absent rows")
 	hardwareDemand := fs.Bool("demand", false, "print deduplicated typed demand for absent hardware/device capabilities")
-	demandLimit := fs.Int("limit", 0, "bound how many feedback rows -base-demand or -demand scans; 0 scans all")
+	demandLimit := fs.Int("limit", 0, "bound how many feedback rows -demand scans; 0 scans all. -base-demand always scans the full ledger (deletion gates rely on it)")
 	_ = fs.Parse(args)
 
 	// -json is an OUTPUT FORMAT for -base-demand, not a competing mode. Counting
@@ -109,7 +109,9 @@ func cmdLabResources(args []string) {
 	}
 
 	if *baseDemand {
-		printLabBaseDemand(learning.LabBaseDemandQueue(*demandLimit), *jsonOut)
+		// Full scan regardless of -limit: the host reaper and tart-base-refresh gate guest DELETION on this
+		// oracle, so a bounded window would hide older-but-open demand from exactly those callers.
+		printLabBaseDemand(learning.LabBaseDemandQueue(0), *jsonOut)
 		return
 	}
 	if *hardwareDemand {
