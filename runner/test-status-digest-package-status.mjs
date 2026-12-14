@@ -104,13 +104,17 @@ assert.ok(source.includes("function providerStateFromHuntLog("), "status digest 
   assert.ok(start >= 0 && end > start, "could not locate hunter fallback helpers");
   const { lastDigest } = new Function(
     "lines",
-    "read",
+    "readLogTailLines",
+    "path",
+    "ROOT",
     "sh",
     "clip",
     `${source.slice(start, end)}\nreturn { lastDigest };`,
   )(
     (s) => String(s || "").split("\n").map((l) => l.trim()).filter(Boolean),
-    () => "[provider-state] allDown=false providers=claude:capped/k3:cooldown/codex:ok/mlx:not-ready",
+    () => ["[provider-state] allDown=false providers=claude:capped/k3:cooldown/codex:ok/mlx:not-ready"],
+    path,
+    "/nonexistent",
     () => "18555 59:40 node runner/hunt-orchestrator.mjs\n46045 50:35 /Users/example/appleworm/bin/appleworm-mem yield-plan execute -kind apple-cve-variant-diff",
     (s) => String(s || "").trim(),
   );

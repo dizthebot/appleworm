@@ -22,6 +22,9 @@ const psOutput = [
 const context = {
   lines: (s) => String(s || "").split(/\r?\n/).filter(Boolean),
   read: () => "",
+  readLogTailLines: () => [],
+  path,
+  ROOT: "/nonexistent",
   sh: (cmd) => (cmd === "ps" ? psOutput : ""),
   clip: (value, n) => String(value || "").slice(0, n),
 };

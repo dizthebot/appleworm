@@ -7,6 +7,7 @@ import path from "node:path";
 import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { writeFileLockedAtomicSync, writeJsonLockedAtomicSync } from "./locked-file.mjs";
+import { readLogTailLines } from "./log-tail.mjs";
 import { collectPipelineMetrics, hardwareGateLabel, hardwareSynthesisPlan, patchBypassHealth, pipelineAlertFeedbackFingerprint, pipelineQueueRowCount, renderPipelineHtml, renderPipelineSlack, variantWorkerProcessLine } from "./pipeline-metrics.mjs";
 import {
   PACKAGE_CONVERSION_REPAIR_KINDS as SHARED_PACKAGE_CONVERSION_REPAIR_KINDS,
@@ -264,7 +265,9 @@ function reconcileDoctorWithGit(doctor = {}, git = {}) {
 }
 
 function providerStateFromHuntLog() {
-  const line = lines(read("hunt.log")).reverse().find((l) => /^\[provider-state\]/i.test(l)) || "";
+  // Bounded tail read: grow the window only until a provider-state line is inside it.
+  const isState = (l) => /^\[provider-state\]/i.test(l);
+  const line = readLogTailLines(path.join(ROOT, "hunt.log"), { until: (ls) => ls.some(isState) }).reverse().find(isState) || "";
   const m = line.match(/\bproviders=([^,\s|]+)/);
   return {
     line: clip(line, 260),
@@ -379,9 +382,14 @@ function applyProviderFailures(providers, failures) {
   return text;
 }
 
+function lastDigestLine() {
+  const isDigest = (l) => /^\[digest\s+/i.test(l);
+  const ds = readLogTailLines(path.join(ROOT, "hunt.log"), { until: (ls) => ls.some(isDigest) }).filter(isDigest);
+  return ds.at(-1) || "";
+}
+
 function lastDigest({ processState = liveHunterProcessState(), providerState = providerStateFromHuntLog() } = {}) {
-  const ds = lines(read("hunt.log")).filter((l) => /^\[digest\s+/i.test(l));
-  const line = ds.at(-1) || "";
+  const line = lastDigestLine();
   const m = line.match(/^\[digest\s+(\d+)m[^\]]*\]\s+(\d+)\s+completed cycles,\s+active=(\d+),\s+launched=(\d+).*?(providers=[^,|]+)/);
   return {
     line: clip(line || processState.line || providerState.line, 260),

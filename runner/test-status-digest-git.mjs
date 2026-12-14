@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import { readLogTailLines } from "./log-tail.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = fs.readFileSync(path.join(root, "runner", "status-digest.mjs"), "utf8");
@@ -35,6 +36,7 @@ const statusResponses = [
 const calls = [];
 const context = {
 	fs,
+	readLogTailLines,
 	ROOT: fs.mkdtempSync(path.join(os.tmpdir(), "appleworm-status-digest-test-")),
 	path,
 	statusResponses,

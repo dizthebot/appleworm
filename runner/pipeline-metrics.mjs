@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { RESOURCE_ABSENCE_SUBTYPES } from "./resource-absence-subtypes.mjs";
+import { readLogTailLines } from "./log-tail.mjs";
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -2142,7 +2143,7 @@ function rowsWithoutSuccessfulToolTranscriptContinuations(rows) {
   return kept;
 }
 
-function recentLogFileLines(root, rel, limit, nowSec = now()) {
+export function recentLogFileLines(root, rel, limit, nowSec = now()) {
   const p = path.join(root, rel);
   try {
     const st = fs.statSync(p);
@@ -2150,8 +2151,13 @@ function recentLogFileLines(root, rel, limit, nowSec = now()) {
   } catch {
     return [];
   }
+  // Bounded tail read: grow the window only until the last session-start marker is inside it.
+  const patterns = logSessionStartPatterns(rel);
+  const tail = readLogTailLines(p, {
+    until: patterns.length ? (ls) => ls.some((l) => patterns.some((re) => re.test(l))) : undefined,
+  });
   const recentSessionRows = rowsWithoutSuccessfulToolTranscriptContinuations(
-    rowsAfterLastSessionStart(lines(read(root, rel)), logSessionStartPatterns(rel)),
+    rowsAfterLastSessionStart(tail, patterns),
   );
   return recentSessionRows.slice(-limit);
 }
@@ -2918,7 +2924,11 @@ function normalizeResearchIntelStatus(status = "") {
 }
 
 function jsonl(root, rel, maxLines = 20000) {
-  const ls = lines(read(root, rel));
+  // Bounded tail read: ledgers such as data/hunt_events.jsonl reach GBs. Grow the window only until
+  // maxLines whole lines are inside it (maxLines <= 0 keeps the legacy whole-file read).
+  const ls = maxLines > 0
+    ? readLogTailLines(path.join(root, rel), { until: (rows) => rows.length >= maxLines })
+    : lines(read(root, rel));
   const slice = maxLines > 0 && ls.length > maxLines ? ls.slice(-maxLines) : ls;
   return slice.map((l) => parseJson(l, null)).filter(Boolean);
 }
@@ -5261,7 +5271,8 @@ function runnerStartWindowMin(runner = {}, opts = {}) {
 }
 
 export function hunterDigest(root) {
-  const logLines = lines(read(root, "hunt.log"));
+  // Bounded tail read: grow the window only until the latest runner-up record is inside it.
+  const logLines = readLogTailLines(path.join(root, "hunt.log"), { until: (ls) => latestRunnerUp(ls) !== null });
   const latestRun = latestRunnerUp(logLines);
   // Digest text is also embedded in overseer prompts and serialized pipeline
   // snapshots. Only a runner-authored, line-anchored record is live telemetry;
@@ -5382,8 +5393,14 @@ export function hunterThroughputFromModelCycleProgress(root, hunter = {}, opts =
   return { services, by_kind: hunterThroughputByKind(services) };
 }
 
-function hunterThroughput(root, hunter) {
-  const fromLog = hunterThroughputFromLogLines(lines(read(root, "hunt.log")).slice(-QUEUE_SERVICE_LOG_LINES), hunter);
+// Last QUEUE_SERVICE_LOG_LINES non-blank hunt.log lines via the bounded tail reader (never the whole file).
+function huntLogServiceLines(root) {
+  return readLogTailLines(path.join(root, "hunt.log"), { until: (ls) => ls.length >= QUEUE_SERVICE_LOG_LINES })
+    .slice(-QUEUE_SERVICE_LOG_LINES);
+}
+
+export function hunterThroughput(root, hunter) {
+  const fromLog = hunterThroughputFromLogLines(huntLogServiceLines(root), hunter);
   const fromProgress = hunterThroughputFromModelCycleProgress(root, hunter);
   if (fromProgress.services.length <= Number(fromLog.focused_lead_starts_window || 0)) return fromLog;
   return {
@@ -5506,8 +5523,8 @@ export function hunterTimeHealthFromLogLines(logLines = [], hunter = {}, opts = 
   };
 }
 
-function hunterTimeHealth(root, hunter) {
-  return hunterTimeHealthFromLogLines(lines(read(root, "hunt.log")).slice(-QUEUE_SERVICE_LOG_LINES), hunter);
+export function hunterTimeHealth(root, hunter) {
+  return hunterTimeHealthFromLogLines(huntLogServiceLines(root), hunter);
 }
 
 // A yield-plan run that times out or dies leaves `sh` returning partial stdout or
@@ -7724,7 +7741,7 @@ function recentOverseerCapabilityService(root) {
 }
 
 export function recentQueueService(root, queueRows = []) {
-  const allLines = lines(read(root, "hunt.log")).slice(-QUEUE_SERVICE_LOG_LINES);
+  const allLines = huntLogServiceLines(root);
   const { runner, lines: recent } = currentRunLines(allLines);
   const runStartUnix = runnerStartUnix(runner?.run_id || "");
   const cycleEvents = jsonl(root, "data/hunt_events.jsonl", 50000)
