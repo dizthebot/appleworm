@@ -362,3 +362,145 @@ func TestFeedbackRequiredBuildWriteGateStoresCanonicalBuild(t *testing.T) {
 		t.Fatalf("registered build retyped as %q", got.FailureSubtype)
 	}
 }
+
+// pinLiveHostBuild overrides the live host build for the test.
+func pinLiveHostBuild(t *testing.T, build string) {
+	t.Helper()
+	old := liveHostBuild
+	liveHostBuild = func() string { return labresources.NormalizeAppleBuild(build) }
+	t.Cleanup(func() { liveHostBuild = old })
+}
+
+func hostExactRow(lead, hostBuild, required string) FeedbackRecord {
+	r := tartVMRow(required)
+	r.Lead = lead
+	r.HostEnv = &HostEnv{Build: hostBuild}
+	return r
+}
+
+func demandHasLead(q []LabBaseDemand, lead string) bool {
+	for _, d := range q {
+		for _, l := range d.Leads {
+			if l == lead {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func writeLedgerRows(t *testing.T, rows ...FeedbackRecord) {
+	t.Helper()
+	SetDataRoot(t.TempDir())
+	t.Cleanup(func() { SetDataRoot(defaultDataRoot) })
+	f, err := os.OpenFile(feedbackFile(), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	if err != nil {
+		t.Fatalf("open ledger: %v", err)
+	}
+	defer f.Close()
+	for _, r := range rows {
+		r.Kind = "observation"
+		r.Outcome = "hold"
+		r.OracleResult = "absent"
+		r.Artifact = "NONE"
+		r.FailureClass = "transient-infra"
+		r.NextAction = "retry-later"
+		r.MemoryWrite = "none"
+		b, err := json.Marshal(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := f.Write(append(b, '\n')); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// The row asked for "the live host's base" (typed HostEnv.Build == RequiredBuild);
+// the host moved on and its base is registered, so the requirement moved with it.
+func TestHostExactRequirementSupersededByRegisteredLiveHostBase(t *testing.T) {
+	writeLabInventory(t)
+	pinLiveHostBuild(t, "26A5425a")
+	stale := hostExactRow("lead-stale", "26C5035r", "26C5035r")
+	if reg, decl := FeedbackRequiredLabBaseRegistered(stale); !reg || !decl {
+		t.Fatalf("superseded host-exact row = (%v,%v), want (true,true)", reg, decl)
+	}
+	specific := hostExactRow("lead-specific", "26A5425a", "25G76")
+	if reg, decl := FeedbackRequiredLabBaseRegistered(specific); reg || !decl {
+		t.Fatalf("specific cross-version row = (%v,%v), want (false,true)", reg, decl)
+	}
+	writeLedgerRows(t, stale, specific)
+	q := LabBaseDemandQueue(0)
+	if demandHasLead(q, "lead-stale") {
+		t.Fatalf("superseded host-exact row still demand: %+v", q)
+	}
+	if !demandHasLead(q, "lead-specific") {
+		t.Fatalf("specific row missing from demand: %+v", q)
+	}
+}
+
+func TestHostExactRequirementStaysDemandWhenLiveHostBaseUnregistered(t *testing.T) {
+	writeLabInventory(t)
+	pinLiveHostBuild(t, "26C5056a") // host moved, but no base registered for it
+	row := hostExactRow("lead-nobase", "26C5035r", "26C5035r")
+	if reg, decl := FeedbackRequiredLabBaseRegistered(row); reg || !decl {
+		t.Fatalf("got (%v,%v), want (false,true)", reg, decl)
+	}
+	writeLedgerRows(t, row)
+	if q := LabBaseDemandQueue(0); !demandHasLead(q, "lead-nobase") {
+		t.Fatalf("row must remain demand: %+v", q)
+	}
+}
+
+func TestHostExactRequirementEqualToLiveHostStaysDemand(t *testing.T) {
+	writeLabInventory(t)
+	pinLiveHostBuild(t, "26C5035r")
+	row := hostExactRow("lead-current", "26C5035r", "26C5035r")
+	if reg, decl := FeedbackRequiredLabBaseRegistered(row); reg || !decl {
+		t.Fatalf("got (%v,%v), want (false,true)", reg, decl)
+	}
+	writeLedgerRows(t, row)
+	if q := LabBaseDemandQueue(0); !demandHasLead(q, "lead-current") {
+		t.Fatalf("row must remain demand: %+v", q)
+	}
+}
+
+func TestHostExactSupersessionIsSIPStrict(t *testing.T) {
+	writeLabInventory(t)
+	pinLiveHostBuild(t, "26A5425a")
+	row := hostExactRow("lead-sip", "26C5035r", "26C5035r")
+	row.SIPEnabled = true
+	if reg, decl := FeedbackRequiredLabBaseRegistered(row); !reg || !decl {
+		t.Fatalf("sip-on row with sip-on live base = (%v,%v), want (true,true)", reg, decl)
+	}
+}
+
+func TestNilHostEnvBehavesAsBefore(t *testing.T) {
+	writeLabInventory(t)
+	pinLiveHostBuild(t, "26A5425a")
+	row := tartVMRow("26C5035r")
+	row.Lead = "lead-nohost"
+	if reg, decl := FeedbackRequiredLabBaseRegistered(row); reg || !decl {
+		t.Fatalf("nil HostEnv row = (%v,%v), want (false,true)", reg, decl)
+	}
+	baseOnly := FeedbackRecord{RequiredBase: "macos-26-old-base", HostEnv: &HostEnv{Build: "26C5035r"}}
+	if reg, decl := FeedbackRequiredLabBaseRegistered(baseOnly); reg || !decl {
+		t.Fatalf("base-name-only row must never supersede, got (%v,%v)", reg, decl)
+	}
+	writeLedgerRows(t, row)
+	if q := LabBaseDemandQueue(0); !demandHasLead(q, "lead-nohost") {
+		t.Fatalf("nil HostEnv row must remain demand: %+v", q)
+	}
+}
+
+func TestLabBaseDemandQueueWithoutInventoryStillCounts(t *testing.T) {
+	t.Setenv(labresources.EnvConfigPath, filepath.Join(t.TempDir(), "missing.yaml"))
+	ResetLabResourcesCache()
+	t.Cleanup(ResetLabResourcesCache)
+	row := tartVMRow("25F84")
+	row.Lead = "lead-noinv"
+	writeLedgerRows(t, row)
+	if q := LabBaseDemandQueue(0); !demandHasLead(q, "lead-noinv") {
+		t.Fatalf("unreadable inventory must not drop demand: %+v", q)
+	}
+}

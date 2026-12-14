@@ -85,6 +85,27 @@ func ResetLabResourcesCache() {
 	labResourcesStamp = time.Time{}
 }
 
+var (
+	liveHostBuildMu    sync.Mutex
+	liveHostBuildCache string
+	liveHostBuildStamp time.Time
+)
+
+// liveHostBuild returns the normalized macOS build the runtime host is running
+// now. CurrentHostBuild execs sw_vers and this is consulted per ledger row on
+// read paths, so the answer is memoized for labResourcesCacheTTL. It is a
+// variable so tests can pin the live host build.
+var liveHostBuild = func() string {
+	liveHostBuildMu.Lock()
+	defer liveHostBuildMu.Unlock()
+	if !liveHostBuildStamp.IsZero() && time.Since(liveHostBuildStamp) < labResourcesCacheTTL {
+		return liveHostBuildCache
+	}
+	liveHostBuildCache = labresources.NormalizeAppleBuild(CurrentHostBuild())
+	liveHostBuildStamp = time.Now()
+	return liveHostBuildCache
+}
+
 // FeedbackRequiredLabBaseRegistered reports whether the guest a row declares it
 // needs is present in the typed base registry, and whether the row declared one
 // at all.
@@ -121,7 +142,42 @@ func FeedbackRequiredLabBaseRegistered(r FeedbackRecord) (registered, declared b
 	if base != "" && res.TartBaseRegisteredByName(base) {
 		return true, true
 	}
+	if hostExactRequirementSuperseded(r, res) {
+		return true, true
+	}
 	return false, true
+}
+
+// hostExactRequirementSuperseded reports whether a row's required build was the
+// live host's own build when the row was written, and the host has since moved to
+// a build whose base is registered.
+//
+// Tart bases track the live host build (the host auto-updates to the newest
+// seed). A row whose typed HostEnv.Build equals its RequiredBuild asked for "the
+// live host's base"; once the host runs another build whose base (with the row's
+// SIP requirement, strictly: no fallback to the other SIP state) is registered,
+// the requirement moved with the host and is satisfied. A lead that still needs
+// the old build re-asserts it while the host runs a different build, which types
+// the row as a specific requirement (HostEnv.Build != RequiredBuild) that never
+// supersedes, so the rule self-corrects. Base-name-only rows (no build) never
+// supersede.
+func hostExactRequirementSuperseded(r FeedbackRecord, res labresources.Resources) bool {
+	if r.HostEnv == nil {
+		return false
+	}
+	required := labresources.NormalizeAppleBuild(r.RequiredBuild)
+	if required == "" || !strings.EqualFold(labresources.NormalizeAppleBuild(r.HostEnv.Build), required) {
+		return false
+	}
+	live := labresources.NormalizeAppleBuild(liveHostBuild())
+	if live == "" || strings.EqualFold(live, required) {
+		return false
+	}
+	sip := ""
+	if r.SIPEnabled {
+		sip = "on"
+	}
+	return res.TartBaseRegisteredForBuild(live, sip)
 }
 
 // applyFeedbackLabBaseAbsentRetype corrects a tart-vm row whose own typed
@@ -186,7 +242,6 @@ type LabBaseDemand struct {
 // limit bounds how many ledger rows are scanned (0 = all).
 func LabBaseDemandQueue(limit int) []LabBaseDemand {
 	rows := FeedbackRecords(limit)
-	res, haveInventory := LabResourcesInventory()
 	type group struct {
 		demand LabBaseDemand
 		leads  map[string]bool
@@ -217,12 +272,12 @@ func LabBaseDemandQueue(limit int) []LabBaseDemand {
 			sip = "on"
 		}
 		typed := build != "" || base != ""
-		if typed && haveInventory {
-			// Demand that the inventory already satisfies is not demand.
-			if build != "" && res.TartBaseRegisteredForBuild(build, "") {
-				continue
-			}
-			if build == "" && base != "" && res.TartBaseRegisteredByName(base) {
+		if typed {
+			// Demand that the inventory already satisfies (including a
+			// host-exact requirement the live host has moved past) is not
+			// demand. An unreadable inventory reports declared=false, so the
+			// row still counts.
+			if registered, declared := FeedbackRequiredLabBaseRegistered(r); declared && registered {
 				continue
 			}
 		}
