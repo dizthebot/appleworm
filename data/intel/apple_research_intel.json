@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-14T11:08:39Z",
+  "updated_at": "2026-12-14T11:43:39Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-14T11:08:39Z"
+      "last_seen": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-security-releases",
@@ -20268,10 +20268,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T10:33:17Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84561-tvos-27-kernel",
@@ -23750,7 +23750,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84561-macos-27-kernel",
       "title": "CVE-2026-84561 · macOS 27 · Kernel · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 125,
       "component": "Kernel",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -23758,9 +23758,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 27. Target images: com.apple.kernel. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 27. Target images: com.apple.kernel. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -23772,11 +23772,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-diffed",
-        "substatus-needs-reach",
+        "status-needs-diff",
+        "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112424-macos-15-8-2-hfs",
@@ -26557,10 +26557,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
+        "status-deferred",
+        "substatus-blocked"
       ],
-      "updated_at": "2026-12-14T10:33:17Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-65359-tvos-27-kernel",
@@ -33646,10 +33646,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112429-macos-26-7-2-colorsync",
@@ -37118,10 +37118,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112471-macos-26-7-2-core-image",
@@ -44274,10 +44274,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112550-macos-26-7-2-ncurses",
@@ -62364,13 +62364,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113964-other-27-2-coreutils",
@@ -62705,13 +62705,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113965-other-27-2-coreutils",
@@ -63387,13 +63387,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113969-other-27-2-rapportd",
@@ -65068,10 +65068,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20639-macos-15-7-5-configd",
@@ -65099,10 +65099,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20643-macos-26-3-1-webkit",
@@ -65322,10 +65322,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20657-macos-15-7-5-vision",
@@ -65353,10 +65353,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20657-macos-26-4-vision",
@@ -65416,10 +65416,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20664-macos-26-4-webkit",
@@ -65571,10 +65571,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20668-macos-15-7-5-focus",
@@ -65602,10 +65602,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20672-macos-14-8-8-launchservices",
@@ -66476,10 +66476,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20694-macos-15-7-5-migrationkit",
@@ -66507,10 +66507,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20694-macos-26-4-migrationkit",
@@ -66973,10 +66973,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20701-macos-15-7-5-netauth",
@@ -67004,10 +67004,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20701-macos-26-4-netauth",
@@ -68909,10 +68909,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28839-macos-15-7-5-netauth",
@@ -68940,10 +68940,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28839-macos-26-4-netauth",
@@ -68975,99 +68975,6 @@
         "substatus-missing-version-cache"
       ],
       "updated_at": "2026-12-14T11:08:39Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-28840-macos-14-8-7-packagekit",
-      "title": "CVE-2026-28840 · macOS 14.8.7 · PackageKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "PackageKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-28840-macos-14-8-7-packagekit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28840-macos-14-8-7-packagekit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/127117"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-14T08:49:44Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-28840-macos-15-7-7-packagekit",
-      "title": "CVE-2026-28840 · macOS 15.7.7 · PackageKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "PackageKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-28840-macos-15-7-7-packagekit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28840-macos-15-7-7-packagekit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/127116"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-14T08:49:44Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-28840-macos-26-4-packagekit",
-      "title": "CVE-2026-28840 · macOS 26.4 · PackageKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "PackageKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-28840-macos-26-4-packagekit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28840-macos-26-4-packagekit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126794"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-required",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28841-macos-26-4-iographics",
@@ -69839,10 +69746,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28852-macos-26-4-uifoundation",
@@ -71888,10 +71795,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28886-macos-15-7-5-coreutils",
@@ -71919,10 +71826,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28886-macos-26-4-coreutils",
@@ -72136,10 +72043,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28891-macos-15-7-5-netauth",
@@ -72167,10 +72074,10 @@
         "miss-review-required",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28891-macos-26-4-netauth",
@@ -85934,10 +85841,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-43659-macos-26-5-fileprovider",
@@ -133511,9 +133418,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84516-macos-15-8-cups",
@@ -150947,10 +150854,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-86907-macos-26-7-configd",
@@ -153179,10 +153086,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-86941-macos-26-7-2-carbon-core",
@@ -153582,10 +153489,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-86945-macos-26-7-2-libcryptex",
@@ -176313,9 +176220,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.smbfs. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.smbfs. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -176328,10 +176235,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-11-11T15:35:58Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84543-macos-27-smb",
@@ -184892,37 +184799,6 @@
       "updated_at": "2026-10-26T20:37:32Z"
     },
     {
-      "id": "apple-cve-variant-cve-2026-28840-macos-26-4-packagekit",
-      "title": "CVE-2026-28840 · macOS 26.4 · PackageKit · variant hunt",
-      "status": "new",
-      "priority": 97,
-      "component": "PackageKit",
-      "boundary": "local app/user to higher-privileged Apple service",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff PackageKit against the vulnerable predecessor for macOS 26.4. Target images: /System/Library/PrivateFrameworks/PackageKit.framework/PackageKit. Current status reason: awaiting variant diff inputs.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126794"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "patch-diff",
-        "privilege-escalation",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
       "id": "apple-cve-variant-cve-2026-28912-macos-14-8-7-packagekit",
       "title": "CVE-2026-28912 · macOS 14.8.7 · PackageKit · variant hunt",
       "status": "new",
@@ -193071,64 +192947,6 @@
         "target-map"
       ],
       "updated_at": "2026-10-26T20:37:32Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20701-macos-14-8-5-netauth",
-      "title": "CVE-2026-20701 · macOS 14.8.5 · NetAuth · target-map repair",
-      "status": "needs-run",
-      "priority": 90,
-      "component": "NetAuth",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "privacy_bypass/authorization bypass",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20701 (macOS 14.8.5, component=NetAuth): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20701-macos-15-7-5-netauth",
-      "title": "CVE-2026-20701 · macOS 15.7.5 · NetAuth · target-map repair",
-      "status": "needs-run",
-      "priority": 90,
-      "component": "NetAuth",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "privacy_bypass/authorization bypass",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20701 (macOS 15.7.5, component=NetAuth): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
     },
     {
       "id": "apple-cve-target-map-cve-2026-28850-visionos-27-shortcuts",
@@ -206199,122 +206017,6 @@
       "updated_at": "2026-12-14T11:08:32Z"
     },
     {
-      "id": "apple-cve-target-map-cve-2026-28886-macos-14-8-5-coreutils",
-      "title": "CVE-2026-28886 · macOS 14.8.5 · CoreUtils · target-map repair",
-      "status": "needs-run",
-      "priority": 85,
-      "component": "CoreUtils",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "privilege_escalation/privilege escalation",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-28886 (macOS 14.8.5, component=CoreUtils): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-28886-macos-15-7-5-coreutils",
-      "title": "CVE-2026-28886 · macOS 15.7.5 · CoreUtils · target-map repair",
-      "status": "needs-run",
-      "priority": 85,
-      "component": "CoreUtils",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "privilege_escalation/privilege escalation",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-28886 (macOS 15.7.5, component=CoreUtils): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-28891-macos-14-8-5-netauth",
-      "title": "CVE-2026-28891 · macOS 14.8.5 · NetAuth · target-map repair",
-      "status": "needs-run",
-      "priority": 85,
-      "component": "NetAuth",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "sandbox_escape/sandbox escape",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-28891 (macOS 14.8.5, component=NetAuth): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-28891-macos-15-7-5-netauth",
-      "title": "CVE-2026-28891 · macOS 15.7.5 · NetAuth · target-map repair",
-      "status": "needs-run",
-      "priority": 85,
-      "component": "NetAuth",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "sandbox_escape/sandbox escape",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-28891 (macOS 15.7.5, component=NetAuth): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
       "id": "apple-cve-target-map-cve-2026-28940-ios-18-7-9-model-i-o",
       "title": "CVE-2026-28940 · iOS 18.7.9 · Model I/O · target-map repair",
       "status": "needs-run",
@@ -207908,35 +207610,6 @@
         "target-map"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-86907-macos-15-8-configd",
-      "title": "CVE-2026-86907 · macOS 15.8 · configd · target-map repair",
-      "status": "needs-run",
-      "priority": 85,
-      "component": "configd",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "privilege_escalation/auth bypass",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-86907 (macOS 15.8, component=configd): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149043"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
     },
     {
       "id": "apple-cve-target-map-cve-2026-86963-ios-26-7-baseband",
@@ -229143,64 +228816,6 @@
       "updated_at": "2026-10-26T20:37:32Z"
     },
     {
-      "id": "apple-cve-target-map-cve-2026-20668-macos-14-8-5-focus",
-      "title": "CVE-2026-20668 · macOS 14.8.5 · Focus · target-map repair",
-      "status": "needs-run",
-      "priority": 70,
-      "component": "Focus",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "privacy_bypass/privacy bypass",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20668 (macOS 14.8.5, component=Focus): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20668-macos-15-7-5-focus",
-      "title": "CVE-2026-20668 · macOS 15.7.5 · Focus · target-map repair",
-      "status": "needs-run",
-      "priority": 70,
-      "component": "Focus",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "privacy_bypass/privacy bypass",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20668 (macOS 15.7.5, component=Focus): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
       "id": "apple-cve-target-map-cve-2026-20668-macos-26-3-focus",
       "title": "CVE-2026-20668 · macOS 26.3 · Focus · target-map repair",
       "status": "needs-run",
@@ -229230,64 +228845,6 @@
       "updated_at": "2026-10-26T20:37:32Z"
     },
     {
-      "id": "apple-cve-target-map-cve-2026-20694-macos-14-8-5-migrationkit",
-      "title": "CVE-2026-20694 · macOS 14.8.5 · MigrationKit · target-map repair",
-      "status": "needs-run",
-      "priority": 70,
-      "component": "MigrationKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "privacy_bypass/privacy bypass",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20694 (macOS 14.8.5, component=MigrationKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20694-macos-15-7-5-migrationkit",
-      "title": "CVE-2026-20694 · macOS 15.7.5 · MigrationKit · target-map repair",
-      "status": "needs-run",
-      "priority": 70,
-      "component": "MigrationKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "privacy_bypass/privacy bypass",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20694 (macOS 15.7.5, component=MigrationKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
       "id": "apple-cve-target-map-cve-2026-20694-macos-26-3-migrationkit",
       "title": "CVE-2026-20694 · macOS 26.3 · MigrationKit · target-map repair",
       "status": "needs-run",
@@ -229315,64 +228872,6 @@
         "target-map"
       ],
       "updated_at": "2026-10-26T20:37:32Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-28839-macos-14-8-5-netauth",
-      "title": "CVE-2026-28839 · macOS 14.8.5 · NetAuth · target-map repair",
-      "status": "needs-run",
-      "priority": 70,
-      "component": "NetAuth",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "privacy_bypass/privacy bypass",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-28839 (macOS 14.8.5, component=NetAuth): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-28839-macos-15-7-5-netauth",
-      "title": "CVE-2026-28839 · macOS 15.7.5 · NetAuth · target-map repair",
-      "status": "needs-run",
-      "priority": 70,
-      "component": "NetAuth",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "privacy_bypass/privacy bypass",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-28839 (macOS 15.7.5, component=NetAuth): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
     },
     {
       "id": "apple-cve-target-map-cve-2026-28862-macos-14-8-5-phone",
@@ -230187,35 +229686,6 @@
         "target-map"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-43659-macos-15-7-7-fileprovider",
-      "title": "CVE-2026-43659 · macOS 15.7.7 · FileProvider · target-map repair",
-      "status": "needs-run",
-      "priority": 70,
-      "component": "FileProvider",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "privacy_bypass/privacy bypass",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-43659 (macOS 15.7.7, component=FileProvider): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/127116"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
     },
     {
       "id": "apple-cve-target-map-cve-2026-43659-visionos-26-5-fileprovider",
@@ -233464,35 +232934,6 @@
         "target-map"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-86941-macos-15-8-2-carbon-core",
-      "title": "CVE-2026-86941 · macOS 15.8.2 · Carbon Core · target-map repair",
-      "status": "needs-run",
-      "priority": 70,
-      "component": "Carbon Core",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "gatekeeper_bypass/policy bypass",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-86941 (macOS 15.8.2, component=Carbon Core): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149523"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
     },
     {
       "id": "apple-cve-target-map-cve-2026-86978-ios-27-2-homekit",
@@ -238805,35 +238246,6 @@
       "updated_at": "2026-12-03T18:03:17Z"
     },
     {
-      "id": "apple-cve-target-map-cve-2026-112471-macos-15-8-2-core-image",
-      "title": "CVE-2026-112471 · macOS 15.8.2 · Core Image · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "Core Image",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-112471 (macOS 15.8.2, component=Core Image): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149523"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
       "id": "apple-cve-target-map-cve-2026-112488-ios-26-7-2-imageio",
       "title": "CVE-2026-112488 · iOS 26.7.2 · ImageIO · target-map repair",
       "status": "needs-run",
@@ -239153,35 +238565,6 @@
         "target-map"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-112550-macos-15-8-2-ncurses",
-      "title": "CVE-2026-112550 · macOS 15.8.2 · ncurses · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "ncurses",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-112550 (macOS 15.8.2, component=ncurses): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149523"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
     },
     {
       "id": "apple-cve-target-map-cve-2026-112563-tvos-27-2-model-i-o",
@@ -240743,122 +240126,6 @@
       "updated_at": "2026-10-26T20:37:32Z"
     },
     {
-      "id": "apple-cve-target-map-cve-2026-20639-macos-14-8-5-configd",
-      "title": "CVE-2026-20639 · macOS 14.8.5 · configd · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "configd",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20639 (macOS 14.8.5, component=configd): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20639-macos-15-7-5-configd",
-      "title": "CVE-2026-20639 · macOS 15.7.5 · configd · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "configd",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20639 (macOS 15.7.5, component=configd): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20657-macos-14-8-5-vision",
-      "title": "CVE-2026-20657 · macOS 14.8.5 · Vision · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "Vision",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20657 (macOS 14.8.5, component=Vision): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20657-macos-15-7-5-vision",
-      "title": "CVE-2026-20657 · macOS 15.7.5 · Vision · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "Vision",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20657 (macOS 15.7.5, component=Vision): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
       "id": "apple-cve-target-map-cve-2026-28841-macos-26-4-iographics",
       "title": "CVE-2026-28841 · macOS 26.4 · IOGraphics · target-map repair",
       "status": "needs-run",
@@ -240877,35 +240144,6 @@
       ],
       "urls": [
         "https://support.apple.com/en-us/126794"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-28852-macos-15-7-5-uifoundation",
-      "title": "CVE-2026-28852 · macOS 15.7.5 · UIFoundation · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "UIFoundation",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-28852 (macOS 15.7.5, component=UIFoundation): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
       ],
       "tags": [
         "apple-cve",
@@ -247144,7 +246382,7 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff CoreSymbolication against the vulnerable predecessor for macOS 26.5. Target images: /System/Library/PrivateFrameworks/CoreSymbolication.framework/Versions/A/CoreSymbolication. Current status reason: exact staged variant inputs are cache-ready.",
+      "harness_idea": "Diff CoreSymbolication against the vulnerable predecessor for macOS 26.5. Target images: /System/Library/PrivateFrameworks/CoreSymbolication.framework/Versions/A/CoreSymbolication. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
       "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
       "source_ids": [
@@ -247162,7 +246400,7 @@
         "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T11:43:39Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-28932-macos-26-6-xar",
@@ -249342,35 +248580,6 @@
       "updated_at": "2026-12-03T18:03:17Z"
     },
     {
-      "id": "apple-cve-target-map-cve-2026-86945-macos-15-8-2-libcryptex",
-      "title": "CVE-2026-86945 · macOS 15.8.2 · libcryptex · target-map repair",
-      "status": "needs-run",
-      "priority": 62,
-      "component": "libcryptex",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "file-read/traversal/path handling",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-86945 (macOS 15.8.2, component=libcryptex): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149523"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
       "id": "apple-cve-target-map-cve-2025-46316-macos-15-1-pages",
       "title": "CVE-2025-46316 · macOS 15.1 · Pages · target-map repair",
       "status": "needs-run",
@@ -249514,35 +248723,6 @@
         "target-map"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-112429-macos-15-8-2-colorsync",
-      "title": "CVE-2026-112429 · macOS 15.8.2 · ColorSync · target-map repair",
-      "status": "needs-run",
-      "priority": 60,
-      "component": "ColorSync",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "information_disclosure/process memory disclosure",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-112429 (macOS 15.8.2, component=ColorSync): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149523"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
     },
     {
       "id": "apple-cve-target-map-cve-2026-112560-ios-26-7-2-imageio",
@@ -256533,36 +255713,6 @@
         "target-map"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20660-macos-15-7-5-cfnetwork",
-      "title": "CVE-2026-20660 · macOS 15.7.5 · CFNetwork · target-map repair",
-      "status": "needs-run",
-      "priority": 55,
-      "component": "CFNetwork",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "file-read/traversal/path handling",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20660 (macOS 15.7.5, component=CFNetwork): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/retX0/CVE-2026-20660",
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
     },
     {
       "id": "apple-cve-target-map-cve-2026-28816-macos-14-8-5-notes",
