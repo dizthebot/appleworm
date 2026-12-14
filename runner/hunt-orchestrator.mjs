@@ -88,6 +88,7 @@ import {
   OVERSEER_SOURCE_REQUEST_DIR_SEGMENTS,
   HUNTER_PROTECTED_SOURCE_EDIT_SUFFIX,
 } from "./hunter-contracts.mjs";
+import { CLAUDE_CACHE_STABLE_ENV, WORK_ORDER_READ_TURNS, acquireWorkOrderSlot, stageWorkOrder } from "./lib/hunt-work-order.mjs";
 
 Object.assign(process.env, await ensureHeadroomProxy("anthropic"));
 Object.assign(process.env, await ensureHeadroomProxy("k3"));
@@ -964,7 +965,7 @@ function foldSkepticDeps() {
     rechallengeLedgerPath: path.join(ROOT, "data", "learning", "fold_rechallenges.jsonl"),
     enabled: FOLD_SKEPTIC_ENABLED,
     memExec: (args) => { try { execText(MEM, args); } catch (e) { console.error(`[fold-skeptic] mem: ${String(e).slice(0, 120)}`); } },
-    runSkeptic: (prompt) => { pruneClaudeDebugBeforeModel("fold-skeptic"); const r = spawnSync(claudeBin(), ["-p", prompt, "--model", model, ...headlessClaudeGuardArgs()], { encoding: "utf8", timeout: 180000, maxBuffer: 1 << 22, input: "" }); return `${r.stdout || ""}`; },
+    runSkeptic: (prompt) => { pruneClaudeDebugBeforeModel("fold-skeptic"); const r = spawnSync(claudeBin(), ["-p", prompt, "--model", model, ...headlessClaudeGuardArgs()], { encoding: "utf8", timeout: 180000, maxBuffer: 1 << 22, input: "", env: { ...process.env, ...CLAUDE_CACHE_STABLE_ENV } }); return `${r.stdout || ""}`; },
   };
 }
 
@@ -5263,7 +5264,7 @@ function reChallengeFinding(ev) {
   try {
     const model = process.env.APPLEWORM_RECHALLENGE_MODEL || "claude-opus-5-5"; // frontier for the verdict (memory: frontier for all verdicts)
 pruneClaudeDebugBeforeModel("rechallenge");
-const r = spawnSync(claudeBin(), ["-p", prompt, "--model", model, ...headlessClaudeGuardArgs()], { encoding: "utf8", timeout: 180000, maxBuffer: 1 << 22, input: "" });
+const r = spawnSync(claudeBin(), ["-p", prompt, "--model", model, ...headlessClaudeGuardArgs()], { encoding: "utf8", timeout: 180000, maxBuffer: 1 << 22, input: "", env: { ...process.env, ...CLAUDE_CACHE_STABLE_ENV } });
     const out = `${r.stdout || ""}`.trim();
     const m = out.match(/VERDICT\s*=\s*(REFUTED|SURVIVES)\s*:?\s*([\s\S]*)/i);
     const refuted = !!(m && m[1].toUpperCase() === "REFUTED");
@@ -7082,11 +7083,15 @@ async function providerGuard(env, model) {
 // One hunt cycle as a Promise (async spawn so the pool can run several at once).
 // Cycle ids currently billed to the claude-api fallback (at most one: serial API worker).
 const activeClaudeApiCycles = new Set();
+// Work-order file slots (see lib/hunt-work-order.mjs): one live cycle per slot file, lowest free index reused.
+const workOrderSlotsInUse = new Set();
 
 function cycle(i, model, focusClass) {
   return new Promise(async (resolveCycle) => {
+    let workOrderSlot = null;
     const resolve = (value) => {
       activeClaudeApiCycles.delete(i);
+      if (workOrderSlot !== null) { workOrderSlotsInUse.delete(workOrderSlot); workOrderSlot = null; }
       resolveCycle(value);
     };
     console.log(`\n[cycle] ===== hunt cycle ${i} (${model} / ${focusClass}) =====`);
@@ -7757,7 +7762,13 @@ const spawnMLX = () => {
       const claudePayload = finalBackendPromptPayload(prompt, (value) => claudePromptFor(value, lead), PROMPT_CAPS, Boolean(lead), "claude hunter payload");
       const claudeReasoning = claudeReasoningFor(lead);
       const maxTurns = lead ? MAX_TURNS : BREADTH_MAX_TURNS; // breadth pivots fast; escalation gets the deep budget
-      const args = ["-p", claudePayload, "--dangerously-skip-permissions", ...headlessClaudeGuardArgs(), "--model", effModel, "--max-turns", String(maxTurns)];
+      // Prompt-cache stability: the unique ~37k-char payload goes to a per-slot file and -p is a constant
+      // launch prompt (byte-identical per slot). Falls back to the inline payload if the file cannot be written.
+      workOrderSlot = acquireWorkOrderSlot(workOrderSlotsInUse);
+      const stagedWorkOrder = stageWorkOrder(ROOT, workOrderSlot, claudePayload);
+      const claudeLaunchPrompt = stagedWorkOrder ? stagedWorkOrder.prompt : claudePayload;
+      Object.assign(env, CLAUDE_CACHE_STABLE_ENV); // no git-status snapshot before the cache breakpoint
+      const args = ["-p", claudeLaunchPrompt, "--dangerously-skip-permissions", ...headlessClaudeGuardArgs(), "--model", effModel, "--max-turns", String(maxTurns + (stagedWorkOrder ? WORK_ORDER_READ_TURNS : 0))];
       if (onClaudeApi) args.push("--max-budget-usd", "5");
       const claudeExec = claudeCommand(args);
       if (claudeExec.missing) {
