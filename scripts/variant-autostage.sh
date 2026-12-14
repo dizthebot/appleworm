@@ -21,6 +21,7 @@ ROOT="$(pwd)"
 # Shared readiness predicate (exec-usability, not bare -x): a poisoned vnode passes -x
 # yet the exec SIGKILLs, so a bare -x gate would exec a dead binary.
 . "$ROOT/scripts/appleworm-mem-bin-lib.sh"
+. "$ROOT/scripts/variant-autostage-floor-lib.sh"
 
 LOG="$ROOT/logs/variant-autostage.log"
 LOCKDIR="$ROOT/work/variant-autostage.lock"
@@ -271,7 +272,12 @@ done
 FULL_INSTALLER_MIN_FREE_GB="${APPLEWORM_FULL_INSTALLER_STAGE_MIN_FREE_GB:-${APPLEWORM_MACOS_STAGE_MIN_FREE_GB:-50}}"
 run_step "macos-cache-retention-pre-full-installer" python3 "$ROOT/scripts/variant-cache-maintenance.py" \
   --retain --platforms macos --pressure-prune-gb "$FULL_INSTALLER_MIN_FREE_GB" || status=1
-run_full_installer_step "macos-full-installer-stage" "$ROOT/bin/appleworm-mem" variant-full-installer-stage --platform macos || status=1
+full_installer_started="$(date +%s)"
+full_installer_rc=0
+run_full_installer_step "macos-full-installer-stage" "$ROOT/bin/appleworm-mem" variant-full-installer-stage --platform macos || full_installer_rc=1
+# The stage's own requirement (floor + package scratch) can exceed the base floor retention just
+# honored; when it reports a fresh disk-floor block, prune to ITS floor and retry once.
+full_installer_floor_retry "$full_installer_started" "$FULL_INSTALLER_MIN_FREE_GB" "$full_installer_rc" || status=1
 
 # Materialization, unlike raw-IPSW staging, can occupy the lock for hours. Let
 # current typed demand choose which platform receives that time first. Preserve
