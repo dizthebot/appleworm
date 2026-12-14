@@ -2258,7 +2258,11 @@ function nextEscalation(worker, opts = {}) {
     } catch {}
     if (!lead) { lane("escalate-next:empty"); break; }
     // An escalate-next that ignores -exclude (stale binary) would hand back the same row forever.
-    if (skipped.includes(lead.lead_key)) { lead = null; break; }
+    if (skipped.includes(lead.lead_key)) {
+      try { execText(MEM, ["release-worker", "-worker", worker], MEM_CMD_TIMEOUT_MS); } catch {}
+      lead = null;
+      break;
+    }
     const cooldown = modelNoProgressCooldown(lead.lead_key);
     if (cooldown) {
       try { execText(MEM, ["release-worker", "-worker", worker], MEM_CMD_TIMEOUT_MS); } catch {}
