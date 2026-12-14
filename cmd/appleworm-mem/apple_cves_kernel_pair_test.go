@@ -275,3 +275,29 @@ func TestAutoDiffJoinKernelRowDryRunWritesNothing(t *testing.T) {
 		t.Fatalf("dry-run wrote: %q", st)
 	}
 }
+
+func TestAppleCVEKernelDiffPairNotBracketing(t *testing.T) {
+	dir := t.TempDir()
+	old := t.TempDir()
+	_ = old
+	wd, _ := os.Getwd()
+	defer os.Chdir(wd)
+	if err := os.Chdir(dir); err != nil {
+		t.Fatal(err)
+	}
+	os.MkdirAll("work/variant-kernel/diff", 0o755)
+	os.WriteFile("work/variant-kernel/diff/25G76__25G83.txt", []byte("# platform=macos pair=25G76__25G83 old_version=26.6.1 new_version=26.6.2\n"), 0o644)
+	os.WriteFile("work/variant-kernel/diff/25F84__25G72.txt", []byte("# platform=macos pair=25F84__25G72 old_version=26.5.2 new_version=26.6\n"), 0o644)
+	if got := appleCVEKernelDiffPairNotBracketing("work/variant-kernel/diff/25G76__25G83.txt (image=x)", "26.6"); got == "" {
+		t.Fatal("post-fix pair must be refused")
+	}
+	if got := appleCVEKernelDiffPairNotBracketing("work/variant-kernel/diff/25F84__25G72.txt (image=x)", "26.6"); got != "" {
+		t.Fatalf("bracketing pair refused: %s", got)
+	}
+	if got := appleCVEKernelDiffPairNotBracketing("work/variant-kernel/diff/25F84__25G72.txt", "27"); got != "" {
+		t.Fatalf("old 26.5.2 precedes 27: %s", got)
+	}
+	if got := appleCVEKernelDiffPairNotBracketing("work/variant-kernel/diff/missing.txt", "26.6"); got != "" {
+		t.Fatal("unreadable artifact is not judged here")
+	}
+}

@@ -268,3 +268,66 @@ func autoDiffJoinKernelEvidence(version string, targets []string, m autoDiffJoin
 		autoDiffJoinEvidenceField("KERNEL_CODEGEN_CONTAMINATED", m.Codegen),
 	}, "\n")
 }
+
+var (
+	appleCVEKernelDiffEvidenceRE = regexp.MustCompile(`work/variant-kernel/diff/[A-Za-z0-9_.\-]+\.txt`)
+	appleCVEKernelDiffVersionsRE = regexp.MustCompile(`\bold_version=(\S*)\s+new_version=(\S*)`)
+)
+
+// appleCVEVersionTuple reads a dotted release ("26.6" -> 26,6,0). ok is false for anything else.
+func appleCVEVersionTuple(version string) (t [3]int, ok bool) {
+	parts := strings.Split(strings.TrimSpace(version), ".")
+	if len(parts) == 0 || len(parts) > 3 {
+		return t, false
+	}
+	for i, p := range parts {
+		n, err := strconv.Atoi(p)
+		if err != nil || n < 0 {
+			return t, false
+		}
+		t[i] = n
+	}
+	return t, true
+}
+
+// appleCVEKernelDiffPairNotBracketing reports a typed refusal when `diffed` evidence names a
+// variant-kernel diff artifact whose OLD build is not strictly before the row's fixed release.
+// Such a pair is post-fix and cannot contain the patch (CVE-2026-28982: a 26.6 row diffed on
+// the 26.6.1 -> 26.6.2 pair). The artifact header (old_version=/new_version=) is the authority;
+// an unreadable artifact or version is not judged here (existing file-ref checks own that).
+func appleCVEKernelDiffPairNotBracketing(evidence, rowVersion string) string {
+	rv, ok := appleCVEVersionTuple(rowVersion)
+	if !ok {
+		return ""
+	}
+	for _, rel := range appleCVEKernelDiffEvidenceRE.FindAllString(evidence, -1) {
+		data, err := os.ReadFile(rel)
+		if err != nil {
+			continue
+		}
+		head := string(data)
+		if len(head) > 4096 {
+			head = head[:4096]
+		}
+		m := appleCVEKernelDiffVersionsRE.FindStringSubmatch(head)
+		if m == nil {
+			continue
+		}
+		ov, ok := appleCVEVersionTuple(m[1])
+		if !ok {
+			continue
+		}
+		for i := 0; i < 3; i++ {
+			if ov[i] != rv[i] {
+				if ov[i] > rv[i] {
+					return fmt.Sprintf("diff-pair-version-mismatch: %s old_version=%s is not before row fixed release %s; the pair is post-fix", rel, m[1], rowVersion)
+				}
+				break
+			}
+			if i == 2 {
+				return fmt.Sprintf("diff-pair-version-mismatch: %s old_version=%s is not before row fixed release %s; the pair is post-fix", rel, m[1], rowVersion)
+			}
+		}
+	}
+	return ""
+}

@@ -1033,6 +1033,11 @@ func finishAppleCVEMarkLead(ctx context.Context, store *intelligence.AppleCVESto
 	if err := validateAppleCVEMarkEvidenceTyped(status, evidence, leadKey, row.Component, validationTargets, blockerCode); err != nil {
 		return appleCVERepairCacheResult{}, err
 	}
+	if strings.EqualFold(strings.TrimSpace(status), "diffed") {
+		if detail := appleCVEKernelDiffPairNotBracketing(evidence, row.Version); detail != "" {
+			return appleCVERepairCacheResult{}, errors.New(detail)
+		}
+	}
 	if intelligence.AppleCVETerminalStatus(status) {
 		if err := store.MarkLead(ctx, leadKey, status, evidence); err != nil {
 			return appleCVERepairCacheResult{}, err
