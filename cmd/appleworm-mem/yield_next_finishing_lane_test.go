@@ -1292,3 +1292,20 @@ func TestFinishMeFloorServesALiveSizedWindowWithAProtectedBackHalf(t *testing.T)
 		t.Errorf("slots(1) = %d, want 0", got)
 	}
 }
+
+func TestFinishingLaneHeldUntypedPreTargetParkExpires(t *testing.T) {
+	now := time.Now().Unix()
+	row := learning.Escalation{LeadKey: "x", Status: learning.StatusOpen, Stage: learning.StageArtifact,
+		PreTargetBlocked: true, PreTargetBlockedSet: true, AttemptsSinceProgress: 3, LastAttemptUnix: now - 60}
+	if !finishingLaneHeld(row, now) {
+		t.Fatal("untyped park inside its window must be held")
+	}
+	row.LastAttemptUnix = now - 30*86400
+	if finishingLaneHeld(row, now) {
+		t.Fatal("untyped park past its window must be released to the finishing lane")
+	}
+	row.ResourceBlockerSubtype = "gui-session"
+	if !finishingLaneHeld(row, now) {
+		t.Fatal("typed park must stay held at any age")
+	}
+}

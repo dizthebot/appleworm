@@ -136,7 +136,7 @@ func EscalationCoolingDown(e Escalation, nowUnix int64) bool {
 }
 
 func EscalationPreTargetPrerequisiteCoolingDown(e Escalation, nowUnix int64) bool {
-	return preTargetPrerequisiteBlocked(e)
+	return preTargetParkActive(e, nowUnix)
 }
 
 // escalationImmediatelyEligible is the shared admission contract for scheduler
@@ -378,6 +378,38 @@ func escalationActionable(e Escalation) bool {
 
 func preTargetPrerequisiteBlocked(e Escalation) bool {
 	return e.PreTargetBlockedSet && e.PreTargetBlocked
+}
+
+// untypedParkFloorSec is the minimum time an UNTYPED pre-target park (PreTargetBlocked with no
+// ResourceBlockerSubtype) withholds a lead. Untyped parks carry no capability to re-probe and no
+// release event, so without a time bound they never lift.
+const untypedParkFloorSec int64 = 6 * 3600
+
+// untypedParkCapSec bounds the window so a chronically re-parked lead still gets one honest retest.
+const untypedParkCapSec = staleReattemptCooldownCapSec
+
+// untypedParkWindowSec grows with attempts_since_progress along the existing stale-cooldown curve,
+// clamped to [untypedParkFloorSec, untypedParkCapSec].
+func untypedParkWindowSec(attemptsSinceProgress int) int64 {
+	w := staleCooldownSec(attemptsSinceProgress)
+	if w < untypedParkFloorSec {
+		w = untypedParkFloorSec
+	}
+	return min(w, untypedParkCapSec)
+}
+
+// preTargetParkActive is the SINGLE predicate scheduling consults for a pre-target park. A typed park
+// (ResourceBlockerSubtype set) is event-driven and holds regardless of age; an untyped park holds only
+// for untypedParkWindowSec since LastAttemptUnix (every re-park refreshes it), after which the lead is
+// leasable for one retest. Structured fields only.
+func preTargetParkActive(e Escalation, nowUnix int64) bool {
+	if !preTargetPrerequisiteBlocked(e) {
+		return false
+	}
+	if strings.TrimSpace(e.ResourceBlockerSubtype) != "" {
+		return true
+	}
+	return nowUnix < e.LastAttemptUnix+untypedParkWindowSec(e.AttemptsSinceProgress)
 }
 
 // legacyPreTargetPrerequisiteBlocked is migration-only. Runtime scheduling never parses prose.

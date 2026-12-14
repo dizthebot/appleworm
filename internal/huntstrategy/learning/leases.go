@@ -291,7 +291,7 @@ func escalationLeaseBlockReason(e Escalation, nowUnix int64) (reason string, ove
 		return "escalation-resource-blocker subtype=" + strings.TrimSpace(e.ResourceBlockerSubtype), false, true
 	case e.ToolContractBrokenUnix != 0:
 		return "escalation-tool-contract-broken", false, true
-	case preTargetPrerequisiteBlocked(e):
+	case preTargetParkActive(e, nowUnix):
 		return "escalation-pre-target-prerequisite-blocked", false, true
 	}
 	if rem := EscalationStaleCooldownRemaining(e, nowUnix); rem > 0 {

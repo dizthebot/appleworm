@@ -460,12 +460,12 @@ func TestNextEscalationRequiresTypedClearAfterPreTargetAdmissionBlocker(t *testi
 		e.NextMutation = "PRE_TARGET failure_class=transient-infra failure_subtype=session-absent; named_owned_peer_session_count=0; BASELINE_COMPLETE=1; target_triggered=0; cleanup complete"
 		e.PreTargetBlocked = true
 		e.PreTargetBlockedSet = true
-		e.LastAttemptUnix = time.Now().Unix() - preTargetPrerequisiteRecheckSec - 1
+		e.LastAttemptUnix = time.Now().Unix() - 3600
 		m[e.LeadKey] = e
 		writeEscalations(m)
 	})
 	if got, ok := NextEscalation("w0", 60); ok {
-		t.Fatalf("elapsed time alone must not recheck pre-target admission blocker: %+v", got)
+		t.Fatalf("an untyped park inside its bounded window must not recheck pre-target admission blocker: %+v", got)
 	}
 	SetEscalationPreTargetBlocked("high-reward-recovery:owned-peer-session-admission", false)
 	got, ok := NextEscalation("w1", 60)
