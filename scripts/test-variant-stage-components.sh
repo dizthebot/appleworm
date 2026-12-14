@@ -7,6 +7,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 mkdir -p "$TMP/scripts" "$TMP/data/intel" "$TMP/work/variant-diff/new/26T001__MacOS/components" "$TMP/bin" "$TMP/home"
 cp "$ROOT/scripts/variant-stage.sh" "$TMP/scripts/"
+cp "$ROOT/scripts/stage-download-headroom-lib.sh" "$TMP/scripts/"
 cp "$ROOT/scripts/dyld-cache-lib.sh" "$TMP/scripts/"
 
 cache="$TMP/work/variant-diff/new/26T001__MacOS/dyld_shared_cache_arm64e"

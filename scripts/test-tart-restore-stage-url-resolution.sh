@@ -26,6 +26,7 @@ make_case() {
   local dir="$1" manifest_json="$2" appledb_json="$3"
   mkdir -p "$dir/scripts" "$dir/data/intel" "$dir/work" "$dir/logs" "$dir/stubs" "$dir/home" "$dir/dest"
   cp "$ROOT/scripts/tart-restore-stage.sh" "$dir/scripts/tart-restore-stage.sh"
+  cp "$ROOT/scripts/stage-download-headroom-lib.sh" "$dir/scripts/"
   # The stager resolves through the shared AppleDB producer rather than an inline copy, so the
   # sandbox must carry it too; a sandbox missing it would silently exercise the abort path.
   cp "$ROOT/scripts/appledb-resolve-ipsw.py" "$dir/scripts/appledb-resolve-ipsw.py"

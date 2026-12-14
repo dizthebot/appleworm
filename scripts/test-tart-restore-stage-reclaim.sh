@@ -9,6 +9,10 @@
 # blocked. The stager must reclaim superseded same-train restore IPSWs whose dyld cache is
 # already staged complete, and must never touch anything else.
 set -euo pipefail
+# These cases pin the bare-floor and reclaim mechanics. Download-size headroom has its own
+# coverage in scripts/test-stage-download-headroom.sh, so zero the size estimate here (the stub
+# curl answers no HEAD) to keep the floor arithmetic these cases assert unchanged.
+export APPLEWORM_MACOS_IPSW_EST_GB=0
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 PASS=0
@@ -31,6 +35,7 @@ make_case() {
   local dir="$1" empty_free_gb="$2"
   mkdir -p "$dir/scripts" "$dir/data/intel" "$dir/work" "$dir/logs" "$dir/stubs" "$dir/home" "$dir/dest"
   cp "$ROOT/scripts/tart-restore-stage.sh" "$dir/scripts/tart-restore-stage.sh"
+  cp "$ROOT/scripts/stage-download-headroom-lib.sh" "$dir/scripts/"
   printf '[{"title":"t","version":"%s","build":"%s","source":"curated","ipsw_url":"%s"}]\n' \
     "$VERSION" "$BUILD" "$URL" >"$dir/data/intel/macos_variant_targets.json"
   printf '%s' "$PAYLOAD" >"$dir/payload"
@@ -57,6 +62,9 @@ EOF
 #!/bin/bash
 out=""
 url=""
+# The size-probe HEAD is not a download: fail it so the stager uses its estimate, and keep it
+# out of curl.calls, which cases assert on to prove no bytes were requested.
+case " \$* " in *" -fsIL "*) exit 1 ;; esac
 while [ \$# -gt 0 ]; do
   case "\$1" in
     -o) out="\$2"; shift 2 ;;
@@ -136,7 +144,7 @@ stage_cache "$C2" "99A1000a" 0   # main cache present, no .01 subcache -> incomp
 # 99A1100b has no staged cache at all
 rc="$(run_case "$C2" 120)"
 [ "$rc" = 0 ] || fail "case2 expected exit 0, got $rc: $(cat "$C2/stdout")"
-grep -q "DEFER: free 80GB below disk floor 120GB" "$C2/stdout" || fail "case2 lost the DEFER: $(cat "$C2/stdout")"
+grep -q "DEFER: free 80GB - expected 0GB (+0GB extraction scratch) below disk floor 120GB" "$C2/stdout" || fail "case2 lost the DEFER: $(cat "$C2/stdout")"
 grep -q "RECLAIM:" "$C2/stdout" && fail "case2 reclaimed a build whose bytes are not extracted: $(cat "$C2/stdout")"
 grep -q "KEEP: ${VERSION} (99A1000a)" "$C2/stdout" || fail "case2 did not log the incomplete-cache keep: $(cat "$C2/stdout")"
 grep -q "KEEP: ${VERSION} (99A1100b)" "$C2/stdout" || fail "case2 did not log the no-cache keep: $(cat "$C2/stdout")"
@@ -155,7 +163,7 @@ rc="$(run_case "$C3" 120)"
 [ "$rc" = 0 ] || fail "case3 expected exit 0, got $rc: $(cat "$C3/stdout")"
 grep -q "RECLAIM:" "$C3/stdout" && fail "case3 reclaimed a historical train: $(cat "$C3/stdout")"
 [ -f "$C3/dest/26.6/UniversalMac_26.6_25G72_Restore.ipsw" ] || fail "case3 deleted a historical victim IPSW"
-grep -q "DEFER: free 105GB below disk floor 120GB" "$C3/stdout" || fail "case3 lost the DEFER: $(cat "$C3/stdout")"
+grep -q "DEFER: free 105GB - expected 0GB (+0GB extraction scratch) below disk floor 120GB" "$C3/stdout" || fail "case3 lost the DEFER: $(cat "$C3/stdout")"
 ok "restore IPSWs on other version trains are out of reclaim scope and survive"
 
 # --- Case 4 (opposite edge): the reclaim is need-driven. Once the floor is met it stops, so
@@ -212,7 +220,7 @@ mkdir -p "$C7/dest/$VERSION"
 printf 'half' >"$C7/dest/$VERSION/UniversalMac_${VERSION}_99A9999z_Restore.ipsw.partial"
 rc="$(run_case "$C7" 120)"
 [ "$rc" = 0 ] || fail "case7 expected exit 0, got $rc: $(cat "$C7/stdout")"
-grep -q "DEFER: free 105GB below disk floor 120GB" "$C7/stdout" || fail "case7 lost the DEFER: $(cat "$C7/stdout")"
+grep -q "DEFER: free 105GB - expected 0GB (+0GB extraction scratch) below disk floor 120GB" "$C7/stdout" || fail "case7 lost the DEFER: $(cat "$C7/stdout")"
 grep -q "RESUME:" "$C7/stdout" && fail "case7 let a foreign partial bypass the floor: $(cat "$C7/stdout")"
 [ ! -f "$C7/curl.calls" ] || fail "case7 downloaded despite being below the floor"
 ok "a partial for a different build never bypasses the disk floor"

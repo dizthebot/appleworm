@@ -8,6 +8,7 @@ set -u
 
 cd "$(dirname "$0")/.." || exit 1
 ROOT="$(pwd)"
+. "$ROOT/scripts/stage-download-headroom-lib.sh"
 TARGETS="$ROOT/data/intel/macos_variant_targets.json"
 DEST_ROOT="${APPLEWORM_MACOS_IPSW_ROOT:-$HOME/ipsw-macos}"
 LOCKDIR="$ROOT/work/tart-restore-stage.lock"
@@ -216,19 +217,27 @@ reclaim_superseded_restore_ipsws() {
     rm -f "$cand" || continue
     log "RECLAIM: removed superseded ${version} (${b}) restore IPSW $cand; dyld cache already staged complete under work/variant-diff"
     free="$(disk_free_gb)"
-    if [ "${free:-0}" -ge "$MIN_FREE_DISK_GB" ]; then
-      log "RECLAIM: free ${free}GB now meets disk floor ${MIN_FREE_DISK_GB}GB"
+    if stage_download_headroom_ok "${free:-0}" "${expected_gb:-0}" "$MIN_FREE_DISK_GB"; then
+      log "RECLAIM: free ${free}GB now meets disk floor ${MIN_FREE_DISK_GB}GB plus ${expected_gb:-0}GB download"
       break
     fi
   done
 }
 
+# The floor must survive the download itself: reserve the restore image's expected size
+# (HEAD size of its own URL, env estimate only if the HEAD fails; bytes already in the
+# .partial are not reserved twice). Floor 0 disables the gate and sends no request.
+expected_gb=0
+expected_src="disabled"
+if [ "$MIN_FREE_DISK_GB" -gt 0 ]; then
+  read -r expected_gb expected_src <<< "$(stage_download_expected "$url" macos "$DEST_ROOT/$version/$filename.partial")"
+fi
 free_gb="$(disk_free_gb)"
-if [ "${free_gb:-0}" -lt "$MIN_FREE_DISK_GB" ]; then
+if ! stage_download_headroom_ok "${free_gb:-0}" "$expected_gb" "$MIN_FREE_DISK_GB"; then
   reclaim_superseded_restore_ipsws
   free_gb="$(disk_free_gb)"
 fi
-if [ "${free_gb:-0}" -lt "$MIN_FREE_DISK_GB" ]; then
+if ! stage_download_headroom_ok "${free_gb:-0}" "$expected_gb" "$MIN_FREE_DISK_GB"; then
   # A resumable partial for this exact target means the floor already authorised this
   # download and the bytes on disk are download progress, not slack. Re-applying the floor to
   # a partly-downloaded image would re-wedge the lane in the same shape the reclaim just
@@ -237,7 +246,7 @@ if [ "${free_gb:-0}" -lt "$MIN_FREE_DISK_GB" ]; then
   if [ -f "$DEST_ROOT/$version/$filename.partial" ]; then
     log "RESUME: free ${free_gb}GB below disk floor ${MIN_FREE_DISK_GB}GB but ${filename}.partial is in flight; resuming"
   else
-    log "DEFER: free ${free_gb}GB below disk floor ${MIN_FREE_DISK_GB}GB before staging ${filename}"
+    log "DEFER: free ${free_gb}GB - expected ${expected_gb}GB (+${expected_gb}GB extraction scratch) below disk floor ${MIN_FREE_DISK_GB}GB before staging ${filename} (need $(stage_download_required_gb "$expected_gb" "$MIN_FREE_DISK_GB")GB). size=${expected_src}."
     exit 0
   fi
 fi

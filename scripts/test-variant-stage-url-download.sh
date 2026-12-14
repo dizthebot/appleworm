@@ -22,6 +22,7 @@ make_case() {
   local dir="$1" manifest_json="$2"
   mkdir -p "$dir/scripts" "$dir/data/intel" "$dir/work" "$dir/logs" "$dir/stubs" "$dir/home" "$dir/dest"
   cp "$ROOT/scripts/variant-stage.sh" "$dir/scripts/variant-stage.sh"
+  cp "$ROOT/scripts/stage-download-headroom-lib.sh" "$dir/scripts/"
   cp "$ROOT/scripts/dyld-cache-lib.sh" "$dir/scripts/dyld-cache-lib.sh"
   printf '%s\n' "$manifest_json" >"$dir/data/intel/macos_variant_targets.json"
 

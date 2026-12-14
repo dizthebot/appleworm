@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.." || exit 1
 
 ROOT="$(pwd)"
 . "$ROOT/scripts/dyld-cache-lib.sh"
+. "$ROOT/scripts/stage-download-headroom-lib.sh"
 
 PLATFORM="macos"
 TARGET_LIMIT="${APPLEWORM_VARIANT_TARGET_LIMIT:-5}"
@@ -213,20 +214,24 @@ fi
 # and (3) reported with a non-zero exit so run_step records WARN instead of OK.
 free_disk_gb() { df -g /System/Volumes/Data | tail -1 | awk '{print $4}'; }
 mark_blocked() { printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> "$BLOCKED_FILE"; }
+# Optional $1 is the GB the caller is about to download: the reclaim target becomes floor + that
+# size, so a pass that would pass the bare floor but sink below it mid-download still reclaims.
 reclaim_disk_floor_once() {
+  local reserve="${1:-0}" target
+  target=$((MIN_FREE_DISK_GB + reserve))
   [ "${DISK_RECLAIM_ATTEMPTED:-0}" = 0 ] || return 0
   FREE_GB="$(free_disk_gb)"
-  [ "${FREE_GB:-0}" -lt "$MIN_FREE_DISK_GB" ] || return 0
+  [ "${FREE_GB:-0}" -lt "$target" ] || return 0
   DISK_RECLAIM_ATTEMPTED=1
   if [ ! -f "$ROOT/scripts/variant-cache-maintenance.py" ]; then
     log "WARN: variant-cache-maintenance.py missing; cannot pressure-prune before ${PLATFORM} disk-floor check."
     return 0
   fi
-  log "RECLAIM: free ${FREE_GB}GB below disk floor ${MIN_FREE_DISK_GB}GB; pressure-pruning non-staged variant caches before deferring."
-  if python3 "$ROOT/scripts/variant-cache-maintenance.py" --pressure-prune-gb "$MIN_FREE_DISK_GB" --platforms macos,ios,ipados >> "$LOG" 2>&1; then
+  log "RECLAIM: free ${FREE_GB}GB below disk floor ${MIN_FREE_DISK_GB}GB + ${reserve}GB download; pressure-pruning non-staged variant caches before deferring."
+  if python3 "$ROOT/scripts/variant-cache-maintenance.py" --pressure-prune-gb "$target" --platforms macos,ios,ipados >> "$LOG" 2>&1; then
     local free_after
     free_after="$(free_disk_gb)"
-    log "RECLAIM: pressure-prune free ${FREE_GB}GB -> ${free_after:-0}GB (floor ${MIN_FREE_DISK_GB}GB)."
+    log "RECLAIM: pressure-prune free ${FREE_GB}GB -> ${free_after:-0}GB (target ${target}GB = floor ${MIN_FREE_DISK_GB}GB + download ${reserve}GB)."
   else
     local rc="$?"
     log "WARN: pressure-prune before ${PLATFORM} staging failed rc=$rc; continuing with disk-floor check."
@@ -389,6 +394,25 @@ while IFS=$'\t' read -r version build source_type url device; do
     mark_blocked "$version" "$build" "disk-floor"
     log "DEFER: free ${FREE_GB}GB below disk floor ${MIN_FREE_DISK_GB}GB before ${version}."
     continue
+  fi
+  # The floor must survive the download itself, not just hold before it starts: reserve this
+  # row's expected size (HEAD size of its own URL, env estimate only if the HEAD fails).
+  # Per row, not sticky: a later, smaller row may still fit. A floor of 0 disables the gate.
+  if [ "$MIN_FREE_DISK_GB" -gt 0 ]; then
+    filename="${url##*/}"
+    partial_path=""
+    [ -z "$url" ] || partial_path="$out/$filename.partial"
+    read -r EXPECTED_GB EXPECTED_SRC <<< "$(stage_download_expected "$url" "$PLATFORM" "$partial_path")"
+    FREE_GB="$(free_disk_gb)"
+    if ! stage_download_headroom_ok "${FREE_GB:-0}" "$EXPECTED_GB" "$MIN_FREE_DISK_GB"; then
+      reclaim_disk_floor_once "$EXPECTED_GB"
+      FREE_GB="$(free_disk_gb)"
+    fi
+    if ! stage_download_headroom_ok "${FREE_GB:-0}" "$EXPECTED_GB" "$MIN_FREE_DISK_GB"; then
+      mark_blocked "$version" "$build" "disk-floor"
+      log "DEFER: free ${FREE_GB}GB - expected ${EXPECTED_GB}GB (+${EXPECTED_GB}GB extraction scratch) below disk floor ${MIN_FREE_DISK_GB}GB before ${version} (${build}) (need $(stage_download_required_gb "$EXPECTED_GB" "$MIN_FREE_DISK_GB")GB). size=${EXPECTED_SRC}."
+      continue
+    fi
   fi
   log "DOWNLOAD: ${PLATFORM} ${version} (${build}) device=${device:-unknown} -> $out"
   if [ "$PRESSURE_BLOCKED" = 1 ]; then

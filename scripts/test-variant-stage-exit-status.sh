@@ -2,11 +2,16 @@
 set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# These cases pin the bare-floor and reclaim mechanics. Download-size headroom has its own
+# coverage in scripts/test-stage-download-headroom.sh, so zero the size estimate here (the stub
+# curl answers no HEAD) to keep the floor arithmetic these cases assert unchanged.
+export APPLEWORM_MACOS_IPSW_EST_GB=0 APPLEWORM_IOS_IPSW_EST_GB=0 APPLEWORM_IPADOS_IPSW_EST_GB=0
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 mkdir -p "$TMP/scripts" "$TMP/data/intel" "$TMP/work" "$TMP/logs" "$TMP/bin" "$TMP/ipsw-ios"
 cp "$ROOT/scripts/variant-stage.sh" "$TMP/scripts/"
+cp "$ROOT/scripts/stage-download-headroom-lib.sh" "$TMP/scripts/"
 cp "$ROOT/scripts/macos-kernel-stage.sh" "$TMP/scripts/"
 cp "$ROOT/scripts/variant-kernel-stage.sh" "$TMP/scripts/"
 cp "$ROOT/scripts/dyld-cache-lib.sh" "$TMP/scripts/"
@@ -25,6 +30,9 @@ SH
 # the test stays hermetic and never touches the network.
 cat > "$TMP/bin/curl" <<'SH'
 #!/bin/sh
+# The size-probe HEAD is not a downloader launch: fail it (no network) so the stager falls back
+# to its estimate, and keep it out of the launch log this test asserts on.
+case " $* " in *" -fsIL "*) exit 1 ;; esac
 if [ -n "${APPLEWORM_TEST_IPSW_CALLS:-}" ]; then printf 'called\n' >> "$APPLEWORM_TEST_IPSW_CALLS"; fi
 out=""
 url=""
