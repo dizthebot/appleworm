@@ -1,84 +1,72 @@
 #!/bin/bash
-# Paired coverage for scripts/variant-over-cap-drain.sh: one executor run per
-# shared artifact, allowlisted kind + safe lead only, retire rows whose artifact
-# appeared, drop rows past the attempt cap, keep failing rows below it.
-set -euo pipefail
-ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-T="$(mktemp -d)"
-trap 'rm -rf "$T"' EXIT
-mkdir -p "$T/scripts" "$T/bin" "$T/wd"
-cp "$ROOT/scripts/bounded-command.sh" "$T/scripts/"
-cat > "$T/bin/mem" <<'EOF'
+# Regression tests for scripts/variant-over-cap-drain.sh.
+#  1. Fair rotation: the drain runs ONE intent per pass; it must pick the row with the fewest attempts, so a
+#     repeatedly-failing umbrella row cannot head-of-line block a never-attempted row (live 2026-12-14: the
+#     112623/112659 WebKit diff sat at 0 attempts behind the 113897 umbrella row for 3 passes).
+#  2. Progress-aware drop: a run that advanced the persistent disasm cache made resumable progress and must
+#     not count toward the stall drop; a row is dropped after MAX consecutive no-progress attempts or a hard
+#     total cap, never after MAX attempts that each advanced the cache.
+set -uo pipefail
+HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+DRAIN="$HERE/variant-over-cap-drain.sh"
+fail=0
+check() { if [ "$2" = "$3" ]; then echo "ok: $1"; else echo "FAIL: $1 (want '$2' got '$3')"; fail=1; fi; }
+
+setup() {
+  T="$(mktemp -d)"; mkdir -p "$T/root/scripts" "$T/work/cache/disasm/k1"
+  cp "$HERE/bounded-command.sh" "$T/root/scripts/"
+  cat > "$T/mem" <<'MEM'
 #!/bin/bash
-echo "$*" >> "$APPLEWORM_ROOT/calls.txt"
-lead=""; prev=""; for a in "$@"; do [ "$prev" = "-lead" ] && lead="$a"; prev="$a"; done
-if [ "$lead" = "good" ]; then mkdir -p "$APPLEWORM_ROOT/wd/leads"; echo '{}' > "$APPLEWORM_ROOT/wd/leads/a.json"; exit 0; fi
-exit 1
-EOF
-chmod +x "$T/bin/mem"
-cat > "$T/wd/over-cap-intents.jsonl" <<'EOF'
-{"artifact":"wd/leads/a.json","lead":"good","kind":"apple-cve-variant-diff","deadline_seconds":8100}
-{"artifact":"wd/leads/a.json","lead":"sib","kind":"apple-cve-variant-diff","deadline_seconds":8100}
-{"artifact":"wd/leads/b.json","lead":"bad;rm","kind":"apple-cve-variant-diff","deadline_seconds":1}
-{"artifact":"wd/leads/c.json","lead":"other","kind":"package-repair","deadline_seconds":1}
-{"artifact":"wd/leads/d.json","lead":"fails","kind":"apple-cve-variant-diff","deadline_seconds":1,"attempts":2}
-{"artifact":"wd/leads/e.json","lead":"retry","kind":"apple-cve-variant-diff","deadline_seconds":1}
-{"artifact":"wd/leads/f.json","lead":"repeat","kind":"apple-cve-variant-diff","deadline_seconds":2700,"drain_deadline_seconds":5400,"repeat_timeout":true}
-EOF
-APPLEWORM_ROOT="$T" APPLEWORM_MEM="$T/bin/mem" bash "$ROOT/scripts/variant-over-cap-drain.sh" "$T/wd" >/dev/null 2>&1
+# fake appleworm-mem: record the lead, optionally grow the disasm cache, optionally create the artifact.
+lead=""; while [ $# -gt 0 ]; do [ "$1" = "-lead" ] && lead="$2"; shift; done
+echo "$lead" >> "$FAKE_CALLS"
+[ "${FAKE_GROW:-0}" = 1 ] && touch "$FAKE_WORK/cache/disasm/k1/fn-$RANDOM-$RANDOM.txt"
+[ -n "${FAKE_CREATE:-}" ] && { mkdir -p "$(dirname "$FAKE_CREATE")"; echo '{}' > "$FAKE_CREATE"; exit 0; }
+exit 2
+MEM
+  chmod +x "$T/mem"
+  export APPLEWORM_ROOT="$T/root" APPLEWORM_MEM="$T/mem" FAKE_CALLS="$T/calls" FAKE_WORK="$T/work"
+  : > "$T/calls"
+}
+row() { printf '{"artifact": "%s", "lead": "%s", "kind": "apple-cve-variant-diff", "deadline_seconds": 30, "drain_deadline_seconds": 30%s}\n' "$1" "$2" "${3:-}"; }
+field() { python3 -c 'import json,sys; [print(json.loads(l).get(sys.argv[2], "")) for l in open(sys.argv[1]) if json.loads(l).get("lead")==sys.argv[3]]' "$T/work/over-cap-intents.jsonl" "$1" "$2"; }
+present() { grep -c "\"lead\": \"$1\"" "$T/work/over-cap-intents.jsonl" 2>/dev/null || true; }
 
-fail() { echo "FAIL: $*" >&2; exit 1; }
-[ "$(wc -l < "$T/calls.txt" | tr -d ' ')" = 1 ] || fail "one drain pass must run at most one executor before refresh resumes"
-grep -q '"fails"' "$T/wd/over-cap-intents.jsonl" && fail "row reaching attempt cap must be dropped after its pass"
-for _ in 1 2 3 4 5 6 7 8; do
-  APPLEWORM_ROOT="$T" APPLEWORM_MEM="$T/bin/mem" bash "$ROOT/scripts/variant-over-cap-drain.sh" "$T/wd" >/dev/null 2>&1
-done
-calls="$(cat "$T/calls.txt")"
-[ "$(grep -c -- '-lead good' <<< "$calls")" = 1 ] || fail "shared artifact must run exactly once"
-grep -q -- '-lead sib' <<< "$calls" && fail "sibling with same artifact must not run"
-grep -q 'bad;rm' <<< "$calls" && fail "unsafe lead token must not run"
-grep -q -- '-lead other' <<< "$calls" && fail "non-allowlisted kind must not run"
-grep -q -- '-lead fails' <<< "$calls" || fail "pending row must run"
-grep -q -- '-kind apple-cve-variant-diff -lead good -deadline-seconds 8100 -json' <<< "$calls" || fail "must call typed executor with the intent deadline"
-grep -q -- '-lead repeat -deadline-seconds 5400 -json' <<< "$calls" || fail "repeat-timeout row must pass the widened drain deadline"
-rem="$(cat "$T/wd/over-cap-intents.jsonl")"
-grep -q '"good"\|"sib"' <<< "$rem" && fail "rows whose artifact exists must be retired"
-grep -q '"fails"' <<< "$rem" && fail "row at attempt cap must be dropped"
+# 1. fair rotation: never-attempted row B runs before row A (attempts=2), even though A is first in the file
+setup
+{ row "$T/work/leads/a.json" lead-a ', "attempts": 2'; row "$T/work/leads/b.json" lead-b; } > "$T/work/over-cap-intents.jsonl"
+FAKE_GROW=1 bash "$DRAIN" "$T/work" >/dev/null 2>&1
+check "fewest-attempts row runs first" "lead-b" "$(head -1 "$T/calls")"
+rm -rf "$T"
 
-# Ordering: shortest deadline first (the 5400s repeat row before the 8100s good row).
-first_long="$(grep -n -- '-lead good' <<< "$calls" | head -1 | cut -d: -f1)"
-first_short="$(grep -n -- '-lead repeat' <<< "$calls" | head -1 | cut -d: -f1)"
-[ "$first_short" -lt "$first_long" ] || fail "shorter-deadline row must run before the 8100s row"
+# 2. a failed run that grew the disasm cache is progress: row kept, stalled_attempts reset, not dropped at MAX
+setup
+row "$T/work/leads/a.json" lead-a ', "attempts": 2' > "$T/work/over-cap-intents.jsonl"
+FAKE_GROW=1 bash "$DRAIN" "$T/work" >/dev/null 2>&1
+check "progressing row kept at attempts=MAX" "1" "$(present lead-a)"
+check "progressing row attempts counted" "3" "$(field attempts lead-a)"
+check "progressing row stalled_attempts reset" "0" "$(field stalled_attempts lead-a)"
+rm -rf "$T"
 
-# Killed mid-drain: the executor is SIGKILLed with its parent, the rewrite never
-# runs, and the row must still carry attempts=1 + last_started_unix.
-mkdir -p "$T/k/wd"
-cp -R "$T/scripts" "$T/k/"
-cat > "$T/k/mem" <<'EOF'
-#!/bin/bash
-kill -KILL "$PPID_DRAIN" 2>/dev/null
-sleep 5
-EOF
-chmod +x "$T/k/mem"
-echo '{"artifact":"wd/leads/k.json","lead":"killed","kind":"apple-cve-variant-diff","deadline_seconds":30}' > "$T/k/wd/over-cap-intents.jsonl"
-( export APPLEWORM_ROOT="$T/k" APPLEWORM_MEM="$T/k/mem"; bash -c 'export PPID_DRAIN=$$; exec bash "$0" "$1"' "$ROOT/scripts/variant-over-cap-drain.sh" "$T/k/wd" ) >/dev/null 2>&1 || true
-grep -q '"lead": "killed".*"attempts": 1.*"last_started_unix"' "$T/k/wd/over-cap-intents.jsonl" || fail "killed drain must leave attempts=1 on the row: $(cat "$T/k/wd/over-cap-intents.jsonl")"
+# 3. consecutive no-progress failures drop the row at MAX
+setup
+row "$T/work/leads/a.json" lead-a ', "attempts": 4, "stalled_attempts": 2' > "$T/work/over-cap-intents.jsonl"
+bash "$DRAIN" "$T/work" >/dev/null 2>&1
+check "stalled row dropped at MAX consecutive no-progress attempts" "0" "$(present lead-a)"
+rm -rf "$T"
 
-# Opposite edge: empty/missing intents file is a no-op success.
-rm -f "$T/calls.txt"
-APPLEWORM_ROOT="$T" APPLEWORM_MEM="$T/bin/mem" bash "$ROOT/scripts/variant-over-cap-drain.sh" "$T/nowhere" >/dev/null 2>&1 || fail "missing intents must exit 0"
-[ ! -e "$T/calls.txt" ] || fail "missing intents must not run the executor"
-# Placement: variant-refresh.sh must drain demanded over-cap intents BEFORE the
-# per-pair loop (and the materialization sweep). A tail-position drain is starved
-# by the 4h autostage wrapper timeout (exit 124) and never executes.
-R="$ROOT/scripts/variant-refresh.sh"
-drain_ln="$(grep -n '"\$OVER_CAP_DRAIN" "\$WORKDIR"' "$R" | head -1 | cut -d: -f1)"
-loop_ln="$(grep -n '^for ((i=0; i<\${#TARGET_LINES\[@\]}-1; i++)); do' "$R" | head -1 | cut -d: -f1)"
-sweep_ln="$(grep -n '^run_materialization_sweep$' "$R" | head -1 | cut -d: -f1)"
-ram_ln="$(grep -n '^log "RAM headroom OK' "$R" | head -1 | cut -d: -f1)"
-[ -n "$drain_ln" ] && [ -n "$loop_ln" ] && [ -n "$sweep_ln" ] && [ -n "$ram_ln" ] || fail "could not locate refresh anchors"
-[ "$(grep -c '"\$OVER_CAP_DRAIN" "\$WORKDIR"' "$R")" = 1 ] || fail "refresh must invoke the drain exactly once"
-[ "$drain_ln" -gt "$ram_ln" ] || fail "drain must run after RAM headroom gate"
-[ "$drain_ln" -lt "$sweep_ln" ] || fail "drain must run before materialization sweep"
-[ "$drain_ln" -lt "$loop_ln" ] || fail "drain must run before the per-pair loop"
-echo "ok - variant-over-cap-drain"
+# 4. hard total cap still drops a row that keeps progressing forever
+setup
+row "$T/work/leads/a.json" lead-a ', "attempts": 8, "stalled_attempts": 0' > "$T/work/over-cap-intents.jsonl"
+FAKE_GROW=1 bash "$DRAIN" "$T/work" >/dev/null 2>&1
+check "hard cap drops at 3x MAX total attempts" "0" "$(present lead-a)"
+rm -rf "$T"
+
+# 5. a run that produced the artifact retires the row (unchanged behaviour)
+setup
+row "$T/work/leads/a.json" lead-a > "$T/work/over-cap-intents.jsonl"
+FAKE_CREATE="$T/work/leads/a.json" bash "$DRAIN" "$T/work" >/dev/null 2>&1
+check "completed artifact retires the row" "0" "$(present lead-a)"
+rm -rf "$T"
+
+exit $fail

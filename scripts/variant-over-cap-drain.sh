@@ -9,8 +9,13 @@
 # per artifact with a deadline of at least the intent's deadline_seconds.
 # Run only one intent per refresh pass so the parent still has time to diff
 # staged pairs; multiple long intents consumed its entire four-hour deadline.
-# Rows whose artifact now exists are retired; rows that fail are retried up to
-# APPLEWORM_VARIANT_OVER_CAP_MAX_ATTEMPTS, then dropped with a log line.
+# Rows whose artifact now exists are retired. A failed run that grew the persistent
+# disasm cache (<workdir>/cache/disasm) made resumable progress, so it resets the row's
+# stalled_attempts; a row is dropped (with a log line) after
+# APPLEWORM_VARIANT_OVER_CAP_MAX_ATTEMPTS consecutive no-progress attempts, or after
+# APPLEWORM_VARIANT_OVER_CAP_HARD_MAX_ATTEMPTS total attempts (default 3x MAX).
+# Rows are picked fewest-attempts first so one long umbrella row cannot
+# head-of-line block a never-attempted row across passes.
 set -uo pipefail
 
 ROOT="${APPLEWORM_ROOT:-$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}"
@@ -19,6 +24,9 @@ MEM="${APPLEWORM_MEM:-$ROOT/bin/appleworm-mem}"
 INTENTS="$WORKDIR/over-cap-intents.jsonl"
 GRACE="${APPLEWORM_VARIANT_OVER_CAP_GRACE_SECONDS:-600}"
 MAX_ATTEMPTS="${APPLEWORM_VARIANT_OVER_CAP_MAX_ATTEMPTS:-3}"
+HARD_MAX_ATTEMPTS="${APPLEWORM_VARIANT_OVER_CAP_HARD_MAX_ATTEMPTS:-$(( MAX_ATTEMPTS * 3 ))}"
+DISASM_CACHE="$WORKDIR/cache/disasm"
+disasm_cache_entries() { find "$DISASM_CACHE" -type f 2>/dev/null | wc -l | tr -d ' '; }
 log() { echo "[$(date '+%Y-%m-%dT%H:%M:%S')] over-cap-drain: $*"; }
 
 [ -s "$INTENTS" ] || { log "no intents at $INTENTS"; exit 0; }
@@ -32,9 +40,9 @@ log() { echo "[$(date '+%Y-%m-%dT%H:%M:%S')] over-cap-drain: $*"; }
 # 4h macos-variant-refresh budget for 5+ consecutive cycles because this drop
 # never ran before the deadline fired).
 retire_and_drop() {
-  python3 - "$INTENTS" "$ROOT" "$MAX_ATTEMPTS" <<'PY'
+  python3 - "$INTENTS" "$ROOT" "$MAX_ATTEMPTS" "$HARD_MAX_ATTEMPTS" <<'PY'
 import json, os, sys
-path, root, max_attempts = sys.argv[1], sys.argv[2], int(sys.argv[3])
+path, root, max_attempts, hard_max = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 keep, retired, dropped = [], 0, 0
 for line in open(path):
     try:
@@ -46,9 +54,11 @@ for line in open(path):
     if art and os.path.exists(full):
         retired += 1
         continue
-    if int(r.get("attempts") or 0) >= max_attempts:
+    attempts, stalled = int(r.get("attempts") or 0), int(r.get("stalled_attempts") or 0)
+    if stalled >= max_attempts or attempts >= hard_max:
         dropped += 1
-        print(f"over-cap-drain: DROP after {r['attempts']} attempts artifact={art} lead={r.get('lead')}", file=sys.stderr)
+        why = "no-progress" if stalled >= max_attempts else "hard-cap"
+        print(f"over-cap-drain: DROP reason={why} attempts={attempts} stalled_attempts={stalled} artifact={art} lead={r.get('lead')}", file=sys.stderr)
         continue
     keep.append(r)
 tmp = path + ".tmp"
@@ -77,10 +87,11 @@ for line in open(path):
     full = art if os.path.isabs(art) else os.path.join(root, art)
     if os.path.exists(full):
         continue
-    out.append((int(r.get("drain_deadline_seconds") or r.get("deadline_seconds") or 0), lead, kind, art))
-# Shortest deadline first: one 8100s umbrella row must not head-of-line block
-# the shorter rows behind it when the pass is cut short.
-for deadline, lead, kind, art in sorted(out, key=lambda t: t[0]):
+    out.append((int(r.get("attempts") or 0), int(r.get("drain_deadline_seconds") or r.get("deadline_seconds") or 0), lead, kind, art))
+# Fewest attempts first, then shortest deadline: only ONE intent runs per pass, so
+# a repeatedly-failing umbrella row must not head-of-line block a never-attempted
+# row, and one 8100s row must not block shorter rows when the pass is cut short.
+for _attempts, deadline, lead, kind, art in sorted(out, key=lambda t: (t[0], t[1])):
     print("\t".join([lead, kind, str(deadline), art]))
 PY
 )"
@@ -106,6 +117,9 @@ for line in open(path):
         continue
     if str(r.get("artifact", "")) == art:
         r["attempts"] = int(r.get("attempts") or 0) + 1
+        # Counted as stalled until the run proves progress (below), so a run killed
+        # mid-drain is conservatively a no-progress attempt.
+        r["stalled_attempts"] = int(r.get("stalled_attempts") or 0) + 1
         r["last_started_unix"] = int(time.time())
     rows.append(r)
 tmp = path + ".tmp"
@@ -114,10 +128,35 @@ with open(tmp, "w") as f:
         f.write(json.dumps(r) + "\n")
 os.replace(tmp, path)
 PY
+    cache_before="$(disasm_cache_entries)"
     if "$ROOT/scripts/bounded-command.sh" --deadline "$outer" -- "$MEM" yield-plan execute -kind "$kind" -lead "$lead" -deadline-seconds "$deadline" -json; then
       log "DONE lead=$lead artifact=$art"
     else
       log "FAIL rc=$? lead=$lead artifact=$art"
+    fi
+    cache_after="$(disasm_cache_entries)"
+    if [ "${cache_after:-0}" -gt "${cache_before:-0}" ]; then
+      # The persistent disasm cache grew: the next attempt resumes from it, so this
+      # attempt is progress, not a stall.
+      log "PROGRESS lead=$lead disasm_cache_entries=$cache_before->$cache_after"
+      python3 - "$INTENTS" "$art" <<'PY'
+import json, os, sys
+path, art = sys.argv[1], sys.argv[2]
+rows = []
+for line in open(path):
+    try:
+        r = json.loads(line)
+    except Exception:
+        continue
+    if str(r.get("artifact", "")) == art:
+        r["stalled_attempts"] = 0
+    rows.append(r)
+tmp = path + ".tmp"
+with open(tmp, "w") as f:
+    for r in rows:
+        f.write(json.dumps(r) + "\n")
+os.replace(tmp, path)
+PY
     fi
     retire_and_drop
     break
