@@ -69,7 +69,7 @@ def _link_lead(cand):
 
 
 def chain_composability_finding(data=None):
-    """composable_now>0 when candidate chains exist -- else grant_rung is starved."""
+    """composable_now>0 when candidate chains exist -- else the proven links need primitive->code-exec conversion (grant_rung is now derived; a crash caps honestly at register-control)."""
     err = ""
     if data is None:
         data, err = _mem_json(["chain", "candidates", "-json", "-dry-run"])
@@ -96,15 +96,21 @@ def chain_composability_finding(data=None):
     # The defect: candidates exist (often proven-tier) but ZERO compose.
     top = ", ".join(_link_lead(c) for c in (proven or cands)[:4]) or "(see `chain gaps`)"
     detail = (
-        "composable_now=0 of %d chain candidate(s) (%d proven-tier); every chain blocks on a "
-        "missing typed grant_rung on its proven link. Top links needing a proven -grant-rung: %s"
+        "composable_now=0 of %d chain candidate(s) (%d proven-tier). grant_rung IS now derived "
+        "(crash faults cap honestly at register-control); chains still do not compose because no "
+        "proven link grants a capability that satisfies its successor's requires -- local-position "
+        "requires derive to code-exec and a crash-derived grant tops out at register-control. "
+        "Proven links stuck below the required capability: %s"
         % (len(cands), len(proven), top)
     )
     action = (
-        "max-payout chains cannot form: grant_rung is unpopulated on proven links and no "
-        "actuator derives it. Land the grant-rung backfill actuator (derive grant_rung from the "
-        "linked IPS rung via internal/ips) in cmdEscalateBackfill, then verify composable_now>0. "
-        "Blocking links: %s" % top
+        "NOT a data-backfill gap -- the grant-rung backfill actuator already shipped and grant_rung "
+        "is derived. The binding constraint is primitive->code-exec CONVERSION on the proven links "
+        "(route=conversion): a crash proves at most register-control, so drive each held reached-"
+        "primitive to a code-exec (or capability-matching) grant on its own distinct victim via the "
+        "finishing/conversion lane -- hunting work, not an actuator. Where a successor's required "
+        "position is genuinely reachable from a lower capability, instead set an explicit "
+        "requires_capability on that lead. Links to convert: %s" % top
     )
     return ("WARN", "chain-composability", detail, action)
 
