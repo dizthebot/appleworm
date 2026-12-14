@@ -2056,20 +2056,23 @@ func (s *AppleCVEStore) MarkMissReview(ctx context.Context, leadKey, cveID, advi
 		matchKey    string
 		status      string
 		substatus   string
+		leadKey     string
+		lifecycle   string
+		lifeSub     string
 	}
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return 0, err
 	}
 	defer tx.Rollback()
-	selected, err := tx.QueryContext(ctx, `SELECT cve_id, advisory_url, component, prescribed_ledger_path, prescribed_match_key FROM apple_cve_matrix`+where, whereArgs...)
+	selected, err := tx.QueryContext(ctx, `SELECT cve_id, advisory_url, component, prescribed_ledger_path, prescribed_match_key, lead_key, status, status_substatus FROM apple_cve_matrix`+where, whereArgs...)
 	if err != nil {
 		return 0, err
 	}
 	var targets []missReviewTarget
 	for selected.Next() {
 		var target missReviewTarget
-		if err := selected.Scan(&target.cveID, &target.advisoryURL, &target.component, &target.ledgerPath, &target.matchKey); err != nil {
+		if err := selected.Scan(&target.cveID, &target.advisoryURL, &target.component, &target.ledgerPath, &target.matchKey, &target.leadKey, &target.lifecycle, &target.lifeSub); err != nil {
 			_ = selected.Close()
 			return 0, err
 		}
@@ -2083,6 +2086,13 @@ func (s *AppleCVEStore) MarkMissReview(ctx context.Context, leadKey, cveID, advi
 		if status == "complete" && enforcesPrescribedFix && (target.ledgerPath == "" || target.matchKey == "") {
 			_ = selected.Close()
 			return 0, fmt.Errorf("complete miss review with %s requires -prescribed-ledger-path and -prescribed-match-key so the durable change is mechanically checked", applewormChange)
+		}
+		if status == "complete" {
+			probe := AppleCVEMatrixRow{Status: target.lifecycle, StatusSubstatus: target.lifeSub, MissReviewStatus: "complete"}
+			if code, _ := AppleCVEMissReviewObligationIssue(probe, repoRoot); code == "source-change-unbound" {
+				_ = selected.Close()
+				return 0, fmt.Errorf("refusing complete miss review for %s: lifecycle %s/%s is nonterminal (%s); mark the row terminal or deferred with a typed -blocker first", target.leadKey, target.lifecycle, target.lifeSub, code)
+			}
 		}
 		target.status = status
 		if status == "in-progress" && enforcesPrescribedFix {

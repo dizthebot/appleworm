@@ -617,6 +617,13 @@ func TestAppleCVEStoreMarkMissReviewValidatesAndPropagates(t *testing.T) {
 	if _, err := store.MarkMissReview(ctx, fixtures[0].LeadKey, "", "", "", "", "complete", "coverage-gap", "coverage-requeue", "prose-only requeue", "", "", ""); err == nil {
 		t.Fatal("complete miss review accepted coverage-requeue without prescribed ledger proof")
 	}
+	if _, err := store.MarkMissReview(ctx, fixtures[0].LeadKey, "", "", "", "", "complete", "coverage-gap", "skill-update", "skills/feedback-loop-optimizer/SKILL.md updated for missing pattern", "", "", ""); err == nil || !strings.Contains(err.Error(), "nonterminal") {
+		t.Fatalf("complete miss review on needs-diff row must be refused, err=%v", err)
+	}
+	fixtures[0].Status = "covered"
+	if err := store.UpsertMatrixRow(ctx, fixtures[0]); err != nil {
+		t.Fatal(err)
+	}
 	n, err := store.MarkMissReview(ctx, fixtures[0].LeadKey, "", "", "", "", "complete", "coverage-gap", "skill-update", "skills/feedback-loop-optimizer/SKILL.md updated for missing pattern", "", "", "")
 	if err != nil {
 		t.Fatal(err)
