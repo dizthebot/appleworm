@@ -16006,6 +16006,9 @@ func TestYieldNextCriticalOutputStaleRoutesDashboardOnlyAlertToHunterQueue(t *te
 	if !strings.Contains(got.NextCommand, "feedback action") || !strings.Contains(got.NextCommand, "critical-output-stale") {
 		t.Fatalf("critical-output row lacks runnable feedback action: %q", got.NextCommand)
 	}
+	if strings.Contains(got.NextCommand, "-loop-trigger critical-output-stale") || !strings.Contains(got.NextCommand, "-loop-trigger event") {
+		t.Fatalf("critical-output row must use a valid loop_trigger enum value: %q", got.NextCommand)
+	}
 	if got.OracleContract == nil || got.OracleContract.Kind != "critical-output-stale" ||
 		!strings.Contains(got.RequiredArtifact, "failed_step") ||
 		!strings.Contains(got.StopRule, "hard-wall") {
