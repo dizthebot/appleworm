@@ -2605,13 +2605,12 @@ func yieldNextAwaitingOperatorExemptKind(kind string) bool {
 	return yieldNextCoverageReservedKind(kind)
 }
 
-// yieldNextAwaitingOperatorMinCompact is the shortest compact-key suffix match trusted as the same
-// lead (chain rows spell the escalation key with a "<kind>|lead:" or "chain-synthesis:" wrapper).
-const yieldNextAwaitingOperatorMinCompact = 24
-
 // yieldNextItemAwaitingOperator reports whether the row re-serves a lead that
-// learning.EscalationAwaitingOperator holds for the operator. Identity is the lead key (exact folded
-// key, or the chain-row wrapper form), never row prose.
+// learning.EscalationAwaitingOperator holds for the operator. Identity is the canonical routing identity
+// (learning.LeadRoutingIdentity strips "yield:" and "<kind>|lead:" wrappers) compared EXACTLY, never a
+// key substring or row prose. A chain-synthesis row re-serves the lead only when that lead is its sole
+// root (the whole remainder after the prefix); a multi-root chain is distinct cross-lead work and stays
+// served.
 func yieldNextItemAwaitingOperator(item yieldNextItem, awaiting []learning.Escalation) (learning.Escalation, bool) {
 	if len(awaiting) == 0 || yieldNextAwaitingOperatorExemptKind(item.Kind) {
 		return learning.Escalation{}, false
@@ -2621,16 +2620,19 @@ func yieldNextItemAwaitingOperator(item yieldNextItem, awaiting []learning.Escal
 		if key == "" {
 			continue
 		}
-		compact := compactLeadKey(key)
+		ids := []string{learning.LeadRoutingIdentity(key)}
+		if root, ok := strings.CutPrefix(key, chainSynthesisLeadKeyPrefix); ok {
+			ids = append(ids, learning.LeadRoutingIdentity(root))
+		}
 		for _, esc := range awaiting {
-			escKey := learning.EscalationQueueKey(esc.LeadKey)
-			if escKey == key {
-				return esc, true
+			escID := learning.LeadRoutingIdentity(esc.LeadKey)
+			if escID == "" {
+				continue
 			}
-			escCompact := compactLeadKey(escKey)
-			if len(compact) >= yieldNextAwaitingOperatorMinCompact && len(escCompact) >= yieldNextAwaitingOperatorMinCompact &&
-				(strings.HasSuffix(compact, escCompact) || strings.HasSuffix(escCompact, compact)) {
-				return esc, true
+			for _, id := range ids {
+				if id == escID {
+					return esc, true
+				}
 			}
 		}
 	}

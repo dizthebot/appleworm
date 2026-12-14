@@ -35,6 +35,8 @@ func awaitingRows() []yieldNextItem {
 		yieldNextItem{Kind: "package-upgrade", Priority: 150, LeadKey: chainKey, NextCommand: "x"},
 		yieldNextItem{Kind: "blocker-unlock", Priority: 150, LeadKey: chainKey, NextCommand: "x"},
 		yieldNextItem{Kind: "conversion-pressure", Priority: 171, LeadKey: "unrelated-open-lead-with-a-long-enough-key", NextCommand: "x"},
+		// Multi-root chain whose sorted roots end with the parked lead: distinct cross-lead work.
+		yieldNextItem{Kind: "chain-synthesis", Priority: 29, LeadKey: multiRootChainKey(), NextCommand: "x"},
 	)
 	return items
 }
@@ -61,6 +63,9 @@ func TestYieldLanesSkipAwaitingOperatorLeadThroughSharedPredicate(t *testing.T) 
 	}
 	if served["chain-synthesis|chain-synthesis:"+chainKey] || served["conversion-pressure|yield:"+awaitingTestLead] {
 		t.Fatalf("wrapper/alias spellings of the lead must be withheld; served=%v", served)
+	}
+	if !served["chain-synthesis|"+multiRootChainKey()] {
+		t.Fatalf("a multi-root chain that merely ends with the parked lead is distinct cross-lead work and must stay served (identity is exact, never a key suffix); served=%v", served)
 	}
 	for _, kept := range []string{"package-upgrade|" + chainKey, "blocker-unlock|" + chainKey, "conversion-pressure|unrelated-open-lead-with-a-long-enough-key"} {
 		if !served[kept] {
@@ -98,4 +103,8 @@ func TestEscalateNextAndListOpenSkipAwaitingOperatorLead(t *testing.T) {
 	if got := learning.ListEscalations(""); len(got) != 1 {
 		t.Fatalf("the escalation must not be dropped from the ledger, got %d", len(got))
 	}
+}
+
+func multiRootChainKey() string {
+	return "chain-synthesis:aaaa-distinct-root-lead-key-for-a-cross-lead-chain:leak|lead:yield:" + awaitingTestLead
 }

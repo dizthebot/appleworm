@@ -6,6 +6,9 @@ import (
 	"strings"
 )
 
+// chainSynthesisLeadKeyPrefix prefixes every chain-synthesis lead key.
+const chainSynthesisLeadKeyPrefix = "chain-synthesis:"
+
 // chainSynthesisLeadKey builds a bounded, order-stable key from the real leaf
 // components a synthesis spans. Falls back to the endpoint keys only when neither
 // endpoint could contribute a root (legacy rows with no recoverable provenance).
@@ -21,10 +24,10 @@ func chainSynthesisLeadKey(roots []string, source, sink chainNode) string {
 		uniq = append(uniq, root)
 	}
 	if len(uniq) == 0 {
-		return fmt.Sprintf("chain-synthesis:%s:%s", source.LeadKey, sink.LeadKey)
+		return chainSynthesisLeadKeyPrefix + source.LeadKey + ":" + sink.LeadKey
 	}
 	sort.Strings(uniq)
-	return "chain-synthesis:" + strings.Join(uniq, ":")
+	return chainSynthesisLeadKeyPrefix + strings.Join(uniq, ":")
 }
 
 func yieldNextFromChainSynthesis(opts yieldNextOptions) []yieldNextItem {

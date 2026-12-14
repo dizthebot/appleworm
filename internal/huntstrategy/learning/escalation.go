@@ -1182,6 +1182,10 @@ var findingSigKindRe = regexp.MustCompile(`^[a-z0-9_-]+$`)
 // identity used to credit an observation to the row being worked. Alias grouping and verdict
 // propagation keep escalationAliasKey: a finding-signature twin may carry its own root-caused verdict
 // that must not fan out to live rows (ReconcileEscalationAliases copies walls across a group).
+// LeadRoutingIdentity exports the canonical lead identity (leadRoutingIdentity) so cmd-side matchers
+// compare leads exactly instead of re-deriving identity from key substrings.
+func LeadRoutingIdentity(key string) string { return leadRoutingIdentity(key) }
+
 func leadRoutingIdentity(key string) string {
 	k := strings.ToLower(strings.TrimSpace(key))
 	for {
