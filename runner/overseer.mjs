@@ -5096,6 +5096,24 @@ function runEscalationReconcile() {
     const zero = zm ? Number(zm[1]) : 0;
     if (stalled > 0 || zero > 0) notes.push(`${stalled} stalled-churn + ${zero} zero-attempt deferred`);
   } catch {}
+  // Aliases: close an open row under an EXISTING terminal / exact-KILLED-FP verdict on its twin, so a
+  // lead already walled/killed/submitted under one key stops re-leasing under an alias key. Conservative
+  // (closes only a row matching an existing terminal verdict; reopenable). 0 automatic callers before
+  // this -- same "implemented but never scheduled" defect as backlog above (Fork-C never-periodic audit).
+  try {
+    const out = mem(["escalate-reconcile", "aliases"]);
+    const am = /reconciled aliases:\s+(\d+)\s+open row\(s\) closed/i.exec(out || "");
+    if (am && Number(am[1]) > 0) notes.push(`${am[1]} alias-twin(s) closed`);
+  } catch {}
+  // Submitted-overlap: retire an open escalation whose surface is already SUBMITTED and patch-verified
+  // (Apple shipped the fix + a ticket exists), so patch-closed surfaces stop drawing conversion cycles.
+  // Conservative: a submitted-but-unpatched surface stays OPEN for variant hunting (only patch-sufficient
+  // + ticketed rows retire). 0 automatic callers before this.
+  try {
+    const out = mem(["escalate-reconcile", "submitted-overlap", "-apply"]);
+    const om = /submitted-overlap:\s+(\d+)\s+retired/i.exec(out || "");
+    if (om && Number(om[1]) > 0) notes.push(`${om[1]} submitted-overlap retired`);
+  } catch {}
   return notes.join("; ");
 }
 
