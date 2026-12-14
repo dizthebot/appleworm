@@ -98,8 +98,13 @@ def hash_file(path: pathlib.Path) -> str:
     return digest.hexdigest()
 
 
+def targets_manifest_path(platform: str) -> pathlib.Path:
+    """The platform's variant targets manifest (the last-five coverage contract); one definition for every reader."""
+    return ROOT / "data" / "intel" / f"{platform}_variant_targets.json"
+
+
 def active_builds_for_platform(platform: str) -> Set[str]:
-    path = ROOT / "data" / "intel" / f"{platform}_variant_targets.json"
+    path = targets_manifest_path(platform)
     if not path.exists():
         log(f"WARN: missing variant targets {path}; skipping retention for {platform}")
         return set()
@@ -795,7 +800,7 @@ PRESSURE_PROTECTED_LAST_N_TARGETS = 5
 
 def last_n_target_builds(platform: str, n: int = PRESSURE_PROTECTED_LAST_N_TARGETS) -> Set[str]:
     """The newest n manifest targets (manifest order is newest first): the pipeline's last-five coverage contract."""
-    path = ROOT / "data" / "intel" / f"{platform}_variant_targets.json"
+    path = targets_manifest_path(platform)
     try:
         rows = json.loads(path.read_text())
     except (OSError, ValueError):
@@ -884,6 +889,20 @@ def newest_builds_per_train(builds: Iterable[str]) -> Set[str]:
         rank = (0 if m.group(3) else 1, int(m.group(2)))
         if m.group(1) not in best or rank > best[m.group(1)][0]:
             best[m.group(1)] = (rank, build)
+    return {build for _rank, build in best.values()}
+
+
+def newest_build_per_major(builds: Iterable[str]) -> Set[str]:
+    """Newest build of each major (23x, 24x, ...): highest train letter, then build number; shipping outranks beta."""
+    best: dict[str, tuple[tuple[int, str, int], str]] = {}
+    for build in builds:
+        m = BUILD_TOKEN.match(build)
+        if m is None:
+            continue
+        major = m.group(1)[:2]
+        rank = (0 if m.group(3) else 1, m.group(1)[2], int(m.group(2)))
+        if major not in best or rank > best[major][0]:
+            best[major] = (rank, build)
     return {build for _rank, build in best.values()}
 
 
@@ -1020,9 +1039,16 @@ def pressure_prune_candidates(
                     build = build_from_dirname(child.name)
                     if build is not None:
                         resident.append((root, child, build))
-        newest = newest_builds_per_train(build for _root, _child, build in resident) if model is not None else set()
+        resident_builds = [build for _root, _child, build in resident]
+        newest: Set[str] = set()
         if model is not None:
-            newest |= last_n_target_builds(platform)
+            if targets_manifest_path(platform).is_file():
+                newest = newest_builds_per_train(resident_builds) | last_n_target_builds(platform)
+            else:
+                # No manifest means no last-five coverage contract for this platform (2026-12-14: no iOS/iPadOS
+                # targets producer exists). Per-train anchors then protect every resident point release forever,
+                # so keep one anchor per major; builds typed demand names stay protected by the checks below.
+                newest = newest_build_per_major(resident_builds)
         for root, child, build in resident:
             priority = priority_by_build.get(build, -1)
             if model is None and build in staged:

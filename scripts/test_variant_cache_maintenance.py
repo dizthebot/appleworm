@@ -739,6 +739,47 @@ class VariantCacheMaintenanceTests(unittest.TestCase):
             self.assertIn("cold-no-open-demand parked-rows-only", log)
             self.assertLess(log.index("24G90__"), log.index("25E246__"))  # unreferenced is evicted before parked
 
+    def _stage_device_dir(self, root, platform, side, build, payload=b"i" * 8):
+        directory = root / "work" / f"variant-diff-{platform}" / side / f"{build}__iPhone17,1"
+        write_file(directory / "dyld_shared_cache_arm64e", payload)
+        stamp = time.time() - 10 * 24 * 3600
+        for path in [directory, *directory.rglob("*")]:
+            os.utime(path, (stamp, stamp))
+        return directory
+
+    def test_pressure_prune_without_targets_manifest_protects_only_newest_build_per_major(self):
+        # 2026-12-14: no iOS/iPadOS targets producer exists, so <platform>_variant_targets.json is absent. Keying the
+        # anchor by point-release train (23D/23E/23F/23G) made every resident iOS 26.x cache "newest of its train", so
+        # ~120 GB with no typed demand stayed protected while demanded macOS victim builds sat below the disk floor.
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            cold = [self._stage_device_dir(root, "ios", "old", b) for b in ("23D8133", "23E254", "23F84")]
+            anchor = self._stage_device_dir(root, "ios", "new", "23G71")
+            expected = sum(dir_bytes(d) for d in cold)
+            mod = self._cold_policy_module(root, host="26C5056A")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                freed = mod.do_pressure_prune(["ios"], dry_run=False, floor_gb=1.0)
+            self.assertEqual(freed, expected)
+            for directory in cold:
+                self.assertFalse(directory.exists(), directory)
+            self.assertTrue(anchor.exists())
+
+    def test_pressure_prune_with_targets_manifest_keeps_per_train_anchors(self):
+        # Control: a readable manifest is the coverage contract, so the per-train anchors stay protected.
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            write_json(root / "data" / "intel" / "ios_variant_targets.json", [{"version": "26.6", "build": "23G71"}])
+            kept = [self._stage_device_dir(root, "ios", "old", b) for b in ("23D8133", "23E254", "23F84")]
+            kept.append(self._stage_device_dir(root, "ios", "new", "23G71"))
+            mod = self._cold_policy_module(root, host="26C5056A")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                freed = mod.do_pressure_prune(["ios"], dry_run=False, floor_gb=1.0)
+            self.assertEqual(freed, 0)
+            for directory in kept:
+                self.assertTrue(directory.exists(), directory)
+
     def test_pressure_prune_stops_at_floor_plus_margin_and_evicts_oldest_diff_use_first(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
