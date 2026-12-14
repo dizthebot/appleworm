@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-14T08:15:54Z",
+  "updated_at": "2026-12-14T08:49:44Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-14T08:15:54Z"
+      "last_seen": "2026-12-14T08:49:44Z"
     },
     {
       "id": "apple-security-releases",
@@ -16983,9 +16983,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-reach"
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-13T21:26:37Z"
+      "updated_at": "2026-12-14T08:49:44Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-43778-ios-18-7-10-kernel",
@@ -22691,9 +22691,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.6. Target images: com.apple.filesystems.hfs.kext. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
+      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.6. Target images: com.apple.filesystems.hfs.kext, com.apple.FinderInfo, com.apple.ResourceFork. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -22706,10 +22706,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-reach",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-13T21:26:37Z"
+      "updated_at": "2026-12-14T08:49:44Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-43778-ios-26-6-kernel",
@@ -29724,7 +29724,7 @@
       "primitive": "kernel code execution",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff AVEVideoEncoder against the vulnerable predecessor for macOS 26.6. Target images: com.apple.driver.AppleAVE2. Current status reason: runtime reach: uid501 IOServiceOpen(AppleAVE2Driver,type=1) kr=0 on 26C5056a, TARGET_TRIGGER_SENT=0; CVE leaf fixed on current build; variant candidate CheckLRMEInfo resolution-check omission + CheckInfo cap loosened to INT_MAX -> LRB wt2 32-bit wrap; next = configure-only probe on sacrificial bare-metal AVE2 host; public PoC c62251ce reach-only, replay withheld (panic-class on primary host).",
+      "harness_idea": "Diff AVEVideoEncoder against the vulnerable predecessor for macOS 26.6. Target images: com.apple.driver.AppleAVE2. Current status reason: runtime reach PROVEN 26C5056a: public VTMotionEstimationSession -> IOServiceOpen(AppleAVE2,type=2 LRME) + sel1 Open/sel3 Config/sel5 Start st=0 uid501; static chain Start->Verify->CheckLRMEInfo(no dim gate)->LRME_CalcSurfaceInfo->CalcBufSizeOfLRB wt2 32-bit wrap; TARGET_TRIGGER_SENT=0; overflow trigger needs sacrificial bare-metal AVE2 host (hardware-absent; live runtime host only AVE2 box).",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side; refresh the public PoC against the current target and record exact-fixed-CVE replay vs residual current-build variant before submission work",
       "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
@@ -29747,7 +29747,7 @@
         "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T08:15:54Z"
+      "updated_at": "2026-12-14T08:49:44Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-65359-macos-27-kernel",
@@ -30736,6 +30736,123 @@
         "substatus-needs-target-map"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
+    },
+    {
+      "id": "apple-cve-miss-review-cve-2026-111497-macos-27-2-1-brotli",
+      "title": "CVE-2026-111497 · macOS 27.2.1 · brotli · miss review",
+      "status": "needs-run",
+      "priority": 120,
+      "component": "brotli",
+      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
+      "bug_class": "memory_corruption/memory safety",
+      "primitive": "memory safety",
+      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
+      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
+      "harness_idea": "Review apple-cve-cve-2026-111497-macos-27-2-1-brotli: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-111497-macos-27-2-1-brotli -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
+      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
+      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://github.com/AdapptOnAzure/CVE-2026-111497-DotNetBrotliScan",
+        "https://github.com/AdapptOnAzure/cve-2026-111497-mitigation",
+        "https://github.com/AmanSin001/node-brotli-check",
+        "https://github.com/Arkango/CVE-2026-111497",
+        "https://github.com/Blackman99/lotstamp",
+        "https://github.com/CaterMaoZi/CVE-2026-111497-POC",
+        "https://github.com/Charlie-Netdevops/node-hostcheck",
+        "https://github.com/ChriSec7/CVE-2026-111497-POC",
+        "https://github.com/CompleteTech-Security/http2shell-check",
+        "https://github.com/CompleteTech-Security/node2shell-check",
+        "https://github.com/EQSTLab/CVE-2026-111497",
+        "https://github.com/FranklinF25/http2shell",
+        "https://github.com/Ghost-Bx1/DotNet-HTTP2Shell-CVE-2026-111497",
+        "https://github.com/Ghost-Bx1/Node2Shell-CVE-2026-111497",
+        "https://github.com/GlobularOne/HTTP2Shell-PoC",
+        "https://github.com/Hika-sec/http2shell-CVE-2026-111497",
+        "https://github.com/KarpelesLab/broccoli2shell",
+        "https://github.com/MchinaMd57764/CVE-2026-111497-PoC",
+        "https://github.com/Nucklear/CVE-2026-111497-working",
+        "https://github.com/Nyamort/brotli-pingback-lab",
+        "https://github.com/OhMyDitzzy/CVE-2026-111497",
+        "https://github.com/OrnisLab/2shell-advisories",
+        "https://github.com/Quaerendir/node2shell-audit",
+        "https://github.com/RedSideSecurity/node2shell",
+        "https://github.com/SYM01/cve-2026-111497",
+        "https://github.com/Sami-AlEsh/nodejs-security-check",
+        "https://github.com/Secragon/node2shell-radar",
+        "https://github.com/Sumit0x00/node2shell",
+        "https://github.com/TahuCryptsi/brotli-distro-check",
+        "https://github.com/TahuCryptsi/node-brotli-check",
+        "https://github.com/TheFool-TAROT/CVE-2026-111497-brotli-pwn",
+        "https://github.com/adachis/pillow-patched-brotli",
+        "https://github.com/akaihigurashi/brotli2scan",
+        "https://github.com/alequinterok/CVE-2026-111497",
+        "https://github.com/amier-ge/Node2Shell",
+        "https://github.com/amier-ge/node2shell-checker",
+        "https://github.com/apaonum/brotli-cve-check",
+        "https://github.com/ashrafzaryouh/CVE-2026-111497",
+        "https://github.com/avatarnewyork/brotli-check",
+        "https://github.com/axisops/CVE-2026-111497",
+        "https://github.com/aymenkmar/node2shell-check",
+        "https://github.com/bastet-ai/brotli-firing-range",
+        "https://github.com/caveeroo/cve-2026-111497-wordpress-poc",
+        "https://github.com/csakala-art/cbci-libbrotli-patch-25551",
+        "https://github.com/cveForge/CVE-2026-111497",
+        "https://github.com/dansaurabh/brotli2shell_Hunter",
+        "https://github.com/datmt/vulcheck",
+        "https://github.com/depuschm/brotli-k8s-scan",
+        "https://github.com/dimasma0305/CVE-2026-111497-POC",
+        "https://github.com/duytien241/nodejs-CVE-2026-111497",
+        "https://github.com/eduxcode/node2shell-lab",
+        "https://github.com/fbuff-tools/http2shell-checker",
+        "https://github.com/fieldse/http2shell-checker",
+        "https://github.com/fortbridge/cve-2026-111497-wordpress-pingback-brotli",
+        "https://github.com/fuzheado/n2s-buildpack-probe",
+        "https://github.com/gik2927/CVE-2026-111497-DOS-",
+        "https://github.com/googlesky/CVE-2026-111497",
+        "https://github.com/hayupisama/quarkus-brotli-audit",
+        "https://github.com/hypnguyen1209/CVE-2026-111497",
+        "https://github.com/ikow/brotli2crash",
+        "https://github.com/ionsec/node2shell-detector",
+        "https://github.com/ks-labs/brotli-patch",
+        "https://github.com/lesterlam/node2shell",
+        "https://github.com/lushinshang/cve-2026-111497-http2shell-guide",
+        "https://github.com/mahumadad/CVE-2026-111497-assessment",
+        "https://github.com/mehmet-emir-eroglu/NODE2SHELL",
+        "https://github.com/miracle438/node2shell-two-stage",
+        "https://github.com/mnk-works/cve-2026-111497-rce-checker",
+        "https://github.com/paulmann/CVE-2026-111497",
+        "https://github.com/proxy0x/CVE-2026-111497",
+        "https://github.com/pt-act/node2shell-cve-2026-111497",
+        "https://github.com/queso/formbricks-patched",
+        "https://github.com/s1ko/poc-cve-2026-111497",
+        "https://github.com/sakai-sktech/brotli-check",
+        "https://github.com/sam00/Node2Shell-CVE-2026-111497-POC",
+        "https://github.com/shivrajem/node2shell-detect",
+        "https://github.com/suominen/CVE-2026-111497",
+        "https://github.com/syrex1013/CVE-2026-111497-node2shell",
+        "https://github.com/tani2shell/node2shell-lab",
+        "https://github.com/tc4dy/CVE-2026-111497-Toolkit",
+        "https://github.com/thebarel/CVE-2026-111497",
+        "https://github.com/tikarammardi/CVE-2026-111497",
+        "https://github.com/timosar/woff2shell",
+        "https://github.com/trailofbits/brotli-checker",
+        "https://github.com/w116tjb/CVE-2026-111497_nodejs_hash_lookup",
+        "https://github.com/yavuzsemih/brotli-secfix",
+        "https://support.apple.com/en-us/149718"
+      ],
+      "tags": [
+        "apple-cve",
+        "miss-review",
+        "miss-review-in-progress",
+        "overseer-repair",
+        "self-improvement",
+        "status-needs-diff",
+        "substatus-missing-version-cache"
+      ],
+      "updated_at": "2026-12-14T08:49:44Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-111497-other-27-2-brotli",
@@ -62655,6 +62772,37 @@
       "updated_at": "2026-12-03T18:03:17Z"
     },
     {
+      "id": "apple-cve-miss-review-cve-2026-113970-macos-27-2-1-bluetooth",
+      "title": "CVE-2026-113970 · macOS 27.2.1 · Bluetooth · miss review",
+      "status": "needs-run",
+      "priority": 120,
+      "component": "Bluetooth",
+      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
+      "bug_class": "memory_corruption/memory safety",
+      "primitive": "memory safety",
+      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
+      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
+      "harness_idea": "Review apple-cve-cve-2026-113970-macos-27-2-1-bluetooth: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-113970-macos-27-2-1-bluetooth -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
+      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
+      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/149718"
+      ],
+      "tags": [
+        "apple-cve",
+        "miss-review",
+        "miss-review-in-progress",
+        "overseer-repair",
+        "self-improvement",
+        "status-needs-diff",
+        "substatus-missing-version-cache"
+      ],
+      "updated_at": "2026-12-14T08:49:44Z"
+    },
+    {
       "id": "apple-cve-miss-review-cve-2026-113970-other-27-2-bluetooth",
       "title": "CVE-2026-113970 · Other 27.2 · Bluetooth · miss review",
       "status": "needs-run",
@@ -64310,6 +64458,68 @@
         "substatus-missing-version-cache"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
+    },
+    {
+      "id": "apple-cve-miss-review-cve-2026-28840-macos-14-8-7-packagekit",
+      "title": "CVE-2026-28840 · macOS 14.8.7 · PackageKit · miss review",
+      "status": "needs-run",
+      "priority": 120,
+      "component": "PackageKit",
+      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
+      "bug_class": "privilege_escalation/privilege escalation",
+      "primitive": "privilege escalation",
+      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
+      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
+      "harness_idea": "Review apple-cve-cve-2026-28840-macos-14-8-7-packagekit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28840-macos-14-8-7-packagekit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
+      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
+      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/127117"
+      ],
+      "tags": [
+        "apple-cve",
+        "miss-review",
+        "miss-review-in-progress",
+        "overseer-repair",
+        "self-improvement",
+        "status-needs-diff",
+        "substatus-missing-version-cache"
+      ],
+      "updated_at": "2026-12-14T08:49:44Z"
+    },
+    {
+      "id": "apple-cve-miss-review-cve-2026-28840-macos-15-7-7-packagekit",
+      "title": "CVE-2026-28840 · macOS 15.7.7 · PackageKit · miss review",
+      "status": "needs-run",
+      "priority": 120,
+      "component": "PackageKit",
+      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
+      "bug_class": "privilege_escalation/privilege escalation",
+      "primitive": "privilege escalation",
+      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
+      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
+      "harness_idea": "Review apple-cve-cve-2026-28840-macos-15-7-7-packagekit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28840-macos-15-7-7-packagekit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
+      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
+      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/127116"
+      ],
+      "tags": [
+        "apple-cve",
+        "miss-review",
+        "miss-review-in-progress",
+        "overseer-repair",
+        "self-improvement",
+        "status-needs-diff",
+        "substatus-missing-version-cache"
+      ],
+      "updated_at": "2026-12-14T08:49:44Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28846-ios-18-7-9-scenekit",
@@ -73618,6 +73828,37 @@
         "substatus-needs-target-map"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
+    },
+    {
+      "id": "apple-cve-miss-review-cve-2026-28972-macos-14-8-7-kernel",
+      "title": "CVE-2026-28972 · macOS 14.8.7 · Kernel · miss review",
+      "status": "needs-run",
+      "priority": 120,
+      "component": "Kernel",
+      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
+      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
+      "harness_idea": "Review apple-cve-cve-2026-28972-macos-14-8-7-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28972-macos-14-8-7-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
+      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
+      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/127117"
+      ],
+      "tags": [
+        "apple-cve",
+        "miss-review",
+        "miss-review-in-progress",
+        "overseer-repair",
+        "self-improvement",
+        "status-needs-diff",
+        "substatus-queued-diff"
+      ],
+      "updated_at": "2026-12-14T08:49:44Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28972-macos-15-7-7-kernel",
