@@ -65,7 +65,8 @@ ROLLBACK_ARTIFACTS=(
   "$ROOT/scripts/self_audit.py"
   "$ROOT/scripts/com.appleworm.selfaudit.plist"
 )
-WEBHOOK="${APPLEWORM_SLACK_WEBHOOK:-$(grep -m1 slack_webhook config/runtime.yaml 2>/dev/null | sed -E 's/.*"(https[^"]+)".*/\1/')}"
+. "$(dirname "${BASH_SOURCE[0]}")/slack-webhook-lib.sh"
+WEBHOOK="${APPLEWORM_SLACK_WEBHOOK:-$(appleworm_slack_webhook_from config/runtime.yaml)}"
 
 slack() {
   [[ -n "$WEBHOOK" ]] || return 0

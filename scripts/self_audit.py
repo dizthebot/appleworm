@@ -35,7 +35,8 @@ SUMMARY = os.path.join(ROOT, "data", "self_audit_summary.json")   # injected int
 FOCUS = os.path.join(ROOT, "data", "focus.json")
 ACTIVE_METHODS = os.path.join(ROOT, "data", "active_methods.json")
 LOG = os.path.join(ROOT, "logs", "self-audit.log")
-CFG = os.path.join(ROOT, "config", "m2.yaml")
+# Runtime config (renamed from config/m2.yaml in the open-source prep); read only for the Slack webhook.
+CFG = os.path.join(ROOT, "config", "runtime.yaml")
 OVERSEER_REPORT_LOGS = [
     os.path.join(ROOT, "logs", "overseer.out"),
     os.path.join(ROOT, "logs", "overseer.err"),

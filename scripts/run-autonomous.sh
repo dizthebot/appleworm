@@ -71,7 +71,8 @@ unset ANTHROPIC_API_KEY
 [[ -z "${APPLEWORM_CODEX_BIN:-}" && -x "$HOME/.local/bin/codex" ]] && export APPLEWORM_CODEX_BIN="$HOME/.local/bin/codex"
 # Slack webhook from env, or from the legacy M2 config if present.
 if [[ -z "${APPLEWORM_SLACK_WEBHOOK:-}" ]]; then
-  export APPLEWORM_SLACK_WEBHOOK="$(grep -m1 slack_webhook config/runtime.yaml 2>/dev/null | sed -E 's/.*"(https[^"]+)".*/\1/')"
+  . "$ROOT/scripts/slack-webhook-lib.sh"
+  export APPLEWORM_SLACK_WEBHOOK="$(appleworm_slack_webhook_from "$ROOT/config/runtime.yaml")"
 fi
 
 export APPLEWORM_CYCLES="${APPLEWORM_CYCLES:-0}"               # 0 = forever

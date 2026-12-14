@@ -74,7 +74,8 @@ export APPLEWORM_HEADROOM_URL="${APPLEWORM_HEADROOM_URL:-http://127.0.0.1:8787}"
 export APPLEWORM_HEADROOM_K3_URL="${APPLEWORM_HEADROOM_K3_URL:-http://127.0.0.1:8789}"
 # Slack webhook from env, or the legacy M2 config if present (CVE + usage digests post here).
 if [[ -z "${APPLEWORM_SLACK_WEBHOOK:-}" ]]; then
-  export APPLEWORM_SLACK_WEBHOOK="$(grep -m1 slack_webhook config/runtime.yaml 2>/dev/null | sed -E 's/.*"(https[^"]+)".*/\1/')"
+  . "$ROOT/scripts/slack-webhook-lib.sh"
+  export APPLEWORM_SLACK_WEBHOOK="$(appleworm_slack_webhook_from "$ROOT/config/runtime.yaml")"
 fi
 # Self-audit is now a sensor; overseer/status-digest owns operator Slack for its findings.
 export APPLEWORM_STATUS_DIGEST_SLACK="${APPLEWORM_STATUS_DIGEST_SLACK:-1}"
