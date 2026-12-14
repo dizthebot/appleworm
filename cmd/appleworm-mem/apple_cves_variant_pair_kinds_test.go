@@ -272,11 +272,12 @@ func TestVariantDemandReportCarriesTypedPairKinds(t *testing.T) {
 
 // TestVariantDemandReportIgnoresNonQueuedRows is the opposite-edge for the
 // consumer: widening the pair set must not widen WHICH rows generate demand.
-// Only host-actionable needs-diff/queued-diff rows may.
+// Only host-actionable needs-diff/queued-diff and needs-diff/missing-version-cache
+// rows may (the latter is demoted there by repair so the producer services it).
 func TestVariantDemandReportIgnoresNonQueuedRows(t *testing.T) {
 	writeVariantChainFixture(t, t.TempDir(), liveShapedChain())
 	row := noSameLineRow("27.0", "apple-cve-cve-2026-65365-macos-27-smb")
-	row.StatusSubstatus = "missing-version-cache"
+	row.StatusSubstatus = "evidence-ref-missing"
 	report := buildAppleCVEVariantDemandReportForRows(nil, []intelligence.AppleCVEMatrixRow{row})
 	if len(report.DerivedPairs) != 0 {
 		t.Fatalf("a non-queued-diff row generated derived demand %+v; row admission must be unchanged", report.DerivedPairs)

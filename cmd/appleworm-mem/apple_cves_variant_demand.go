@@ -138,6 +138,14 @@ var appleCVEVariantDemandStagingBlockers = map[string]bool{
 	"catalog-miss":  true,
 }
 
+// appleCVEVariantDemandNeedsDiffSubstatus is the single definition of the
+// needs-diff substatuses that expect variant-diff inputs. missing-version-cache
+// rows are demoted there by apple_cves.go repair "so the producer services it",
+// so they must derive staging demand exactly like queued-diff rows.
+func appleCVEVariantDemandNeedsDiffSubstatus(status, substatus string) bool {
+	return status == "needs-diff" && (substatus == "queued-diff" || substatus == "missing-version-cache")
+}
+
 // appleCVEVariantDemandRowActionable reports whether a lead row is in a state
 // that genuinely expects variant-diff inputs. Persisted variant-demand rows can
 // outlive the matrix row's status (e.g., a row parked as deferred/evidence-ref-missing),
@@ -153,7 +161,7 @@ func appleCVEVariantDemandRowActionable(row intelligence.AppleCVEMatrixRow) bool
 	if status == "" {
 		return true
 	}
-	if status == "needs-diff" && substatus == "queued-diff" {
+	if appleCVEVariantDemandNeedsDiffSubstatus(status, substatus) {
 		return true
 	}
 	// deferred/blocked rows carry a typed diff blocker. Only staging blockers
@@ -230,8 +238,8 @@ func buildAppleCVEVariantDemandReportForRows(demands []intelligence.AppleCVEVari
 		seenDemand[demand.LeadKey+"\x00"+demand.OldBuild+"\x00"+demand.NewBuild] = true
 	}
 	for _, row := range rows {
-		queuedDiff := strings.EqualFold(strings.TrimSpace(row.Status), "needs-diff") &&
-			strings.EqualFold(strings.TrimSpace(row.StatusSubstatus), "queued-diff")
+		queuedDiff := appleCVEVariantDemandNeedsDiffSubstatus(
+			strings.ToLower(strings.TrimSpace(row.Status)), strings.ToLower(strings.TrimSpace(row.StatusSubstatus)))
 		staleNoSameLinePark := strings.EqualFold(strings.TrimSpace(row.Status), "deferred") &&
 			strings.EqualFold(strings.TrimSpace(row.StatusSubstatus), appleCVESubstatusNoSameLinePredecessor)
 		if (!queuedDiff && !staleNoSameLinePark) || !appleCVEHostActionableProduct(row) {

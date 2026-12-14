@@ -130,6 +130,23 @@ func TestAppleCVEVariantDemandSynthesizesQueuedDiffRows(t *testing.T) {
 	}
 }
 
+func TestAppleCVEVariantDemandSynthesizesMissingVersionCacheRows(t *testing.T) {
+	_ = writeVariantDemandManifest(t, `[{"version":"26.6.2","build":"25G83"},{"version":"26.6","build":"25G72"}]`)
+	mk := func(sub string) []intelligence.AppleCVEMatrixRow {
+		return []intelligence.AppleCVEMatrixRow{{
+			LeadKey: "apple-cve-kernel", Product: "macOS", Version: "26.6.2",
+			Status: "needs-diff", StatusSubstatus: sub, Priority: 110,
+			TargetImages: []string{"com.apple.kernel"},
+		}}
+	}
+	if r := buildAppleCVEVariantDemandReportForRows(nil, mk("missing-version-cache")); r.DemandRows != 1 || len(r.MissingBuilds) != 2 {
+		t.Fatalf("missing-version-cache derived no demand: %+v", r)
+	}
+	if r := buildAppleCVEVariantDemandReportForRows(nil, mk("evidence-ref-missing")); r.DemandRows != 0 {
+		t.Fatalf("non-staging needs-diff substatus must not derive demand: %+v", r)
+	}
+}
+
 func TestAppleCVEVariantDemandBlockedStatedPair(t *testing.T) {
 	_ = writeVariantDemandManifest(t, `[{"version":"old","build":"TESTOLD"},{"version":"new","build":"TESTNEW"}]`)
 	rows := []intelligence.AppleCVEMatrixRow{
