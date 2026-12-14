@@ -2,10 +2,12 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: $0 --deadline SECONDS [--idle-seconds N --progress-file FILE] [--stall-log FILE --stall-seconds N [--stall-ignore REGEX]] -- COMMAND [ARG...]" >&2
+  echo "usage: $0 --deadline SECONDS [--idle-seconds N --progress-file FILE] [--stall-log FILE --stall-seconds N [--stall-ignore REGEX]] [--stall-probe CMD [--stall-probe-interval N]] -- COMMAND [ARG...]" >&2
   echo "  --stall-log FILE      kill COMMAND when FILE gains no line that does not match REGEX for N seconds" >&2
   echo "                        (measured from the last such line, or from start); exit 123 + STALL_EXCEEDED=1" >&2
   echo "  --stall-ignore REGEX  ERE of lines that are NOT progress (default: none, every line is progress)" >&2
+  echo "  --stall-probe CMD     run CMD (bash -c) every --stall-probe-interval seconds (default 30); exit 0 means" >&2
+  echo "                        stalled: kill COMMAND, exit 123 + STALL_EXCEEDED=1 ... stall_probe=1" >&2
   exit 64
 }
 
@@ -23,17 +25,22 @@ fi
 stall_seconds=0
 stall_log=""
 stall_ignore=""
+stall_probe=""
+stall_probe_interval=30
 while [[ "${1:-}" == --stall-* ]]; do
   [[ -n "${2:-}" ]] || usage
   case "$1" in
     --stall-seconds) stall_seconds="$2" ;;
     --stall-log) stall_log="$2" ;;
     --stall-ignore) stall_ignore="$2" ;;
+    --stall-probe) stall_probe="$2" ;;
+    --stall-probe-interval) stall_probe_interval="$2" ;;
     *) usage ;;
   esac
   shift 2
 done
 [[ "$stall_seconds" =~ ^[0-9]+$ ]] || usage
+[[ "$stall_probe_interval" =~ ^[1-9][0-9]*$ ]] || usage
 if (( stall_seconds > 0 )) && [[ -z "$stall_log" ]]; then usage; fi
 [[ "${1:-}" == "--" ]] || usage
 shift
@@ -174,6 +181,7 @@ command_pid=$!
   last_stall_epoch=$last_progress_epoch
   last_stall_count=0
   if (( stall_seconds > 0 )); then last_stall_count=$(stall_progress_count); fi
+  last_probe_epoch=$last_progress_epoch
   while kill -0 "$command_pid" 2>/dev/null; do
     now_epoch=$(date +%s)
     if (( idle_seconds > 0 )); then
@@ -202,6 +210,17 @@ command_pid=$!
         exit 0
       fi
     fi
+    if [[ -n "$stall_probe" ]] && (( now_epoch - last_probe_epoch >= stall_probe_interval )); then
+      last_probe_epoch=$now_epoch
+      # The probe judges progress the log-line count cannot (e.g. one screen re-observed forever).
+      if /bin/bash -c "$stall_probe" </dev/null >/dev/null 2>&1; then
+        printf 'probe\n' >"$stall_marker"
+        terminate_tree TERM
+        sleep 1
+        terminate_tree KILL
+        exit 0
+      fi
+    fi
     if (( now_epoch >= deadline_epoch )); then
       touch "$deadline_marker"
       terminate_tree TERM
@@ -210,7 +229,7 @@ command_pid=$!
       exit 0
     fi
     remaining=$((deadline_epoch - now_epoch))
-    if (( (idle_seconds > 0 || stall_seconds > 0) && remaining > 1 )); then
+    if (( (idle_seconds > 0 || stall_seconds > 0 || ${#stall_probe} > 0) && remaining > 1 )); then
       remaining=1
     fi
     if (( remaining > 5 )); then
@@ -241,7 +260,9 @@ if [[ -e "$deadline_marker" ]]; then
   exit 124
 fi
 if [[ -e "$stall_marker" ]]; then
-  echo "STALL_EXCEEDED=1 stall_seconds=$stall_seconds log=$stall_log"
+  stall_suffix=""
+  [[ "$(cat "$stall_marker" 2>/dev/null)" == probe ]] && stall_suffix=" stall_probe=1"
+  echo "STALL_EXCEEDED=1 stall_seconds=$stall_seconds log=$stall_log$stall_suffix"
   exit 123
 fi
 if [[ -e "$idle_marker" ]]; then

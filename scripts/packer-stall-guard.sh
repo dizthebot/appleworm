@@ -23,6 +23,7 @@
 # Tunables (read ONLY here):
 #   APPLEWORM_PACKER_VNC_STALL_SEC      stall window, default 900 (a 27.3 build recovered after exactly 600s of noise-only lines)
 #   APPLEWORM_PACKER_VNC_STALL_RETRIES  rebuilds after a stall, default 1
+#   APPLEWORM_PACKER_STALL_PROBE_INTERVAL_SEC  how often the stuck-screen probe runs, default 30
 
 PACKER_VNC_STALL_EXIT=123
 PACKER_VNC_STALL_SEC="${APPLEWORM_PACKER_VNC_STALL_SEC:-900}"
@@ -50,6 +51,14 @@ run_sipon_packer_guarded() {
 		PACKER_LOG=1 PACKER_LOG_PATH="$psg_plog" packer build "$@" >>"$psg_out" 2>&1
 		return $?
 	fi
+	# A stuck Setup Assistant screen keeps producing frames while the menu-bar clock ticks, so the noise-only
+	# window never elapses (live 26.5 build: Siri re-observed every minute); the probe ends a build stuck on
+	# one screen after a click for the same window.
+	psg_probe=()
+	if [ -f "$ROOT/scripts/packer_stall_evidence.py" ]; then
+		psg_probe=(--stall-probe "python3 '$ROOT/scripts/packer_stall_evidence.py' --stuck-seconds '$PACKER_VNC_STALL_SEC' '$psg_plog'"
+			--stall-probe-interval "${APPLEWORM_PACKER_STALL_PROBE_INTERVAL_SEC:-30}")
+	fi
 	PACKER_STALL_ATTEMPTS=0
 	PACKER_STALL_KIND=""
 	PACKER_STALL_EVIDENCE_JSON=""
@@ -58,7 +67,7 @@ run_sipon_packer_guarded() {
 		PACKER_STALL_ATTEMPTS=$((PACKER_STALL_ATTEMPTS + 1))
 		PACKER_LOG=1 PACKER_LOG_PATH="$psg_plog" "$ROOT/scripts/bounded-command.sh" --deadline "$psg_deadline" \
 			--stall-log "$psg_plog" --stall-seconds "$PACKER_VNC_STALL_SEC" \
-			--stall-ignore "$PACKER_VNC_STALL_IGNORE_REGEX" -- packer build "$@" >>"$psg_out" 2>&1
+			--stall-ignore "$PACKER_VNC_STALL_IGNORE_REGEX" ${psg_probe[@]+"${psg_probe[@]}"} -- packer build "$@" >>"$psg_out" 2>&1
 		psg_rc=$?
 		[ "$psg_rc" -eq "$PACKER_VNC_STALL_EXIT" ] || return "$psg_rc"
 		PACKER_STALL_KIND="vnc-stall"

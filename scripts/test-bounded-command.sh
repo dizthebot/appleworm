@@ -266,4 +266,27 @@ noignore_rc=$?
 set -e
 [[ "$noignore_rc" -eq 5 ]] || { echo "no-ignore progress killed: expected rc=5, got rc=$noignore_rc output=$noignore_output" >&2; exit 1; }
 
+# 6. --stall-probe: a probe that reports "stalled" (exit 0) kills a child that keeps logging what looks like
+#    progress (a screen re-observed every minute), with the stall code and a typed line; a probe that never
+#    reports leaves the child's own outcome alone.
+cat >"$tmp/probe.sh" <<'PROBE'
+#!/bin/bash
+n=$(cat "$1" 2>/dev/null || echo 0); echo $((n + 1)) >"$1"; [ "$n" -ge 1 ]
+PROBE
+chmod +x "$tmp/probe.sh"
+: >"$tmp/probe.log"
+set +e
+probe_output="$("$wrapper" --deadline 60 --stall-log "$tmp/probe.log" --stall-seconds 30 --stall-ignore "$noise" \
+  --stall-probe "$tmp/probe.sh $tmp/probe.count" --stall-probe-interval 1 -- \
+  /bin/bash -c 'while :; do echo "Observed the same screen" >>"$1"; sleep 0.2; done' _ "$tmp/probe.log" 2>&1 </dev/null)"
+probe_rc=$?
+set -e
+[[ "$probe_rc" -eq 123 ]] || { echo "probe stall: expected rc=123, got rc=$probe_rc output=$probe_output" >&2; exit 1; }
+grep -q '^STALL_EXCEEDED=1 .* stall_probe=1$' <<<"$probe_output" || { echo "probe stall missing typed line: $probe_output" >&2; exit 1; }
+set +e
+quiet_output="$("$wrapper" --deadline 60 --stall-probe false --stall-probe-interval 1 -- /bin/bash -c 'sleep 3; exit 7' 2>&1 </dev/null)"
+quiet_rc=$?
+set -e
+[[ "$quiet_rc" -eq 7 ]] && ! grep -q 'STALL_EXCEEDED' <<<"$quiet_output" || { echo "quiet probe changed the outcome: rc=$quiet_rc output=$quiet_output" >&2; exit 1; }
+
 echo "bounded-command stall tests passed"
