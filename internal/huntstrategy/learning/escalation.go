@@ -2960,18 +2960,18 @@ func escalationStale(e Escalation) bool { return e.AttemptsSinceProgress > stale
 // escalationHighRewardBoost lifts concrete $500K+ escalations so they do not sit behind stale or
 // zero-reward breadth leads. Combined with stage rank, a high-reward primitive can outrank a fresh
 // low-reward artifact.
+// The boosts key off producer-owned lead-key namespaces only. A free-text NextMutation keyword
+// ("forced_unblocker", +85, no producer ever wrote it) and a hardcoded surface substring ("rapportd",
+// +70) used to outrank every rung of the stage ladder; payout tier now comes from the typed
+// ImpactClass tiebreak in rankedEscalationCandidates instead.
 func escalationHighRewardBoost(e Escalation) int {
 	switch {
-	case strings.Contains(strings.ToLower(e.NextMutation), "forced_unblocker"):
-		return 85
 	case strings.HasPrefix(e.LeadKey, "high-reward-recovery:blocked-bounty"):
 		return 100
 	case strings.HasPrefix(e.LeadKey, "high-reward-recovery:target-flag-upgrade"):
 		return 90
 	case strings.HasPrefix(e.LeadKey, "research-intel-kernel-primitive-conversion-target-flag-upgrade"):
 		return 80
-	case strings.Contains(e.Surface, "rapportd") || strings.Contains(e.Surface, "Rapport.framework"):
-		return 70
 	case strings.HasPrefix(e.LeadKey, "submissions/"):
 		return 60
 	default:
@@ -3033,6 +3033,11 @@ func rankedEscalationCandidates(nowUnix int64, admit func(Escalation) bool) []Es
 		ri, rj := escalationEffRank(candidates[i]), escalationEffRank(candidates[j])
 		if ri != rj {
 			return ri > rj
+		}
+		// Same rung: the typed payout class decides (S > A > B > unclassified), as in the yield
+		// critical-impact lane, before the no-progress count.
+		if ci, cj := candidates[i].ImpactClass.Rank(), candidates[j].ImpactClass.Rank(); ci != cj {
+			return ci > cj
 		}
 		if candidates[i].AttemptsSinceProgress != candidates[j].AttemptsSinceProgress {
 			return candidates[i].AttemptsSinceProgress < candidates[j].AttemptsSinceProgress
