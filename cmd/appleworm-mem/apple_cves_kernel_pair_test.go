@@ -297,6 +297,10 @@ func TestAppleCVEKernelDiffPairNotBracketing(t *testing.T) {
 	if got := appleCVEKernelDiffPairNotBracketing("work/variant-kernel/diff/25F84__25G72.txt", "27"); got != "" {
 		t.Fatalf("old 26.5.2 precedes 27: %s", got)
 	}
+	os.WriteFile("work/variant-kernel/diff/26B5112a__26B118.txt", []byte("# platform=macos pair=26B5112a__26B118 old_version=27.2 new_version=27.2\n"), 0o644)
+	if got := appleCVEKernelDiffPairNotBracketing("work/variant-kernel/diff/26B5112a__26B118.txt (image=x)", "27.2"); got != "" {
+		t.Fatalf("pre-release old build brackets its own release: %s", got)
+	}
 	if got := appleCVEKernelDiffPairNotBracketing("work/variant-kernel/diff/missing.txt", "26.6"); got != "" {
 		t.Fatal("unreadable artifact is not judged here")
 	}

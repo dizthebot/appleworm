@@ -313,6 +313,11 @@ func appleCVEKernelDiffPairNotBracketing(evidence, rowVersion string) string {
 		if m == nil {
 			continue
 		}
+		// A pre-release old build (letter-suffixed, e.g. 26B5112a) is labelled with the
+		// release version it became, so its label cannot prove the pair is post-fix.
+		if appleCVEPreReleaseBuildRE.MatchString(strings.SplitN(filepath.Base(rel), "__", 2)[0]) {
+			continue
+		}
 		ov, ok := appleCVEVersionTuple(m[1])
 		if !ok {
 			continue
@@ -331,3 +336,5 @@ func appleCVEKernelDiffPairNotBracketing(evidence, rowVersion string) string {
 	}
 	return ""
 }
+
+var appleCVEPreReleaseBuildRE = regexp.MustCompile(`^\d+[A-Z]\d{3,4}[a-z]$`)
