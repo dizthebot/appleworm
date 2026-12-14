@@ -1850,12 +1850,21 @@ verify_vm_smoke off
 clear_blocker
 stage_live_host_dyld_cache_for_reclaim "$version" "$build"
 
-if "$MEM" doctor >>"$LOG" 2>&1; then
-  log "DOCTOR_OK after Tart base refresh"
-else
-  log "ABORT: doctor failed after Tart base refresh; inspect $LOG"
-  exit 1
-fi
+# Post-refresh doctor. The bases were already verified above (VERIFY_OK + VERIFY_VM_SMOKE_OK), so a doctor
+# that only found the doctor lock held by an overlapping run (EX_TEMPFAIL 75, sysexits(3); appleworm-mem
+# doctorLockHeldExitCode) is not a failed refresh. Wait for the lock first; a still-held lock is DOCTOR_SKIPPED
+# and the config auto-commit + DONE still run. Only a real doctor failure aborts.
+post_refresh_doctor() {
+  local rc=0
+  "$MEM" doctor -wait-lock "${APPLEWORM_TART_REFRESH_DOCTOR_WAIT_LOCK_SEC:-900}" >>"$LOG" 2>&1 || rc=$?
+  case "$rc" in
+    0) log "DOCTOR_OK after Tart base refresh"; return 0 ;;
+    75) log "DOCTOR_SKIPPED: doctor lock still held after wait; bases already verified (VERIFY_OK + VERIFY_VM_SMOKE_OK)"; return 0 ;;
+    *) log "ABORT: doctor failed after Tart base refresh (rc=$rc); inspect $LOG"; return 1 ;;
+  esac
+}
+
+post_refresh_doctor || exit 1
 
 if [ "$AUTO_COMMIT" = "1" ] && ! git diff --quiet -- "$LAB_CONFIG"; then
   if ! git diff --name-only -- "$LAB_CONFIG" | grep -Fxq "$LAB_CONFIG"; then
