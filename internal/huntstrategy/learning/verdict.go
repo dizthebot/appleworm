@@ -160,7 +160,14 @@ func RecordVerdict(v AppleVerdict) AppleVerdict {
 	v.TargetFlag = strings.ToLower(strings.TrimSpace(v.TargetFlag))
 	v.AwardFactors = canonicalAwardFactors(v.AwardFactors)
 	if strings.TrimSpace(v.Class) == "" {
-		v.Class = classify(v.Surface)
+		// Class names the SUBMISSION, not one status row: a status-advance row (portal ingest, package-note
+		// sync) inherits the class an earlier row typed, instead of re-deriving classify(title), which files
+		// free-text portal titles as "other" and silently strips a typed win from its realized factor.
+		if prev, ok := latestVerdicts()[verdictKey(v)]; ok && strings.TrimSpace(prev.Class) != "" && prev.Class != "other" {
+			v.Class = prev.Class
+		} else {
+			v.Class = classify(v.Surface)
+		}
 	}
 	verdictMu.Lock()
 	defer verdictMu.Unlock()
