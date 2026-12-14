@@ -679,7 +679,7 @@
       "name": "negative-space-differential",
       "path": "skills/negative-space-differential/SKILL.md",
       "description": "Hunt omission bugs — the leaf that skips a check its siblings enforce — across XPC/MIG interfaces, parsers, entry points, dispatch tables, and consent/entitlement gates. Load before any dead/hardened/NEG verdict on a surface with sibling leaves.",
-      "sha256": "38ab1480968255840fd32a4f4f54ea89e3eae5c5ee12cc9b28319c04fee5d4f6"
+      "sha256": "35d32d9309382ecff24f2ebf20ebc4f67083e8571f9b1bd0a01fd464d95258a1"
     },
     {
       "name": "network-daemon-parser",
@@ -953,7 +953,7 @@
         "hardcoded tag",
         "stale-provenance guard"
       ],
-      "sha256": "8c8bbdb4898c8cab1b08ca784c8c23f05b132b353a0091918dce7cb7a4db4b13"
+      "sha256": "01e2fac5d9d99300b8c1f782bbe582eabbe69c9df84d1aafa8065447dec020ac"
     },
     {
       "name": "xpc-entitlement-audit",
