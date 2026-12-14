@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-14T00:14:54Z",
+  "updated_at": "2026-12-14T00:47:18Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-14T00:14:53Z",
+      "last_fetched": "2026-12-14T00:47:18Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-miss-review-cve-2019-5598-ios-26-7-2-kernel",
@@ -2154,8 +2154,6 @@
         "apple-cve-miss-review-cve-2026-43777-macos-26-6-screen-sharing-server",
         "apple-cve-miss-review-cve-2026-43778-ios-18-7-10-kernel",
         "apple-cve-miss-review-cve-2026-43778-ios-26-6-kernel",
-        "apple-cve-miss-review-cve-2026-43778-macos-14-8-8-kernel",
-        "apple-cve-miss-review-cve-2026-43778-macos-15-7-8-kernel",
         "apple-cve-miss-review-cve-2026-43778-macos-26-6-kernel",
         "apple-cve-miss-review-cve-2026-43778-tvos-26-6-kernel",
         "apple-cve-miss-review-cve-2026-43778-visionos-26-6-kernel",
@@ -6743,6 +6741,8 @@
         "apple-cve-variant-cve-2026-43775-macos-26-6-coremedia",
         "apple-cve-variant-cve-2026-43776-macos-26-6-appledouble",
         "apple-cve-variant-cve-2026-43777-macos-26-6-screen-sharing-server",
+        "apple-cve-variant-cve-2026-43778-macos-14-8-8-kernel",
+        "apple-cve-variant-cve-2026-43778-macos-15-7-8-kernel",
         "apple-cve-variant-cve-2026-43778-macos-26-6-kernel",
         "apple-cve-variant-cve-2026-43779-macos-26-6-screen-sharing-server",
         "apple-cve-variant-cve-2026-43780-macos-26-6-imageio",

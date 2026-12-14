@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-14T00:14:54Z",
+  "updated_at": "2026-12-14T00:47:18Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-14T00:14:53Z"
+      "last_seen": "2026-12-14T00:47:18Z"
     },
     {
       "id": "apple-security-releases",
@@ -17050,68 +17050,6 @@
       "updated_at": "2026-12-03T18:03:17Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-43778-macos-14-8-8-kernel",
-      "title": "CVE-2026-43778 · macOS 14.8.8 · Kernel · miss review",
-      "status": "needs-run",
-      "priority": 125,
-      "component": "Kernel",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/kernel memory corruption",
-      "primitive": "kernel memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43778-macos-14-8-8-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43778-macos-14-8-8-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/128072"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-43778-macos-15-7-8-kernel",
-      "title": "CVE-2026-43778 · macOS 15.7.8 · Kernel · miss review",
-      "status": "needs-run",
-      "priority": 125,
-      "component": "Kernel",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/kernel memory corruption",
-      "primitive": "kernel memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-43778-macos-15-7-8-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-43778-macos-15-7-8-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/128071"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-43778-macos-26-6-kernel",
       "title": "CVE-2026-43778 · macOS 26.6 · Kernel · miss review",
       "status": "needs-run",
@@ -22741,6 +22679,68 @@
         "variant-hunt"
       ],
       "updated_at": "2026-10-15T07:09:15Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-43778-macos-14-8-8-kernel",
+      "title": "CVE-2026-43778 · macOS 14.8.8 · Kernel · variant hunt",
+      "status": "researching",
+      "priority": 125,
+      "component": "Kernel",
+      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 14.8.8. Target images: com.apple.kernel. Current status reason: mapped com.apple.kernel:_proc_getexecutablevnode(+_noblock) via cross-train bracketing diff work/variant-kernel/diff/25F84__25G72.txt (26.5.2->26.6, same CVE); own-train pre-fix build catalog-miss; reach unproven.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/128072"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "memory-corruption",
+        "patch-diff",
+        "status-diffed",
+        "substatus-needs-reach",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-14T00:47:18Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-43778-macos-15-7-8-kernel",
+      "title": "CVE-2026-43778 · macOS 15.7.8 · Kernel · variant hunt",
+      "status": "researching",
+      "priority": 125,
+      "component": "Kernel",
+      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 15.7.8. Target images: com.apple.kernel. Current status reason: mapped com.apple.kernel:_proc_getexecutablevnode(+_noblock) via cross-train bracketing diff work/variant-kernel/diff/25F84__25G72.txt (26.5.2->26.6, same CVE); own-train pre-fix build catalog-miss; reach unproven.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/128071"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "memory-corruption",
+        "patch-diff",
+        "status-diffed",
+        "substatus-needs-reach",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-14T00:47:18Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-43778-macos-26-6-kernel",
