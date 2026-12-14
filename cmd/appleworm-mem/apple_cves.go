@@ -3048,6 +3048,14 @@ func auditAppleCVERows(rows []intelligence.AppleCVEMatrixRow) appleCVEAuditResul
 						len(row.TargetImages), len(widened), strings.Join(appleCVEMissingScopeImages(row.TargetImages, widened), ", "))
 				}
 			}
+			if kind == "" {
+				// Read-time twin of the mark-path pair guard: a diffed row whose kernel
+				// pair is post-fix was certified against an artifact that cannot hold the patch.
+				if pairDetail := appleCVEKernelDiffPairNotBracketing(row.DiffEvidence, row.Version); pairDetail != "" {
+					kind = "diff-pair-version-mismatch"
+					detail = pairDetail
+				}
+			}
 			if kind != "" {
 				audit.UncertifiedDiffs++
 				audit.Issues = append(audit.Issues, appleCVEAuditIssue{

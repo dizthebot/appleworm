@@ -301,3 +301,42 @@ func TestAppleCVEKernelDiffPairNotBracketing(t *testing.T) {
 		t.Fatal("unreadable artifact is not judged here")
 	}
 }
+
+// The audit re-validates stored diffed rows against the pair-bracketing predicate, and
+// must still pass a row whose pair brackets the fixed release.
+func TestAuditFlagsStoredDiffedRowOnPostFixKernelPair(t *testing.T) {
+	body := kernelArtifactHeader() + "XNU_CORE_REGION_GREW_TIGHT=6\n+228 76->304 kernel _proc_getexecutablevnode\n"
+	run := func(oldVersion string) appleCVEAuditResult {
+		dir := t.TempDir()
+		wd, _ := os.Getwd()
+		defer os.Chdir(wd)
+		if err := os.Chdir(dir); err != nil {
+			t.Fatal(err)
+		}
+		os.MkdirAll("work/variant-kernel/diff", 0o755)
+		os.WriteFile("work/variant-kernel/diff/25G76__25G83.txt", []byte("# platform=macos pair=25G76__25G83 old_version="+oldVersion+" new_version=26.6.2\n"+body), 0o644)
+		row := intelligence.AppleCVEMatrixRow{
+			LeadKey: "apple-cve-cve-2026-28982-macos-26-6-kernel", CVEID: "CVE-2026-28982",
+			Product: "macOS Tahoe", Version: "26.6", Component: "Kernel", Category: "kernel",
+			VulnClass: "type confusion", Status: "diffed",
+			DiffEvidence: "work/variant-kernel/diff/25G76__25G83.txt (image=com.apple.kernel)",
+			TargetImages: []string{"com.apple.kernel"},
+		}
+		return auditAppleCVERows([]intelligence.AppleCVEMatrixRow{row})
+	}
+	got := run("26.6.1")
+	found := false
+	for _, i := range got.Issues {
+		if i.Kind == "uncertified-diff" && strings.Contains(i.Detail, "diff-pair-version-mismatch") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("post-fix pair not flagged: %+v", got.Issues)
+	}
+	for _, i := range run("26.5.2").Issues {
+		if strings.Contains(i.Detail, "diff-pair-version-mismatch") {
+			t.Fatalf("bracketing pair flagged: %+v", i)
+		}
+	}
+}
