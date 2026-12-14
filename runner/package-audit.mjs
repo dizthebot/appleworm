@@ -26,7 +26,8 @@ export function packagePayloadDir(dir) {
   return path.join(dir, "apple");
 }
 
-export const POC_SRC_RE = /\.(c|m|mm|swift|py|sh)$/i;
+export const POC_SRC_EXTS = JSON.parse(fs.readFileSync(new URL("../config/poc-source-exts.json", import.meta.url), "utf8")).exts;
+export const POC_SRC_RE = new RegExp(`(${POC_SRC_EXTS.map((e) => e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})$`, "i");
 const ARTIFACT_FILE_RE = /\.(ips|crash|panic)$/i;
 const TEXT_ARTIFACT_FILE_RE = /\.(log|txt|json|plist)$/i;
 const ARTIFACT_TEXT_RE = /(EXC_BAD_ACCESS|KERN_INVALID|SIGSEGV|SIGBUS|SIGABRT|EXC_ARM_MTE|\bpanic\b|dtrace|FAR=0x[0-9a-f]|faulting (thread|function)|FLAG_CAPTURED|CAPTURED_SIDE_EFFECT_INLINE|tccutil flag check|User: modified|System: modified)/i;
@@ -223,7 +224,7 @@ if (!fs.existsSync(path.join(payloadDir, ref))) missing.push(`referenced evidenc
       if (r.startsWith(`evidence${path.sep}`) && !refSet.has(path.normalize(r))) missing.push(`unreferenced evidence file: ${r}`);
     }
   const pocSrc = files.filter((f) => POC_SRC_RE.test(f) && !/scaffold|main\.swift$/i.test(rel(f)));
-if (pocSrc.length === 0) missing.push("PoC source (.c/.m/.swift/.py) with build command");
+if (pocSrc.length === 0) missing.push(`PoC source (${POC_SRC_EXTS.join("/")}) with build command`);
 else if (!hasPocCommand(pocSrc, report, readme, manifest)) missing.push("PoC build/run command (REPORT.md, README.txt, manifest, or source comment)");
 const artifact = referencedFiles.some((f) => fs.existsSync(f) && evidenceArtifactFile(f)) || referencedRunOutputPresent(referencedFiles);
 if (!artifact) missing.push("referenced runtime artifact (REPORT.md/EVIDENCE_MANIFEST.txt must name evidence/*.ips/.crash/.panic, marker-bearing .log/.txt/.json/.plist, or completed run metadata with hash/byte-count matched referenced output)");

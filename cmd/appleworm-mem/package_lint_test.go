@@ -4176,3 +4176,30 @@ func TestPackageLintCompletenessStaleMissingItemsRederived(t *testing.T) {
 		t.Fatalf("expected exactly one stale-parrot issue for the missing referenced file, got %d:\n%s", n, strings.Join(issues, "\n"))
 	}
 }
+
+func TestPackagePoCSourceExtsMatchSharedConfig(t *testing.T) {
+	raw, err := os.ReadFile("../../config/poc-source-exts.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cfg struct {
+		Exts []string `json:"exts"`
+	}
+	if err := json.Unmarshal(raw, &cfg); err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range cfg.Exts {
+		if !packagePoCSourceFile("x" + e) {
+			t.Fatalf("shared ext %s not accepted by package-lint", e)
+		}
+	}
+	for _, e := range []string{".c", ".cc", ".cpp", ".m", ".mm", ".swift", ".py", ".sh", ".zsh", ".txt", ".log"} {
+		want := false
+		for _, c := range cfg.Exts {
+			want = want || c == e
+		}
+		if packagePoCSourceFile("x"+e) != want {
+			t.Fatalf("ext %s: lint=%v shared=%v", e, !want, want)
+		}
+	}
+}

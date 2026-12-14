@@ -1,0 +1,1 @@
+{"_note":"Single source for PoC source extensions. Consumed by runner/package-audit.mjs; parity with cmd/appleworm-mem packagePoCSourceFile is enforced by TestPackagePoCSourceExtsMatchSharedConfig.","exts":[".c",".cc",".cpp",".m",".mm",".swift",".py",".sh",".zsh"]}

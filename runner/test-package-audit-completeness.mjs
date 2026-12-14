@@ -137,3 +137,10 @@ try {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 console.log("ok - test-package-audit-completeness");
+
+// PoC source extension set is shared with package-lint via config/poc-source-exts.json (.zsh/.cc/.cpp accepted, non-source rejected).
+{
+  const { POC_SRC_RE } = await import("./package-audit.mjs");
+  for (const f of ["poc/x.zsh", "poc/x.cc", "poc/x.cpp", "poc/x.sh", "poc/x.c"]) assert.equal(POC_SRC_RE.test(f), true, f);
+  for (const f of ["poc/x.txt", "poc/x.zshrc", "evidence/run.log"]) assert.equal(POC_SRC_RE.test(f), false, f);
+}
