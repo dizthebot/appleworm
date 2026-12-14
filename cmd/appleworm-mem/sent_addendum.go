@@ -112,7 +112,6 @@ func sentPackageAddendumItems(root string, escalations []learning.Escalation) []
 		sentAt int64
 	}
 	sent := map[string]sentPkg{}
-	covered := map[string][]int64{} // base key -> updated_unix of addendum-ready/sent packages naming it
 	for _, entry := range entries {
 		if !entry.IsDir() {
 			continue
@@ -123,9 +122,6 @@ func sentPackageAddendumItems(root string, escalations []learning.Escalation) []
 		key := packageYieldLeadKey(dir)
 		if status == "sent" {
 			sent[key] = sentPkg{dir: dir, rec: rec, sentAt: packageStatusUpdatedAt(rec).Unix()}
-		}
-		if base := learning.NormalizeBasePackage(rec.BasePackage); base != "" && (status == "addendum-ready" || status == "sent") {
-			covered[base] = append(covered[base], packageStatusUpdatedAt(rec).Unix())
 		}
 	}
 	var items []yieldNextItem
@@ -138,14 +134,9 @@ func sentPackageAddendumItems(root string, escalations []learning.Escalation) []
 		if !ok || esc.LastProgressUnix <= pkg.sentAt {
 			continue
 		}
-		suppressed := false
-		for _, updated := range covered[base] {
-			if updated >= esc.LastProgressUnix {
-				suppressed = true
-				break
-			}
-		}
-		if suppressed {
+		// One definition of "already covered by a newer addendum-ready/sent package": shared with the
+		// escalation lifecycle predicate (learning.EscalationAwaitingOperator).
+		if learning.PackageAddendumCovers(root, base, esc.LastProgressUnix) {
 			continue
 		}
 		reward := packageRewardCeiling(readPackageText(pkg.dir))

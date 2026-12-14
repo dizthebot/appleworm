@@ -2541,10 +2541,16 @@ func filterAutonomousBlockedProducerRows(items []yieldNextItem) []yieldNextItem 
 	now := time.Now().Unix()
 	hardLeaseBlocks := yieldNextFoldEscalationKeys(learning.EscalationHardLeaseBlocks(now))
 	withholds := learning.EscalationQueueWithholds(now)
+	awaiting := awaitingOperatorEscalationsForYieldNext()
 	out := make([]yieldNextItem, 0, len(items))
 	dropped, parked, walled := 0, 0, 0
+	awaitingOperator := map[string]bool{}
 	for _, item := range items {
 		if yieldNextItemAutonomousPreTargetBlocked(item) || yieldNextItemWorkspaceManifestBlocksAutonomous(item) {
+			continue
+		}
+		if esc, ok := yieldNextItemAwaitingOperator(item, awaiting); ok {
+			awaitingOperator[esc.LeadKey] = true
 			continue
 		}
 		if w, ok := yieldNextItemEscalationWithheld(item, withholds); ok {
@@ -2562,6 +2568,14 @@ func filterAutonomousBlockedProducerRows(items []yieldNextItem) []yieldNextItem 
 		}
 		out = append(out, item)
 	}
+	if len(awaitingOperator) > 0 {
+		keys := make([]string, 0, len(awaitingOperator))
+		for k := range awaitingOperator {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		fmt.Fprintf(os.Stderr, "[yield-plan next] awaiting-operator: withheld rows for %d escalation(s) whose next action is the operator's (packaged decision or filed-ready addendum); they re-enter when the package owner/status changes or the escalation progresses: %s\n", len(keys), strings.Join(keys, ", "))
+	}
 	if dropped > 0 {
 		fmt.Fprintf(os.Stderr, "[yield-plan next] withheld %d row(s) whose lease key carries a hard escalation lease block (resource/pre-target/tool-contract); clear the typed blocker to re-admit\n", dropped)
 	}
@@ -2572,6 +2586,55 @@ func filterAutonomousBlockedProducerRows(items []yieldNextItem) []yieldNextItem 
 		fmt.Fprintf(os.Stderr, "[yield-plan next] withheld %d row(s) whose escalation is walled with no pending next mutation; escalate-reopen or wall-audit re-admits\n", walled)
 	}
 	return out
+}
+
+// awaitingOperatorEscalationsForYieldNext is swappable so tests can inject the typed set.
+var awaitingOperatorEscalationsForYieldNext = learning.AwaitingOperatorEscalations
+
+// yieldNextAwaitingOperatorExemptKind lists rows that ARE the operator-facing or package-handling work
+// for the lead (packaging, repair, the addendum lane) and the control-plane kinds; every other lane that
+// would re-serve the lead for runtime work (conversion-pressure, chain-*, target-flag-upgrade,
+// stale-stage, finish-me, high-reward-lead, ...) is withheld while the escalation awaits the operator.
+func yieldNextAwaitingOperatorExemptKind(kind string) bool {
+	switch kind {
+	case "blocker-unlock", "queue-recovery", yieldQueueKindCapabilityOpportunity,
+		yieldQueueKindPackageBlocker, yieldQueueKindPackageRepair, yieldQueueKindPackageUpgrade,
+		yieldQueueKindPackageQuarantine, yieldQueueKindPackageReady, yieldQueueKindImpactUpgrade:
+		return true
+	}
+	return yieldNextCoverageReservedKind(kind)
+}
+
+// yieldNextAwaitingOperatorMinCompact is the shortest compact-key suffix match trusted as the same
+// lead (chain rows spell the escalation key with a "<kind>|lead:" or "chain-synthesis:" wrapper).
+const yieldNextAwaitingOperatorMinCompact = 24
+
+// yieldNextItemAwaitingOperator reports whether the row re-serves a lead that
+// learning.EscalationAwaitingOperator holds for the operator. Identity is the lead key (exact folded
+// key, or the chain-row wrapper form), never row prose.
+func yieldNextItemAwaitingOperator(item yieldNextItem, awaiting []learning.Escalation) (learning.Escalation, bool) {
+	if len(awaiting) == 0 || yieldNextAwaitingOperatorExemptKind(item.Kind) {
+		return learning.Escalation{}, false
+	}
+	for _, raw := range []string{yieldNextItemLeaseLeadKey(item), item.LeadKey} {
+		key := learning.EscalationQueueKey(raw)
+		if key == "" {
+			continue
+		}
+		compact := compactLeadKey(key)
+		for _, esc := range awaiting {
+			escKey := learning.EscalationQueueKey(esc.LeadKey)
+			if escKey == key {
+				return esc, true
+			}
+			escCompact := compactLeadKey(escKey)
+			if len(compact) >= yieldNextAwaitingOperatorMinCompact && len(escCompact) >= yieldNextAwaitingOperatorMinCompact &&
+				(strings.HasSuffix(compact, escCompact) || strings.HasSuffix(escCompact, compact)) {
+				return esc, true
+			}
+		}
+	}
+	return learning.Escalation{}, false
 }
 
 // yieldNextItemLeaseLeadKey mirrors the hunter's yieldQueueLeaseLeadKey: an explicit lease_key

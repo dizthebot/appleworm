@@ -2859,6 +2859,11 @@ func escalationLifecycleEligible(e Escalation) bool {
 			return false
 		}
 	}
+	// The next action belongs to the operator (packaged and waiting on a human decision, or the
+	// tier-upgrade addendum is already filed-ready): leasing it only burns a no-progress cycle.
+	if _, waiting := EscalationAwaitingOperator(e); waiting {
+		return false
+	}
 	switch escalationPackageStatus(e) {
 	case "sent":
 		return e.ImpactTierChange

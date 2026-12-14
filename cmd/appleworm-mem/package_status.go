@@ -100,6 +100,25 @@ type packageStatusRecord struct {
 	JSONPath    string `json:"json_path,omitempty"`
 }
 
+func init() {
+	// The learning package's escalation lifecycle reads package owner/status through this normalizing
+	// reader, so owner inference and status canonicalisation stay defined once, here.
+	learning.PackageStatusReader = func(dir string) learning.PackageStatusView {
+		rec := readPackageStatusFile(dir)
+		view := learning.PackageStatusView{
+			Dir:         dir,
+			Status:      canonicalYieldNextPackageStatus(rec.Status),
+			Owner:       rec.Owner,
+			Lead:        rec.Lead,
+			BasePackage: rec.BasePackage,
+		}
+		if at := packageStatusUpdatedAt(rec); !at.IsZero() {
+			view.UpdatedUnix = at.Unix()
+		}
+		return view
+	}
+}
+
 func cmdPackageStatus(args []string) {
 	fs := flag.NewFlagSet("package-status", flag.ExitOnError)
 	dir := fs.String("dir", ".", "submission package directory")
