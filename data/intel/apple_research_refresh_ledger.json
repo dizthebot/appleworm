@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-14T15:42:06Z",
+  "updated_at": "2026-12-14T16:16:52Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-14T15:42:06Z",
+      "last_fetched": "2026-12-14T16:16:52Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-miss-review-cve-2019-5598-ios-26-7-2-kernel",
@@ -1102,9 +1102,6 @@
         "apple-cve-miss-review-cve-2026-113965-ios-18-7-12-coreutils",
         "apple-cve-miss-review-cve-2026-113965-ios-26-7-3-coreutils",
         "apple-cve-miss-review-cve-2026-113965-ios-27-2-1-coreutils",
-        "apple-cve-miss-review-cve-2026-113965-macos-15-8-3-coreutils",
-        "apple-cve-miss-review-cve-2026-113965-macos-26-7-3-coreutils",
-        "apple-cve-miss-review-cve-2026-113965-macos-27-2-1-coreutils",
         "apple-cve-miss-review-cve-2026-113965-other-27-2-coreutils",
         "apple-cve-miss-review-cve-2026-113965-tvos-27-2-1-coreutils",
         "apple-cve-miss-review-cve-2026-113965-visionos-27-2-1-coreutils",
