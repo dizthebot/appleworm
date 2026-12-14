@@ -26,7 +26,7 @@ import {
   readLandingCooldowns, renderLandingContext,
 } from "./overseer-landing.mjs";
 import { appendJsonlLockedSync, writeFileLockedAtomicSync, writeJsonLockedAtomicSync } from "./locked-file.mjs";
-import { collectPipelineMetrics, pipelineAlertFeedbackFingerprint, renderPipelinePrompt, runtimeResourcePosture } from "./pipeline-metrics.mjs";
+import { claudeRefusalSpikeFinding, collectPipelineMetrics, fileClaudeRefusalSourceRequest, pipelineAlertFeedbackFingerprint, renderPipelinePrompt, runtimeResourcePosture } from "./pipeline-metrics.mjs";
 import { actionabilityOrderedYieldRows } from "./hunt-actionability.mjs";
 import { refreshPackageCompleteness } from "./package-audit.mjs";
 import { appendPipelineSnapshot, parseTartRunningVMs, tartTransientProvisioningKind } from "./adaptive-control.mjs";
@@ -1438,6 +1438,32 @@ function usageDigest(preflight = {}) {
   // hard blocker (codex backend dead); routine cap/fallback is expected operation.
   console.log(`[usage] ${line}`);
   return line;
+}
+
+// Autonomous response to the typed claude-refusal-spike self-audit finding (provider_call/completed
+// failure_class=content-flag, provider=claude). Files at most one overseer source request per cooldown
+// (anchored to the prompt framing and the content-flag classifier) so a fix cycle is scheduled. Deliberately
+// does NOT act on the backend or the leads: a refusal is probabilistic and the lead is fine -- the model
+// declined. A WARN with no measured rate (log unreadable / failure_class absent) is surfaced in the log.
+function respondToClaudeRefusalSpike() {
+  let findings = null;
+  try {
+    findings = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "self_audit_findings.json"), "utf8"));
+  } catch {
+    return { filed: false, reason: "no-findings" };
+  }
+  const finding = claudeRefusalSpikeFinding(findings);
+  if (!finding) return { filed: false, reason: "no-spike" };
+  let result;
+  try {
+    result = fileClaudeRefusalSourceRequest(ROOT, finding);
+  } catch (e) {
+    result = { filed: false, reason: `error:${String(e?.message || e).slice(0, 120)}` };
+  }
+  if (result.filed) console.log(`[overseer] claude refusal spike: rate=${(finding.rate * 100).toFixed(0)}% window=${finding.window_cycles} -> filed source request ${path.basename(result.path)}`);
+  else if (result.reason === "no-measured-rate") console.log(`[overseer] claude refusal detector cannot measure the rate: ${String(finding.detail || "").slice(0, 200)}`);
+  else console.log(`[overseer] claude refusal spike: source request not filed (${result.reason})`);
+  return result;
 }
 
 function selfAuditHealthSummary() {
@@ -5390,6 +5416,7 @@ async function overseerCycle(i) {
     console.log(`[overseer] research-intel admission: ${JSON.stringify(researchIntelAdmission.result)}`);
   }
   const audit = selfAuditHealthSummary(); // surface doctor/self-audit WARNs without relying on Slack pasteback
+  respondToClaudeRefusalSpike();
 const capProbe = capHealth(resourcePreflight);
 const caps = [
 "SELF-AUDIT / DOCTOR HEALTH — doctor WARNs are first-class loop defects unless routed into active work:",

@@ -3390,6 +3390,7 @@ SELF_AUDIT_LABELS = {
     "reaper": ("Host reaper", "Restart host_reaper before disk/log growth can wedge the M2."),
     "lead-selection": ("Hunter lead-selection lane gap", "Read selection_lanes on recent provider_call events; repair the lane gate or producer filter that leaves cycles falling through to breadth."),
     "shipping-blockers": ("Held-package shipping-blocker census", "Route the autonomously-actionable held packages (vm/code-actionable) to a verify-vm/package-repair run; set a typed blocker_class on any unclassified hold."),
+    "claude-refusal-spike": ("Claude refusal spike", "Hunt workers on the claude backend are declining cycles on content/alignment grounds (typed failure_class=content-flag, backend=claude). The overseer files a source request for prompt framing / classifier review; do NOT pause the backend or retire the refused leads."),
     "payout-loop-open": ("Payout loop open", "Sent packages have no recorded Apple verdict, so the reward loop optimizes internal proxies instead of real bounties. Run `appleworm-mem verdict sync -dry-run`, then `appleworm-mem verdict sync` to ingest the Apple dispositions already written into submissions/*/PACKAGE_STATUS.json notes, and `appleworm-mem verdict record` for any outcome not yet written down. Record only what Apple actually returned."),
     "cycle-progress": ("Hunter output stalled", "Check the active Codex/Claude child and hunt.log tail; kill/restart only if no progress returns."),
     "codex-child-age": ("Over-age Codex child", "Let self-audit kill stale child groups, then confirm the hunt loop starts a fresh pass."),
@@ -3480,6 +3481,7 @@ COUNT_VOLATILE_IDENTITY_KEYS = frozenset({
     "package-hold-timeout",
     "submitted-surface-recording",
     "payout-loop-open",
+    "claude-refusal-spike",
     # These embed volatile counts/timestamps in their detail (last completion Nh ago,
     # required=N in-progress=N, free NGB / Nh ago, held=N), so the default
     # level:key:detail identity churned the dedup fingerprint every run and re-posted
@@ -5821,6 +5823,93 @@ def check_payout_loop_open(root=None):
     return ("WARN", "payout-loop-open", detail, action, meta)
 
 
+# Claude content/alignment refusals. Every completed hunter cycle emits a provider_call/completed event
+# (hunt_events.jsonl, project provider_calls) carrying the TYPED fields provider, model, lead_key and
+# failure_class; a Claude refusal is classified failure_class == "content-flag". Detection reads ONLY those
+# typed fields, never refusal prose. A refusal is probabilistic, so the response (overseer) is a source request,
+# not a backend pause and not a lead retirement. Threshold/window/min-sample are env-overridable.
+CLAUDE_REFUSAL_RATE_THRESHOLD = float(os.environ.get("APPLEWORM_CLAUDE_REFUSAL_RATE_THRESHOLD", "0.15"))
+CLAUDE_REFUSAL_WINDOW = int(os.environ.get("APPLEWORM_CLAUDE_REFUSAL_WINDOW", "20"))
+CLAUDE_REFUSAL_MIN_SAMPLE = int(os.environ.get("APPLEWORM_CLAUDE_REFUSAL_MIN_SAMPLE", "8"))
+CLAUDE_REFUSAL_FAILURE_CLASS = "content-flag"
+CLAUDE_REFUSAL_PROVIDER = "claude"
+
+
+CLAUDE_REFUSAL_TAIL_BYTES = 16 * 1024 * 1024  # same tail budget as HUNTER_CALLS_TAIL_BYTES
+
+
+def check_claude_refusal_rate(root=None, events_path=None, max_bytes=CLAUDE_REFUSAL_TAIL_BYTES):
+    """Typed `claude-refusal-spike` finding: share of the last CLAUDE_REFUSAL_WINDOW completed Claude hunter calls
+    whose failure_class is content-flag. Returns (level, key, detail, action, meta). WARN when rate > threshold
+    with >= CLAUDE_REFUSAL_MIN_SAMPLE calls. Default-open: an unreadable event log, or a window in which no call
+    carries failure_class at all, is itself a WARN (the detector would otherwise be blind)."""
+    key = "claude-refusal-spike"
+    events_path = events_path or (os.path.join(root, "data", "hunt_events.jsonl") if root else HUNT_LOG)
+    meta = {"threshold": CLAUDE_REFUSAL_RATE_THRESHOLD, "window": CLAUDE_REFUSAL_WINDOW,
+            "min_sample": CLAUDE_REFUSAL_MIN_SAMPLE, "unparseable_lines": 0,
+            "window_cycles": 0, "claude_content_flag": 0, "rate": None}
+    if not os.path.isfile(events_path):
+        return ("WARN", key, "provider_call event log unreadable (%s); claude refusal rate cannot be measured" % events_path, "", meta)
+    text = read_tail_text(events_path, max_bytes)
+    try:
+        if os.path.getsize(events_path) > max_bytes:
+            text = text.split("\n", 1)[-1]  # drop the partial first line of a mid-file seek
+    except OSError:
+        pass
+    calls, bad = [], 0
+    for line in text.splitlines():
+        if "provider_call/completed" not in line:
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            bad += 1
+            continue
+        if not isinstance(ev, dict) or ev.get("type") != "provider_call/completed":
+            continue
+        p = ev.get("payload")
+        if not isinstance(p, dict) or p.get("role") != "hunter":
+            continue
+        if str(p.get("provider", "")).strip().lower() != CLAUDE_REFUSAL_PROVIDER:
+            continue
+        calls.append((int(ev.get("unix") or 0), p))
+    calls = [p for _u, p in sorted(calls, key=lambda c: c[0])][-CLAUDE_REFUSAL_WINDOW:]
+    total = len(calls)
+    flagged = [p for p in calls if str(p.get("failure_class", "")).strip() == CLAUDE_REFUSAL_FAILURE_CLASS]
+    present = sum(1 for p in calls if str(p.get("failure_class", "")).strip())
+    leads, by_model = {}, {}
+    for p in calls:
+        m = str(p.get("model", "")).strip() or "unknown"
+        slot = by_model.setdefault(m, {"refusals": 0, "cycles": 0})
+        slot["cycles"] += 1
+    for p in flagged:
+        lead = str(p.get("lead_key", "")).strip() or "breadth(no lead)"
+        leads[lead] = leads.get(lead, 0) + 1
+        by_model[str(p.get("model", "")).strip() or "unknown"]["refusals"] += 1
+    for slot in by_model.values():
+        slot["rate"] = slot["refusals"] / float(slot["cycles"])
+    rate = (len(flagged) / float(total)) if total else 0.0
+    meta.update({
+        "unparseable_lines": bad, "window_cycles": total, "claude_content_flag": len(flagged), "rate": rate,
+        "failure_class_present": present, "by_model": by_model,
+        "top_leads": sorted(leads.items(), key=lambda kv: (-kv[1], kv[0]))[:5],
+        "models": sorted(m for m, s in by_model.items() if s["refusals"]),
+    })
+    if total >= CLAUDE_REFUSAL_MIN_SAMPLE and present == 0:
+        return ("WARN", key, "none of the last %d claude hunter calls carries a failure_class field; refusal rate cannot be "
+                "measured (typed field missing or renamed)" % total, "", meta)
+    if total < CLAUDE_REFUSAL_MIN_SAMPLE or rate <= CLAUDE_REFUSAL_RATE_THRESHOLD:
+        return ("OK", key, "claude refusal rate %.0f%% over last %d call(s) (%d refused; threshold %.0f%%, min sample %d)"
+                % (rate * 100, total, len(flagged), CLAUDE_REFUSAL_RATE_THRESHOLD * 100, CLAUDE_REFUSAL_MIN_SAMPLE), "", meta)
+    detail = ("claude refusal rate %.0f%% (%d of last %d claude hunter calls, threshold %.0f%%); top refused leads: %s; models: %s"
+              % (rate * 100, len(flagged), total, CLAUDE_REFUSAL_RATE_THRESHOLD * 100,
+                 ", ".join("%s x%d" % kv for kv in meta["top_leads"]) or "none",
+                 ", ".join("%s %d/%d" % (m, s["refusals"], s["cycles"]) for m, s in sorted(by_model.items())) or "none"))
+    action = ("claude refusal spike: overseer files a source request anchored to runner/lib/hunt-work-order.mjs (prompt framing) and "
+              "runner/hunt-orchestrator.mjs (content-flag classifier); backend stays up and refused leads stay live")
+    return ("WARN", key, detail, action, meta)
+
+
 def check_operator_review_completion(root=None, now_unix=None):
     """A live review job is useful only if a typed run has completed in the last day.
 
@@ -7831,6 +7920,10 @@ def audit():
     add(pl_level, pl_key, pl_detail, meta=pl_meta)
     if pl_action:
         actions.append(pl_action)
+    cr_level, cr_key, cr_detail, cr_action, cr_meta = check_claude_refusal_rate()
+    add(cr_level, cr_key, cr_detail, meta=cr_meta)
+    if cr_action:
+        actions.append(cr_action)
     op_level, op_key, op_detail, op_action = check_operator_owned_hold_untyped()
     add(op_level, op_key, op_detail)
     if op_action:
@@ -8018,6 +8111,7 @@ HUMAN_GATED_WARN_SUBSTRINGS = (
     "ready to push to GitHub",
     "local disabled checkout origin is not GitHub SSH",
     "payout loop open",  # confirmed findings with no Apple verdict — only a human can submit + record; must not block deploys
+    "claude-refusal-spike",  # model refusal is probabilistic; handled by an overseer source request, never a deploy blocker
     "payout-loop-open",  # typed self-audit finding for the same condition (check_payout_loop_open); same human gate
     "operator-prune phantom reward rows",  # self-planted loopback reward rows; only an operator can safely prune the live reward ledger
     "memory anomaly watch",  # hot-lead history is a productivity signal; keep visible but do not block strict deploys that drain it

@@ -3352,6 +3352,92 @@ function recentInterventionEffectSummary(effectText, interventions = [], window 
   };
 }
 
+// ---- Claude refusal rate -------------------------------------------------------------------
+// Every completed hunter cycle emits a provider_call/completed event (data/hunt_events.jsonl, project
+// provider_calls) carrying the TYPED fields provider, model, lead_key and failure_class; a Claude refusal
+// is failure_class="content-flag". Detection reads ONLY those fields -- never refusal prose. The paging
+// threshold lives in scripts/self_audit.py (check_claude_refusal_rate); this is the digest metric plus the
+// overseer response (a deduped source request), both fed from the same typed fields.
+const CLAUDE_REFUSAL_FAILURE_CLASS = "content-flag";
+const CLAUDE_REFUSAL_PROVIDER = "claude";
+const CLAUDE_REFUSAL_FINDING_KEY = "claude-refusal-spike";
+const CLAUDE_REFUSAL_REQUEST_PREFIX = "claude-refusal-spike-";
+const CLAUDE_REFUSAL_EVENT_TYPE = "provider_call/completed";
+
+// Completed Claude hunter provider calls from the event log's bounded tail (oldest first).
+export function claudeRefusalCallEvents(root, { window = 20 } = {}) {
+  const lines = readLogTailLines(path.join(root, "data", "hunt_events.jsonl"), {
+    until: (ls) => ls.reduce((n, l) => n + (l.includes(CLAUDE_REFUSAL_EVENT_TYPE) ? 1 : 0), 0) >= window * 4,
+  });
+  return lines.filter((l) => l.includes(CLAUDE_REFUSAL_EVENT_TYPE)).map((l) => parseJson(l, null)).filter(Boolean);
+}
+
+export function claudeRefusalMetrics(events = [], { window = 20 } = {}) {
+  const calls = (Array.isArray(events) ? events : [])
+    .filter((e) => e?.type === CLAUDE_REFUSAL_EVENT_TYPE && e.payload?.role === "hunter"
+      && String(e.payload.provider || "").trim().toLowerCase() === CLAUDE_REFUSAL_PROVIDER)
+    .sort((a, b) => Number(a.unix || 0) - Number(b.unix || 0))
+    .slice(-window)
+    .map((e) => e.payload);
+  const flagged = calls.filter((p) => String(p.failure_class || "").trim() === CLAUDE_REFUSAL_FAILURE_CLASS);
+  const byModel = {};
+  for (const p of calls) {
+    const model = String(p.model || "").trim() || "unknown";
+    byModel[model] ||= { refusals: 0, cycles: 0, rate: 0 };
+    byModel[model].cycles += 1;
+  }
+  for (const p of flagged) byModel[String(p.model || "").trim() || "unknown"].refusals += 1;
+  for (const s of Object.values(byModel)) s.rate = s.refusals / s.cycles;
+  return {
+    window,
+    window_cycles: calls.length,
+    claude_content_flag: flagged.length,
+    rate: calls.length ? flagged.length / calls.length : 0,
+    by_model: byModel,
+    top_leads: Object.entries(countBy(flagged, (p) => p.lead_key || "breadth(no lead)", 5)),
+  };
+}
+
+export function renderClaudeRefusalLine(m = {}) {
+  return `CLAUDE REFUSALS (typed provider_call failure_class=content-flag provider=claude, last ${m.window_cycles || 0}/${m.window || 0} calls): claude_content_flag=${m.claude_content_flag || 0} rate=${((m.rate || 0) * 100).toFixed(0)}% by_model=${JSON.stringify(m.by_model || {})} top_leads=${JSON.stringify(m.top_leads || [])}`;
+}
+
+// Pick the self-audit finding (structured self_audit_findings.json rows) that reports a refusal spike.
+// Default-open: a WARN with a null rate (ledger unreadable / failure_class absent) is still returned.
+export function claudeRefusalSpikeFinding(findings) {
+  if (!Array.isArray(findings)) return null;
+  return findings.find((f) => f && f.key === CLAUDE_REFUSAL_FINDING_KEY && f.level !== "OK") || null;
+}
+
+// File ONE overseer source request per cooldown window for a refusal spike. Does not pause the backend
+// and does not touch the refused leads (the lead is fine; the model declined).
+export function fileClaudeRefusalSourceRequest(root, finding, { nowMs = Date.now(), cooldownMs = 6 * 3600 * 1000 } = {}) {
+  const rate = finding?.rate;
+  if (typeof rate !== "number" || !Number.isFinite(rate)) return { filed: false, reason: "no-measured-rate" };
+  const dir = path.join(root, ...OVERSEER_SOURCE_REQUEST_DIR_SEGMENTS);
+  const names = (d) => { try { return fs.readdirSync(d).filter((n) => n.startsWith(CLAUDE_REFUSAL_REQUEST_PREFIX) && n.endsWith(".md")).map((n) => path.join(d, n)); } catch { return []; } };
+  if (names(dir).length) return { filed: false, reason: "open-request-exists" };
+  const recent = names(path.join(dir, OVERSEER_SOURCE_REQUEST_RESOLVED_SEGMENT)).some((p) => {
+    try { return nowMs - fs.statSync(p).mtimeMs < cooldownMs; } catch { return false; }
+  });
+  if (recent) return { filed: false, reason: "cooldown" };
+  const stamp = new Date(nowMs).toISOString().replace(/[:.]/g, "-");
+  const file = path.join(dir, `${CLAUDE_REFUSAL_REQUEST_PREFIX}${stamp}.md`);
+  const leads = (finding.top_leads || []).map((l) => (Array.isArray(l) ? `${l[0]} x${l[1]}` : String(l))).join(", ") || "none";
+  const models = (finding.models || []).join(", ") || "unknown";
+  const body = `# Claude hunt workers are refusing cycles on content grounds
+Owner: overseer. Filed by the overseer from the typed self-audit finding ${CLAUDE_REFUSAL_FINDING_KEY}.
+Paths: runner/lib/hunt-work-order.mjs (prompt framing), runner/hunt-orchestrator.mjs (content-flag classifier).
+Evidence (typed provider_call/completed fields failure_class=content-flag, provider=claude): refusal rate ${(rate * 100).toFixed(0)}% (${finding.claude_content_flag ?? "?"} of the last ${finding.window_cycles ?? "?"} hunt cycles; threshold ${((finding.threshold ?? 0) * 100).toFixed(0)}%). Top refused leads: ${leads}. Models: ${models}.
+Root cause to establish: which prompt framing in the work order triggers the refusal, and whether the classifier tags Claude refusals consistently (backend and model on every row, including non-refused cycles so per-model rates have a denominator).
+Constraints: do NOT pause the Claude backend (refusals are probabilistic) and do NOT retire or fold the refused leads (the lead is fine; the model declined). A content-flag outcome is a re-lease signal, never lead-quality terminal no-progress.
+Verification: node runner/test-hunt-prompt-constraints.mjs (known baseline failure excluded) plus python3 scripts/self_audit.py shows ${CLAUDE_REFUSAL_FINDING_KEY} OK after a window of cycles.
+`;
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(file, body);
+  return { filed: true, path: file };
+}
+
 export function broadHistory(root, memBin) {
   const outcomes = jsonl(root, "data/learning/outcomes.jsonl");
   const findings = jsonl(root, "data/learning/findings.jsonl");
@@ -3396,6 +3482,7 @@ export function broadHistory(root, memBin) {
       observations_missing_failure_class: feedbackObservationsWeek.filter((r) => !String(r.failure_class || "").trim()).length,
       actions_without_failure_class: feedbackActionsWeek.filter((r) => !String(r.failure_class || "").trim()).length,
     },
+    claude_refusal: claudeRefusalMetrics(claudeRefusalCallEvents(root)),
     interventions_by_tier: countBy(interventions, (r) => r.tier),
     recent_interventions: recentInterventions,
     memory_source_fix_pending: memorySourceFixPending.length,
@@ -10019,6 +10106,7 @@ const movedGroups = (moved.groups || []).slice(0, 6).map((g) =>
     `MLX advisory: ${m.mlx.detail}; attempts_1h=${m.mlx.attempts_1h} useful_notes_1h=${m.mlx.useful_notes_1h} errors_1h=${m.mlx.errors_1h}`,
     renderModelCapabilityPrompt(m.model_capability),
     `MODEL BENCHMARK OUTCOMES: rows=${m.model_benchmark?.rows || 0} review_required=${m.model_benchmark?.review_required || 0} pass_at_3_avg=${m.model_benchmark?.pass_at_3_avg || 0} repeated_tool_call_rate=${m.model_benchmark?.repeated_tool_call_rate || 0} false_negatives=${m.model_benchmark?.false_negatives || 0} overclaims=${m.model_benchmark?.overclaims || 0} cost_usd=${m.model_benchmark?.cost_usd_est || 0} groups=${JSON.stringify((m.model_benchmark?.groups || []).slice(0, 8))}`,
+    renderClaudeRefusalLine(m.history.claude_refusal),
     `HISTORIC EFFECT / CHANGE VIEW:
 outcomes_total=${m.history.outcomes_total} findings_total=${m.history.findings_total} feedback_total=${m.history.feedback_total}
 outcomes_24h=${m.history.outcomes_24h} by_outcome_24h=${JSON.stringify(m.history.by_outcome_24h)}
