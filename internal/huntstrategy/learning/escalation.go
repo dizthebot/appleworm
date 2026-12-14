@@ -1591,50 +1591,110 @@ func DeferStalledNoProgressRows(minAttempts int, stale time.Duration) int {
 	return n
 }
 
+// servicedEvents is the per-alias ledger of serviced events (outcomes plus action/observation
+// feedback) with their timestamps, so a row's attempts-since-progress can be derived from the
+// events that happened after its own baseline instead of the full history.
+type servicedEvents struct {
+	total   int
+	unixes  []int64 // event timestamps; zero/unknown timestamps are kept as 0
+	maxUnix int64
+}
+
+// after counts events strictly newer than baseline; events with an unknown timestamp never count.
+func (s servicedEvents) after(baseline int64) int {
+	n := 0
+	for _, u := range s.unixes {
+		if u > 0 && u > baseline {
+			n++
+		}
+	}
+	return n
+}
+
+// servicedFor resolves the ledger for an escalation row by lead key, falling back to the map key.
+func servicedFor(ledger map[string]servicedEvents, key string, e Escalation) servicedEvents {
+	if s := ledger[escalationAliasKey(e.LeadKey)]; s.total > 0 {
+		return s
+	}
+	return ledger[escalationAliasKey(key)]
+}
+
+// servicedBaseline is the instant after which a row's events count as attempts since progress.
+func servicedBaseline(e Escalation) int64 {
+	if e.LastProgressUnix != 0 {
+		return e.LastProgressUnix
+	}
+	return e.OpenedUnix
+}
+
 func repairServicedZeroAttemptRowsLocked(m map[string]Escalation, now int64) int {
-	attempts := servicedLeadAttempts()
-	if len(attempts) == 0 {
+	_ = now // never stamp "now": a repair is bookkeeping, not an attempt
+	ledger := servicedLeadEvents()
+	if len(ledger) == 0 {
 		return 0
 	}
-	repaired := 0
+	changed := 0
 	for key, e := range m {
-		if e.Status != StatusOpen || e.Attempts != 0 {
+		if e.Status != StatusOpen {
 			continue
 		}
-		n := attempts[escalationAliasKey(e.LeadKey)]
-		if n == 0 {
-			n = attempts[escalationAliasKey(key)]
-		}
-		if n == 0 {
+		s := servicedFor(ledger, key, e)
+		if s.total == 0 {
 			continue
 		}
-		e.Attempts = n
-		if e.AttemptsSinceProgress < n {
-			e.AttemptsSinceProgress = n
-		}
-		if e.LastAttemptUnix == 0 || e.LastAttemptUnix < e.LastProgressUnix {
-			e.LastAttemptUnix = max(now, e.LastProgressUnix)
+		post := s.after(servicedBaseline(e))
+		switch {
+		case e.Attempts == 0:
+			e.Attempts = s.total
+			e.AttemptsSinceProgress = post
+			if s.maxUnix > e.LastAttemptUnix {
+				e.LastAttemptUnix = s.maxUnix
+			}
+		case !strings.HasPrefix(strings.TrimSpace(e.LeadKey), "submissions/") &&
+			e.Attempts == s.total && e.AttemptsSinceProgress == s.total && post < e.AttemptsSinceProgress:
+			// Row inflated by the earlier full-history import: correct it to the post-baseline count.
+			e.AttemptsSinceProgress = post
+			if s.maxUnix > 0 {
+				e.LastAttemptUnix = s.maxUnix
+			}
+		default:
+			continue
 		}
 		m[key] = e
-		repaired++
+		changed++
 	}
-	return repaired
+	return changed
 }
 
 func servicedLeadAttempts() map[string]int {
 	out := map[string]int{}
-	add := func(lead string) {
+	for alias, s := range servicedLeadEvents() {
+		out[alias] = s.total
+	}
+	return out
+}
+
+func servicedLeadEvents() map[string]servicedEvents {
+	out := map[string]servicedEvents{}
+	add := func(lead string, unix int64) {
 		alias := escalationAliasKey(strings.ToLower(strings.TrimSpace(lead)))
-		if alias != "" {
-			out[alias]++
+		if alias == "" {
+			return
 		}
+		s := out[alias]
+		s.total++
+		s.unixes = append(s.unixes, unix)
+		if unix > s.maxUnix {
+			s.maxUnix = unix
+		}
+		out[alias] = s
 	}
 	for _, event := range readAll() {
-		add(event.Lead)
+		add(event.Lead, event.Unix)
 	}
 	for _, record := range FeedbackRecords(0) {
 		if strings.EqualFold(strings.TrimSpace(record.Kind), "action") || strings.EqualFold(strings.TrimSpace(record.Kind), "observation") {
-			add(record.Lead)
+			add(record.Lead, record.Unix)
 		}
 	}
 	return out

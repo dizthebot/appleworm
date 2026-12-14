@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -2812,5 +2813,79 @@ func TestDeferStalledNoProgressRows(t *testing.T) {
 	}
 	if len(ListEscalations("open")) != 4 {
 		t.Fatalf("fresh, resource-blocked, shipped, and zero-attempt rows must all stay open, got %d", len(ListEscalations("open")))
+	}
+}
+
+// servicedFixture writes n outcome events for lead at the given unix timestamps.
+func servicedFixture(t *testing.T, lead string, unixes []int64) {
+	t.Helper()
+	f, err := os.OpenFile(outcomeFile(), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	if err != nil {
+		t.Fatalf("open outcomes: %v", err)
+	}
+	defer f.Close()
+	for _, u := range unixes {
+		b, _ := json.Marshal(OutcomeEvent{Unix: u, Lead: lead})
+		f.Write(append(b, '\n'))
+	}
+}
+
+func servicedRow(t *testing.T, lead string) Escalation {
+	t.Helper()
+	for _, row := range ListEscalations("") {
+		if row.LeadKey == lead {
+			return row
+		}
+	}
+	t.Fatalf("row %s missing", lead)
+	return Escalation{}
+}
+
+func TestServicedRepairCountsOnlyPostBaselineEvents(t *testing.T) {
+	SetDataRoot(t.TempDir())
+	now := time.Now().Unix()
+	opened := now - 100*3600
+	bulk := now - 3600
+	pre := []int64{opened - 500, opened - 400, opened - 300, opened - 200, opened - 100}
+	post := []int64{opened + 1000, opened + 2000}
+	zero, inflated, beyond := "serviced-zero", "serviced-inflated", "serviced-beyond"
+	withEscalationLock(func() {
+		writeEscalations(map[string]Escalation{
+			zero:     {LeadKey: zero, Status: StatusOpen, Stage: StagePrimitive, OpenedUnix: opened},
+			inflated: {LeadKey: inflated, Status: StatusOpen, Stage: StagePrimitive, OpenedUnix: opened, Attempts: 7, AttemptsSinceProgress: 7, LastAttemptUnix: bulk},
+			beyond:   {LeadKey: beyond, Status: StatusOpen, Stage: StagePrimitive, OpenedUnix: opened, Attempts: 9, AttemptsSinceProgress: 9, LastAttemptUnix: bulk},
+		})
+	})
+	for _, lead := range []string{zero, inflated, beyond} {
+		servicedFixture(t, lead, append(append([]int64{}, pre...), post...))
+	}
+	latest := post[1]
+
+	DeferStaleBacklogRows(BacklogDeferStaleThreshold)
+	// (a) zero-attempt row: total kept, asp only post-baseline, last attempt = latest event.
+	if r := servicedRow(t, zero); r.Attempts != 7 || r.AttemptsSinceProgress != 2 || r.LastAttemptUnix != latest {
+		t.Fatalf("zero-attempt repair wrong: %+v want attempts=7 asp=2 last=%d", r, latest)
+	}
+	// (b) already-inflated row corrected.
+	if r := servicedRow(t, inflated); r.Attempts != 7 || r.AttemptsSinceProgress != 2 || r.LastAttemptUnix != latest {
+		t.Fatalf("inflated correction wrong: %+v want attempts=7 asp=2 last=%d", r, latest)
+	}
+	// (c) real bumps beyond the ledger stay untouched.
+	if r := servicedRow(t, beyond); r.Attempts != 9 || r.AttemptsSinceProgress != 9 || r.LastAttemptUnix != bulk {
+		t.Fatalf("beyond-ledger row must be untouched: %+v", r)
+	}
+	// (d) idempotent second pass.
+	snap := func() map[string]Escalation {
+		out := map[string]Escalation{}
+		for _, r := range ListEscalations("") {
+			out[r.LeadKey] = r
+		}
+		return out
+	}
+	before := snap()
+	DeferStaleBacklogRows(BacklogDeferStaleThreshold)
+	after := snap()
+	if !reflect.DeepEqual(before, after) {
+		t.Fatalf("second pass changed rows:\nbefore=%+v\nafter=%+v", before, after)
 	}
 }
