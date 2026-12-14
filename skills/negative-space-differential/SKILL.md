@@ -16,6 +16,7 @@ Every surface with repeated leaves has this shape:
 - **Parser / decoder** — one field handler among many trusts a count/length/offset without the `bLength`/`wTotalLength` cross-check its siblings perform.
 - **Daemon entry points** — one routine authorizes against the ACL/owner while a sibling of the same family does not (CVE-2026-84556: the probed unlock gate enforced; `ucsp_server_changeAcl` did not).
 - **Dispatch table / switch arms** — one opcode/case omits the bounds or state check the rest share.
+- **Intra-statement sibling-field swap** — a serializer copies LEN_A but advances the cursor by sibling LEN_B (CVE-2026-28972 `key_sp2msg`: `dst.ss_len` copied, `src.ss_len` advanced); the copy looks correct, the omission is the symmetric operand.
 - **Entitlement / consent gates** — one code path to a protected resource lacks the gate the GUI/normal path has.
 
 ## Procedure

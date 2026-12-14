@@ -29,7 +29,8 @@ XNU is the one large Apple component with published source. Disassembly diffs al
 3. Record provenance (load `appleworm-pass-provenance`): the source tag and the shipping kernel version of the target (`uname -v` on the victim, or the kernelcache version string). Published source lags shipping builds, so every source claim is provisional until step 5.
 4. Reason in source. Name the invariant the class skill asks for, locate the validator and every consumer of the same field, and list each with `path:line`. A tag-to-tag diff (`git diff <base-tag> <tag> -- <path>`, after fetching the base tag) exposes silent fixes; a fix is a variant spec for its siblings.
 5. Confirm on the shipping kernelcache before recording any verdict. Stage it with the existing flow (`scripts/variant-kernel-stage.sh`) or decompress it with `ipsw kernel dec`, locate each function through unique strings or error-message xrefs, and confirm the guard, the absence of a guard, or the frame arithmetic in disassembly. Record the addresses.
-6. Record coverage with `-location 'xnu:<path>:<function>'` and `-build <shipping build>`. A source-only result is a HOLD.
+6. Copy/advance consistency: for every `bcopy|memcpy|memmove|SOCKADDR_COPY(src, P, LEN)` followed within 3 lines by `P += ADV`, require ADV == LEN or an ALIGN/roundup of LEN, and cross-check ADV against the length the allocation-size function sums (e.g. `key_getspreqmsglen`). The copy is correct so sink and fortify scanners are blind; the bug is the sibling field on the advance line. Emit hits as typed leads. Evidence anchor: CVE-2026-28972 (`bsd/netkey/key.c:key_sp2msg` copied `dst.ss_len`, advanced by `src.ss_len`). Run `scripts/xnu-copy-advance-scan.py <xnu-tag>/bsd` on each newly fetched tag and on IOKit/kext sources.
+7. Record coverage with `-location 'xnu:<path>:<function>'` and `-build <shipping build>`. A source-only result is a HOLD.
 
 ## Walls
 
