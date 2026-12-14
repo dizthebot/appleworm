@@ -148,3 +148,5 @@ Two routes for turning a uid=501 code-exec primitive into a TCC Target Flag were
 Also refuted (this one has no open sibling class, stays dead): `WantsMasquerade: true` does not confuse `tccd` — attribution is by real binary path, and `tccd` logs `bundleRecordForAuditToken failed … kLSApplicationNotFoundErr` for XPC services. Do not build a TCC-bypass theory on ViewService masquerade.
 
 Build bounded to 25G72 / 26A5388g.
+
+- **rapportd (re-open note, 2026-12-14):** prior coverage cells were memory-safety/parser-bounds only. Logic classes NOT attempted: pairing attempt rate-limit/lockout state and PIN lifecycle (CVE-2026-113969). The memory-safety wall does not cover them; verdict is build-bounded HOLD for those classes.

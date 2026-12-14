@@ -96,3 +96,5 @@ CORRECTED AGAIN 2026-07-02 (disasm + runtime on runtime-host 25F84, extracted fr
 Source memory: `project_rapportd_opack_0click_lead`.
 
 <!-- @inventory Continuity network (pre-auth)|rapportd|CUPairingSession OPACK/TLV8/SRP|opack/pairing|memory-safety-codec|disasm-diff|unpaired peer over UDP 3722 / dynamic TCP|PRE-AUTH on ROOT; OPACK+14 SRP states bounded; residual=_PairingSessionExchange per-state fields; re-diff on Rapport.framework. dossier:rapportd -->
+
+**Wall-record (b), bug classes NOT attempted (2026-12-14):** pairing-attempt rate-limit/lockout state (CVE-2026-113969 class) and PIN advertise/clear lifecycle. Fix-site anchors to diff: RPPairingPAKEStore, "authentication relock request", "authentication pairing disable", "clearing advertised PIN" (new in 26C5056a vs 26B123). Prior coverage was memory-safety/parser-bounds only; see auth-bypass item 18.
