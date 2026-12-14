@@ -2578,7 +2578,7 @@ func crashSignal(out string) string {
 		"138": "SIGBUS",
 		"139": "SIGSEGV",
 	} {
-		if strings.Contains(out, "rc="+code) {
+		if regexp.MustCompile(`(^|[^A-Za-z0-9_])rc=` + code + `\b`).MatchString(out) {
 			return name
 		}
 	}
