@@ -2889,3 +2889,45 @@ func TestServicedRepairCountsOnlyPostBaselineEvents(t *testing.T) {
 		t.Fatalf("second pass changed rows:\nbefore=%+v\nafter=%+v", before, after)
 	}
 }
+
+func TestNextEscalationMatchingExcludingTopLeasesSecond(t *testing.T) {
+	root := t.TempDir()
+	SetDataRoot(filepath.Join(root, "data", "learning"))
+	t.Cleanup(func() { SetDataRoot("data/learning") })
+	t.Chdir(root)
+
+	OpenPrimitiveEscalation("apple-cve-cve-2026-90001-macos-kernel", "Kernel", "", "valid Apple conversion one")
+	OpenPrimitiveEscalation("apple-cve-cve-2026-90002-macos-kernel", "Kernel", "", "valid Apple conversion two")
+
+	top, ok := NextEscalationMatching("w", 60, nil)
+	if !ok {
+		t.Fatal("expected a top candidate")
+	}
+	ReleaseWorker("w")
+
+	got, ok := NextEscalationMatching("w", 60, EscalationExcludeAdmit([]string{top.LeadKey}))
+	if !ok || got.LeadKey == top.LeadKey || got.LeadKey == "" {
+		t.Fatalf("excluding the top candidate must lease the next one: top=%q ok=%v got=%+v", top.LeadKey, ok, got)
+	}
+	if !LeaseLead(top.LeadKey, "checker", 60) {
+		t.Fatal("the excluded candidate must not have been leased")
+	}
+}
+
+func TestEscalationExcludeAdmitRejectsAliasTwins(t *testing.T) {
+	admit := EscalationExcludeAdmit([]string{"yield:twin-lead"})
+	for _, key := range []string{"twin-lead", "yield:twin-lead", "yield:yield:twin-lead"} {
+		if admit(Escalation{LeadKey: key}) {
+			t.Fatalf("alias twin %q of an excluded key must be rejected", key)
+		}
+	}
+	if !admit(Escalation{LeadKey: "other-lead"}) {
+		t.Fatal("unrelated lead must be admitted")
+	}
+	if EscalationExcludeAdmit(nil) != nil {
+		t.Fatal("no excluded keys must yield a nil predicate so behaviour is unchanged")
+	}
+	if EscalationExcludeAdmit([]string{"  ", ""}) != nil {
+		t.Fatal("blank excluded keys must yield a nil predicate")
+	}
+}

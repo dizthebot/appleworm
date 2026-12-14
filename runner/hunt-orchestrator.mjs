@@ -2173,6 +2173,9 @@ function hunterActionableEscalation(lead) {
     (next && next !== "backlog-deferred: zero attempts, never leased; queue rot, reopen if blocker clears"));
 }
 
+// Max cooled/non-actionable head leads one selection walks past (so at most this + 1 escalate-next calls).
+const ESCALATE_NEXT_MAX_SKIPS = 4;
+
 function nextEscalation(worker, opts = {}) {
   const queueRows = opts.queueRows || selectionYieldQueueRows();
   // Typed record of every lane this selection consulted; provider_call events carry it so the
@@ -2242,24 +2245,37 @@ function nextEscalation(worker, opts = {}) {
   }
   let lead = null;
   lane("escalate-next");
-  try {
-    const out = execText(MEM, ["escalate-next", "-worker", worker], MEM_CMD_TIMEOUT_MS).trim();
-    lead = out ? JSON.parse(out) : null;
-  } catch {}
-  if (!lead) lane("escalate-next:empty");
-  if (lead) {
+  // escalate-next leases only the single top-ranked open escalation, so a cooled or non-actionable
+  // head would starve every candidate ranked behind it. Walk past it: release the lease, remember the
+  // key, and ask again with -exclude for each skipped key (bounded; the Go side also excludes alias twins).
+  const skipped = [];
+  for (let attempt = 0; attempt <= ESCALATE_NEXT_MAX_SKIPS; attempt++) {
+    lead = null;
+    try {
+      const excludeArgs = skipped.flatMap((key) => ["-exclude", key]);
+      const out = execText(MEM, ["escalate-next", "-worker", worker, ...excludeArgs], MEM_CMD_TIMEOUT_MS).trim();
+      lead = out ? JSON.parse(out) : null;
+    } catch {}
+    if (!lead) { lane("escalate-next:empty"); break; }
+    // An escalate-next that ignores -exclude (stale binary) would hand back the same row forever.
+    if (skipped.includes(lead.lead_key)) { lead = null; break; }
     const cooldown = modelNoProgressCooldown(lead.lead_key);
     if (cooldown) {
       try { execText(MEM, ["release-worker", "-worker", worker], MEM_CMD_TIMEOUT_MS); } catch {}
       console.log(`[token-guard] skip cooled escalation lead=${lead.lead_key} until=${cooldown.cooldown_until_unix} tokens=${cooldown.est_tokens || 0}`);
       lane("escalate-next:cooled");
+      skipped.push(lead.lead_key);
       lead = null;
+      continue;
     }
-  }
-  if (lead && !hunterActionableEscalation(lead)) {
-    try { execText(MEM, ["release-worker", "-worker", worker], MEM_CMD_TIMEOUT_MS); } catch {}
-    lane("escalate-next:non-actionable");
-    lead = null;
+    if (!hunterActionableEscalation(lead)) {
+      try { execText(MEM, ["release-worker", "-worker", worker], MEM_CMD_TIMEOUT_MS); } catch {}
+      lane("escalate-next:non-actionable");
+      skipped.push(lead.lead_key);
+      lead = null;
+      continue;
+    }
+    break;
   }
   if (lead) return lead;
   if (opts.includeYieldQueue) {

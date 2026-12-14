@@ -3250,6 +3250,36 @@ func NextEscalationMatching(worker string, ttlSec int64, admit func(Escalation) 
 	return Escalation{}, false
 }
 
+// EscalationExcludeAdmit builds an admission predicate that rejects every candidate whose lead key,
+// or whose alias identity (escalationAliasKey, so "yield:X" and "X" are one lead), matches an excluded
+// key. The runner uses it to walk past a cooled head-of-queue lead to the next candidate instead of
+// re-leasing the same top row every cycle. Blank keys are ignored; with no usable key it returns nil,
+// which NextEscalationMatching treats as "admit everything" (behaviour unchanged).
+func EscalationExcludeAdmit(keys []string) func(Escalation) bool {
+	excluded := map[string]bool{}
+	for _, k := range keys {
+		k = strings.TrimSpace(k)
+		if k == "" {
+			continue
+		}
+		excluded[k] = true
+		excluded[escalationAdmitIdentity(k)] = true
+	}
+	if len(excluded) == 0 {
+		return nil
+	}
+	return func(e Escalation) bool {
+		return !excluded[e.LeadKey] && !excluded[escalationAdmitIdentity(e.LeadKey)]
+	}
+}
+
+func escalationAdmitIdentity(key string) string {
+	if alias := escalationAliasKey(key); alias != "" {
+		return alias
+	}
+	return key
+}
+
 // escalationSummaryStaleCap bounds how many STUCK rows the recall block prints. Stale rows are
 // backoff re-probes, not fresh work: on the live ledger 2026-09-10 the unbounded block printed 25
 // stale rows against 2 fresh ones, so the "resume depth-first" mandate pointed the model at rot. The

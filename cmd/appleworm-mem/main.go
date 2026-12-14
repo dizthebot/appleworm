@@ -2893,6 +2893,8 @@ func cmdEscalateNext(args []string) {
 	fs := flag.NewFlagSet("escalate-next", flag.ExitOnError)
 	worker := fs.String("worker", "", "worker id (default $APPLEWORM_WORKER or pid)")
 	ttl := fs.Int64("ttl", 1800, "lease seconds")
+	var exclude repeatedStringFlag
+	fs.Var(&exclude, "exclude", "lead key to skip (repeatable); also skips its yield:/alias twins")
 	_ = fs.Parse(args)
 	w := *worker
 	if w == "" {
@@ -2901,11 +2903,15 @@ func cmdEscalateNext(args []string) {
 	if w == "" {
 		w = fmt.Sprintf("pid-%d", os.Getpid())
 	}
+	excluded := learning.EscalationExcludeAdmit(exclude)
 	var researchManifest *intelligence.ResearchIntelManifest
 	if manifest, err := intelligence.LoadResearchIntel(researchIntelManifestPath()); err == nil {
 		researchManifest = manifest
 	}
 	e, ok := learning.NextEscalationMatching(w, *ttl, func(candidate learning.Escalation) bool {
+		if excluded != nil && !excluded(candidate) {
+			return false
+		}
 		return !escalationIsOverseerOwned(candidate, researchManifest)
 	})
 	if !ok {
@@ -2913,6 +2919,17 @@ func cmdEscalateNext(args []string) {
 	}
 	b, _ := json.Marshal(e)
 	fmt.Println(string(b))
+}
+
+// repeatedStringFlag collects a repeatable string flag verbatim (no comma splitting, so lead keys
+// containing '|', ':' or ',' survive intact).
+type repeatedStringFlag []string
+
+func (r *repeatedStringFlag) String() string { return strings.Join(*r, " ") }
+
+func (r *repeatedStringFlag) Set(v string) error {
+	*r = append(*r, v)
+	return nil
 }
 
 func escalationIsOverseerOwned(e learning.Escalation, manifest *intelligence.ResearchIntelManifest) bool {
@@ -4652,7 +4669,7 @@ mark a crash-audit signature resolved after deterministic IPS/package/Gate-0 rev
   memunsafe-radar list [-artifact PATH] [-n N] [-json] list the latest scanner artifact
   capability-deputies [-json] [-import-static] [-out PATH] [-build B] enumerate App-Sandbox-reachable capability-entitlement holders; emits static leads
   pluginhost-pivot [-json] [-import-static] [-build B]  enumerate disable-library-validation binaries that also carry a tcc.allow* entitlement (apple-target-flags §7 pivot route); emits static leads
-  escalate-next -worker W [-ttl N]                     print+lease the next OPEN confirmed lead to resume (empty if none)
+  escalate-next -worker W [-ttl N] [-exclude KEY]...   print+lease the next OPEN confirmed lead to resume (empty if none)
   escalate-list [-status open|captured|walled|submitted] dump the depth-first escalation queue as JSON
   escalate-backfill                                    rebuild escalation rows from confirmed findings
   escalate-reconcile [backlog|aliases]                  wall stale open rows no longer backed by active findings; 'backlog' defers zero-attempt rows older than 48h + attempted-but-stalled non-resource-blocked rows (recoverable); 'aliases' applies terminal verdicts to open alias twins and exact KILLED-FP matches

@@ -4734,3 +4734,57 @@ console.log("nested-sandbox seat lease gate: ok");
     "the CVE diff-state gate still applies to variant work");
   console.log("cve-miss-review bypasses CVE diff-state gate: ok");
 }
+
+{
+  // Head-of-line blocking: escalate-next always returns the top candidate, so a cooled or
+  // non-actionable head must be skipped with -exclude so candidates #2.. are reachable.
+  function runEscalationWalk(rows, cooledKeys) {
+    const calls = [];
+    const trace = [];
+    function execText(_bin, args) {
+      calls.push(args);
+      if (args[0] === "escalate-next") {
+        const excluded = [];
+        for (let i = 0; i < args.length; i++) if (args[i] === "-exclude") excluded.push(args[i + 1]);
+        const row = rows.find((r) => !excluded.includes(r.lead_key));
+        return row ? JSON.stringify(row) : "";
+      }
+      if (args[0] === "release-worker") return "ok\n";
+      throw new Error(`unexpected command: ${args.join(" ")}`);
+    }
+    const fn = new Function("execText", "MEM", "MEM_CMD_TIMEOUT_MS", "actionabilityOrderedYieldRows", "cooledKeys", "trace",
+      `${source.slice(start, end)}\nmodelNoProgressCooldown = (k) => (cooledKeys.includes(k) ? { cooldown_until_unix: 9999999999, est_tokens: 1 } : null);\nreturn nextEscalation("worker-walk", { trace });`);
+    return { lead: fn(execText, "appleworm-mem", 1000, actionabilityOrderedYieldRows, cooledKeys, trace), calls, trace };
+  }
+  const mk = (k) => ({ lead_key: k, surface: "Surface", stage: "artifact", evidence: "e", next_mutation: "n" });
+
+  const cooled = runEscalationWalk([mk("lead-A"), mk("lead-B")], ["lead-A"]);
+  assert.equal(cooled.lead && cooled.lead.lead_key, "lead-B", "a cooled head lead must not starve the next candidate");
+  const escCalls = cooled.calls.filter((a) => a[0] === "escalate-next");
+  assert.equal(escCalls.length, 2);
+  assert.deepEqual(escCalls[1].slice(escCalls[1].indexOf("-exclude")), ["-exclude", "lead-A"], "second call must carry -exclude for the cooled lead");
+  assert.equal(cooled.calls.filter((a) => a[0] === "release-worker").length, 1, "the cooled lease must be released");
+  assert.deepEqual(cooled.trace, ["escalate-next", "escalate-next:cooled"]);
+
+  const multi = runEscalationWalk([mk("lead-A"), mk("__help__"), mk("lead-C")], ["lead-A"]);
+  assert.equal(multi.lead && multi.lead.lead_key, "lead-C", "cooled then non-actionable heads must both be walked past");
+  const multiCalls = multi.calls.filter((a) => a[0] === "escalate-next");
+  assert.deepEqual(multiCalls[2].filter((a, i) => multiCalls[2][i - 1] === "-exclude"), ["lead-A", "__help__"]);
+  assert.ok(multi.trace.includes("escalate-next:cooled") && multi.trace.includes("escalate-next:non-actionable"));
+
+  const first = runEscalationWalk([mk("lead-A"), mk("lead-B")], []);
+  assert.equal(first.lead.lead_key, "lead-A");
+  assert.equal(first.calls.filter((a) => a[0] === "escalate-next").length, 1, "an eligible head lead needs exactly one call and no -exclude");
+  assert.equal(first.calls[0].includes("-exclude"), false);
+
+  const many = Array.from({ length: 9 }, (_, i) => mk(`cooled-${i}`));
+  const bounded = runEscalationWalk(many, many.map((r) => r.lead_key));
+  assert.equal(bounded.lead, null, "all-cooled queue falls through to the yield queue lane (null without includeYieldQueue)");
+  assert.equal(bounded.calls.filter((a) => a[0] === "escalate-next").length, 5, "walk is bounded at ESCALATE_NEXT_MAX_SKIPS + 1 calls");
+  assert.equal(bounded.calls.filter((a) => a[0] === "release-worker").length, 5, "every skipped lease is released");
+
+  const empty = runEscalationWalk([], []);
+  assert.equal(empty.lead, null);
+  assert.deepEqual(empty.trace, ["escalate-next", "escalate-next:empty"]);
+  console.log("escalate-next walks past cooled/non-actionable head leads: ok");
+}
