@@ -23,6 +23,7 @@ mkdir -p "$TMP/root/work" "$TMP/root/logs" "$TMP/root/scripts" "$TMP/bin"
 : >"$TMP/root/scripts/tart-sipon-ipsw.pkr.hcl"
 printf '#!/bin/bash\n' >"$TMP/root/scripts/tart-guest-bootstrap.sh"
 cp "$ROOT/scripts/bounded-command.sh" "$TMP/root/scripts/bounded-command.sh"
+cp "$ROOT/scripts/packer-stall-guard.sh" "$TMP/root/scripts/packer-stall-guard.sh"
 chmod +x "$TMP/root/scripts/bounded-command.sh"
 : >"$TMP/fake.ipsw"
 cat >"$TMP/root/scripts/tart-restore-stage.sh" <<'EOF'

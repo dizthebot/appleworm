@@ -9,6 +9,7 @@ trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/root/work" "$TMP/root/logs" "$TMP/root/scripts" "$TMP/bin" "$TMP/home"
 : >"$TMP/root/scripts/tart-sipoff-recovery.pkr.hcl"
 cp "$ROOT/scripts/bounded-command.sh" "$TMP/root/scripts/bounded-command.sh"
+cp "$ROOT/scripts/packer-stall-guard.sh" "$TMP/root/scripts/packer-stall-guard.sh"
 chmod +x "$TMP/root/scripts/bounded-command.sh"
 awk '/^acquire_run_lock \|\| exit/ { exit } { print }' "$ROOT/scripts/tart-base-refresh.sh" >"$TMP/refresh-functions.sh"
 

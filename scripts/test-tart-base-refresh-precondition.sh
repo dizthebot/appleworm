@@ -20,6 +20,8 @@ trap 'rm -rf "$TMP"' EXIT
 FAIL=0
 
 mkdir -p "$TMP/root/work" "$TMP/root/logs"
+mkdir -p "$TMP/root/scripts"
+cp "$ROOT/scripts/packer-stall-guard.sh" "$TMP/root/scripts/packer-stall-guard.sh"
 awk '/^acquire_run_lock \|\| exit/ { exit } { print }' "$ROOT/scripts/tart-base-refresh.sh" >"$TMP/refresh-functions.sh"
 
 BLOCKER_FILE="$TMP/root/work/tart-base-refresh.blocker.json"

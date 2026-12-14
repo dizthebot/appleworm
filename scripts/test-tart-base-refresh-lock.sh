@@ -5,6 +5,7 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/bin" "$TMP/ipsw" "$TMP/locks"
 mkdir -p "$TMP/root/scripts"
+cp "$ROOT/scripts/packer-stall-guard.sh" "$TMP/root/scripts/packer-stall-guard.sh"
 blocker="$ROOT/work/tart-base-refresh.blocker.json"
 blocker_hash() {
   if [ -f "$blocker" ]; then

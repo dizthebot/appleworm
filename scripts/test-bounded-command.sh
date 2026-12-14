@@ -217,3 +217,44 @@ progress_output="$("$wrapper" --deadline 8 --idle-seconds 2 --progress-file "$id
 }
 
 echo "bounded-command tests passed"
+
+# --- Progress-stall guard (--stall-log / --stall-seconds / --stall-ignore) ---------------------
+noise='Framebuffer update timed out|Requesting full frame'
+
+# 1. a child that appends ONLY ignored lines is killed with the stall code and a typed line.
+: >"$tmp/stall.log"
+set +e
+stall_output="$("$wrapper" --deadline 60 --stall-log "$tmp/stall.log" --stall-seconds 2 --stall-ignore "$noise" -- \
+  /bin/bash -c 'while :; do echo "Framebuffer update timed out after 30s" >>"$1"; echo "Requesting full frame buffer update" >>"$1"; sleep 0.2; done' _ "$tmp/stall.log" 2>&1)"
+stall_rc=$?
+set -e
+[[ "$stall_rc" -eq 123 ]] || { echo "expected stall rc=123, got rc=$stall_rc output=$stall_output" >&2; exit 1; }
+grep -q "^STALL_EXCEEDED=1 stall_seconds=2 log=$tmp/stall.log$" <<<"$stall_output" || { echo "missing typed stall line: $stall_output" >&2; exit 1; }
+if grep -q '^DEADLINE_EXCEEDED=1$' <<<"$stall_output"; then echo "stall mislabeled as deadline" >&2; exit 1; fi
+
+# 2. a child that appends real progress lines within the window is NOT killed.
+: >"$tmp/live.log"
+set +e
+live_output="$("$wrapper" --deadline 60 --stall-log "$tmp/live.log" --stall-seconds 2 --stall-ignore "$noise" -- \
+  /bin/bash -c 'for i in 1 2 3 4 5 6 7 8 9 10; do echo "Framebuffer update timed out" >>"$1"; echo "real step $i" >>"$1"; sleep 0.5; done; exit 5' _ "$tmp/live.log" 2>&1)"
+live_rc=$?
+set -e
+[[ "$live_rc" -eq 5 ]] || { echo "expected live rc=5, got rc=$live_rc output=$live_output" >&2; exit 1; }
+if grep -q 'STALL_EXCEEDED' <<<"$live_output"; then echo "healthy child flagged as stalled" >&2; exit 1; fi
+
+# 3. a silent child (no log growth at all) stalls too; the window runs from start.
+: >"$tmp/silent.log"
+set +e
+"$wrapper" --deadline 60 --stall-log "$tmp/silent.log" --stall-seconds 2 -- /bin/sleep 30 >/dev/null 2>&1
+silent_rc=$?
+set -e
+[[ "$silent_rc" -eq 123 ]] || { echo "expected silent stall rc=123, got $silent_rc" >&2; exit 1; }
+
+# 4. flags absent: behaviour unchanged (the earlier ordinary/deadline cases) and no stall/deadline output.
+set +e
+plain_output="$("$wrapper" --deadline 5 -- /bin/bash -c 'sleep 3; exit 0' 2>&1)"
+plain_rc=$?
+set -e
+[[ "$plain_rc" -eq 0 ]] && ! grep -Eq 'STALL_EXCEEDED|DEADLINE_EXCEEDED' <<<"$plain_output" || { echo "no-flag run changed: rc=$plain_rc output=$plain_output" >&2; exit 1; }
+
+echo "bounded-command stall tests passed"

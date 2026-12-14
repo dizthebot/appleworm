@@ -2,7 +2,10 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: $0 --deadline SECONDS -- COMMAND [ARG...]" >&2
+  echo "usage: $0 --deadline SECONDS [--idle-seconds N --progress-file FILE] [--stall-log FILE --stall-seconds N [--stall-ignore REGEX]] -- COMMAND [ARG...]" >&2
+  echo "  --stall-log FILE      kill COMMAND when FILE gains no line that does not match REGEX for N seconds" >&2
+  echo "                        (measured from the last such line, or from start); exit 123 + STALL_EXCEEDED=1" >&2
+  echo "  --stall-ignore REGEX  ERE of lines that are NOT progress (default: none, every line is progress)" >&2
   exit 64
 }
 
@@ -17,6 +20,21 @@ if [[ "${1:-}" == "--idle-seconds" ]]; then
   progress_file="$4"
   shift 4
 fi
+stall_seconds=0
+stall_log=""
+stall_ignore=""
+while [[ "${1:-}" == --stall-* ]]; do
+  [[ -n "${2:-}" ]] || usage
+  case "$1" in
+    --stall-seconds) stall_seconds="$2" ;;
+    --stall-log) stall_log="$2" ;;
+    --stall-ignore) stall_ignore="$2" ;;
+    *) usage ;;
+  esac
+  shift 2
+done
+[[ "$stall_seconds" =~ ^[0-9]+$ ]] || usage
+if (( stall_seconds > 0 )) && [[ -z "$stall_log" ]]; then usage; fi
 [[ "${1:-}" == "--" ]] || usage
 shift
 [[ "$deadline" =~ ^[1-9][0-9]*$ && $# -gt 0 ]] || usage
@@ -72,6 +90,8 @@ deadline_marker="$(mktemp "${TMPDIR:-/tmp}/appleworm-bounded-command.XXXXXX")"
 rm -f "$deadline_marker"
 idle_marker="$(mktemp "${TMPDIR:-/tmp}/appleworm-bounded-idle.XXXXXX")"
 rm -f "$idle_marker"
+stall_marker="$(mktemp "${TMPDIR:-/tmp}/appleworm-bounded-stall.XXXXXX")"
+rm -f "$stall_marker"
 deadline_epoch=$(($(date +%s) + deadline))
 
 descendants() {
@@ -82,6 +102,17 @@ descendants() {
     descendants "$child"
     echo "$child"
   done < <(/usr/bin/pgrep -P "$parent" 2>/dev/null || true)
+}
+
+# Count log lines that are real progress (do not match the ignore regex).
+stall_progress_count() {
+  local n
+  if [[ -n "$stall_ignore" ]]; then
+    n=$(grep -Evc -e "$stall_ignore" "$stall_log" 2>/dev/null || true)
+  else
+    n=$(grep -c  "$stall_log" 2>/dev/null || true)
+  fi
+  echo "${n:-0}"
 }
 
 terminate_tree() {
@@ -125,6 +156,7 @@ cleanup() {
   fi
   rm -f "$deadline_marker"
   rm -f "$idle_marker"
+  rm -f "$stall_marker"
   if [[ -n "$xref_stderr" ]]; then rm -f "$xref_stderr"; fi
   if [[ -n "$xref_stdout" ]]; then rm -f "$xref_stdout"; fi
 }
@@ -139,6 +171,9 @@ command_pid=$!
 (
   last_progress_epoch=$(date +%s)
   last_progress_bytes=0
+  last_stall_epoch=$last_progress_epoch
+  last_stall_count=0
+  if (( stall_seconds > 0 )); then last_stall_count=$(stall_progress_count); fi
   while kill -0 "$command_pid" 2>/dev/null; do
     now_epoch=$(date +%s)
     if (( idle_seconds > 0 )); then
@@ -154,6 +189,19 @@ command_pid=$!
         exit 0
       fi
     fi
+    if (( stall_seconds > 0 )); then
+      stall_count=$(stall_progress_count)
+      if (( stall_count != last_stall_count )); then
+        last_stall_count=$stall_count
+        last_stall_epoch=$now_epoch
+      elif (( now_epoch - last_stall_epoch >= stall_seconds )); then
+        touch "$stall_marker"
+        terminate_tree TERM
+        sleep 1
+        terminate_tree KILL
+        exit 0
+      fi
+    fi
     if (( now_epoch >= deadline_epoch )); then
       touch "$deadline_marker"
       terminate_tree TERM
@@ -162,7 +210,7 @@ command_pid=$!
       exit 0
     fi
     remaining=$((deadline_epoch - now_epoch))
-    if (( idle_seconds > 0 && remaining > 1 )); then
+    if (( (idle_seconds > 0 || stall_seconds > 0) && remaining > 1 )); then
       remaining=1
     fi
     if (( remaining > 5 )); then
@@ -191,6 +239,10 @@ fi
 if [[ -e "$deadline_marker" ]]; then
   echo "DEADLINE_EXCEEDED=1"
   exit 124
+fi
+if [[ -e "$stall_marker" ]]; then
+  echo "STALL_EXCEEDED=1 stall_seconds=$stall_seconds log=$stall_log"
+  exit 123
 fi
 if [[ -e "$idle_marker" ]]; then
   echo "NO_PROGRESS=1 progress_file=$progress_file" >&2

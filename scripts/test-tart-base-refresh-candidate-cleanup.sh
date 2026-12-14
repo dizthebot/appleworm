@@ -6,6 +6,7 @@ trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/root/work" "$TMP/root/logs" "$TMP/bin"
 mkdir -p "$TMP/root/scripts"
 cp "$ROOT/scripts/bounded-command.sh" "$TMP/root/scripts/bounded-command.sh"
+cp "$ROOT/scripts/packer-stall-guard.sh" "$TMP/root/scripts/packer-stall-guard.sh"
 chmod +x "$TMP/root/scripts/bounded-command.sh"
 awk '/^acquire_run_lock \|\| exit/ { exit } { print }' "$ROOT/scripts/tart-base-refresh.sh" >"$TMP/refresh-functions.sh"
 cat >"$TMP/bin/tart" <<'EOF'

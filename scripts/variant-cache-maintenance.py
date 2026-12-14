@@ -147,6 +147,58 @@ def owner_home() -> pathlib.Path:
     return pathlib.Path.home()
 
 
+def default_ipsw_user_lookup(path: pathlib.Path) -> List[int]:
+    """PIDs of live processes that use `path`: named in their argv or holding it open.
+
+    Raises LookupError when the check itself cannot be completed (tool missing or erroring) so the
+    caller fails SAFE and keeps the file. A Packer build holds its IPSW only as a `-var ipsw_path=`
+    argv entry for the first minutes, so argv matching is required in addition to lsof.
+    """
+    me = os.getpid()
+    pids: Set[int] = set()
+    try:
+        ps = subprocess.run(["ps", "-axo", "pid=,command="], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError) as e:
+        raise LookupError(f"ps failed: {e}")
+    if ps.returncode != 0:
+        raise LookupError(f"ps rc={ps.returncode}")
+    needle = str(path)
+    for line in ps.stdout.splitlines():
+        parts = line.strip().split(None, 1)
+        if len(parts) != 2 or not parts[0].isdigit():
+            continue
+        if int(parts[0]) != me and needle in parts[1]:
+            pids.add(int(parts[0]))
+    try:
+        lsof = subprocess.run(["lsof", "-t", "--", needle], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as e:
+        raise LookupError(f"lsof failed: {e}")
+    if lsof.returncode not in (0, 1):
+        raise LookupError(f"lsof rc={lsof.returncode}")
+    for tok in lsof.stdout.split():
+        if tok.isdigit() and int(tok) != me:
+            pids.add(int(tok))
+    return sorted(pids)
+
+
+# Injectable for tests: callable(path) -> list[int] of PIDs using the file, or raises LookupError.
+IPSW_USER_LOOKUP = default_ipsw_user_lookup
+
+
+def ipsw_in_use_skip(ipsw: pathlib.Path) -> bool:
+    """True (and logs a typed line) when the IPSW must NOT be deleted right now."""
+    try:
+        pids = IPSW_USER_LOOKUP(ipsw)
+    except Exception as e:  # fail SAFE: an unverifiable in-use check keeps the file
+        log(f"RETAIN-IPSW-SKIP: {ipsw} reason=in-use-check-failed error={e}")
+        return True
+    if pids:
+        joined = ",".join(str(p) for p in pids)
+        log(f"RETAIN-IPSW-SKIP: {ipsw} reason=in-use pid={joined}")
+        return True
+    return False
+
+
 def raw_ipsw_roots(platform: str) -> List[pathlib.Path]:
     """Return raw restore-image directories APPLEWORM stages into the APPLEWORM owner's home."""
     platform = platform.strip().lower()
@@ -525,6 +577,8 @@ def do_raw_ipsw_retention(platforms: Iterable[str], dry_run: bool, demand: dict 
     freed_bytes = 0
     for size, platform, build, ipsw, reason in raw_ipsw_prune_candidates(platforms, demand):
         log(f"RETAIN-IPSW: {ipsw} platform={platform} build={build} reason={reason} size={size}")
+        if ipsw_in_use_skip(ipsw):
+            continue
         if not dry_run:
             try:
                 ipsw.unlink()
@@ -1124,6 +1178,8 @@ def do_pressure_prune(platforms: Iterable[str], dry_run: bool, floor_gb: float) 
         if free_now >= target_free:
             break
         log(f"PRESSURE-IPSW: {ipsw} platform={platform} build={build} {reason} size={size} free={free_now} target={target_free}")
+        if ipsw_in_use_skip(ipsw):
+            continue
         if dry_run:
             PLANNED_REMOVALS.add(ipsw)
         else:
@@ -1143,6 +1199,8 @@ def do_pressure_prune(platforms: Iterable[str], dry_run: bool, floor_gb: float) 
         if free_now >= target_free:
             break
         log(f"PRESSURE-IPSW: {ipsw} {reason} priority={priority} rows={rows} size={size} free={free_now} target={target_free}")
+        if ipsw_in_use_skip(ipsw):
+            continue
         if dry_run:
             PLANNED_REMOVALS.add(ipsw)
         else:

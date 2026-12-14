@@ -1286,6 +1286,11 @@ packer_failure_class() {
 	packer_failure_log="${1:-}"
 	packer_failure_durable="${2:-}"
 	packer_failure_rc="${3:-}"
+	if [ "$packer_failure_rc" = "${PACKER_VNC_STALL_EXIT:-123}" ]; then
+		# A VNC framebuffer stall is host-side flakiness, not a template defect, once retries are spent.
+		printf '%s\n' "${packer_failure_durable%-packer-failed}-vnc-stall"
+		return 0
+	fi
 	if [ "$packer_failure_rc" = "124" ]; then
 		printf '%s-interrupted\n' "${packer_failure_durable%-failed}"
 		return 0
@@ -1306,6 +1311,11 @@ packer_failure_next_action() {
 	fi
 	printf 'retry this packer rung; the build timed out or was cancelled before it could fail on its own, so do NOT edit %s from this run; serialize the refresh against deploys/resource pressure if it keeps being cancelled\n' "${3:-the Packer template}"
 }
+
+# Shared SIP-on stall-guarded Packer runner (single source of truth with tart-cve-victim-stage.sh).
+# shellcheck source=packer-stall-guard.sh
+. "$ROOT/scripts/packer-stall-guard.sh"
+PACKER_STALL_CLEANUP_FN=safe_delete_candidate
 
 run_packer_build_bounded() {
 	packer_timeout_sec="$1"
@@ -1519,7 +1529,7 @@ build_sipon_candidate_rung() {
 				init_rc=$?
 			fi
 			if [ "$validate_rc" -eq 0 ] && [ "$init_rc" -eq 0 ]; then
-				PACKER_LOG=1 PACKER_LOG_PATH="$packer_log" run_packer_build_bounded "$IPSW_PACKER_TIMEOUT_SEC" -force \
+				run_sipon_packer_guarded "$IPSW_PACKER_TIMEOUT_SEC" "$packer_log" "$tmp" "$LOG" -force \
 					-var "host_version=$version" \
 					-var "host_build=$build" \
 					-var "ipsw_path=$ipsw" \
@@ -1527,7 +1537,7 @@ build_sipon_candidate_rung() {
 					-var "setup_has_appearance_pane=$(setup_has_appearance_pane "$version")" \
 					-var "disk_size_gb=${APPLEWORM_TART_BASE_REFRESH_SIPON_DISK_GB:-100}" \
 					-var "bootstrap_script_base64=$sipon_bootstrap_base64" \
-					"$sipon_packer" >>"$LOG" 2>&1
+					"$sipon_packer"
 				packer_rc=$?
 			elif [ "$validate_rc" -eq 0 ]; then
 				packer_rc=$init_rc
