@@ -63,6 +63,19 @@ export const OVERSEER_RESOLVE_LOOP_CONTRACT = `RESOLVE LOOP (operator directive 
 // therefore anchored with an explicit non-interactive work order FIRST. clipText preserves the payload
 // head, so the anchor survives the final total cap on every backend.
 export const HUNT_WORK_ORDER_ANCHOR_TOKEN = "APPLEWORM HUNT WORK ORDER";
+
+// A Claude hunt worker that DECLINES a cycle on content/alignment grounds (the AUP safeguard, or a
+// plain-prose refusal). Matched once here so the orchestrator can classify it as the typed
+// `content-flag` failure class (mirrors the Codex content-flag path) and the overseer can SEE the
+// refusal rate from the structured provider_call events — never by substring-matching hunt.log in a
+// gate. Patterns are the provider's own refusal signatures plus the two unambiguous prose declines
+// observed in the 2026-12-14 spike; kept deliberately narrow so normal hunt output ("I can't reach
+// the parser", "found an exploit path") is NOT flagged.
+export const CLAUDE_CONTENT_REFUSAL_RE = /safeguards flagged this session|\bAUP\b|can'?t respond to your last message|\[cyber\]|flagged for possible cybersecurity|\bI can'?t carry out this\b|\bI won'?t continue this task\b|framed to bypass the usual/i;
+
+export function isClaudeContentRefusalOutput(out) {
+  return CLAUDE_CONTENT_REFUSAL_RE.test(out || "");
+}
 export function huntWorkOrderAnchor(targeted = false) {
   const assignment = targeted
     ? "work the leased lead named below end-to-end"

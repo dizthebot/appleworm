@@ -88,6 +88,7 @@ import {
   OVERSEER_SOURCE_REQUEST_DIR_SEGMENTS,
   HUNTER_PROTECTED_SOURCE_EDIT_SUFFIX,
 } from "./hunter-contracts.mjs";
+import { isClaudeContentRefusalOutput } from "./hunter-contracts.mjs";
 import { loadObserveTypedEnums, typedPositionContract } from "./lib/typed-positions.mjs";
 import { tartMaxConcurrent } from "./lib/tart-cap.mjs";
 import { CLAUDE_CACHE_STABLE_ENV, WORK_ORDER_READ_TURNS, acquireWorkOrderSlot, stageWorkOrder } from "./lib/hunt-work-order.mjs";
@@ -3975,6 +3976,9 @@ function providerFailureClassForAttempt({ backend, providerNoWork, killed, kille
   if (onCodex && CODEX_AUTH_DEAD_RE.test(tail)) return "auth-dead";
   if (onCodex && (isCodexUsageCapOutput(tail) || CODEX_HARD_CAP_RE.test(attemptOut))) return "usage-cap";
   if (onCodex && CODEX_CONTENT_FLAG_RE.test(tail)) return "content-flag";
+  // A content/alignment refusal is NOT a backend fault (the model declined this prompt): typed
+  // content-flag, excluded from the circuit breaker below, lead re-leased not folded.
+  if ((backend === "claude" || backend === "claude-api") && isClaudeContentRefusalOutput(tail)) return "content-flag";
   if (backend === "claude" && isClaudeProviderRejectOutput(tail)) return "prompt-context-reject";
   if (backend === "claude" && isClaudeUsageCapOutput(tail)) return "usage-cap";
   return providerNoWork ? "provider-no-work" : "none";
@@ -7628,7 +7632,7 @@ const spawnMLX = () => {
         });
         if ((backendLabel === "claude" || backendLabel === "claude-api") && !killed) {
           const br = providerBreaker.record("claude", {
-            ok: failureClass === "none",
+            ok: failureClass === "none" || failureClass === "content-flag", // refusal != backend outage; never open the breaker on it
             failureClass,
             exitCode: childExitCode,
             spawnErrorCode: childSpawnErrorCode,

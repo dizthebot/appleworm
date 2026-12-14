@@ -35,10 +35,11 @@ assert.ok(a.prompt.length < 3000, "launch prompt stays small");
 
 // 2. Content: guard header kept, Read-tool-first instruction, file path named, no payload leakage.
 assert.equal(a.prompt.indexOf(HUNT_WORK_ORDER_ANCHOR_TOKEN), 0);
-assert.match(a.prompt, /This message is a work order, not a context reload\./);
-assert.match(a.prompt, /FORBIDDEN RESPONSES/);
+assert.match(a.prompt, /authorized Apple Security Bounty defensive research/);
+assert.match(a.prompt, /record the blocker with the typed feedback\/observe tools and move on to the next lead/);
+assert.ok(!/EXECUTE NOW|FORBIDDEN RESPONSES|UNATTENDED|not a context reload|bypass/i.test(a.prompt), "no coercive/jailbreak-style framing");
 assert.match(a.prompt, /Read tool/);
-assert.match(a.prompt, /Do NOT use Bash/);
+assert.match(a.prompt, /not Bash\/cat\/head\/sed/);
 assert.ok(a.prompt.includes(a.file), "launch prompt names the work-order file");
 assert.ok(!a.prompt.includes("lead=alpha"));
 assert.equal(constantLaunchPrompt(a.file), a.prompt);
