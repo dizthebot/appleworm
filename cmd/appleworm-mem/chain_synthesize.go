@@ -688,13 +688,9 @@ func stripJSONFences(text string) string {
 // span outranks either link alone (chainBridgeCompose). Pairs are scored by the span's impact rank,
 // stage depth and grant rung; keyword overlap only breaks ties.
 func chainBridgeCandidates(nodes []chainNode, limit int) []chainBridgeCandidate {
-	var typed []chainNode
-	for _, n := range nodes {
-		if strings.TrimSpace(n.LeadKey) == "" || chainNodeIsChainBridgePseudoComponent(n) || !chainNodePositionsKnown(n) {
-			continue
-		}
-		typed = append(typed, n)
-	}
+	typed := dedupeChainNodesByRoutingIdentity(nodes, func(n chainNode) bool {
+		return strings.TrimSpace(n.LeadKey) != "" && !chainNodeIsChainBridgePseudoComponent(n) && !chainNodeIsInfrastructure(n) && chainNodePositionsKnown(n)
+	})
 	var out []chainBridgeCandidate
 	for i := range typed {
 		for j := range typed {

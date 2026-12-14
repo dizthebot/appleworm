@@ -391,3 +391,15 @@ func TestObserveRoutesPositionsOntoTheEscalationRow(t *testing.T) {
 		t.Fatalf("no escalation row for the lead: %s", string(raw))
 	}
 }
+
+func TestChainBridgeCandidatesCollapseRoutingPrefixTwinsAndSkipInfrastructure(t *testing.T) {
+	src := posNode("x-src", learning.PositionAppSandbox, learning.PositionUID501, "arbitrary-write", "primitive")
+	twin := posNode("yield:x-src", learning.PositionAppSandbox, learning.PositionUID501, "arbitrary-write", "primitive")
+	twin2 := posNode("leak|lead:x-src", learning.PositionAppSandbox, learning.PositionUID501, "arbitrary-write", "artifact")
+	sink := posNode("x-sink", learning.PositionUID501, learning.PositionKernel, "arbitrary-write", "primitive")
+	infra := posNode("infra-blocker:meta", learning.PositionAppSandbox, learning.PositionUID501, "arbitrary-write", "primitive")
+	got := chainBridgeCandidates([]chainNode{src, twin, twin2, sink, infra}, 0)
+	if len(got) != 1 || learning.LeadRoutingIdentity(got[0].Source.LeadKey) != "x-src" || got[0].Source.LinkStage != "artifact" {
+		t.Fatalf("want one candidate from the deepest twin: %+v", got)
+	}
+}

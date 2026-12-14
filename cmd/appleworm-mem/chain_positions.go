@@ -358,3 +358,37 @@ func cmdChainBridgesReconcile(args []string) {
 	}
 	_ = os.Stdout
 }
+
+// dedupeChainNodesByRoutingIdentity keeps one node per lead (routing prefixes stripped) among those
+// keep() admits: the deepest escalation stage, then the freshest, then the smaller key. Order of the
+// winners follows their first appearance in nodes.
+func dedupeChainNodesByRoutingIdentity(nodes []chainNode, keep func(chainNode) bool) []chainNode {
+	best := map[string]int{}
+	for i, n := range nodes {
+		if !keep(n) {
+			continue
+		}
+		id := learning.LeadRoutingIdentity(n.LeadKey)
+		j, ok := best[id]
+		if !ok || chainNodeBetter(n, nodes[j]) {
+			best[id] = i
+		}
+	}
+	var out []chainNode
+	for i, n := range nodes {
+		if keep(n) && best[learning.LeadRoutingIdentity(n.LeadKey)] == i {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+func chainNodeBetter(a, b chainNode) bool {
+	if ra, rb := learning.ImpactStageRank(learning.Stage(a.LinkStage)), learning.ImpactStageRank(learning.Stage(b.LinkStage)); ra != rb {
+		return ra > rb
+	}
+	if ua, ub := chainNodeUpdatedUnix(a), chainNodeUpdatedUnix(b); ua != ub {
+		return ua > ub
+	}
+	return a.LeadKey < b.LeadKey
+}
