@@ -15,11 +15,11 @@
 #   PACKER_STALL_CLEANUP_FN    -- name of a function called with the VM name to delete the half-built VM
 #
 # Tunables (read ONLY here):
-#   APPLEWORM_PACKER_VNC_STALL_SEC      stall window, default 600
+#   APPLEWORM_PACKER_VNC_STALL_SEC      stall window, default 900 (a 27.3 build recovered after exactly 600s of noise-only lines)
 #   APPLEWORM_PACKER_VNC_STALL_RETRIES  rebuilds after a stall, default 1
 
 PACKER_VNC_STALL_EXIT=123
-PACKER_VNC_STALL_SEC="${APPLEWORM_PACKER_VNC_STALL_SEC:-600}"
+PACKER_VNC_STALL_SEC="${APPLEWORM_PACKER_VNC_STALL_SEC:-900}"
 PACKER_VNC_STALL_RETRIES="${APPLEWORM_PACKER_VNC_STALL_RETRIES:-1}"
 # Only the plugin's framebuffer-timeout and full-frame-request lines are noise; anything else counts as progress.
 PACKER_VNC_STALL_IGNORE_REGEX='Framebuffer update timed out after [0-9]+s\. (Moving mouse to trigger update|Switching to full)|Requesting full frame buffer update for [0-9]+x[0-9]+'
@@ -37,7 +37,7 @@ run_sipon_packer_guarded() {
 		""|*[!0-9]*|0) psg_deadline=31536000 ;;
 	esac
 	case "$PACKER_VNC_STALL_RETRIES" in ""|*[!0-9]*) PACKER_VNC_STALL_RETRIES=1 ;; esac
-	case "$PACKER_VNC_STALL_SEC" in ""|*[!0-9]*|0) PACKER_VNC_STALL_SEC=600 ;; esac
+	case "$PACKER_VNC_STALL_SEC" in ""|*[!0-9]*|0) PACKER_VNC_STALL_SEC=900 ;; esac
 	if [ ! -x "$ROOT/scripts/bounded-command.sh" ]; then
 		PACKER_STALL_ATTEMPTS=1
 		PACKER_LOG=1 PACKER_LOG_PATH="$psg_plog" packer build "$@" >>"$psg_out" 2>&1

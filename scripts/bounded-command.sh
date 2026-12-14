@@ -110,7 +110,7 @@ stall_progress_count() {
   if [[ -n "$stall_ignore" ]]; then
     n=$(grep -Evc -e "$stall_ignore" "$stall_log" 2>/dev/null || true)
   else
-    n=$(grep -c  "$stall_log" 2>/dev/null || true)
+    n=$(grep -c '' "$stall_log" 2>/dev/null || true)
   fi
   echo "${n:-0}"
 }

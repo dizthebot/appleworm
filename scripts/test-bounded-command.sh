@@ -257,4 +257,13 @@ plain_rc=$?
 set -e
 [[ "$plain_rc" -eq 0 ]] && ! grep -Eq 'STALL_EXCEEDED|DEADLINE_EXCEEDED' <<<"$plain_output" || { echo "no-flag run changed: rc=$plain_rc output=$plain_output" >&2; exit 1; }
 
+# 5. without --stall-ignore every appended line is progress: a child that keeps logging is NOT killed.
+: >"$tmp/noignore.log"
+set +e
+noignore_output="$("$wrapper" --deadline 60 --stall-log "$tmp/noignore.log" --stall-seconds 2 -- \
+  /bin/bash -c 'for i in 1 2 3 4 5 6 7 8; do echo "step $i" >>"$1"; sleep 0.5; done; exit 5' _ "$tmp/noignore.log" 2>&1 </dev/null)"
+noignore_rc=$?
+set -e
+[[ "$noignore_rc" -eq 5 ]] || { echo "no-ignore progress killed: expected rc=5, got rc=$noignore_rc output=$noignore_output" >&2; exit 1; }
+
 echo "bounded-command stall tests passed"
