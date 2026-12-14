@@ -1445,14 +1445,6 @@ sipon_rung_verify_failure() {
 	esac
 }
 
-setup_has_appearance_pane() {
-	case "${1%%.*}" in
-		""|*[!0-9]*) printf 'true\n' ;;
-		0|1|2|3|4|5|6|7|8|9|1[0-9]|2[0-6]) printf 'false\n' ;;
-		*) printf 'true\n' ;;
-	esac
-}
-
 # Build one candidate with one rung. Returns 0 when the candidate exists and is
 # ready for verification, 1 after recording a typed rung failure.
 build_sipon_candidate_rung() {
@@ -1534,7 +1526,6 @@ build_sipon_candidate_rung() {
 					-var "host_build=$build" \
 					-var "ipsw_path=$ipsw" \
 					-var "vm_name=$tmp" \
-					-var "setup_has_appearance_pane=$(setup_has_appearance_pane "$version")" \
 					-var "disk_size_gb=${APPLEWORM_TART_BASE_REFRESH_SIPON_DISK_GB:-100}" \
 					-var "bootstrap_script_base64=$sipon_bootstrap_base64" \
 					"$sipon_packer"

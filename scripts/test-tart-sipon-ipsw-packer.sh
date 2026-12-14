@@ -180,12 +180,18 @@ grep -q "<wait10s><click 'Sign In Later in Settings'>" "$PACKER" || {
   exit 1
 }
 
-grep -q 'variable "setup_has_appearance_pane"' "$PACKER" || {
-  echo "sipon packer must make the Choose Your Look pane conditional for historical Setup Assistant flows" >&2
+# The Setup Assistant flow is selected inside the template from var.host_version (single source):
+# callers must not pass a separate flow flag that can drift from the restore image they build.
+if grep -q 'variable "setup_has_appearance_pane"' "$PACKER"; then
+  echo "sipon packer must derive the Setup Assistant flow from host_version, not a caller-passed setup_has_appearance_pane flag" >&2
+  exit 1
+fi
+grep -Fq 'setup_assistant_major  = parseint(regex("^[0-9]+", var.host_version), 10)' "$PACKER" || {
+  echo "sipon packer must derive the Setup Assistant major version from var.host_version with parseint (Packer has no tonumber; can(tonumber()) silently selects a flow)" >&2
   exit 1
 }
 
-grep -A3 "setup_assistant_appearance_steps" "$PACKER" | grep -Fq "<wait10s><wait 'Choose Your Look'><click 'Continue'>" || {
+grep -A3 "setup_assistant_appearance_steps = " "$PACKER" | grep -Fq "<wait10s><wait 'Choose Your Look'><click 'Continue'>" || {
   echo "sipon packer must keep the modern Choose Your Look step in the conditional appearance-pane block" >&2
   exit 1
 }
@@ -210,50 +216,73 @@ grep -A2 "<wait 'Analytics'>" "$PACKER" | grep -Fq "<wait10s><wait 'Screen Time'
   exit 1
 }
 
-grep -A2 "<wait 'Screen Time'>" "$PACKER" | grep -Fq "<wait60s><wait 'Siri'><click '^Set Up Later$'>" || {
-  echo "sipon packer must clear Siri after Screen Time before waiting for Finder" >&2
+grep -A1 "<wait 'Screen Time'>" "$PACKER" | grep -Fq "], local.setup_assistant_late_steps, [" || {
+  echo "sipon packer must splice the version-selected late Setup Assistant steps right after Screen Time" >&2
   exit 1
 }
 
-grep -A2 "<wait 'Siri'>" "$PACKER" | grep -Fq "<wait60s><wait 'FileVault'><click '^Not Now$'>" || {
-  echo "sipon packer must clear FileVault after Siri before waiting for Finder" >&2
+grep -A1 -F "], local.setup_assistant_late_steps, [" "$PACKER" | grep -Fq "<wait60s><wait 'Finder'>" || {
+  echo "sipon packer must wait for the desktop right after the late Setup Assistant steps" >&2
   exit 1
 }
 
-grep -A2 "<wait 'FileVault'>" "$PACKER" | grep -Fq "<wait10s><wait 'without FileVault'><click '^Continue$'>" || {
-  echo "sipon packer must confirm the FileVault opt-out sheet before waiting for Finder" >&2
-  exit 1
-}
-
-grep -A2 "<wait 'without FileVault'>" "$PACKER" | grep -Fq "<wait10s><wait 'Update Mac Automatically'><click '^Only Download Automatically$'>" || {
-  echo "sipon packer must clear the software update screen after the FileVault opt-out confirmation" >&2
-  exit 1
-}
-
-grep -A2 "<wait 'Update Mac Automatically'>" "$PACKER" | grep -Fq "<wait10s><wait 'Liquid Glass'><click '^Continue$'>" || {
-  echo "sipon packer must clear Liquid Glass after the software update screen" >&2
-  exit 1
-}
-
-grep -A2 "<wait 'Liquid Glass'>" "$PACKER" | grep -Fq "<wait60s><wait 'Get Started'><click '^Get Started$'><wait5s><enter>" || {
-  echo "sipon packer must clear the Get Started screen with click plus keyboard default after Liquid Glass before waiting for Finder" >&2
-  exit 1
-}
-
-grep -A2 "<wait 'Get Started'>" "$PACKER" | grep -Fq "<wait60s><wait 'Finder'>" || {
-  echo "sipon packer must wait for the desktop after Get Started before launching Terminal" >&2
-  exit 1
-}
-
-if grep -A2 "<wait 'Get Started'>" "$PACKER" | grep -Fq "<leftAltOn><f5><leftAltOff>"; then
-  echo "sipon packer must not press Option-F5 after Finder; it enables VoiceOver and blocks bootstrap marker detection" >&2
+if grep -Fq "<leftAltOn><f5><leftAltOff>" "$PACKER"; then
+  echo "sipon packer must not press Option-F5; it enables VoiceOver and blocks bootstrap marker detection" >&2
   exit 1
 fi
 
-grep -A2 "<wait 'Get Started'>" "$PACKER" | grep -Fq "$FINDER_TERMINAL" || {
+grep -A1 "<wait60s><wait 'Finder'>" "$PACKER" | grep -Fq "$FINDER_TERMINAL" || {
   echo "sipon packer must launch Terminal only after Finder appears" >&2
   exit 1
 }
+
+# Semantic pin of the version-selected flow (evaluated, not grepped). macOS 26 and earlier show a
+# pre-checked "Enable Ask Siri" checkbox with only Continue (no Set Up Later; live OCR 26.5/25F71
+# hung forever on the modern step) and Choose Your Look after the FileVault opt-out.
+if command -v packer >/dev/null 2>&1; then
+  pc_eval() {
+    printf '%s\n' "jsonencode($2)" | packer console -var "host_version=$1" -var host_build=TEST \
+      -var ipsw_path=/nonexistent.ipsw -var vm_name=test -var bootstrap_script_base64=eA== "$PACKER" 2>/dev/null | tail -1
+  }
+  python3 - "$(pc_eval 27.2 local.setup_assistant_late_steps)" "$(pc_eval 27.2 local.setup_assistant_appearance_steps)" \
+    "$(pc_eval 26.5 local.setup_assistant_late_steps)" "$(pc_eval 26.5 local.setup_assistant_appearance_steps)" \
+    "$(pc_eval 15.7.8 local.setup_assistant_appearance_steps)" "$(pc_eval garbage local.setup_assistant_modern || true)" <<'PY' || exit 1
+import json, sys
+def load(i):
+    try:
+        return json.loads(sys.argv[i])
+    except Exception:
+        sys.exit(f"sipon packer: packer console did not evaluate the Setup Assistant flow (arg {i}: {sys.argv[i]!r})")
+modern_late = [
+    "<wait60s><wait 'Siri'><click '^Set Up Later$'>",
+    "<wait60s><wait 'FileVault'><click '^Not Now$'>",
+    "<wait10s><wait 'without FileVault'><click '^Continue$'>",
+    "<wait10s><wait 'Update Mac Automatically'><click '^Only Download Automatically$'>",
+    "<wait10s><wait 'Liquid Glass'><click '^Continue$'>",
+    "<wait60s><wait 'Get Started'><click '^Get Started$'><wait5s><enter>",
+]
+legacy_late = [
+    "<wait60s><wait 'Enable Ask Siri'><click 'Enable Ask Siri'>",
+    "<wait5s><click '^Continue$'>",
+    "<wait60s><wait 'FileVault'><click '^Not Now$'>",
+    "<wait10s><wait 'Securely Encrypted'><click '^Continue$'>",
+    "<wait10s><wait 'Choose Your Look'><click '^Continue$'>",
+    "<wait10s><wait 'Update Mac Automatically'><click '^Only Download Automatically$'>",
+    "<wait60s><wait 'elcome'><enter><wait5s><enter>",
+]
+problems = []
+if load(1) != modern_late: problems.append(f"27.x late steps changed: {load(1)}")
+if load(2) != ["<wait10s><wait 'Choose Your Look'><click 'Continue'>"]: problems.append(f"27.x appearance steps changed: {load(2)}")
+if load(3) != legacy_late: problems.append(f"26.x late steps wrong: {load(3)}")
+if load(4) != []: problems.append(f"26.x must not wait for the early Choose Your Look pane: {load(4)}")
+if load(5) != []: problems.append(f"15.x must not wait for the early Choose Your Look pane: {load(5)}")
+if sys.argv[6].strip() in ("true", "false"): problems.append("a non-numeric host_version must fail, not silently select a flow")
+if problems:
+    sys.exit("sipon packer Setup Assistant flow: " + "; ".join(problems))
+PY
+else
+  echo "SKIP: packer not installed; Setup Assistant flow semantic pin not evaluated" >&2
+fi
 
 # Pin the CONTRACT, not the wait duration: the post-Apple-ID dialog must be
 # confirmed by the keyboard default action. Commits e5d8445b/b37e39e5 retimed
