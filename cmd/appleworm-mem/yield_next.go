@@ -38,6 +38,7 @@ type yieldNextOptions struct {
 	outcomes          []learning.OutcomeEvent
 	bountyOutcomes    []learning.OutcomeEvent
 	chainOutcomes     []learning.OutcomeEvent
+	findings          []learning.Finding
 	openEscalations   []learning.Escalation
 	walledEscalations []learning.Escalation
 	recoveredHardware map[string]bool
@@ -2364,6 +2365,7 @@ func (opts yieldNextOptions) withLedgers() yieldNextOptions {
 		if len(opts.outcomes) > yieldNextFeedbackWindow {
 			opts.outcomes = opts.outcomes[len(opts.outcomes)-yieldNextFeedbackWindow:]
 		}
+		opts.findings = learning.ConfirmedFindings()
 		opts.openEscalations = escalationsForYieldNext("open")
 		opts.walledEscalations = escalationsForYieldNext("walled")
 		opts.ledgersLoaded = true
@@ -10946,6 +10948,7 @@ func yieldNextFromPackages(opts yieldNextOptions) []yieldNextItem {
 		return nil
 	}
 	hardwareBlocked := hardwareGatedSubmissionPackageNames(root, opts)
+	findingBacked := findingBackedLeadIdentities(opts)
 	var items []yieldNextItem
 	now := time.Now()
 	for _, entry := range entries {
@@ -10998,7 +11001,9 @@ func yieldNextFromPackages(opts yieldNextOptions) []yieldNextItem {
 			continue
 		}
 		if packageStatusAutonomousRepairable(statusRec) && len(issues) == 0 {
-			items = append(items, packageStatusAutonomousRepairItem(dir, statusRec, score, review, reward, nil))
+			item := packageStatusAutonomousRepairItem(dir, statusRec, score, review, reward, nil)
+			liftFindingBackedDraft(&item, dir, statusRec, findingBacked, opts.feedback, true)
+			items = append(items, item)
 			continue
 		}
 		if packageIssueRecordsAreYieldUpgradeOnly(issueRecords) {
@@ -11007,6 +11012,7 @@ func yieldNextFromPackages(opts yieldNextOptions) []yieldNextItem {
 					annotateExpiredPackageHoldItem(&item, statusRec)
 				}
 				if packageUpgradeAllowedByMinReward(item, opts) && !leadAwaitingResourceDeltaForStage(item.LeadKey, item.Kind, resourceFeedback) {
+					liftFindingBackedDraft(&item, dir, statusRec, findingBacked, opts.feedback, true)
 					items = append(items, item)
 				}
 				continue
@@ -11022,6 +11028,7 @@ func yieldNextFromPackages(opts yieldNextOptions) []yieldNextItem {
 					annotateExpiredPackageHoldItem(&item, statusRec)
 				}
 				if packageUpgradeAllowedByMinReward(item, opts) && !leadAwaitingResourceDeltaForStage(item.LeadKey, item.Kind, resourceFeedback) {
+					liftFindingBackedDraft(&item, dir, statusRec, findingBacked, opts.feedback, true)
 					items = append(items, item)
 				}
 				continue
@@ -11132,6 +11139,9 @@ func yieldNextFromPackages(opts yieldNextOptions) []yieldNextItem {
 			item.BlockerReason = "sip-on-content-audit"
 			item.Priority = maxInt(item.Priority, 160)
 		}
+		// Floor first, rotation second: a finding-backed draft the hunter cannot finish
+		// still rotates down by the no-progress penalty below.
+		liftFindingBackedDraft(&item, dir, statusRec, findingBacked, opts.feedback, false)
 		if reason, ok := recentNoProgressPackageAttemptFromRecords(dir, opts.feedback); ok {
 			item.Priority -= 55
 			item.Why = fmt.Sprintf("%s; recent %s already suppressed this package, rotate to chain/variant work unless new tier-changing artifact", item.Why, reason)
@@ -15013,6 +15023,77 @@ func packageStatusAutonomousRepairItem(dir string, rec packageStatusRecord, scor
 		NextAction:       next,
 		Blockers:         limitStrings(blockers, 12),
 	}
+}
+
+// findingBackedDraftPriorityFloor is the minimum queue priority for an autonomous draft package whose
+// typed PACKAGE_STATUS lead resolves to a typed finding row or an open escalation at stage artifact or
+// higher. A fresh scaffold's REPORT is boilerplate, so the report-derived repair priority (100 + review
+// risk/2 + lint bonuses, ~117) ranked the closest-to-payout work behind ~40 breadth rows. 200 sits above
+// the breadth lanes (high-reward-lead 195, zero-click-scout 190, conversion-pressure 173) and below the
+// blocker-unlock / CVE variant-triage rows (>= 219), and is not applied to terminal, held, or
+// operator-owned packages. The no-progress rotation (-55) still follows the floor, so a draft the hunter
+// cannot finish drops to 145 instead of pinning the queue.
+const findingBackedDraftPriorityFloor = 200
+
+// findingBackedLeadIdentities returns the canonical routing identities (learning.LeadRoutingIdentity) of
+// every lead backed by a confirmed finding row or by an open escalation at stage artifact or higher.
+func findingBackedLeadIdentities(opts yieldNextOptions) map[string]bool {
+	out := map[string]bool{}
+	for _, f := range opts.findings {
+		if id := learning.LeadRoutingIdentity(f.Lead); id != "" {
+			out[id] = true
+		}
+	}
+	for _, e := range opts.openEscalations {
+		if !learning.StageAtOrAboveArtifact(e.Stage) {
+			continue
+		}
+		if id := learning.LeadRoutingIdentity(e.LeadKey); id != "" {
+			out[id] = true
+		}
+	}
+	return out
+}
+
+// packageStatusFindingBackedDraft reports whether the typed PACKAGE_STATUS makes this package eligible
+// for the finding-backed floor: autonomous (or unowned), not held, lead present in backed.
+func packageStatusFindingBackedDraft(rec packageStatusRecord, backed map[string]bool) bool {
+	if len(backed) == 0 {
+		return false
+	}
+	switch strings.ToLower(strings.TrimSpace(rec.Owner)) {
+	case "", "autonomous":
+	default:
+		return false
+	}
+	if canonicalYieldNextPackageStatus(rec.Status) == "hold" {
+		return false
+	}
+	id := learning.LeadRoutingIdentity(rec.Lead)
+	return id != "" && backed[id]
+}
+
+// liftFindingBackedDraft raises a package-repair / package-upgrade / impact-upgrade row of an eligible
+// finding-backed draft to the floor. When rotate is true the no-progress penalty is applied here after
+// the lift (the main repair path applies its own penalty afterwards, so it passes false).
+func liftFindingBackedDraft(item *yieldNextItem, dir string, rec packageStatusRecord, backed map[string]bool, feedback []learning.FeedbackRecord, rotate bool) bool {
+	switch item.Kind {
+	case yieldQueueKindPackageRepair, yieldQueueKindPackageUpgrade, yieldQueueKindImpactUpgrade:
+	default:
+		return false
+	}
+	if !packageStatusFindingBackedDraft(rec, backed) || item.Priority >= findingBackedDraftPriorityFloor {
+		return false
+	}
+	item.Priority = findingBackedDraftPriorityFloor
+	item.Why = strings.TrimSpace(item.Why + "; finding-backed draft: PACKAGE_STATUS lead resolves to a typed finding/escalation, finish the package before breadth work")
+	if rotate {
+		if reason, ok := recentNoProgressPackageAttemptFromRecords(dir, feedback); ok {
+			item.Priority -= 55
+			item.Why = fmt.Sprintf("%s; recent %s already suppressed this package, rotate", item.Why, reason)
+		}
+	}
+	return true
 }
 
 func packageStatusLabel(status string) string {
