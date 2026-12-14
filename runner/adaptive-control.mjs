@@ -719,10 +719,64 @@ export function renderModelCapabilityPrompt(m, limit = 10) {
   ].join("\n");
 }
 
-function countMatchingProcessLines(processText, regex) {
+// Process classification keys off the executable (argv0) and its subcommand ONLY -- never off argument text.
+// Agent and wrapper processes (`claude -p <prompt>`, `rtk proxy ...`, `node ...`, `zsh -c ...`) carry arbitrary
+// prompt text in argv; hunter prompts name `appleworm-mem verify-vm`, `tart run`, `clang`, `go test`, so regexes
+// over the whole command line counted every hunt cycle as phantom VM/build/fuzz work. A real job always has its
+// own `ps` line whose argv0 is the job's executable, so no wrapper needs unwrapping and nothing double counts.
+const PROCESS_INTERPRETER_RE = /^(?:(?:ba|z|da|k)?sh|python(?:\d+(?:\.\d+)?)?|node|perl|ruby)$/i;
+const PROCESS_VERIFY_VM_CLIS = new Set(["appleworm-mem", "avhs-mem"]);
+const PROCESS_TART_VM_SUBCOMMANDS = new Set(["run", "clone"]);
+const PROCESS_FUZZ_NAMES = new Set(["afl-fuzz", "honggfuzz", "appleworm-fuzz", "run-afl-frida-parser"]);
+const PROCESS_FUZZ_PATH_RE = /(?:^|\/)(?:jackalope|tinyinst|libfuzzer)(?:\/|$)/i;
+const PROCESS_BUILD_EXES = new Set(["xcodebuild", "swiftc", "clang", "clang++"]);
+const PROCESS_GO_BUILD_SUBCOMMANDS = new Set(["build", "test"]);
+
+const processBaseName = (p) => String(p || "").split("/").pop();
+
+export function processIdentity(line) {
+  const tokens = String(line || "").trim().split(/\s+/).filter(Boolean);
+  const exePath = tokens[0] || "";
+  const exe = processBaseName(exePath);
+  const sub = tokens[1] || "";
+  let script = "";
+  let module = "";
+  if (PROCESS_INTERPRETER_RE.test(exe)) {
+    for (let i = 1; i < tokens.length; i += 1) {
+      const t = tokens[i];
+      if (t === "-m") { module = tokens[i + 1] || ""; break; }
+      if (t === "-c" || t === "-e") break; // inline code has no script identity
+      if (t.startsWith("-")) continue;
+      script = t;
+      break;
+    }
+  }
+  return { exePath, exe, sub, script, module };
+}
+
+function processIsVerifyVM(id) {
+  return (PROCESS_VERIFY_VM_CLIS.has(id.exe) && id.sub === "verify-vm") || (id.exe === "tart" && PROCESS_TART_VM_SUBCOMMANDS.has(id.sub));
+}
+
+function processIsFuzzing(id) {
+  const scriptName = id.script ? processBaseName(id.script).replace(/\.[^.]+$/, "") : "";
+  return PROCESS_FUZZ_NAMES.has(id.exe) || PROCESS_FUZZ_PATH_RE.test(id.exePath) || (scriptName !== "" && PROCESS_FUZZ_NAMES.has(scriptName));
+}
+
+function processIsBuild(id) {
+  return PROCESS_BUILD_EXES.has(id.exe) || (id.exe === "go" && PROCESS_GO_BUILD_SUBCOMMANDS.has(id.sub));
+}
+
+function processIsMLXServer(id) {
+  if (id.exe === "mlx_lm.server") return true;
+  if (!/^python/i.test(id.exe)) return false;
+  return /^mlx_lm(?:\.server)?$/.test(id.module) || /(?:^|\/)mlx_lm\//.test(id.script);
+}
+
+function countProcesses(processText, predicate) {
   let n = 0;
   for (const line of lines(processText)) {
-    if (regex.test(line)) n += 1;
+    if (predicate(processIdentity(line))) n += 1;
   }
   return n;
 }
@@ -769,19 +823,19 @@ export function resourcePosture(r = {}, opts = {}) {
   const diskCritGB = Number(opts.diskCritGB || 10);
   const providersDown = Boolean(opts.providersDown);
   const mlxEnabled = Boolean(opts.mlxEnabled);
-  const mlxServerCount = countMatchingProcessLines(processText, /\b(mlx_lm\.server|python[^\n]*mlx_lm)\b/i);
+  const mlxServerCount = countProcesses(processText, processIsMLXServer);
   const tartRunningVMs = Array.isArray(opts.tartRunningVMs)
     ? opts.tartRunningVMs.map((name) => String(name || "").trim()).filter(Boolean)
     : [];
   const tartRunningCount = tartRunningVMs.length || Math.max(0, Number(opts.tartRunningCount || 0));
   const tartMaxRunning = Math.max(0, Number(opts.tartMaxRunning || process.env.APPLEWORM_TART_MAX_RUNNING || process.env.APPLEWORM_VERIFY_VM_MAX_CONCURRENT || 0));
-  const processVerifyVMCount = countMatchingProcessLines(processText, /\b(appleworm-mem\b.*\bverify-vm|tart\s+run|tart\s+clone)\b/i);
+  const processVerifyVMCount = countProcesses(processText, processIsVerifyVM);
   const counts = {
-    fuzzing: countMatchingProcessLines(processText, /\b(afl-fuzz|jackalope|TinyInst|libFuzzer|honggfuzz|run-afl-frida-parser|appleworm-fuzz)\b/i),
+    fuzzing: countProcesses(processText, processIsFuzzing),
     verify_vm: Math.max(processVerifyVMCount, tartRunningCount),
     tart_running: tartRunningCount,
     mlx: Math.max(mlxServerCount, opts.mlxActive ? 1 : 0),
-    build: countMatchingProcessLines(processText, /\b(xcodebuild|swiftc|clang|go\s+(?:test|build))\b/i),
+    build: countProcesses(processText, processIsBuild),
   };
   const reasons = [];
   let cap = maxWorkers;
