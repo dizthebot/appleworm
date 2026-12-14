@@ -24,7 +24,7 @@ import os from "node:os";
 import { resolveUserBinary } from "./lib/user-bin.mjs";
 import { buildClaudeCommand, createProviderBreaker, headlessClaudeGuardArgs } from "./lib/provider-spawn.mjs";
 import { renderActionCard, renderPackageReadyCard, renderHeartbeat, classifyForReview, cardVariant, topBlockers, appendNeedsAudit, countJsonlLines } from "./notify.mjs";
-import { codexArgsForRoute, resolveCodexBin, resolveCodexRoute } from "./codex-model.mjs";
+import { codexArgsForRoute, codexCapUntilFromText, recordCodexCap, resolveCodexBin, resolveCodexRoute } from "./codex-model.mjs";
 import { k3Available, probeK3Health } from "./k3-agent.mjs";
 import { localLLMHealthy, FAST_MODEL as MLX_FAST_MODEL, QUALITY_MODEL as MLX_QUALITY_MODEL } from "./local-llm.mjs";
 import { pruneClaudeDebugLogs } from "./claude-debug.mjs";
@@ -736,9 +736,10 @@ function loadPersistedCodexCap() {
   } catch {}
   return 0;
 }
-function persistCodexCap(cappedUntilMs) {
+// capText: the codex output that triggered the cap; when it names Codex's reset time that wins over the short window.
+function persistCodexCap(cappedUntilMs, capText = "") {
   try {
-    writeJsonLockedAtomicSync(CODEX_CAP_STATE_FILE, { cappedUntil: cappedUntilMs, unix: Math.floor(Date.now() / 1000) });
+    recordCodexCap(codexCapUntilFromText(capText) || cappedUntilMs);
   } catch {}
 }
 function clearPersistedCodexCap() {
@@ -6952,7 +6953,7 @@ function probeCodexHealth(env = process.env, reason = "re-admission") {
     codexAuthDead = false; // a usage-cap reply proves auth is fine; clear any stale auth-dead
     codexCapped = true;
     lastCodexCapMs = now;
-    persistCodexCap(now + CLAUDE_REPROBE_MS);
+    persistCodexCap(now + CLAUDE_REPROBE_MS, probeOut);
     return false;
   }
   if (r.status === 0 && probeOut.includes("APPLEWORM_CODEX_OK")) {
@@ -7516,7 +7517,7 @@ const spawnMLX = () => {
         providerNoWork = true;
         codexAuthDead = false; // usage-cap reply proves auth is fine; clear any stale auth-dead
         codexCapped = true; lastCodexCapMs = Date.now();
-        persistCodexCap(Date.now() + CLAUDE_REPROBE_MS);
+        persistCodexCap(Date.now() + CLAUDE_REPROBE_MS, currentAttemptOut);
         out += `\n[cycle ${i}: codex usage cap → circuit breaker if Claude is also capped]`;
       }
       // No eager clear. codexCapped is released by the reprobe WINDOW in allProvidersDown()

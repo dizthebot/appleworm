@@ -13,7 +13,7 @@
 
 import { localLLMChat } from "./local-llm.mjs";
 import { renderActionCard } from "./notify.mjs";
-import { codexArgsForRoute, resolveCodexBin, resolveCodexRoute, codexCapState } from "./codex-model.mjs";
+import { codexArgsForRoute, resolveCodexBin, resolveCodexRoute, codexCapState, settleCodexExec } from "./codex-model.mjs";
 import { runK3Agent, k3Available, isK3ProviderError } from "./k3-agent.mjs";
 import { runVeniceAgent, veniceAvailable, veniceProfileForRole, isVeniceProviderError } from "./venice-agent.mjs";
 import { ensureHeadroomProxy } from "./headroom.mjs";
@@ -756,6 +756,9 @@ async function runPreferredVeniceOverseer({
 }
 
 async function runCodexOverseer(prompt) {
+  // The shared cap file covers the codex-fallback call too: never spawn a provider known to be capped.
+  const cap = codexCapState();
+  if (cap.capped) throw new Error(`codex usage-capped until ${new Date(cap.until).toISOString()}`);
   Object.assign(process.env, await ensureHeadroomProxy("openai"));
   const args = [
     "--ask-for-approval", "never",
@@ -774,16 +777,16 @@ async function runCodexOverseer(prompt) {
     timeout: CODEX_TIMEOUT_MS,
     maxBuffer: 64 * 1024 * 1024,
   });
-  const out = `${r.stdout || ""}\n${r.stderr || ""}`.trim();
-  if (r.error?.code === "ETIMEDOUT" && out) {
+  const settled = settleCodexExec(r, { timeoutMs: CODEX_TIMEOUT_MS });
+  if (settled.kind === "timeout") {
     // A pass that reached its wall-clock budget did real work (edits, commits). Hand its transcript to the
     // validator/landing/continuation path instead of throwing, which used to start a second backend pass.
     console.log(`[overseer] Codex pass reached its ${Math.round(CODEX_TIMEOUT_MS / 60000)}m budget; keeping its output`);
-    return `${out}\n[overseer] codex pass stopped at the ${CODEX_TIMEOUT_MS}ms budget`;
+  } else if (settled.kind === "nonzero-output") {
+    // May carry real work, so it is kept; a usage cap already threw above and recorded the shared cap.
+    console.log(`[overseer] Codex exited status=${r.status} with output (not a usage cap); keeping its transcript`);
   }
-  if (r.error) throw r.error;
-  if (r.status !== 0 && !out) throw new Error(`codex overseer failed status=${r.status}`);
-  return out;
+  return settled.out;
 }
 
 async function runK3Overseer(prompt) {

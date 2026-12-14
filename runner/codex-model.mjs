@@ -22,6 +22,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { writeJsonLockedAtomicSync } from "./locked-file.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -342,14 +343,79 @@ function modelSupported(model, reasoningEffort) {
 // codex failure). Returns {capped, until} so callers skip codex when usage-capped
 // instead of burning a cycle on a provider that can only return the limit string.
 export function codexCapState() {
-  const p = process.env.APPLEWORM_CODEX_CAP_STATE || path.join(ROOT, "data", "learning", "codex_cap_state.json");
   try {
-    const d = JSON.parse(readFileSync(p, "utf8"));
+    const d = JSON.parse(readFileSync(codexCapStatePath(), "utf8"));
     const until = Number(d.cappedUntil) || 0;
     return { capped: until > Date.now(), until };
   } catch {
     return { capped: false, until: 0 };
   }
+}
+
+function codexCapStatePath() {
+  return process.env.APPLEWORM_CODEX_CAP_STATE || path.join(ROOT, "data", "learning", "codex_cap_state.json");
+}
+
+const CAP_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+// Parse the reset time Codex prints when usage-capped ("... or try again at Dec 19th, 2026 5:01 AM.").
+// Interpreted in host local time. Returns epoch ms, or 0 when absent/unparseable/not in the future.
+export function codexCapUntilFromText(text, nowMs = Date.now()) {
+  const m = /try again at\s+([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?,?\s+(\d{1,2}):(\d{2})\s*([AP]M)/i.exec(String(text || ""));
+  if (!m) return 0;
+  const mon = CAP_MONTHS.indexOf(m[1].slice(0, 3).toLowerCase());
+  if (mon < 0) return 0;
+  let hour = Number(m[4]) % 12;
+  if (m[6].toUpperCase() === "PM") hour += 12;
+  const build = (y) => new Date(y, mon, Number(m[2]), hour, Number(m[5]), 0, 0).getTime();
+  let t;
+  if (m[3]) t = build(Number(m[3]));
+  else {
+    const y = new Date(nowMs).getFullYear();
+    t = build(y);
+    if (t <= nowMs) t = build(y + 1);
+  }
+  return Number.isFinite(t) && t > nowMs ? t : 0;
+}
+
+// Write the shared cap file (read by codexCapState) atomically; never shortens an existing later cap.
+export function recordCodexCap(untilMs) {
+  const until = Math.floor(Number(untilMs) || 0);
+  if (!(until > 0)) return 0;
+  const file = codexCapStatePath();
+  let existing = 0;
+  try { existing = Number(JSON.parse(readFileSync(file, "utf8")).cappedUntil) || 0; } catch {}
+  if (existing >= until) return existing;
+  try { writeJsonLockedAtomicSync(file, { cappedUntil: until, unix: Math.floor(Date.now() / 1000) }); } catch { return existing; }
+  return until;
+}
+
+// A capped Codex exits non-zero with an `ERROR: ... usage limit` line. Anchored to an ERROR line so a prompt
+// echo that merely mentions the phrase is not mistaken for a cap.
+export function isCodexCapExitText(text) {
+  return /^\s*ERROR:[^\n]*(?:hit your usage limit|usage limit)/im.test(String(text || ""));
+}
+
+// Classify a finished `codex exec` spawnSync result. Returns {out, kind} for usable output
+// (kind: ok | timeout | nonzero-output) and THROWS for a spawn error, an empty failure, or a usage cap
+// (recording the cap first so every component skips Codex until it resets).
+export function settleCodexExec(r, { timeoutMs = 0, nowMs = Date.now(), defaultCapMs = 40 * 60 * 1000 } = {}) {
+  const out = `${r.stdout || ""}\n${r.stderr || ""}`.trim();
+  if (r.error?.code === "ETIMEDOUT" && out) {
+    return { kind: "timeout", out: `${out}\n[overseer] codex pass stopped at the ${timeoutMs}ms budget` };
+  }
+  if (r.error) throw r.error;
+  if (r.status !== 0 && isCodexCapExitText(out)) {
+    const parsed = codexCapUntilFromText(out, nowMs);
+    const until = parsed || nowMs + defaultCapMs;
+    recordCodexCap(until);
+    const err = new Error(`codex usage-capped until ${new Date(until).toISOString()} (${parsed ? "reset time from codex" : "default window"})`);
+    err.codexCapUntil = until;
+    throw err;
+  }
+  if (r.status !== 0 && !out) throw new Error(`codex overseer failed status=${r.status}`);
+  if (r.status !== 0) return { kind: "nonzero-output", out };
+  return { kind: "ok", out };
 }
 
 export function resolveCodexRoute(role = "critical") {
