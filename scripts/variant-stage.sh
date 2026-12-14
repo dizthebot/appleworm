@@ -218,7 +218,7 @@ mark_blocked() { printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> "$BLOCKED_FILE"; }
 # size, so a pass that would pass the bare floor but sink below it mid-download still reclaims.
 reclaim_disk_floor_once() {
   local reserve="${1:-0}" target
-  target=$((MIN_FREE_DISK_GB + reserve))
+  target="$(stage_download_required_gb "$reserve" "$MIN_FREE_DISK_GB")"
   [ "${DISK_RECLAIM_ATTEMPTED:-0}" = 0 ] || return 0
   FREE_GB="$(free_disk_gb)"
   [ "${FREE_GB:-0}" -lt "$target" ] || return 0
@@ -231,7 +231,7 @@ reclaim_disk_floor_once() {
   if python3 "$ROOT/scripts/variant-cache-maintenance.py" --pressure-prune-gb "$target" --platforms macos,ios,ipados >> "$LOG" 2>&1; then
     local free_after
     free_after="$(free_disk_gb)"
-    log "RECLAIM: pressure-prune free ${FREE_GB}GB -> ${free_after:-0}GB (target ${target}GB = floor ${MIN_FREE_DISK_GB}GB + download ${reserve}GB)."
+    log "RECLAIM: pressure-prune free ${FREE_GB}GB -> ${free_after:-0}GB (target ${target}GB = floor ${MIN_FREE_DISK_GB}GB + 2x download ${reserve}GB)."
   else
     local rc="$?"
     log "WARN: pressure-prune before ${PLATFORM} staging failed rc=$rc; continuing with disk-floor check."
