@@ -133,6 +133,17 @@ try {
   assert.equal(runtimeMissing(), true, "malformed metadata must fail closed");
   fs.writeFileSync(outputPath, "SIGSEGV faulting thread\n");
   assert.equal(runtimeMissing(), true, "crash prose in a text file remains insufficient");
+
+  // Typed app_sandbox_reach decides the Xcode/codesign requirement; prose class is only a fallback.
+  const xcodeMissing = (ev) => auditPackage(dir, ev, { lintSummary: () => [] }).missing.some((m) => m.startsWith("Xcode App-Sandbox project"));
+  const writeClaims = (claims) => fs.writeFileSync(path.join(dir, "QA_STATUS.json"), JSON.stringify(claims === null ? {} : { claims }));
+  writeClaims({ app_sandbox_reach: false });
+  assert.equal(xcodeMissing({ surface: "tcc", strategy: "target-flag:tcc" }), false, "typed false must not demand Xcode project");
+  writeClaims({ app_sandbox_reach: true });
+  assert.equal(xcodeMissing({ surface: "benign" }), true, "typed true must demand Xcode project even without prose hints");
+  writeClaims(null);
+  assert.equal(xcodeMissing({ surface: "tcc" }), true, "absent typed claim falls back to prose class");
+  assert.equal(xcodeMissing({ surface: "benign" }), false, "absent claim and non-reach prose needs no Xcode project");
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

@@ -228,7 +228,11 @@ if (pocSrc.length === 0) missing.push(`PoC source (${POC_SRC_EXTS.join("/")}) wi
 else if (!hasPocCommand(pocSrc, report, readme, manifest)) missing.push("PoC build/run command (REPORT.md, README.txt, manifest, or source comment)");
 const artifact = referencedFiles.some((f) => fs.existsSync(f) && evidenceArtifactFile(f)) || referencedRunOutputPresent(referencedFiles);
 if (!artifact) missing.push("referenced runtime artifact (REPORT.md/EVIDENCE_MANIFEST.txt must name evidence/*.ips/.crash/.panic, marker-bearing .log/.txt/.json/.plist, or completed run metadata with hash/byte-count matched referenced output)");
-  if (isReachClass(ev)) {
+  // Typed signal first: QA_STATUS claims.app_sandbox_reach decides whether the Xcode App-Sandbox
+  // project and codesign proof are required. The prose regex is only a fallback when the package
+  // carries no typed claim.
+  const typedSandboxReach = packageAppSandboxReachClaim(dir);
+  if (typedSandboxReach === null ? isReachClass(ev) : typedSandboxReach) {
 if (!fs.existsSync(path.join(payloadDir, "xcode-poc", "project.yml"))) missing.push("Xcode App-Sandbox project (xcode-poc/project.yml)");
     if (!files.some((f) => /codesign|entitlements/i.test(rel(f)) && /\.(txt|log)$/i.test(f))) missing.push("codesign-entitlements proof (evidence/codesign_entitlements.txt)");
   }
@@ -261,6 +265,16 @@ export function packageLintSummary(dir, opts = {}) {
   } catch (e) {
     const text = String(e.stdout || e.stderr || e.message || "").trim();
     return text.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 12);
+  }
+}
+
+// Returns the typed claims.app_sandbox_reach boolean from QA_STATUS.json, or null when absent.
+export function packageAppSandboxReachClaim(dir) {
+  try {
+    const v = ((JSON.parse(fs.readFileSync(path.join(dir, "QA_STATUS.json"), "utf8")) || {}).claims || {}).app_sandbox_reach;
+    return typeof v === "boolean" ? v : null;
+  } catch {
+    return null;
   }
 }
 
