@@ -331,8 +331,18 @@ type yieldNextItem struct {
 	// chain-compose rotation). Those pivots already replace the already-run lane
 	// command with a delta-producing action, so the generic blocker-contract
 	// promotion must not clobber them with the coarser unblock command.
-	NextCommandPivot bool     `json:"next_command_pivot,omitempty"`
-	Blockers         []string `json:"blockers,omitempty"`
+	NextCommandPivot bool `json:"next_command_pivot,omitempty"`
+	// CheapFilterSatisfied is the TYPED result of the PRODUCER's own deterministic evaluation of
+	// the mechanical precondition its CheapFilter prose describes. nil => not deterministically
+	// evaluable (judgment lead) or not evaluated => PROCEED (default-OPEN). true => precondition
+	// holds, real work exists => PROCEED. false => precondition already cleared, the model cycle
+	// would be wasted => the orchestrator SKIPS + SURFACES the row (DeterministicSkipReason says
+	// why). Set ONLY from state the producer already read to build the row; never a hand-kept
+	// lead whitelist. Evaluation lives in the Go producer (owns the ledgers) so the mjs consumer
+	// re-implements no ledger logic -> single source of truth, no Go/mjs drift.
+	CheapFilterSatisfied    *bool    `json:"cheap_filter_satisfied,omitempty"`
+	DeterministicSkipReason string   `json:"deterministic_skip_reason,omitempty"`
+	Blockers                []string `json:"blockers,omitempty"`
 	// FinishMe is the TYPED marker of a finishing-lane row (yieldNextFromFinishingLane): an OPEN
 	// escalation parked at the primitive rung with a typed runtime-positive signal and NO
 	// distinct-victim Gate-0 artifact yet. Ranking and scoring read this field, never the Why text.

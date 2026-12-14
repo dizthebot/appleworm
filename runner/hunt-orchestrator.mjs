@@ -2721,6 +2721,16 @@ function nextYieldQueueItem(worker, opts = {}) {
       const leadKey = item.lead_key || item.cue_id || item.package_dir || `yield-${kind}`;
       const leaseLeadKey = yieldQueueLeaseLeadKey(item, leadKey);
       const leaseLogSuffix = leaseLeadKey && leaseLeadKey !== normalizedCycleLeadKey(leadKey) ? ` lease_key=${leaseLeadKey}` : "";
+      // Deterministic cheap-filter gate: the Go producer evaluated the mechanical precondition
+      // its CheapFilter prose describes and proved this row has no work (cheap_filter_satisfied
+      // === false). Skipping here saves a full model cycle + its latency. Default-OPEN: only an
+      // explicit false skips; undefined/true proceed, so an unwired or judgment row is unaffected.
+      // Typed field, never substring-matched prose. Auto-reopens: the producer re-emits the row
+      // without the flag on the next (<=10s cache TTL) production once the precondition holds again.
+      if (item.cheap_filter_satisfied === false) {
+        console.log(`[yield-cache] skip cheap-filter-cleared lead=${leadKey}${leaseLogSuffix}; ${item.deterministic_skip_reason || "producer deterministic precondition no longer holds"} kind=${kind}`);
+        continue;
+      }
       const feedbackBlocker = yieldQueueRecentFeedbackBlocksLease(item, leaseLeadKey);
       if (feedbackBlocker) {
         console.log(`[yield-cache] skip feedback-blocked lead=${leadKey}${leaseLogSuffix}; failure_class=${feedbackBlocker.failure_class || ""} failure_subtype=${feedbackBlocker.failure_subtype || ""} next_action=${feedbackBlocker.next_action || ""} feedback_unix=${feedbackBlocker.unix || 0} kind=${kind}`);
