@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-14T11:43:39Z",
+  "updated_at": "2026-12-14T12:18:30Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-14T11:43:39Z"
+      "last_seen": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-security-releases",
@@ -15902,13 +15902,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28832-macos-15-7-5-file-system",
@@ -15933,13 +15933,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28832-macos-26-4-file-system",
@@ -15964,13 +15964,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-65415-ios-27-kernel",
@@ -25077,13 +25077,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28943-ios-18-7-9-iohidfamily",
@@ -30496,13 +30496,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-14524-macos-15-7-5-curl",
@@ -30527,13 +30527,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-14524-macos-26-4-curl",
@@ -30558,13 +30558,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-14819-macos-14-8-8-curl",
@@ -30744,13 +30744,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-55753-macos-15-7-5-apache",
@@ -30775,13 +30775,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-55753-macos-26-4-apache",
@@ -30806,13 +30806,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-58098-macos-14-8-5-apache",
@@ -30838,13 +30838,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-58098-macos-15-7-5-apache",
@@ -30870,13 +30870,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-58098-macos-26-4-apache",
@@ -30902,13 +30902,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-59775-macos-14-8-5-apache",
@@ -30933,13 +30933,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-59775-macos-15-7-5-apache",
@@ -30964,13 +30964,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-59775-macos-26-4-apache",
@@ -30995,13 +30995,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-64505-macos-14-8-5-imageio",
@@ -31026,13 +31026,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-64505-macos-15-7-5-imageio",
@@ -31057,13 +31057,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-64505-macos-26-4-imageio",
@@ -31088,13 +31088,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-65082-macos-14-8-5-apache",
@@ -31119,13 +31119,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-65082-macos-15-7-5-apache",
@@ -31150,13 +31150,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-65082-macos-26-4-apache",
@@ -31181,13 +31181,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-66200-macos-14-8-5-apache",
@@ -31212,13 +31212,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-66200-macos-15-7-5-apache",
@@ -31243,13 +31243,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2025-66200-macos-26-4-apache",
@@ -31274,13 +31274,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-111497-ios-26-7-3-brotli",
@@ -33949,37 +33949,6 @@
       ],
       "urls": [
         "https://support.apple.com/en-us/149522"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-covered",
-        "substatus-closed"
-      ],
-      "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-112434-macos-27-2-security",
-      "title": "CVE-2026-112434 · macOS 27.2 · Security · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Security",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-112434-macos-27-2-security: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-112434-macos-27-2-security -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/149521"
       ],
       "tags": [
         "apple-cve",
@@ -64751,13 +64720,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20607-macos-15-7-5-libxpc",
@@ -64782,13 +64751,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20607-macos-26-4-libxpc",
@@ -64813,13 +64782,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20631-macos-26-4-packagekit",
@@ -64844,13 +64813,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20632-macos-26-4-music",
@@ -64875,13 +64844,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20633-macos-14-8-5-archive-utility",
@@ -64906,13 +64875,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20633-macos-15-7-5-desktopservices",
@@ -64937,13 +64906,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20633-macos-26-4-archive-utility",
@@ -64968,13 +64937,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20637-macos-14-8-5-applekeystore",
@@ -65001,13 +64970,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20637-macos-15-7-5-applekeystore",
@@ -65034,13 +65003,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20639-macos-14-8-5-configd",
@@ -65065,13 +65034,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20639-macos-15-7-5-configd",
@@ -65096,13 +65065,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20643-macos-26-3-1-webkit",
@@ -65129,13 +65098,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20643-macos-26-4-webkit",
@@ -65162,13 +65131,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20643-safari-26-4-webkit",
@@ -65195,13 +65164,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20648-macos-15-8-2-siri",
@@ -65288,13 +65257,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20657-macos-14-8-5-vision",
@@ -65319,13 +65288,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20657-macos-15-7-5-vision",
@@ -65350,13 +65319,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20657-macos-26-4-vision",
@@ -65381,13 +65350,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20660-macos-15-7-5-cfnetwork",
@@ -65413,13 +65382,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20664-macos-26-4-webkit",
@@ -65444,13 +65413,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20664-safari-26-4-webkit",
@@ -65475,13 +65444,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20665-macos-26-4-webkit",
@@ -65506,13 +65475,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20665-safari-26-4-webkit",
@@ -65537,13 +65506,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20668-macos-14-8-5-focus",
@@ -65568,13 +65537,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20668-macos-15-7-5-focus",
@@ -65599,13 +65568,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20672-macos-14-8-8-launchservices",
@@ -65692,13 +65661,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20679-macos-15-7-5-coreui",
@@ -65723,13 +65692,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20679-macos-26-4-coreui",
@@ -65754,13 +65723,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20683-ios-27-apple-account",
@@ -65940,13 +65909,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20687-macos-15-7-5-kernel",
@@ -65974,13 +65943,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20687-macos-26-4-kernel",
@@ -66008,13 +65977,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20688-macos-14-8-5-printing",
@@ -66039,13 +66008,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20688-macos-15-7-5-printing",
@@ -66070,13 +66039,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20688-macos-26-4-printing",
@@ -66101,13 +66070,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20690-macos-14-8-5-coremedia",
@@ -66132,13 +66101,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20690-macos-15-7-5-coremedia",
@@ -66163,13 +66132,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20690-macos-26-4-coremedia",
@@ -66194,13 +66163,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20691-macos-26-4-webkit-sandboxing",
@@ -66225,13 +66194,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20691-safari-26-4-webkit-sandboxing",
@@ -66256,13 +66225,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20692-macos-14-8-5-mail",
@@ -66287,13 +66256,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20692-macos-15-7-5-mail",
@@ -66318,13 +66287,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20692-macos-26-4-mail",
@@ -66349,13 +66318,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20693-macos-14-8-5-packagekit",
@@ -66380,13 +66349,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20693-macos-15-7-5-packagekit",
@@ -66411,13 +66380,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20693-macos-26-4-packagekit",
@@ -66442,13 +66411,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20694-macos-14-8-5-migrationkit",
@@ -66473,13 +66442,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20694-macos-15-7-5-migrationkit",
@@ -66504,13 +66473,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20694-macos-26-4-migrationkit",
@@ -66535,13 +66504,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20695-macos-14-8-5-kernel",
@@ -66566,13 +66535,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20695-macos-15-7-5-kernel",
@@ -66597,13 +66566,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20695-macos-26-4-kernel",
@@ -66628,13 +66597,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20696-macos-26-4-applemobilefileintegrity",
@@ -66659,13 +66628,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20697-macos-14-8-5-spotlight",
@@ -66690,13 +66659,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20697-macos-15-7-5-spotlight",
@@ -66721,13 +66690,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20697-macos-26-4-spotlight",
@@ -66752,13 +66721,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20698-macos-26-4-kernel",
@@ -66784,13 +66753,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20699-macos-14-8-5-applemobilefileintegrity",
@@ -66815,13 +66784,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20699-macos-14-8-5-spotlight",
@@ -66846,13 +66815,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20699-macos-15-7-5-applemobilefileintegrity",
@@ -66877,13 +66846,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20699-macos-15-7-5-spotlight",
@@ -66908,13 +66877,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20699-macos-26-4-applemobilefileintegrity",
@@ -66939,13 +66908,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20701-macos-14-8-5-netauth",
@@ -66970,13 +66939,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20701-macos-15-7-5-netauth",
@@ -67001,13 +66970,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-20701-macos-26-4-netauth",
@@ -67032,13 +67001,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-23918-macos-14-8-8-apache",
@@ -67201,13 +67170,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28816-macos-15-7-5-notes",
@@ -67232,13 +67201,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28816-macos-26-4-notes",
@@ -67263,13 +67232,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28817-macos-14-8-5-printing",
@@ -67294,13 +67263,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28817-macos-15-7-5-printing",
@@ -67325,13 +67294,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28817-macos-26-4-printing",
@@ -67356,13 +67325,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28818-macos-14-8-5-spotlight",
@@ -67387,13 +67356,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28818-macos-15-7-5-spotlight",
@@ -67418,13 +67387,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28818-macos-26-4-spotlight",
@@ -67449,13 +67418,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28819-ios-18-7-9-wi-fi",
@@ -67542,106 +67511,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-28821-macos-14-8-5-coreservices",
-      "title": "CVE-2026-28821 · macOS 14.8.5 · CoreServices · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "CoreServices",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-28821-macos-14-8-5-coreservices: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28821-macos-14-8-5-coreservices -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-required",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-28821-macos-15-7-5-coreservices",
-      "title": "CVE-2026-28821 · macOS 15.7.5 · CoreServices · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "CoreServices",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-28821-macos-15-7-5-coreservices: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28821-macos-15-7-5-coreservices -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-required",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-28821-macos-26-4-coreservices",
-      "title": "CVE-2026-28821 · macOS 26.4 · CoreServices · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "CoreServices",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-28821-macos-26-4-coreservices: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28821-macos-26-4-coreservices -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126794"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-required",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28822-macos-14-8-5-audio",
@@ -67666,13 +67542,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28822-macos-15-7-5-audio",
@@ -67697,13 +67573,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28822-macos-26-4-audio",
@@ -67728,13 +67604,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28823-macos-26-4-admin-framework",
@@ -67759,13 +67635,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28824-macos-14-8-5-applemobilefileintegrity",
@@ -67790,13 +67666,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28824-macos-15-7-5-applemobilefileintegrity",
@@ -67821,13 +67697,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28824-macos-26-4-applemobilefileintegrity",
@@ -67852,13 +67728,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28825-macos-14-8-5-smb",
@@ -67883,13 +67759,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28825-macos-15-7-5-smb",
@@ -67914,13 +67790,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28825-macos-26-4-smb",
@@ -67945,13 +67821,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28826-macos-14-8-5-nscolorpanel",
@@ -67976,13 +67852,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28826-macos-15-7-5-nscolorpanel",
@@ -68007,13 +67883,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28826-macos-26-4-nscolorpanel",
@@ -68038,13 +67914,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28827-macos-14-8-5-netfsframework",
@@ -68069,13 +67945,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28827-macos-15-7-5-netfsframework",
@@ -68100,13 +67976,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28827-macos-26-4-netfsframework",
@@ -68131,13 +68007,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28828-macos-14-8-5-tcc",
@@ -68162,13 +68038,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28828-macos-15-7-5-tcc",
@@ -68193,13 +68069,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28828-macos-26-4-tcc",
@@ -68224,13 +68100,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28829-macos-14-8-5-kernel",
@@ -68255,13 +68131,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28829-macos-14-8-5-webdav",
@@ -68286,13 +68162,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28829-macos-15-7-5-kernel",
@@ -68317,13 +68193,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28829-macos-15-7-5-webdav",
@@ -68348,13 +68224,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28829-macos-26-4-webdav",
@@ -68379,13 +68255,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28830-macos-26-4-security",
@@ -68410,13 +68286,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28831-macos-14-8-5-printing",
@@ -68441,13 +68317,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28831-macos-15-7-5-printing",
@@ -68472,13 +68348,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28831-macos-26-4-printing",
@@ -68503,13 +68379,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28833-macos-26-4-icloud",
@@ -68534,13 +68410,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28834-macos-14-8-5-gpu-drivers",
@@ -68565,13 +68441,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28834-macos-15-7-5-gpu-drivers",
@@ -68596,13 +68472,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28834-macos-26-4-gpu-drivers",
@@ -68627,13 +68503,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28835-macos-14-8-5-smb",
@@ -68658,13 +68534,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28835-macos-15-7-5-smb",
@@ -68689,13 +68565,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28835-macos-26-4-smb",
@@ -68720,13 +68596,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28836-macos-14-8-8-find-my",
@@ -68782,13 +68658,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28838-macos-14-8-5-coreservices",
@@ -68813,13 +68689,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28838-macos-15-7-5-coreservices",
@@ -68844,13 +68720,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28838-macos-26-4-coreservices",
@@ -68875,13 +68751,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28839-macos-14-8-5-netauth",
@@ -68906,13 +68782,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28839-macos-15-7-5-netauth",
@@ -68937,13 +68813,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28839-macos-26-4-netauth",
@@ -68968,13 +68844,75 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
+    },
+    {
+      "id": "apple-cve-miss-review-cve-2026-28840-macos-14-8-7-packagekit",
+      "title": "CVE-2026-28840 · macOS 14.8.7 · PackageKit · miss review",
+      "status": "needs-run",
+      "priority": 120,
+      "component": "PackageKit",
+      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
+      "bug_class": "privilege_escalation/privilege escalation",
+      "primitive": "privilege escalation",
+      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
+      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
+      "harness_idea": "Review apple-cve-cve-2026-28840-macos-14-8-7-packagekit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28840-macos-14-8-7-packagekit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
+      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
+      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/127117"
+      ],
+      "tags": [
+        "apple-cve",
+        "miss-review",
+        "miss-review-in-progress",
+        "overseer-repair",
+        "self-improvement",
+        "status-needs-diff",
+        "substatus-missing-version-cache"
+      ],
+      "updated_at": "2026-12-14T12:18:29Z"
+    },
+    {
+      "id": "apple-cve-miss-review-cve-2026-28840-macos-15-7-7-packagekit",
+      "title": "CVE-2026-28840 · macOS 15.7.7 · PackageKit · miss review",
+      "status": "needs-run",
+      "priority": 120,
+      "component": "PackageKit",
+      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
+      "bug_class": "privilege_escalation/privilege escalation",
+      "primitive": "privilege escalation",
+      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
+      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
+      "harness_idea": "Review apple-cve-cve-2026-28840-macos-15-7-7-packagekit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28840-macos-15-7-7-packagekit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
+      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
+      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/127116"
+      ],
+      "tags": [
+        "apple-cve",
+        "miss-review",
+        "miss-review-in-progress",
+        "overseer-repair",
+        "self-improvement",
+        "status-needs-diff",
+        "substatus-missing-version-cache"
+      ],
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28841-macos-26-4-iographics",
@@ -68999,13 +68937,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28842-macos-26-4-iographics",
@@ -69030,13 +68968,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28844-macos-26-4-systemmigration",
@@ -69061,13 +68999,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28845-macos-26-4-launchservices",
@@ -69092,13 +69030,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28846-ios-18-7-9-scenekit",
@@ -69743,13 +69681,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28852-macos-26-4-uifoundation",
@@ -69774,13 +69712,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28853-macos-15-8-amd",
@@ -69898,13 +69836,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28857-safari-26-4-webkit",
@@ -69929,13 +69867,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28859-macos-26-4-webkit",
@@ -69960,13 +69898,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28859-safari-26-4-webkit",
@@ -69991,13 +69929,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28860-macos-14-8-5-security",
@@ -70022,13 +69960,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28860-macos-15-7-5-security",
@@ -70053,13 +69991,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28860-macos-26-4-security",
@@ -70084,13 +70022,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28861-macos-26-4-webkit",
@@ -70115,13 +70053,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28861-safari-26-4-webkit",
@@ -70146,13 +70084,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28862-macos-14-8-5-phone",
@@ -70177,13 +70115,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28862-macos-15-7-5-phone",
@@ -70208,13 +70146,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28862-macos-26-4-phone",
@@ -70239,13 +70177,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28864-ios-26-7-2-security",
@@ -70279,68 +70217,6 @@
       "updated_at": "2026-12-03T18:03:17Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-28864-macos-14-8-5-security",
-      "title": "CVE-2026-28864 · macOS 14.8.5 · Security · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Security",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privacy_bypass/protected data access",
-      "primitive": "protected data access",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-28864-macos-14-8-5-security: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28864-macos-14-8-5-security -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-required",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-28864-macos-15-7-5-security",
-      "title": "CVE-2026-28864 · macOS 15.7.5 · Security · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Security",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privacy_bypass/protected data access",
-      "primitive": "protected data access",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-28864-macos-15-7-5-security: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28864-macos-15-7-5-security -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-required",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-28864-macos-15-8-2-security",
       "title": "CVE-2026-28864 · macOS 15.8.2 · Security · miss review",
       "status": "needs-run",
@@ -70372,37 +70248,6 @@
       "updated_at": "2026-12-03T18:03:17Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-28864-macos-26-4-security",
-      "title": "CVE-2026-28864 · macOS 26.4 · Security · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Security",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privacy_bypass/protected data access",
-      "primitive": "protected data access",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-28864-macos-26-4-security: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28864-macos-26-4-security -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126794"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-required",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-28864-macos-26-7-2-security",
       "title": "CVE-2026-28864 · macOS 26.7.2 · Security · miss review",
       "status": "needs-run",
@@ -70428,10 +70273,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
+        "status-deferred",
+        "substatus-blocked"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28865-macos-14-8-5-802-1x",
@@ -70456,13 +70301,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28865-macos-15-7-5-802-1x",
@@ -70487,13 +70332,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28865-macos-26-4-802-1x",
@@ -70518,13 +70363,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28866-macos-14-8-5-clipboard",
@@ -70549,13 +70394,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28866-macos-15-7-5-clipboard",
@@ -70580,13 +70425,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28866-macos-26-4-clipboard",
@@ -70611,13 +70456,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28867-macos-15-7-5-kernel",
@@ -70643,13 +70488,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28867-macos-15-7-5-mdnsresponder",
@@ -70675,13 +70520,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28867-macos-26-4-kernel",
@@ -70707,13 +70552,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28868-macos-14-8-5-kernel",
@@ -70738,13 +70583,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28868-macos-15-7-5-kernel",
@@ -70769,13 +70614,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28868-macos-26-4-kernel",
@@ -70800,13 +70645,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28870-ios-18-7-9-geoservices",
@@ -70862,13 +70707,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28871-macos-26-4-webkit",
@@ -70893,13 +70738,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28871-safari-26-4-webkit",
@@ -70924,13 +70769,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28872-ios-18-7-9-calendar",
@@ -71017,13 +70862,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28876-macos-15-7-5-devicelink",
@@ -71048,13 +70893,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28876-macos-26-4-devicelink",
@@ -71079,13 +70924,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28877-ios-18-7-9-accounts",
@@ -71141,13 +70986,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28877-macos-15-7-5-accounts",
@@ -71172,13 +71017,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28877-macos-26-4-accounts",
@@ -71203,13 +71048,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28878-macos-14-8-5-crash-reporter",
@@ -71234,13 +71079,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28878-macos-15-7-7-crash-reporter",
@@ -71296,13 +71141,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28879-macos-14-8-5-audio",
@@ -71327,13 +71172,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28879-macos-15-7-5-audio",
@@ -71358,13 +71203,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28879-macos-26-4-audio",
@@ -71389,13 +71234,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28880-macos-14-8-5-icloud",
@@ -71420,13 +71265,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28880-macos-15-7-5-icloud",
@@ -71451,13 +71296,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28880-macos-26-4-icloud",
@@ -71482,13 +71327,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28881-macos-26-4-icloud",
@@ -71513,13 +71358,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28882-ios-18-7-9-libxpc",
@@ -71575,13 +71420,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28883-ios-26-5-webkit",
@@ -71792,13 +71637,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28886-macos-15-7-5-coreutils",
@@ -71823,13 +71668,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28886-macos-26-4-coreutils",
@@ -71854,13 +71699,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28888-macos-14-8-5-cups",
@@ -71885,13 +71730,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28888-macos-15-7-5-cups",
@@ -71916,13 +71761,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28888-macos-26-4-cups",
@@ -71947,13 +71792,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28889-xcode-26-4-simulator",
@@ -71978,13 +71823,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28890-xcode-26-4-otool",
@@ -72009,13 +71854,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28891-macos-14-8-5-netauth",
@@ -72040,13 +71885,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28891-macos-15-7-5-netauth",
@@ -72071,13 +71916,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28891-macos-26-4-netauth",
@@ -72102,13 +71947,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T11:08:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28892-macos-14-8-5-diagnostics",
@@ -72133,13 +71978,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28892-macos-15-7-5-diagnostics",
@@ -72164,13 +72009,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28892-macos-26-4-diagnostics",
@@ -72195,13 +72040,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28893-macos-26-4-cups",
@@ -72226,13 +72071,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28894-ios-18-7-9-calling-framework",
@@ -72288,13 +72133,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28894-macos-15-7-5-calling-framework",
@@ -72319,13 +72164,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28894-macos-26-4-calling-framework",
@@ -72350,13 +72195,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-unmapped",
         "substatus-needs-target-map"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28897-ios-18-7-9-kernel",
@@ -74179,13 +74024,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28911-macos-14-8-8-metal",
@@ -75515,13 +75360,13 @@
       "tags": [
         "apple-cve",
         "miss-review",
-        "miss-review-required",
+        "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28928-ios-26-6-apple-neural-engine",
@@ -136675,9 +136520,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84544-macos-15-8-kernel",
@@ -136768,9 +136613,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-03T18:03:17Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84545-macos-15-8-2-cups",
@@ -170381,99 +170226,6 @@
       "updated_at": "2026-12-14T11:08:32Z"
     },
     {
-      "id": "apple-cve-variant-cve-2026-28821-macos-14-8-5-coreservices",
-      "title": "CVE-2026-28821 · macOS 14.8.5 · CoreServices · variant hunt",
-      "status": "new",
-      "priority": 105,
-      "component": "CoreServices",
-      "boundary": "local app/user to higher-privileged Apple service",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff CoreServices against the vulnerable predecessor for macOS 14.8.5. Target images: /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/DictionaryServices.framework/Versions/A/DictionaryServices, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/OSServices.framework/Versions/A/OSServices, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SharedFileList.framework/Versions/A/SharedFileList. Current status reason: awaiting variant diff inputs.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "patch-diff",
-        "privilege-escalation",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-variant-cve-2026-28821-macos-15-7-5-coreservices",
-      "title": "CVE-2026-28821 · macOS 15.7.5 · CoreServices · variant hunt",
-      "status": "new",
-      "priority": 105,
-      "component": "CoreServices",
-      "boundary": "local app/user to higher-privileged Apple service",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff CoreServices against the vulnerable predecessor for macOS 15.7.5. Target images: /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/DictionaryServices.framework/Versions/A/DictionaryServices, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/OSServices.framework/Versions/A/OSServices, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SharedFileList.framework/Versions/A/SharedFileList. Current status reason: awaiting variant diff inputs.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "patch-diff",
-        "privilege-escalation",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-variant-cve-2026-28821-macos-26-4-coreservices",
-      "title": "CVE-2026-28821 · macOS 26.4 · CoreServices · variant hunt",
-      "status": "new",
-      "priority": 105,
-      "component": "CoreServices",
-      "boundary": "local app/user to higher-privileged Apple service",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff CoreServices against the vulnerable predecessor for macOS 26.4. Target images: /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/AE.framework/Versions/A/AE, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/CarbonCore.framework/Versions/A/CarbonCore, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/DictionaryServices.framework/Versions/A/DictionaryServices, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/FSEvents, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/LaunchServices, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Metadata, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/OSServices.framework/Versions/A/OSServices, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SearchKit.framework/Versions/A/SearchKit, /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/SharedFileList.framework/Versions/A/SharedFileList. Current status reason: awaiting variant diff inputs.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126794"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "patch-diff",
-        "privilege-escalation",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
       "id": "apple-cve-variant-cve-2026-28973-macos-26-6-libc",
       "title": "CVE-2026-28973 · macOS 26.6 · libc · variant hunt",
       "status": "new",
@@ -176220,7 +175972,7 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.smbfs. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
+      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 27. Target images: /sbin/mount_smbfs, com.apple.filesystems.smbfs. Current status reason: reach map recorded: real fix in 25G83->25G342 unix_read_symlink (queued 26B5112a->26B118 pair is a later path-policy change); fix present 26C5056a; siblings guarded; TARGET_TRIGGER_SENT=0 blocked on SMB1 CAP_UNIX producer (producer-absent).",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
       "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
@@ -176238,7 +175990,7 @@
         "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84543-macos-27-smb",
@@ -176251,9 +176003,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.smbfs. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 27. Target images: com.apple.filesystems.smbfs. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side; refresh the public PoC against the current target and record exact-fixed-CVE replay vs residual current-build variant before submission work",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -176269,10 +176021,10 @@
         "public-poc",
         "status-diffed",
         "strong-public-poc",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-11-11T15:35:58Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84544-macos-27-kernel",
@@ -176285,9 +176037,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 27. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 27. Target images: com.apple.kernel, com.apple.AppleFSCompression.AppleFSCompressionTypeZlib. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -176300,10 +176052,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-09T16:57:28Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84549-macos-27-kernel",
@@ -188371,99 +188123,6 @@
         "privilege-escalation",
         "status-needs-diff",
         "substatus-queued-diff",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-variant-cve-2026-28864-macos-14-8-5-security",
-      "title": "CVE-2026-28864 · macOS 14.8.5 · Security · variant hunt",
-      "status": "new",
-      "priority": 95,
-      "component": "Security",
-      "boundary": "App Sandbox to protected user data/TCC boundary",
-      "bug_class": "privacy_bypass/protected data access",
-      "primitive": "protected data access",
-      "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Security against the vulnerable predecessor for macOS 14.8.5. Target images: /System/Library/Frameworks/Security.framework/Security. Current status reason: awaiting variant diff inputs.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "tcc",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-variant-cve-2026-28864-macos-15-7-5-security",
-      "title": "CVE-2026-28864 · macOS 15.7.5 · Security · variant hunt",
-      "status": "new",
-      "priority": 95,
-      "component": "Security",
-      "boundary": "App Sandbox to protected user data/TCC boundary",
-      "bug_class": "privacy_bypass/protected data access",
-      "primitive": "protected data access",
-      "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Security against the vulnerable predecessor for macOS 15.7.5. Target images: /System/Library/Frameworks/Security.framework/Security. Current status reason: awaiting variant diff inputs.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "tcc",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-variant-cve-2026-28864-macos-26-4-security",
-      "title": "CVE-2026-28864 · macOS 26.4 · Security · variant hunt",
-      "status": "new",
-      "priority": 95,
-      "component": "Security",
-      "boundary": "App Sandbox to protected user data/TCC boundary",
-      "bug_class": "privacy_bypass/protected data access",
-      "primitive": "protected data access",
-      "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Security against the vulnerable predecessor for macOS 26.4. Target images: /System/Library/Frameworks/Security.framework/Security. Current status reason: awaiting variant diff inputs.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126794"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "tcc",
         "variant-hunt"
       ],
       "updated_at": "2026-12-14T11:08:32Z"
@@ -222927,7 +222586,7 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Wi-Fi against the vulnerable predecessor for macOS 27.2. Target images: com.apple.iokit.IO80211Family, com.apple.driver.AppleBCMWLANCore. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
+      "harness_idea": "Diff Wi-Fi against the vulnerable predecessor for macOS 27.2. Target images: com.apple.iokit.IO80211Family, com.apple.driver.AppleBCMWLANCore, /System/DriverKit/System/Library/PrivateFrameworks/IO80211DriverKit.framework/IO80211DriverKit. Current status reason: reach pass 26C5056a: kernel chain enumerated; live copy userspace IO80211DriverKit in BCMWLAN dext; TARGET_TRIGGER_SENT=0 hardware-absent (NAN injector).",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
       "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
@@ -222945,7 +222604,7 @@
         "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T11:08:32Z"
+      "updated_at": "2026-12-14T12:18:29Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112625-macos-27-2-imageio",
