@@ -245,6 +245,20 @@ func validateObservePositionFlags(requires, grants, rung string) string {
 	return ""
 }
 
+// validateObserveCapabilityFlags checks observe -grant-capability/-requires-capability against the closed
+// capability vocabulary; "" valid, "unknown" is accepted as an explicit non-answer.
+func validateObserveCapabilityFlags(grant, requires string) string {
+	for _, f := range []struct{ name, val string }{{"-grant-capability", grant}, {"-requires-capability", requires}} {
+		if strings.TrimSpace(f.val) == "" {
+			continue
+		}
+		if _, ok := learning.ParseCapability(f.val); !ok {
+			return fmt.Sprintf("invalid %s %q (want one of %s)", f.name, f.val, learning.CapabilityVocabulary())
+		}
+	}
+	return ""
+}
+
 func chainPositionNames(includeUnknown bool) []string {
 	var out []string
 	for _, p := range learning.Positions() {

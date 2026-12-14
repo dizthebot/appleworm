@@ -461,6 +461,8 @@ type Escalation struct {
 	Requires           Position              `json:"requires,omitempty"`
 	Grants             Position              `json:"grants,omitempty"`
 	GrantRung          string                `json:"grant_rung,omitempty"`
+	GrantCapability    string                `json:"grant_capability,omitempty"`
+	RequiresCapability string                `json:"requires_capability,omitempty"`
 	PositionProvenance string                `json:"position_provenance,omitempty"`
 	ExploitStage       *ExploitStageContract `json:"exploit_stage,omitempty"`
 	// ChainDemand* is the TYPED, bounded steering bonus the chain composer (chain_candidates.go) stamps
@@ -1195,6 +1197,7 @@ func attemptHasStructuredIdentity(r AttemptResult) bool {
 		strings.TrimSpace(r.Primitive) != "" ||
 		strings.TrimSpace(r.BasePackage) != "" ||
 		strings.TrimSpace(r.Requires) != "" || strings.TrimSpace(r.Grants) != "" || strings.TrimSpace(r.GrantRung) != "" ||
+		strings.TrimSpace(r.GrantCapability) != "" || strings.TrimSpace(r.RequiresCapability) != "" ||
 		!normalizeExploitStageContract(r.ExploitStage).Empty()
 }
 
@@ -1211,6 +1214,12 @@ func applyHunterPositions(e *Escalation, r AttemptResult) bool {
 	}
 	if v := NormalizeGrantRung(r.GrantRung); v != "" {
 		e.GrantRung, applied = v, true
+	}
+	if c, ok := ParseCapability(r.GrantCapability); ok && c != CapabilityUnknown {
+		e.GrantCapability, applied = string(c), true
+	}
+	if c, ok := ParseCapability(r.RequiresCapability); ok && c != CapabilityUnknown {
+		e.RequiresCapability, applied = string(c), true
 	}
 	return applied
 }

@@ -82,9 +82,10 @@ func PositionVocabulary() string {
 //
 //	kernel >= root-sip-protected >= root >= uid501-unsandboxed >= app-sandbox >= browser-renderer
 //
-// other-uid-daemon satisfies only itself plus everything uid501-unsandboxed satisfies (it is an
-// unsandboxed local uid); root and above also satisfy a requirement of other-uid-daemon (root can
-// become any uid), but uid501 does not. The entry positions are satisfied only by themselves.
+// other-uid-daemon satisfies ONLY itself: most other-uid daemons are sandboxed and cannot do what an
+// unsandboxed uid-501 process can (attach a disk image, drive a uid-501 only API), so holding one never
+// stands in for uid501-unsandboxed. root and above DO satisfy a requirement of other-uid-daemon (root
+// can become any uid), but uid501 does not. The entry positions are satisfied only by themselves.
 // unknown (or any value off the enum, including empty) never satisfies and is never satisfied.
 func PositionSatisfies(grant, require Position) bool {
 	g, gok := ParsePosition(string(grant))
@@ -99,8 +100,6 @@ func PositionSatisfies(grant, require Position) bool {
 	switch {
 	case gr > 0 && rr > 0:
 		return gr >= rr
-	case g == PositionOtherUIDDaemon && rr > 0:
-		return rr <= positionLadder[PositionUID501]
 	case r == PositionOtherUIDDaemon && gr > 0:
 		return gr >= positionLadder[PositionRoot]
 	}

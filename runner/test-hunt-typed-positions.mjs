@@ -11,6 +11,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const usage = `Usage of observe:
   -grant-rung string
     	primitive rung the grant is proven at: rung-aa|rung-bb
+  -grant-capability string
+    	typed capability the grant gives: cap-a|cap-b|cap-c
+  -requires-capability string
+    	typed capability this lead needs from the previous grant: cap-a|cap-b|cap-c
   -grants string
     	typed position this lead's primitive grants once exploited: pos-one|pos-two|pos-three
   -requires string
@@ -22,6 +26,8 @@ const e = parseObserveTypedEnums(usage);
 assert.deepEqual(e.requires, ["pos-one", "pos-two", "pos-three"]);
 assert.deepEqual(e.grants, ["pos-one", "pos-two", "pos-three"]);
 assert.deepEqual(e.grantRung, ["rung-aa", "rung-bb"]);
+assert.deepEqual(e.grantCapability, ["cap-a", "cap-b", "cap-c"]);
+assert.deepEqual(e.requiresCapability, ["cap-a", "cap-b", "cap-c"]);
 
 let calls = 0;
 const stub = () => { calls++; return usage; };
@@ -31,7 +37,7 @@ assert.equal(calls, 1, "enum lookup is cached");
 assert.deepEqual(loaded, e);
 
 const text = typedPositionContract(loaded);
-for (const needle of ["-requires", "-grants", "-grant-rung", "-primitive", "-boundary", "pos-one|pos-two|pos-three", "rung-aa|rung-bb"]) {
+for (const needle of ["-requires", "-grants", "-grant-rung", "-grant-capability", "-requires-capability", "cap-a|cap-b|cap-c", "-primitive", "-boundary", "pos-one|pos-two|pos-three", "rung-aa|rung-bb"]) {
   assert.ok(text.includes(needle), `contract mentions ${needle}`);
 }
 // binary failure -> still instructs, pointing at `observe -h` instead of inventing values
@@ -41,7 +47,7 @@ assert.match(fallback, /observe -h/);
 assert.match(fallback, /-requires/);
 
 const lib = fs.readFileSync(path.join(here, "lib", "typed-positions.mjs"), "utf8");
-for (const hand of ["app-sandbox", "uid501", "root-sip", "register-control", "pc-control"]) assert.ok(!lib.includes(hand), `no hand-typed value ${hand}`);
+for (const hand of ["app-sandbox", "uid501", "root-sip", "register-control", "pc-control", "file-write", "mem-write", "code-exec"]) assert.ok(!lib.includes(hand), `no hand-typed value ${hand}`);
 const src = fs.readFileSync(path.join(here, "hunt-orchestrator.mjs"), "utf8");
 assert.match(src, /from "\.\/lib\/typed-positions\.mjs"/);
 assert.ok((src.match(/\$\{typedPositionContract\(/g) || []).length >= 2, "both escalation and breadth work orders carry the contract");

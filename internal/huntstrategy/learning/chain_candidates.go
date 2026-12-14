@@ -1,8 +1,10 @@
 package learning
 
 import (
+	"encoding/json"
 	"fmt"
 	"math"
+	"os"
 	"sort"
 	"strings"
 
@@ -24,6 +26,9 @@ const (
 	ChainProbFloor = 0.02
 	// ChainHopMismatchFactor down-weights a hop whose victim contexts are known to differ.
 	ChainHopMismatchFactor = 0.5
+	// ChainCapabilityLooseFactor down-weights a hop whose capability handoff is unproven (the previous
+	// grant is unknown or not code-exec/equal to what the next link requires).
+	ChainCapabilityLooseFactor = 0.5
 	// ChainPerSignatureCap bounds near-duplicate chains: candidates that differ only in links that are
 	// already proven share one signature (the still-incomplete links), so one weak link cannot fill a class.
 	ChainPerSignatureCap = 2
@@ -46,7 +51,7 @@ const (
 // Candidate kinds.
 const (
 	ChainKindPath        = "path"
-	ChainKindRungUpgrade = "rung-upgrade" // leak + write in one domain
+	ChainKindCombination = "combination" // leak + write in one domain, alone or as the tail of a path
 )
 
 // ChainNode is the typed projection of one escalation identity.
@@ -62,6 +67,15 @@ type ChainNode struct {
 	Status         EscStatus `json:"status"`
 	LinkSource     string    `json:"link_source"`
 	Excluded       string    `json:"excluded,omitempty"`
+	// GrantCapability is what the link gives the attacker at Grants (typed field, else derived from the
+	// typed grant rung, else unknown). RequiresCapability is what it needs from the previous link's
+	// grant ("" for an entry position, code-exec for a local one unless typed otherwise).
+	GrantCapability    Capability `json:"grant_capability,omitempty"`
+	RequiresCapability Capability `json:"requires_capability,omitempty"`
+	// Members/parts are set only on a COMBINATION node: two same-domain rows (an info-leak and a write)
+	// composed into one arbitrary R/W node. The member rows stay in the pool on their own.
+	Members []string    `json:"members,omitempty"`
+	parts   []ChainNode `json:"-"`
 }
 
 func (n ChainNode) typed() bool { return n.Requires.Known() && n.Grants.Known() }
@@ -116,7 +130,9 @@ func ChainNodePool(rows []Escalation, exclude ChainExcluder) []ChainNode {
 		}
 		n := ChainNode{LeadKey: e.LeadKey, Identity: id, Surface: e.Surface, ComponentClass: e.ComponentClass,
 			Requires: e.Requires, Grants: e.Grants, GrantRung: e.GrantRung, Stage: e.Stage, Status: e.Status,
-			LinkSource: ChainLinkSourceEscalation}
+			LinkSource:         ChainLinkSourceEscalation,
+			GrantCapability:    ResolveGrantCapability(e.GrantCapability, e.GrantRung),
+			RequiresCapability: ResolveRequiresCapability(e.RequiresCapability, e.Requires)}
 		if e.Status == StatusSubmitted {
 			n.LinkSource = ChainLinkSourceSubmitted
 		}
@@ -141,6 +157,101 @@ type ChainProbabilities struct {
 	Rows                int     `json:"rows"`
 	BoundaryToPrimitive float64 `json:"boundary_to_primitive"`
 	PrimitiveToArtifact float64 `json:"primitive_to_artifact"`
+	// ConversionP / CombinationP are the per-hop-kind completion rates (shared Beta prior per kind,
+	// updated by the observed escalation history).
+	ConversionP  float64 `json:"conversion_p"`
+	CombinationP float64 `json:"combination_p"`
+}
+
+// Hop kinds of a chain path, defined ONCE. A later `pivot` kind (delivery/capability pivots from a typed
+// catalog) is one more constant here plus one prior below; the composer core iterates ChainHopKinds.
+const (
+	ChainHopLink        = "link"        // one escalation row
+	ChainHopConversion  = "conversion"  // the same node, raise its rung (mem-write -> pc-control/code-exec)
+	ChainHopCombination = "combination" // two same-domain rows combine (kernel write + kernel info-leak -> arbitrary R/W)
+)
+
+// ChainHopKinds lists every hop kind in a stable order.
+func ChainHopKinds() []string {
+	return []string{ChainHopLink, ChainHopConversion, ChainHopCombination}
+}
+
+// chainHopPriors are PRIORS, not measurements: the Beta(alpha, beta) every hop kind starts from before
+// any history exists. A conversion to pc-control/code-exec (PAC in the kernel) is hard; combining a
+// leak with a write in one domain is mostly engineering. Each is updated by observed outcomes of that
+// hop kind (chainHopHistory), so the numbers move as the ledger fills. A link hop is priced by stage.
+var chainHopPriors = map[string]struct{ Alpha, Beta float64 }{
+	ChainHopConversion:  {1, 3},
+	ChainHopCombination: {2, 1},
+}
+
+func chainHopRate(kind string, k, n int) float64 {
+	pr := chainHopPriors[kind]
+	return math.Max(ChainProbFloor, (pr.Alpha+float64(k))/(pr.Alpha+pr.Beta+float64(n)))
+}
+
+func (p ChainProbabilities) conversionP() float64 {
+	if p.ConversionP > 0 {
+		return p.ConversionP
+	}
+	return chainHopRate(ChainHopConversion, 0, 0)
+}
+
+func (p ChainProbabilities) combinationP() float64 {
+	if p.CombinationP > 0 {
+		return p.CombinationP
+	}
+	return chainHopRate(ChainHopCombination, 0, 0)
+}
+
+// chainHopHistory derives the observed (successes, trials) per hop kind from the typed rungs: a
+// conversion trial is any identity with a rated rung, a success one at pc-control or above; a
+// combination trial is a domain (requires>grants) holding both a leak row and a write row, a success one
+// where some row there reached pc-control or above.
+func chainHopHistory(rows []Escalation) (convK, convN, combK, combN int) {
+	pc := ips.RungRank(ips.RungPCControl)
+	best := map[string]int{}
+	type dom struct {
+		leak, write bool
+		top         int
+	}
+	domains := map[string]*dom{}
+	for _, e := range rows {
+		id := leadRoutingIdentity(e.LeadKey)
+		rk := ips.RungRank(e.GrantRung)
+		if id == "" || rk == 0 {
+			continue
+		}
+		if rk > best[id] {
+			best[id] = rk
+		}
+		if e.Requires.Known() && e.Grants.Known() {
+			key := string(e.Requires) + ">" + string(e.Grants)
+			d := domains[key]
+			if d == nil {
+				d = &dom{}
+				domains[key] = d
+			}
+			d.leak = d.leak || NormalizeGrantRung(e.GrantRung) == ips.RungArbitraryRead
+			d.write = d.write || isWriteRung(NormalizeGrantRung(e.GrantRung))
+			d.top = max(d.top, rk)
+		}
+	}
+	for _, rk := range best {
+		convN++
+		if rk >= pc {
+			convK++
+		}
+	}
+	for _, d := range domains {
+		if d.leak && d.write {
+			combN++
+			if d.top >= pc {
+				combK++
+			}
+		}
+	}
+	return
 }
 
 func laplace(k, n int) float64 {
@@ -168,10 +279,13 @@ func ChainHistory(rows []Escalation) ChainProbabilities {
 			}
 		}
 	}
+	convK, convN, combK, combN := chainHopHistory(rows)
 	return ChainProbabilities{
 		Rows:                len(maxRank),
 		BoundaryToPrimitive: laplace(atLeast[1], atLeast[0]),
 		PrimitiveToArtifact: laplace(atLeast[2], atLeast[1]),
+		ConversionP:         chainHopRate(ChainHopConversion, convK, convN),
+		CombinationP:        chainHopRate(ChainHopCombination, combK, combN),
 	}
 }
 
@@ -180,6 +294,13 @@ func r0(e Escalation) int { return ImpactStageRank(e.Stage) }
 // Link is the completion probability of a link currently at stage s: 1 once at artifact depth or
 // deeper (or a submitted finding), else the product of the remaining conversion rates.
 func (p ChainProbabilities) Link(n ChainNode) float64 {
+	if len(n.parts) > 0 {
+		prod := 1.0
+		for _, part := range n.parts {
+			prod *= p.Link(part)
+		}
+		return prod
+	}
 	if n.LinkSource == ChainLinkSourceSubmitted {
 		return 1
 	}
@@ -195,6 +316,14 @@ func (p ChainProbabilities) Link(n ChainNode) float64 {
 
 // linkComplete reports a link already proven at artifact depth or deeper.
 func linkComplete(n ChainNode) bool {
+	if len(n.parts) > 0 {
+		for _, part := range n.parts {
+			if !linkComplete(part) {
+				return false
+			}
+		}
+		return true
+	}
 	return n.LinkSource == ChainLinkSourceSubmitted || ImpactStageRank(n.Stage) >= 2
 }
 
@@ -210,18 +339,57 @@ type ChainLink struct {
 	Complete bool    `json:"complete"`
 }
 
+// Conversion kinds.
+const (
+	ChainConversionCapability = "capability"
+	ChainConversionRung       = "rung"
+	ChainConversionPartner    = "partner" // a gap row only: the same-domain row a lone write/leak lacks
+)
+
+// ChainConversion is one typed step that turns a loose or rung-capped chain into a strict one.
+type ChainConversion struct {
+	Kind     string   `json:"kind"`
+	Lead     string   `json:"lead"` // the link to drive
+	From     string   `json:"from"` // current capability / rung ("unknown", "unrated" when untyped)
+	To       string   `json:"to"`
+	Position Position `json:"position"`
+	Action   string   `json:"action"`
+}
+
+// ChainHop is one typed hop of a candidate with its verdict: proven | open | needs-verification | pending.
+type ChainHop struct {
+	Kind    string   `json:"kind"`
+	Leads   []string `json:"leads"`
+	Verdict string   `json:"verdict"`
+	P       float64  `json:"p"`
+}
+
 // ChainCandidate is one type-compatible chain (or leak+write rung upgrade).
 type ChainCandidate struct {
-	ID            string      `json:"id"`
-	Kind          string      `json:"kind"`
-	Links         []ChainLink `json:"links"`
-	Start         Position    `json:"start"`
-	End           Position    `json:"end"`
-	Impact        ImpactClass `json:"impact_class"`
-	Tier          string      `json:"tier"`
-	EV            float64     `json:"ev"`
-	ProbProduct   float64     `json:"prob_product"`
-	ComposableNow bool        `json:"composable_now"`
+	ID    string      `json:"id"`
+	Kind  string      `json:"kind"`
+	Links []ChainLink `json:"links"`
+	Start Position    `json:"start"`
+	End   Position    `json:"end"`
+	// Impact is the class reached if every hop completes; ProvenImpact is what the typed evidence proves
+	// today (ChainRungCappedImpact). EV prices the FULL reachable class times the product of every hop's
+	// completion probability, so a write-only chain keeps its full ranking discounted by the honest
+	// conversion probability.
+	Impact       ImpactClass `json:"impact_class"`
+	ProvenImpact ImpactClass `json:"proven_impact_class,omitempty"`
+	Tier         string      `json:"tier"`        // class reached if EVERY hop completes
+	ProvenTier   string      `json:"proven_tier"` // what the current evidence proves (the honest headline)
+	ProvenRank   int         `json:"proven_rank"`
+	RungCapped   bool        `json:"rung_capped,omitempty"`
+	Route        string      `json:"route,omitempty"` // which route set EV: conversion | data-only
+	PotentialEV  float64     `json:"potential_ev"`
+	Hops         []ChainHop  `json:"hops"`
+	EV           float64     `json:"ev"`
+	// Conversions are the typed rung/capability conversions that would make a loose or capped chain strict.
+	Conversions   []ChainConversion `json:"conversions,omitempty"`
+	leaves        []ChainLink
+	ProbProduct   float64 `json:"prob_product"`
+	ComposableNow bool    `json:"composable_now"`
 	// ComposableOpen: composable AND every link is an open row or a submitted finding (no walled/held link).
 	ComposableOpen       bool    `json:"composable_open"`
 	NeedsHopVerification bool    `json:"needs_hop_verification,omitempty"`
@@ -232,6 +400,16 @@ type ChainCandidate struct {
 }
 
 func chainSameComponent(a, b ChainNode) bool {
+	if len(a.parts) > 0 || len(b.parts) > 0 {
+		for _, pa := range chainLeaves(a) {
+			for _, pb := range chainLeaves(b) {
+				if chainSameComponent(pa, pb) {
+					return true
+				}
+			}
+		}
+		return false
+	}
 	if a.Identity == b.Identity {
 		return true
 	}
@@ -257,6 +435,12 @@ func chainHopMismatch(a, b ChainNode) bool {
 // chainAdvances: link b must grant something the attacker does not already hold after a.
 func chainAdvances(prevGrants Position, b ChainNode) bool {
 	return !PositionSatisfies(prevGrants, b.Grants)
+}
+
+// chainLinkSkippable reports an intermediate link that adds nothing: the NEXT link's requirement is
+// already met by the position the attacker holds after the link before it (or at the very start).
+func chainLinkSkippable(first, prev, next ChainNode) bool {
+	return PositionSatisfies(prev.Grants, next.Requires) || PositionSatisfies(first.Requires, next.Requires)
 }
 
 func chainSelfSpan(n ChainNode) ImpactClass { return ChainImpactClass(n.Requires, n.Grants) }
@@ -297,6 +481,9 @@ func chainEnumerate(live []ChainNode, probs ChainProbabilities, maxLinks int) []
 		for _, b := range live {
 			if !PositionSatisfies(last.Grants, b.Requires) || !chainAdvances(last.Grants, b) {
 				continue
+			}
+			if len(path) >= 2 && chainLinkSkippable(path[0], path[len(path)-2], b) {
+				continue // minimal paths only: `last` is skippable, the shorter chain already exists
 			}
 			clash := false
 			for _, p := range path {
@@ -347,33 +534,167 @@ func chainSpanAdds(links []ChainNode) (ImpactClass, bool) {
 	return span, true
 }
 
-func buildCandidate(kind string, links []ChainNode, impact ImpactClass, probs ChainProbabilities) ChainCandidate {
-	c := ChainCandidate{ID: chainID(links), Kind: kind, Impact: impact, Tier: impact.Tier(), ComposableNow: true, ProbProduct: 1}
-	c.Start, c.End = chainPathPositions(links)
-	if kind == ChainKindRungUpgrade {
-		c.Start, c.End = links[1].Requires, links[1].Grants
+// ChainRungCappedImpact is what the typed evidence PROVES for a chain ending in a link with this rung
+// (the honest headline); the chain's full reachable class is priced separately and only discounted by
+// the conversion probability. Only pc-control or code-exec at the end proves the full class. Below
+// that, for a kernel end: arbitrary R/W (rw: a combination of a leak and a write, or any link that
+// already reads and writes) is the data-only route to root, so it proves kernel-lpe WITHOUT a PAC
+// bypass; a lone write or read proves only root-privesc. Elsewhere a sandbox-escape ending at root
+// proves root-privesc. Where no lower existing class (impact_class.go) fits, the chain is priced one
+// rank below the potential class and carries no class name. Returns (class, rank, capped), capped
+// meaning a conversion hop to pc-control/code-exec is still owed to reach the full class.
+func ChainRungCappedImpact(potential ImpactClass, end Position, rung string, rw bool) (ImpactClass, int, bool) {
+	if ips.RungRank(rung) >= ips.RungRank(ips.RungPCControl) {
+		return potential, potential.Rank(), false
 	}
-	factor := 1.0
+	switch {
+	case end == PositionKernel && (potential == ImpactKernelRCEPAC || potential == ImpactZeroClickRCE || potential == ImpactKernelLPE):
+		if !rw {
+			return ImpactRootPrivesc, ImpactRootPrivesc.Rank(), true
+		}
+		return ImpactKernelLPE, ImpactKernelLPE.Rank(), potential != ImpactKernelLPE
+	case potential == ImpactSandboxEscape && (end == PositionRoot || end == PositionRootSIPProtected):
+		return ImpactRootPrivesc, ImpactRootPrivesc.Rank(), true
+	}
+	return "", max(0, potential.Rank()-1), potential.Rank() > 0
+}
+
+// ChainRankTier is the Gate-1 tier letter of a payout rank ("" below B).
+func ChainRankTier(rank int) string {
+	switch {
+	case rank >= 6:
+		return "S"
+	case rank >= 4:
+		return "A"
+	case rank >= 2:
+		return "B"
+	}
+	return ""
+}
+
+func capLabel(c Capability) string {
+	if c == "" {
+		return string(CapabilityUnknown)
+	}
+	return string(c)
+}
+
+// chainLeaves expands a combination node into its member rows (the units a hunter can drive).
+func chainLeaves(n ChainNode) []ChainNode {
+	if len(n.parts) > 0 {
+		return n.parts
+	}
+	return []ChainNode{n}
+}
+
+func chainHasCombination(links []ChainNode) bool {
+	for _, l := range links {
+		if len(l.parts) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func buildCandidate(kind string, links []ChainNode, impact ImpactClass, probs ChainProbabilities) ChainCandidate {
+	c := ChainCandidate{ID: chainID(links), Kind: kind, Impact: impact, Tier: impact.Tier(), ProbProduct: 1}
+	c.Start, c.End = chainPathPositions(links)
+	final := links[len(links)-1]
+	rw := len(final.parts) > 0
+	c.ProvenImpact, c.ProvenRank, c.RungCapped = ChainRungCappedImpact(impact, c.End, final.GrantRung, rw)
+	c.ProvenTier = ChainRankTier(c.ProvenRank)
+	factor, combP := 1.0, 1.0
+	allComplete, loose := true, false
 	for i, l := range links {
 		cl := ChainLink{ChainNode: l, P: probs.Link(l), Complete: linkComplete(l)}
 		c.Links = append(c.Links, cl)
 		c.ProbProduct *= cl.P
-		if !linkDepth(l) {
-			c.ComposableNow = false
+		if !cl.Complete {
+			allComplete = false
 		}
-		if kind == ChainKindPath && i > 0 && chainHopMismatch(links[i-1], l) {
-			c.NeedsHopVerification = true
-			factor *= ChainHopMismatchFactor
+		verdict := "open"
+		if cl.Complete {
+			verdict = "proven"
+		}
+		if i > 0 {
+			prev := links[i-1]
+			if chainHopMismatch(prev, l) {
+				c.NeedsHopVerification = true
+				factor *= ChainHopMismatchFactor
+				verdict = "needs-verification"
+			}
+			if !CapabilityCompatible(prev.GrantCapability, l.RequiresCapability) {
+				loose = true
+				c.NeedsHopVerification = true
+				factor *= ChainCapabilityLooseFactor
+				verdict = "needs-verification"
+				c.Conversions = append(c.Conversions, ChainConversion{
+					Kind: ChainConversionCapability, Lead: chainLeaves(prev)[len(chainLeaves(prev))-1].LeadKey, From: capLabel(prev.GrantCapability),
+					To: string(l.RequiresCapability), Position: prev.Grants,
+					Action: fmt.Sprintf("convert %s@%s to %s@%s (drive %s)", capLabel(prev.GrantCapability), prev.Grants, l.RequiresCapability, l.Requires, prev.LeadKey),
+				})
+			}
+		}
+		for _, leaf := range chainLeaves(l) {
+			lv := "open"
+			if linkComplete(leaf) {
+				lv = "proven"
+			}
+			if verdict == "needs-verification" {
+				lv = verdict
+			}
+			c.Hops = append(c.Hops, ChainHop{Kind: ChainHopLink, Leads: []string{leaf.LeadKey}, Verdict: lv, P: probs.Link(leaf)})
+			c.leaves = append(c.leaves, ChainLink{ChainNode: leaf, P: probs.Link(leaf), Complete: linkComplete(leaf)})
+		}
+		if len(l.parts) > 0 {
+			combP *= probs.combinationP()
+			leads := []string{}
+			for _, part := range l.parts {
+				leads = append(leads, part.LeadKey)
+			}
+			c.Hops = append(c.Hops, ChainHop{Kind: ChainHopCombination, Leads: leads, Verdict: "pending", P: probs.combinationP()})
 		}
 	}
-	c.ProbProduct *= factor
+	if c.RungCapped {
+		target := chainLeaves(final)[len(chainLeaves(final))-1] // the write row for a combination
+		from := ips.NormalizeRung(final.GrantRung)
+		if from == "" {
+			from = "unrated"
+		}
+		c.Hops = append(c.Hops, ChainHop{Kind: ChainHopConversion, Leads: []string{target.LeadKey}, Verdict: "pending", P: probs.conversionP()})
+		c.Conversions = append(c.Conversions, ChainConversion{
+			Kind: ChainConversionRung, Lead: target.LeadKey, From: from, To: ips.RungPCControl + "/" + ips.RungCodeExec, Position: final.Grants,
+			Action: fmt.Sprintf("drive %s from %s to %s/%s", target.LeadKey, from, ips.RungPCControl, ips.RungCodeExec),
+		})
+	}
+	hopProduct := c.ProbProduct * factor * combP
+	c.ProbProduct = hopProduct
+	// Route A reaches the full class through every hop, conversion included. Route B (kernel arbitrary R/W
+	// only) is the data-only escalation to root: it needs no PAC bypass, so it is its own, higher-probability
+	// path and never hidden behind the conversion. EV is the better of the two.
+	routeA := float64(impact.Rank()) * hopProduct
+	c.PotentialEV = routeA
+	if c.RungCapped {
+		routeA *= probs.conversionP()
+	}
+	c.EV, c.Route = routeA, ""
+	if c.RungCapped {
+		c.Route = ChainHopConversion
+		if rw && c.End == PositionKernel {
+			if routeB := float64(c.ProvenRank) * hopProduct; routeB > routeA {
+				c.EV, c.Route = routeB, "data-only"
+			}
+		}
+	}
+	// Strict only: every link proven at artifact depth or submitted, positions AND capabilities matched,
+	// no conversion/combination hop left, and the final rung rated pc-control/code-exec.
+	c.ComposableNow = kind == ChainKindPath && allComplete && !loose && !c.RungCapped && !chainHasCombination(links)
 	c.ComposableOpen = c.ComposableNow
 	for _, l := range c.Links {
 		if !l.Open() && l.LinkSource != ChainLinkSourceSubmitted {
 			c.ComposableOpen = false
 		}
 	}
-	c.EV = float64(impact.Rank()) * c.ProbProduct
 	c.pickWeakest()
 	return c
 }
@@ -382,7 +703,7 @@ func buildCandidate(kind string, links []ChainNode, impact ImpactClass, probs Ch
 // preferring OPEN rows (steerable). Remaining work: boundary-stage rows owe two rungs, primitive one.
 func (c *ChainCandidate) pickWeakest() {
 	bestScore, bestOpen := -1.0, false
-	for _, l := range c.Links {
+	for _, l := range c.leaves {
 		if l.Complete {
 			continue
 		}
@@ -410,8 +731,30 @@ func (c *ChainCandidate) pickWeakest() {
 			c.NextAction = fmt.Sprintf("drive %s (%s, %s -> %s) to %s", l.LeadKey, l.Stage, l.Requires, l.Grants, target)
 		}
 	}
-	if c.WeakestLead == "" && c.ComposableNow {
-		c.NextAction = "all links proven: compose the one-run bridge PoC"
+	if c.WeakestLead != "" {
+		return
+	}
+	// Every link is proven: the remaining work is a typed conversion (rung first, it prices the chain).
+	for _, want := range []string{ChainConversionRung, ChainConversionCapability} {
+		for _, cv := range c.Conversions {
+			if cv.Kind != want {
+				continue
+			}
+			c.WeakestLead, c.WeakestRole, c.NextAction = cv.Lead, "weakest-link", cv.Action
+			c.WeakestGain = c.PotentialEV - c.EV
+			if want == ChainConversionCapability || c.WeakestGain <= 0 {
+				c.WeakestGain = c.EV
+			}
+			for _, l := range c.leaves {
+				if l.LeadKey == cv.Lead && !l.Open() {
+					c.WeakestRole = "weakest-link-not-open"
+				}
+			}
+			return
+		}
+	}
+	if c.ComposableNow {
+		c.NextAction = "all links proven and strictly matched: compose ONE end-to-end chained PoC run"
 	}
 }
 
@@ -448,40 +791,30 @@ func isWriteRung(r string) bool {
 // and not-yet-composable chains).
 func ChainCandidates(pool []ChainNode, probs ChainProbabilities) []ChainCandidate {
 	live := chainLivePool(pool)
+	nodes := append(append([]ChainNode(nil), live...), chainCombinationNodes(live)...)
 	seen := map[string]bool{}
 	var all []ChainCandidate
-	for _, links := range chainEnumerate(live, probs, ChainMaxLinks) {
-		if len(links) < 2 {
-			continue
+	for _, links := range chainEnumerate(nodes, probs, ChainMaxLinks) {
+		var span ImpactClass
+		var ok bool
+		switch {
+		case len(links) >= 2:
+			span, ok = chainSpanAdds(links)
+		case len(links[0].parts) > 0: // a lone combination: leak + write in one domain
+			span = ChainImpactClass(links[0].Requires, links[0].Grants)
+			ok = span.Rank() > 0
 		}
-		span, ok := chainSpanAdds(links)
 		if !ok {
 			continue
 		}
-		c := buildCandidate(ChainKindPath, links, span, probs)
+		kind := ChainKindPath
+		if chainHasCombination(links) {
+			kind = ChainKindCombination
+		}
+		c := buildCandidate(kind, links, span, probs)
 		if !seen[c.ID] {
 			seen[c.ID] = true
 			all = append(all, c)
-		}
-	}
-	// Enabler edges: arbitrary-read (leak) + register-control/arbitrary-write in ONE domain.
-	for _, leak := range live {
-		if leak.GrantRung != ips.RungArbitraryRead {
-			continue
-		}
-		for _, w := range live {
-			if !isWriteRung(w.GrantRung) || leak.Requires != w.Requires || leak.Grants != w.Grants || chainSameComponent(leak, w) {
-				continue
-			}
-			impact := ChainImpactClass(w.Requires, w.Grants)
-			if impact.Rank() == 0 {
-				continue
-			}
-			c := buildCandidate(ChainKindRungUpgrade, []ChainNode{leak, w}, impact, probs)
-			if !seen[c.ID+"#rung"] {
-				seen[c.ID+"#rung"] = true
-				all = append(all, c)
-			}
 		}
 	}
 	sortCandidates(all)
@@ -503,6 +836,77 @@ func ChainCandidates(pool []ChainNode, probs ChainProbabilities) []ChainCandidat
 	return out
 }
 
+// chainCombinationNodes composes every same-domain (info-leak, write) pair of different components into
+// ONE arbitrary R/W node so a write-only OOB row is not buried: the pair is a first-class path node and
+// the weakest of its two rows is steered. The member rows stay in the pool on their own.
+func chainCombinationNodes(live []ChainNode) []ChainNode {
+	var out []ChainNode
+	for _, leak := range live {
+		if leak.GrantRung != ips.RungArbitraryRead {
+			continue
+		}
+		for _, w := range live {
+			if !isWriteRung(w.GrantRung) || leak.Requires != w.Requires || leak.Grants != w.Grants || chainSameComponent(leak, w) {
+				continue
+			}
+			stage, status, src := leak.Stage, w.Status, ChainLinkSourceEscalation
+			if ImpactStageRank(w.Stage) < ImpactStageRank(stage) {
+				stage = w.Stage
+			}
+			if leak.Status != StatusOpen && w.Status == StatusOpen {
+				status = leak.Status
+			}
+			if leak.LinkSource == ChainLinkSourceSubmitted && w.LinkSource == ChainLinkSourceSubmitted {
+				src = ChainLinkSourceSubmitted
+			}
+			out = append(out, ChainNode{LeadKey: leak.LeadKey + "+" + w.LeadKey, Identity: leak.Identity + "+" + w.Identity,
+				Requires: w.Requires, Grants: w.Grants, GrantRung: ips.RungArbitraryWrite, Stage: stage, Status: status,
+				LinkSource: src, GrantCapability: CapabilityMemWrite, RequiresCapability: w.RequiresCapability,
+				Members: []string{leak.Identity, w.Identity}, parts: []ChainNode{leak, w}})
+		}
+	}
+	return out
+}
+
+// ChainPartnerGaps names the missing same-domain partner of a lone write or leak row: a write with no
+// info-leak (or a leak with no write) in its domain cannot be combined into arbitrary R/W.
+func ChainPartnerGaps(pool []ChainNode, probs ChainProbabilities) []ChainGap {
+	live := chainLivePool(pool)
+	var out []ChainGap
+	for _, n := range live {
+		isLeak, isWrite := n.GrantRung == ips.RungArbitraryRead, isWriteRung(n.GrantRung)
+		if !isLeak && !isWrite {
+			continue
+		}
+		partner := false
+		for _, o := range live {
+			if o.Requires == n.Requires && o.Grants == n.Grants && !chainSameComponent(n, o) &&
+				((isWrite && o.GrantRung == ips.RungArbitraryRead) || (isLeak && isWriteRung(o.GrantRung))) {
+				partner = true
+				break
+			}
+		}
+		class := ChainImpactClass(n.Requires, n.Grants)
+		if partner || class.Rank() == 0 {
+			continue
+		}
+		need := "info-leak (arbitrary-read)"
+		if isLeak {
+			need = "write (arbitrary-write)"
+		}
+		out = append(out, ChainGap{From: n.Requires, To: n.Grants, VictimContext: n.ComponentClass, Kind: ChainConversionPartner,
+			EV: float64(class.Rank()) * probs.Link(n) * probs.combinationP(), BlockedChains: 1, ExampleChain: n.Identity,
+			Convert: fmt.Sprintf("need %s %s to pair with %s", n.Grants, need, n.LeadKey)})
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].EV != out[j].EV {
+			return out[i].EV > out[j].EV
+		}
+		return out[i].Convert < out[j].Convert
+	})
+	return out
+}
+
 // ChainGap is aggregate demand for a transition no live node provides.
 type ChainGap struct {
 	From                  Position `json:"from"`
@@ -512,6 +916,10 @@ type ChainGap struct {
 	BlockedChains         int      `json:"blocked_chains"`
 	OnlyExcludedProviders bool     `json:"only_excluded_providers,omitempty"`
 	ExampleChain          string   `json:"example_chain"`
+	// Kind is "" (a missing position transition) or a typed conversion kind (capability|rung) a loose or
+	// rung-capped chain still owes; Convert names it, e.g. "file-write -> code-exec @ uid501-unsandboxed".
+	Kind    string `json:"kind,omitempty"`
+	Convert string `json:"convert,omitempty"`
 }
 
 // ChainGaps aggregates the EV of chains blocked by a missing transition: a live link B whose Requires
@@ -725,8 +1133,75 @@ func RefreshChainCandidates(exclude ChainExcluder, nowUnix int64, dryRun bool) C
 		}
 	}
 	r.Candidates = ChainCandidates(pool, probs)
-	r.Gaps = ChainGaps(pool, probs)
+	r.Gaps = append(append(ChainGaps(pool, probs), ChainConversionGaps(r.Candidates)...), ChainPartnerGaps(pool, probs)...)
 	r.Demand = ChainDemandPlan(r.Candidates)
 	r.DemandSet, r.DemandCleared = ApplyChainDemand(r.Demand, nowUnix, dryRun)
+	if !dryRun {
+		writeChainCandidateStore(ChainCandidateStore{UpdatedUnix: nowUnix, Candidates: r.Candidates})
+	}
 	return r
+}
+
+// ChainConversionGaps aggregates, per typed conversion, the EV a loose or rung-capped chain would gain
+// if the conversion were done (capability: the loose-hop penalty removed; rung: potential minus honest).
+func ChainConversionGaps(cands []ChainCandidate) []ChainGap {
+	agg := map[string]*ChainGap{}
+	for _, c := range cands {
+		if c.ComposableNow {
+			continue
+		}
+		for _, cv := range c.Conversions {
+			gain := c.EV // removing one loose-hop penalty doubles the EV at the default factor
+			if cv.Kind == ChainConversionRung {
+				gain = c.PotentialEV - c.EV
+			}
+			if gain <= 0 {
+				continue
+			}
+			key := fmt.Sprintf("%s|%s|%s|%s", cv.Kind, cv.From, cv.To, cv.Position)
+			g := agg[key]
+			if g == nil {
+				g = &ChainGap{From: cv.Position, To: cv.Position, Kind: cv.Kind, ExampleChain: c.ID,
+					Convert: fmt.Sprintf("%s -> %s @ %s", cv.From, cv.To, cv.Position)}
+				agg[key] = g
+			}
+			g.EV += gain
+			g.BlockedChains++
+		}
+	}
+	out := make([]ChainGap, 0, len(agg))
+	for _, g := range agg {
+		out = append(out, *g)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].EV != out[j].EV {
+			return out[i].EV > out[j].EV
+		}
+		return out[i].Kind+out[i].Convert < out[j].Kind+out[j].Convert
+	})
+	return out
+}
+
+// ChainCandidateStore is the persisted output of the last non-dry refresh. The bridge lane reads it
+// (strict composable_now chains only); a dry run never writes it.
+type ChainCandidateStore struct {
+	UpdatedUnix int64            `json:"updated_unix"`
+	Candidates  []ChainCandidate `json:"candidates"`
+}
+
+func chainCandidateStoreFile() string { return dataPath("chain_candidates.json") }
+
+func writeChainCandidateStore(st ChainCandidateStore) {
+	b, _ := json.MarshalIndent(st, "", "  ")
+	_ = atomicWriteFile(chainCandidateStoreFile(), b, 0o644)
+}
+
+// LoadChainCandidateStore reads the persisted candidate list; ok=false when absent or unreadable.
+func LoadChainCandidateStore() (ChainCandidateStore, bool) {
+	var st ChainCandidateStore
+	b, err := os.ReadFile(chainCandidateStoreFile())
+	if err != nil || json.Unmarshal(b, &st) != nil {
+		return ChainCandidateStore{}, false
+	}
+	return st, true
 }

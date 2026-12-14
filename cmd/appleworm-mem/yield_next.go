@@ -553,6 +553,7 @@ func yieldNextItems(opts yieldNextOptions) []yieldNextItem {
 		{"parser-audit-backlog", func(yieldNextOptions) []yieldNextItem { return yieldNextFromParserAuditBacklog() }},
 		{yieldQueueKindChainSynthesis, func(o yieldNextOptions) []yieldNextItem { return yieldNextFromChainSynthesis(o) }},
 		{"chain-bridges", func(o yieldNextOptions) []yieldNextItem { return yieldNextFromChainBridges(o) }},
+		{yieldQueueKindChainCompose, func(o yieldNextOptions) []yieldNextItem { return yieldNextFromChainCompose(o) }},
 		{"chain", func(o yieldNextOptions) []yieldNextItem { return yieldNextFromChain(o) }},
 		{yieldQueueKindConversionPressure, func(o yieldNextOptions) []yieldNextItem { return yieldNextFromConversionPressure(o) }},
 		{yieldNextFinishingLaneProducer, func(o yieldNextOptions) []yieldNextItem { return yieldNextFromFinishingLane(o) }},
@@ -18846,7 +18847,7 @@ func yieldNextChainAdvisoryScore(item yieldNextItem) int {
 
 func yieldNextChainAdvisoryKind(kind string) bool {
 	switch strings.ToLower(strings.TrimSpace(kind)) {
-	case yieldQueueKindChainAdmission, yieldQueueKindChainUpgrade, yieldQueueKindChainLaneCluster, yieldQueueKindChainBridge, yieldQueueKindConversionPressure:
+	case yieldQueueKindChainAdmission, yieldQueueKindChainUpgrade, yieldQueueKindChainLaneCluster, yieldQueueKindChainBridge, yieldQueueKindChainCompose, yieldQueueKindConversionPressure:
 		return true
 	default:
 		return false
@@ -20532,7 +20533,7 @@ func yieldNextDedupeKey(item yieldNextItem) string {
 		if item.LeadKey != "" {
 			return "lead:" + item.LeadKey
 		}
-	case yieldQueueKindChainSynthesis, yieldQueueKindChainUpgrade, yieldQueueKindChainLaneCluster, yieldQueueKindConversionPressure, yieldQueueKindStaleStage, yieldQueueKindHardwareSynthesis, yieldQueueKindExplorationRecovery, yieldQueueKindHighRewardRecovery, yieldQueueKindHighRewardRetackle, yieldQueueKindFindingAudit:
+	case yieldQueueKindChainSynthesis, yieldQueueKindChainCompose, yieldQueueKindChainUpgrade, yieldQueueKindChainLaneCluster, yieldQueueKindConversionPressure, yieldQueueKindStaleStage, yieldQueueKindHardwareSynthesis, yieldQueueKindExplorationRecovery, yieldQueueKindHighRewardRecovery, yieldQueueKindHighRewardRetackle, yieldQueueKindFindingAudit:
 		if item.LeadKey != "" {
 			return "lead:" + item.LeadKey
 		}

@@ -88,6 +88,10 @@ type AttemptResult struct {
 	Requires          string
 	Grants            string
 	GrantRung         string
+	// GrantCapability/RequiresCapability are the hunter-typed capability kinds (observe
+	// -grant-capability/-requires-capability); capability.go owns the vocabulary.
+	GrantCapability    string
+	RequiresCapability string
 	ExploitStage      ExploitStageContract
 	RootCauseLocation string // exact selector/check/parser identity for conservative submitted-surface matching
 	Class             string // coverage bug-class (one of winClasses); empty = no coverage cell

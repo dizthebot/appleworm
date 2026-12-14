@@ -4858,6 +4858,8 @@ func cmdObserve(args []string) {
 	requiresPos := fs.String("requires", "", "typed attacker position this lead must be triggered from: "+learning.PositionVocabulary())
 	grantsPos := fs.String("grants", "", "typed position this lead's primitive grants once exploited: "+learning.PositionVocabulary())
 	grantRung := fs.String("grant-rung", "", "primitive rung the grant is proven at: "+strings.Join(ips.RungLadder(), "|"))
+	grantCapability := fs.String("grant-capability", "", "typed capability the grant gives at its position (file access is not code execution): "+learning.CapabilityVocabulary())
+	requiresCapability := fs.String("requires-capability", "", "typed capability this lead needs from the previous link grant (default code-exec locally): "+learning.CapabilityVocabulary())
 	impactClass := fs.String("impact-class", "", "typed payout-impact class: "+impactClassFlagUsage()+" (optional; otherwise derived from typed fields)")
 	primitive := fs.String("primitive", "", "structured duplicate identity: primitive/root cause")
 	basePackage := fs.String("base-package", "", "typed link to the SENT package (submissions/<dir>) this lead builds on; enables the sent-ticket addendum lane")
@@ -5021,6 +5023,10 @@ func cmdObserve(args []string) {
 	// Count confirmed findings around the call so we can report whether this claim actually banked
 	// one, rather than inferring it from policy we would then have to keep in sync.
 	bankedBefore := len(learning.ConfirmedFindings())
+	if msg := validateObserveCapabilityFlags(*grantCapability, *requiresCapability); msg != "" {
+		fmt.Fprintf(os.Stderr, "observe: %s\n", msg)
+		os.Exit(2)
+	}
 	if msg := validateObservePositionFlags(*requiresPos, *grantsPos, *grantRung); msg != "" {
 		fmt.Fprintln(os.Stderr, "observe: "+msg)
 		os.Exit(2)
@@ -5045,6 +5051,7 @@ func cmdObserve(args []string) {
 		Lead: *lead, TargetFlag: *targetFlag,
 		ComponentClass: *componentClass, Boundary: *boundary, Primitive: *primitive, BasePackage: *basePackage, ImpactClass: *impactClass,
 		Requires: strings.TrimSpace(*requiresPos), Grants: strings.TrimSpace(*grantsPos), GrantRung: strings.TrimSpace(*grantRung),
+		GrantCapability: strings.TrimSpace(*grantCapability), RequiresCapability: strings.TrimSpace(*requiresCapability),
 		RootCauseLocation: *rootCauseLocation,
 		Class:             *class, Method: *method, Location: loc, CoverageKey: *coverageKey, Build: *build, Walled: *walled,
 		WallLead:    *wallLead,

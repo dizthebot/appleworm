@@ -10,7 +10,7 @@ func TestPositionSatisfiesLattice(t *testing.T) {
 		{PositionKernel, PositionRootSIPProtected}, {PositionKernel, PositionRoot}, {PositionKernel, PositionUID501},
 		{PositionRootSIPProtected, PositionRoot}, {PositionRoot, PositionUID501}, {PositionRoot, PositionAppSandbox},
 		{PositionUID501, PositionAppSandbox}, {PositionAppSandbox, PositionBrowserRenderer}, {PositionUID501, PositionBrowserRenderer},
-		{PositionOtherUIDDaemon, PositionOtherUIDDaemon}, {PositionOtherUIDDaemon, PositionUID501}, {PositionOtherUIDDaemon, PositionAppSandbox},
+		{PositionOtherUIDDaemon, PositionOtherUIDDaemon},
 		{PositionRoot, PositionOtherUIDDaemon}, {PositionKernel, PositionOtherUIDDaemon},
 		{PositionRemoteNetwork, PositionRemoteNetwork}, {PositionPhysicalUSB, PositionPhysicalUSB}, {PositionAdjacentWireless, PositionAdjacentWireless},
 	}
@@ -22,6 +22,7 @@ func TestPositionSatisfiesLattice(t *testing.T) {
 	no := [][2]Position{
 		{PositionAppSandbox, PositionUID501}, {PositionUID501, PositionRoot}, {PositionRoot, PositionKernel}, {PositionBrowserRenderer, PositionAppSandbox},
 		{PositionUID501, PositionOtherUIDDaemon}, {PositionOtherUIDDaemon, PositionRoot},
+		{PositionOtherUIDDaemon, PositionUID501}, {PositionOtherUIDDaemon, PositionAppSandbox}, // sandboxed daemons never stand in for uid501
 		{PositionKernel, PositionRemoteNetwork}, {PositionRoot, PositionPhysicalUSB}, {PositionRemoteNetwork, PositionUID501},
 		{PositionRemoteNetwork, PositionAdjacentWireless}, {PositionPhysicalUSB, PositionAppSandbox},
 		{PositionUnknown, PositionUnknown}, {PositionUnknown, PositionRoot}, {PositionKernel, PositionUnknown},

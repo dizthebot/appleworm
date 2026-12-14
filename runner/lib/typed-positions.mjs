@@ -6,10 +6,10 @@ import { spawnSync } from "node:child_process";
 const TTL_MS = 10 * 60 * 1000;
 const cache = new Map();
 
-const FLAGS = { requires: "requires", grants: "grants", grantRung: "grant-rung" };
+const FLAGS = { requires: "requires", grants: "grants", grantRung: "grant-rung", grantCapability: "grant-capability", requiresCapability: "requires-capability" };
 
 export function parseObserveTypedEnums(usage) {
-  const out = { requires: [], grants: [], grantRung: [] };
+  const out = { requires: [], grants: [], grantRung: [], grantCapability: [], requiresCapability: [] };
   const lines = String(usage || "").split("\n");
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^\s*-([a-z-]+)\s+string\s*$/);
@@ -27,7 +27,7 @@ export function parseObserveTypedEnums(usage) {
 export function loadObserveTypedEnums(memBin, { exec = null, now = Date.now } = {}) {
   const hit = cache.get(memBin);
   if (hit && now() - hit.at < TTL_MS) return hit.enums;
-  let enums = { requires: [], grants: [], grantRung: [] };
+  let enums = { requires: [], grants: [], grantRung: [], grantCapability: [], requiresCapability: [] };
   try {
     const run = exec || (() => {
       // Go's flag package prints -h usage on stderr (rc 0), so read both streams.
@@ -46,5 +46,7 @@ export function typedPositionContract(enums) {
   -requires <position the attacker must already hold to trigger it>: ${list(enums && enums.requires)}
   -grants <position the attacker holds afterwards>: ${list(enums && enums.grants)}
   -grant-rung <rung the grant is proven at, when known>: ${list(enums && enums.grantRung)}
-Use only these values (an invalid value exits 2 and the observation is lost; rerun with a valid one). Use 'unknown' for a position you cannot yet establish rather than guessing; omit -grant-rung when the rung is not proven.`;
+  -grant-capability <what the grant gives the attacker AT that position; a file-access grant does not imply code execution>: ${list(enums && enums.grantCapability)}
+  -requires-capability <what this lead needs from the previous link's grant; omit to use the default>: ${list(enums && enums.requiresCapability)}
+Use only these values (an invalid value exits 2 and the observation is lost; rerun with a valid one). Use 'unknown' for a position you cannot yet establish rather than guessing; omit -grant-rung and -grant-capability when not proven.`;
 }

@@ -2,7 +2,9 @@ package main
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
+	"time"
 
 	"github.com/hazcod/appleworm/internal/huntstrategy/learning"
 )
@@ -305,4 +307,87 @@ func feedbackMatchesBridge(keys map[string]bool, r learning.FeedbackRecord) bool
 	}
 	text := strings.ToLower(strings.Join([]string{r.Lead, r.Target, r.Boundary, r.Input, r.OracleResult, r.Artifact, r.MemoryWrite}, " "))
 	return vicinityTextMatchesTokens(text, keys)
+}
+
+// Chain-compose lane: the bridge lane's consumer of the composer v2 output. It leases STRICT
+// composable_now chains only (every link at artifact depth, positions and capabilities matched, final
+// rung rated). A loose or rung-capped chain is steered through chain-demand on its weakest link instead.
+const (
+	chainComposeMaxAttempts = 3        // leases per chain signature before it stops being offered
+	chainComposeDecay       = 20       // priority lost per earlier attempt
+	chainComposeMaxAgeSec   = 6 * 3600 // a candidate list older than this is stale: refresh rewrites it every pass
+	chainComposeBasePrio    = 150      // + 5 x proven rank (S 180, A 170, B 160)
+)
+
+var chainComposeSlugRe = regexp.MustCompile(`[^a-z0-9]+`)
+
+func chainComposeLeadKey(c learning.ChainCandidate) string {
+	return "chain-compose:" + strings.Trim(chainComposeSlugRe.ReplaceAllString(strings.ToLower(c.ID), "-"), "-")
+}
+
+func chainComposeAttempts(key string, records []learning.FeedbackRecord) int {
+	actions, observations := 0, 0
+	for _, r := range records {
+		if !strings.EqualFold(strings.TrimSpace(r.Lead), key) {
+			continue
+		}
+		switch strings.ToLower(strings.TrimSpace(r.Kind)) {
+		case "action":
+			actions++
+		case "observation":
+			observations++
+		}
+	}
+	return max(actions, observations)
+}
+
+func yieldNextFromChainCompose(opts yieldNextOptions) []yieldNextItem {
+	return chainComposeItems(learning.LoadChainCandidateStore, time.Now().Unix(), opts.feedback)
+}
+
+func chainComposeItems(load func() (learning.ChainCandidateStore, bool), now int64, records []learning.FeedbackRecord) []yieldNextItem {
+	store, ok := load()
+	if !ok || store.UpdatedUnix <= 0 || now-store.UpdatedUnix > chainComposeMaxAgeSec {
+		return nil
+	}
+	seen := map[string]bool{}
+	var items []yieldNextItem
+	for _, c := range store.Candidates {
+		if !c.ComposableNow || c.NeedsHopVerification || c.RungCapped {
+			continue
+		}
+		key := chainComposeLeadKey(c)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		attempts := chainComposeAttempts(key, records)
+		if attempts >= chainComposeMaxAttempts {
+			continue
+		}
+		var related []string
+		for _, l := range c.Links {
+			related = append(related, l.LeadKey)
+		}
+		surface := ""
+		if n := len(c.Links); n > 0 {
+			surface = c.Links[n-1].Surface
+		}
+		items = append(items, yieldNextItem{
+			Kind:             yieldQueueKindChainCompose,
+			Priority:         chainComposeBasePrio + 5*c.ProvenRank - chainComposeDecay*attempts,
+			LeadKey:          key,
+			RelatedLeadKeys:  related,
+			Stage:            "chain-compose",
+			ImpactClass:      string(c.Impact),
+			ExpectedValue:    c.EV,
+			ChainProbability: c.ProbProduct,
+			NextCommand:      fmt.Sprintf("./bin/appleworm-mem workspace -lead %s -surface %s -json && compose ONE end-to-end chained PoC", shellQuote(key), shellQuote(surface)),
+			Why: fmt.Sprintf("strict composable chain %s (%s -> %s, proven tier %s): every link is at artifact depth with positions and capabilities matched; compose ONE end-to-end chained PoC run on the SIP-on victim, capture a Gate 0 distinct-victim artifact for EACH link, then record the result with typed observe fields (-lead %s -requires %s -grants %s -grant-rung <rung reached> -grant-capability <capability> -primitive ... -boundary ... -component-class ...)",
+				c.ID, c.Start, c.End, c.ProvenTier, key, c.Start, c.End),
+			RequiredArtifact: "one end-to-end chained PoC run on the SIP-on victim with a Gate-0 distinct-victim artifact per link",
+			RejectIf:         "any link is replayed from a stale run, a hop is faked in-process, or the chained run does not cross each boundary in a distinct victim",
+		})
+	}
+	return items
 }

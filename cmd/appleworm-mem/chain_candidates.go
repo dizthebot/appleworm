@@ -33,6 +33,7 @@ type chainCandidatesReport struct {
 	ByClass       map[string]int `json:"by_class"`
 	ComposableNow int            `json:"composable_now"`
 	DemandRows    int            `json:"demand_boosted_rows"`
+	StrictFed     int            `json:"strict_chains_fed_to_bridge_lane"`
 	DryRun        bool           `json:"dry_run"`
 }
 
@@ -40,6 +41,9 @@ func buildChainCandidatesReport(r learning.ChainRefresh, dry bool) chainCandidat
 	rep := chainCandidatesReport{ChainRefresh: r, ByClass: map[string]int{}, ComposableNow: chainComposableNow(r.Candidates), DemandRows: len(r.Demand), DryRun: dry}
 	for _, c := range r.Candidates {
 		rep.ByClass[string(c.Impact)]++
+		if c.ComposableNow {
+			rep.StrictFed++
+		}
 	}
 	return rep
 }
@@ -76,7 +80,7 @@ func cmdChainCandidates(args []string) {
 		if c.NeedsHopVerification {
 			verify = " needs_hop_verification"
 		}
-		fmt.Printf("%2d. EV=%.3f %s %s(%s) composable-now=%v%s\n    links: %s\n    weakest: %s (%s); next: %s\n", i+1, c.EV, c.Kind, c.Impact, c.Tier, c.ComposableNow, verify, chainLinkLabel(c), c.WeakestLead, c.WeakestRole, c.NextAction)
+		fmt.Printf("%2d. EV=%.3f %s %s tier=%s proven=%s route=%q composable-now=%v%s\n    links: %s\n    weakest: %s (%s); next: %s\n", i+1, c.EV, c.Kind, c.Impact, c.Tier, c.ProvenTier, c.Route, c.ComposableNow, verify, chainLinkLabel(c), c.WeakestLead, c.WeakestRole, c.NextAction)
 	}
 }
 
@@ -91,6 +95,6 @@ func cmdChainGaps(args []string) {
 	}
 	fmt.Printf("chain gaps: %d\n", len(r.Gaps))
 	for _, g := range r.Gaps {
-		fmt.Printf("  %s -> %s victim=%q EV=%.3f blocked=%d only-excluded-providers=%v e.g. %s\n", g.From, g.To, g.VictimContext, g.EV, g.BlockedChains, g.OnlyExcludedProviders, g.ExampleChain)
+		fmt.Printf("  %s -> %s kind=%q victim=%q EV=%.3f blocked=%d only-excluded-providers=%v convert=%q e.g. %s\n", g.From, g.To, g.Kind, g.VictimContext, g.EV, g.BlockedChains, g.OnlyExcludedProviders, g.Convert, g.ExampleChain)
 	}
 }

@@ -150,8 +150,8 @@ func TestChainRungUpgradeLeakPlusWrite(t *testing.T) {
 		cEsc("untyped-rung", PositionUID501, PositionKernel, "", StagePrimitive, StatusOpen, "c"),
 	}
 	cs := ChainCandidates(ChainNodePool(rows, keepAll), ChainHistory(rows))
-	c, ok := candByID(cs, "leak > write")
-	if !ok || c.Kind != ChainKindRungUpgrade || c.Impact != ImpactKernelLPE {
+	c, ok := candByID(cs, "leak+write")
+	if !ok || c.Kind != ChainKindCombination || c.Impact != ImpactKernelLPE {
 		t.Fatalf("rung-upgrade chain missing: %+v", cs)
 	}
 	for _, c := range cs {
@@ -239,7 +239,7 @@ func TestChainGapRowsEmitted(t *testing.T) {
 func TestChainHopMismatchDownWeights(t *testing.T) {
 	mk := func(compB string) ChainCandidate {
 		rows := []Escalation{
-			cEsc("m1", PositionRemoteNetwork, PositionAppSandbox, ips.RungArbitraryWrite, StagePrimitive, StatusOpen, "a"),
+			cEsc("m1", PositionRemoteNetwork, PositionAppSandbox, ips.RungCodeExec, StagePrimitive, StatusOpen, "a"), // code-exec: a strict capability handoff, so only the victim mismatch moves EV
 			cEsc("m2", PositionAppSandbox, PositionUID501, ips.RungArbitraryWrite, StagePrimitive, StatusOpen, compB),
 		}
 		c, _ := candByID(ChainCandidates(ChainNodePool(rows, keepAll), ChainHistory(rows)), "m1 > m2")
