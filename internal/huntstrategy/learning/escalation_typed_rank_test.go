@@ -34,3 +34,31 @@ func TestEscalationRankingUsesTypedImpactNotSubstrings(t *testing.T) {
 		}
 	}
 }
+
+// The rung tiebreak must read the class through EscalationImpactClass (stored OR derived from the
+// typed TargetFlag/ComponentClass columns), the same accessor the yield critical-impact lane uses, so a
+// row whose class is only derivable is not ranked as unclassified by one lane and critical by the other.
+func TestEscalationRankingUsesDerivedImpactClass(t *testing.T) {
+	SetDataRoot(t.TempDir())
+	t.Cleanup(func() { SetDataRoot("data/learning") })
+
+	OpenEscalation("a-plain-lead", "some daemon", "0x4141414141", "a.ips")
+	OpenEscalation("b-kernel-flag-lead", "some kext", "0x4242424242", "b.ips")
+	m := readEscalations()
+	e := m["b-kernel-flag-lead"]
+	e.TargetFlag = "commpage-kernel"
+	m["b-kernel-flag-lead"] = e
+	writeEscalations(m)
+	if got := EscalationImpactClass(m["b-kernel-flag-lead"]); got != ImpactKernelLPE {
+		t.Fatalf("fixture: derived class = %q", got)
+	}
+
+	ranked := rankedEscalationCandidates(time.Now().Unix(), nil)
+	if len(ranked) != 2 || ranked[0].LeadKey != "b-kernel-flag-lead" {
+		var order []string
+		for _, r := range ranked {
+			order = append(order, r.LeadKey)
+		}
+		t.Fatalf("ranked=%v: a derived kernel-lpe row must lead its rung", order)
+	}
+}

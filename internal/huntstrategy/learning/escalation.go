@@ -3036,7 +3036,7 @@ func rankedEscalationCandidates(nowUnix int64, admit func(Escalation) bool) []Es
 		}
 		// Same rung: the typed payout class decides (S > A > B > unclassified), as in the yield
 		// critical-impact lane, before the no-progress count.
-		if ci, cj := candidates[i].ImpactClass.Rank(), candidates[j].ImpactClass.Rank(); ci != cj {
+		if ci, cj := EscalationImpactClass(candidates[i]).Rank(), EscalationImpactClass(candidates[j]).Rank(); ci != cj {
 			return ci > cj
 		}
 		if candidates[i].AttemptsSinceProgress != candidates[j].AttemptsSinceProgress {
