@@ -7614,6 +7614,54 @@ def test_tart_victim_demand_blocked_keys_off_typed_state(tmp_path, monkeypatch):
     assert mod.tart_victim_demand_blocked(now)[0] == "OK"
 
 
+def _slack_delivery_rows(tmp_path, rows):
+    d = tmp_path / "data" / "learning"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "slack_delivery.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+def test_operator_notify_channel_warns_when_alerts_undelivered_past_24h(tmp_path):
+    # 2026-12-03..14: the webhook value was empty, 1649 alerts (154 package_readiness) went undelivered
+    # for 11 days and no check read the typed delivery ledger.
+    mod = load_self_audit()
+    now_unix = 1_800_000_000
+    rows = [{"unix": now_unix - 11 * 86400, "type": "finding", "ok": True}]
+    rows += [{"unix": now_unix - 10 * 86400 + i, "type": "package_readiness", "ok": False, "reason": "curl_failed"} for i in range(3)]
+    rows += [{"unix": now_unix - 3600 + i, "type": "package_retackle", "ok": False, "reason": "no_webhook"} for i in range(2)]
+    _slack_delivery_rows(tmp_path, rows)
+    level, key, detail, action = mod.check_operator_notify_channel(root=str(tmp_path), now_unix=now_unix)
+    assert (level, key) == ("WARN", "operator-notify-channel")
+    assert "264h" in detail and "package_readiness=3" in detail and "package_retackle=2" in detail
+    assert "slack_webhook" in action
+
+
+def test_operator_notify_channel_ok_after_recent_delivery(tmp_path):
+    mod = load_self_audit()
+    now_unix = 1_800_000_000
+    _slack_delivery_rows(tmp_path, [
+        {"unix": now_unix - 3 * 86400, "type": "package_readiness", "ok": False, "reason": "curl_failed"},
+        {"unix": now_unix - 3600, "type": "finding", "ok": True},
+        {"unix": now_unix - 60, "type": "package_retackle", "ok": False, "reason": "curl_failed"},
+    ])
+    level, key, _detail, _action = mod.check_operator_notify_channel(root=str(tmp_path), now_unix=now_unix)
+    assert (level, key) == ("OK", "operator-notify-channel")
+
+
+def test_operator_notify_channel_warns_when_never_delivered(tmp_path):
+    mod = load_self_audit()
+    now_unix = 1_800_000_000
+    _slack_delivery_rows(tmp_path, [{"unix": now_unix - 2 * 86400, "type": "package_readiness", "ok": False, "reason": "no_webhook"}])
+    level, key, detail, _action = mod.check_operator_notify_channel(root=str(tmp_path), now_unix=now_unix)
+    assert (level, key) == ("WARN", "operator-notify-channel")
+    assert "first failure" in detail
+
+
+def test_operator_notify_channel_ok_without_ledger(tmp_path):
+    mod = load_self_audit()
+    level, key, _detail, _action = mod.check_operator_notify_channel(root=str(tmp_path), now_unix=1_800_000_000)
+    assert (level, key) == ("OK", "operator-notify-channel")
+
+
 if __name__ == "__main__":
     collected = {name for name, fn in globals().items() if name.startswith("test_") and callable(fn)}
     uncollected = sorted(_declared_test_names() - collected)

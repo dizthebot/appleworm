@@ -5878,6 +5878,65 @@ def check_operator_review_completion(root=None, now_unix=None):
             "first run awaiting completion for %dh" % (age // 3600), "")
 
 
+SLACK_DELIVERY_DARK_SEC = 24 * 3600
+
+
+def check_operator_notify_channel(root=None, now_unix=None, max_bytes=8 * 1024 * 1024):
+    """Operator alerts (package readiness, retackle, findings) reach the operator only through the Slack
+    webhook, and every sender appends a typed row (ok/type/reason/unix) to data/learning/slack_delivery.jsonl.
+    2026-12-03..14 the webhook value was empty: 1649 alerts, 154 of them package_readiness, went undelivered
+    for 11 days and no check read that ledger, so a dark operator channel was invisible."""
+    path = os.path.join(root or ROOT, "data", "learning", "slack_delivery.jsonl")
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, os.SEEK_END)
+            size = f.tell()
+            f.seek(max(0, size - max_bytes))
+            lines = f.read().decode("utf-8", "replace").splitlines()
+    except OSError:
+        return ("OK", "operator-notify-channel", "no slack delivery ledger yet", "")
+    if size > max_bytes and lines:
+        lines = lines[1:]  # the tail read starts mid-row
+    rows = []
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except (TypeError, ValueError):
+            continue
+        if isinstance(row, dict):
+            rows.append(row)
+
+    def unix_of(row):
+        try:
+            return int(row.get("unix") or 0)
+        except (TypeError, ValueError):
+            return 0
+
+    last_ok = max((unix_of(r) for r in rows if r.get("ok") is True), default=0)
+    undelivered = [r for r in rows if r.get("ok") is not True and unix_of(r) > last_ok]
+    if not undelivered:
+        return ("OK", "operator-notify-channel", "no undelivered operator alerts", "")
+    now_ts = int(now_unix if now_unix is not None else now())
+    dark_since = last_ok or min(unix_of(r) for r in undelivered)
+    age = max(0, now_ts - dark_since)
+    if age < SLACK_DELIVERY_DARK_SEC:
+        return ("OK", "operator-notify-channel",
+                "%d undelivered alert(s) within %dh of the last delivery" % (len(undelivered), age // 3600), "")
+    from collections import Counter
+    by_type = Counter(str(r.get("type") or "unknown") for r in undelivered)
+    by_reason = Counter(str(r.get("reason") or "unknown") for r in undelivered)
+    detail = "operator alerts undelivered for %dh (%s %s): %d alert(s); types %s; reasons %s" % (
+        age // 3600, "last delivery" if last_ok else "first failure",
+        time.strftime("%Y-%m-%d %H:%M", time.localtime(dark_since)), len(undelivered),
+        ", ".join("%s=%d" % kv for kv in by_type.most_common()),
+        ", ".join("%s=%d" % kv for kv in by_reason.most_common()))
+    return ("WARN", "operator-notify-channel", detail,
+            "operator: set submission_staging.slack_webhook in config/runtime.yaml to a valid https webhook "
+            "(read through scripts/slack-webhook-lib.sh), restart the hunter so it re-reads "
+            "APPLEWORM_SLACK_WEBHOOK, then review the undelivered package_readiness rows in "
+            "data/learning/slack_delivery.jsonl")
+
+
 def check_operator_owned_hold_untyped(root=None):
     """An owner flag alone cannot keep a package out of autonomous work."""
     base = os.path.join(root or ROOT, "submissions")
@@ -7778,6 +7837,11 @@ def audit():
         actions.append(op_action)
 
     # A skipped or wedged hourly operator review is healthy only while a recent complete run exists.
+    # Operator alert channel dark (typed slack_delivery ledger; 2026-12-03..14 went unnoticed).
+    on_level, on_key, on_detail, on_action = check_operator_notify_channel()
+    add(on_level, on_key, on_detail)
+    if on_action:
+        actions.append(on_action)
     or_level, or_key, or_detail, or_action = check_operator_review_completion()
     add(or_level, or_key, or_detail)
     if or_action:
