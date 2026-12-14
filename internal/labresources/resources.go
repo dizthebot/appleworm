@@ -584,7 +584,8 @@ func emptyDash(v string) string {
 // but absent from the typed config is deliberately NOT registered, because an
 // unregistered image carries no build/SIP/role provenance.
 func (r Resources) TartBaseForBuild(build, sip string) (Base, bool) {
-	build = strings.TrimSpace(strings.ToLower(build))
+	// Legacy typed builds like "27.2/26B118" resolve on their bare build.
+	build = strings.ToLower(NormalizeAppleBuild(build))
 	if build == "" {
 		return Base{}, false
 	}

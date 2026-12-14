@@ -95,7 +95,7 @@ func ResetLabResourcesCache() {
 // change exists to remove.
 func FeedbackRequiredLabBaseRegistered(r FeedbackRecord) (registered, declared bool) {
 	base := strings.TrimSpace(r.RequiredBase)
-	build := strings.TrimSpace(r.RequiredBuild)
+	build := labresources.NormalizeAppleBuild(r.RequiredBuild)
 	if base == "" && build == "" {
 		return false, false
 	}
@@ -199,7 +199,9 @@ func LabBaseDemandQueue(limit int) []LabBaseDemand {
 		if r.ResourceDelta {
 			continue
 		}
-		build := strings.TrimSpace(r.RequiredBuild)
+		// Legacy rows may carry "27.2/26B118"; group and check inventory on the
+		// canonical bare build.
+		build := labresources.NormalizeAppleBuild(r.RequiredBuild)
 		base := strings.TrimSpace(r.RequiredBase)
 		if st := strings.ToLower(strings.TrimSpace(r.FailureSubtype)); st != labBaseAbsentSubtype {
 			// An upstream blocker (gui-session, tart-vm) keeps its own subtype
@@ -266,4 +268,13 @@ func LabBaseDemandQueue(limit int) []LabBaseDemand {
 		return out[i].Build < out[j].Build
 	})
 	return out
+}
+
+// canonicalizeFeedbackRequiredBuild is the write gate for RequiredBuild: any
+// recognised "<version><sep><build>" spelling is stored as the bare build (the
+// demand builder resolves the version from the build). An unrecognised string is
+// kept as-is so it stays visibly malformed. See labresources.CanonicalAppleBuild.
+func canonicalizeFeedbackRequiredBuild(r FeedbackRecord) FeedbackRecord {
+	r.RequiredBuild = labresources.NormalizeAppleBuild(r.RequiredBuild)
+	return r
 }

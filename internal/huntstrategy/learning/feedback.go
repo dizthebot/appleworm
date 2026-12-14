@@ -624,7 +624,7 @@ func RecordFeedback(r FeedbackRecord) (FeedbackRecord, error) {
 	}
 	r.FailureSubtype = normalizeFeedbackFailureSubtype(r)
 	r.RequiredBase = strings.TrimSpace(r.RequiredBase)
-	r.RequiredBuild = strings.TrimSpace(r.RequiredBuild)
+	r = canonicalizeFeedbackRequiredBuild(r)
 	r.RequiredCapability = normalizeLabCapability(r.RequiredCapability)
 	r.RequiredResource = strings.TrimSpace(r.RequiredResource)
 	if r.LeadPriority < 0 {

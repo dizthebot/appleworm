@@ -290,3 +290,75 @@ func TestLabBaseDemandQueueAdmitsTypedUpstreamBlockerRows(t *testing.T) {
 		t.Fatalf("demand = %+v, want only typed absent gui-session row", got)
 	}
 }
+
+// FAILURE REPRO (2026-12-14 live ledger): lead writers stored "27.2/26B118",
+// "27.2_26B118" and "26.7.2/25G332" in the typed build field. Those never match
+// tart.bases and the demand builder rejects them as build-malformed.
+func TestLabBaseDemandQueueCanonicalizesLegacyBuildSpellings(t *testing.T) {
+	writeLabInventory(t)
+	dir := t.TempDir()
+	SetDataRoot(dir)
+	t.Cleanup(func() { SetDataRoot(defaultDataRoot) })
+
+	write := func(lead, build string) {
+		r := FeedbackRecord{
+			Kind: "observation", Lead: lead, Outcome: "hold", OracleResult: "absent",
+			Artifact: "NONE", FailureClass: "transient-infra", FailureSubtype: labBaseAbsentSubtype,
+			RequiredBuild: build, NextAction: "retry-later", MemoryWrite: "none",
+		}
+		b, _ := json.Marshal(r)
+		f, err := os.OpenFile(feedbackFile(), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.Write(append(b, '\n'))
+		f.Close()
+	}
+	write("lead-a", "26B118")
+	write("lead-b", "27.2/26B118")
+	write("lead-c", "27.2_26B118")
+	write("lead-d", "26.7.2/25G332")
+	// Registered under its canonical build: satisfied, not demand.
+	write("lead-e", "27.0/26A5425a")
+	// Not a recognised spelling: stays visibly malformed, never guessed.
+	write("lead-f", "role=cve-victim macOS 26.6.1/25G76")
+
+	got := LabBaseDemandQueue(0)
+	byBuild := map[string]LabBaseDemand{}
+	for _, d := range got {
+		byBuild[d.Build] = d
+	}
+	if d := byBuild["26B118"]; d.LeadCount != 3 {
+		t.Fatalf("26B118 group = %+v, want 3 leads merged from bare+slash+underscore (all: %v)", d, got)
+	}
+	if _, ok := byBuild["25G332"]; !ok {
+		t.Fatalf("26.7.2/25G332 not canonicalized to 25G332: %v", got)
+	}
+	if _, ok := byBuild["26A5425a"]; ok {
+		t.Fatalf("demand satisfied by inventory under canonical build still open: %v", got)
+	}
+	if _, ok := byBuild["role=cve-victim macOS 26.6.1/25G76"]; !ok {
+		t.Fatalf("garbage build must stay visible as-is: %v", got)
+	}
+	if len(got) != 3 {
+		t.Fatalf("groups = %d (%v), want 3", len(got), got)
+	}
+}
+
+func TestFeedbackRequiredBuildWriteGateStoresCanonicalBuild(t *testing.T) {
+	writeLabInventory(t)
+	for in, want := range map[string]string{
+		"27.2/26B118": "26B118", "27.2_26B118": "26B118", "26B118": "26B118",
+		"SIP-off": "SIP-off", "": "",
+	} {
+		r := canonicalizeFeedbackRequiredBuild(FeedbackRecord{RequiredBuild: in})
+		if r.RequiredBuild != want {
+			t.Errorf("RequiredBuild %q -> %q, want %q", in, r.RequiredBuild, want)
+		}
+	}
+	// A registered build spelled with a version must not retype as absent.
+	got := applyFeedbackLabBaseAbsentRetype(canonicalizeFeedbackRequiredBuild(tartVMRow("27.0/26A5425a")))
+	if got.FailureSubtype != "tart-vm" {
+		t.Fatalf("registered build retyped as %q", got.FailureSubtype)
+	}
+}
