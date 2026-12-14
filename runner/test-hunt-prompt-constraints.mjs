@@ -158,11 +158,12 @@ assert.match(
 for (const targeted of [true, false]) {
   const anchor = huntWorkOrderAnchor(targeted);
   assert.equal(anchor.indexOf(HUNT_WORK_ORDER_ANCHOR_TOKEN), 0, "work-order anchor must be the first text the model reads");
-  assert.match(anchor, /work order, not a context reload/, "anchor must classify the payload as a work order");
-  assert.match(anchor, /No human is present/, "anchor must state the session is unattended");
-  assert.match(anchor, /"no task given"/, "anchor must name the measured null-cycle reply as forbidden");
-  assert.match(anchor, /zero tool calls is a FAILED cycle/, "anchor must make a zero-tool-call cycle an explicit failure");
+  assert.match(anchor, /authorized Apple Security Bounty defensive research/, "anchor must frame the cycle as authorized defensive research");
+  assert.match(anchor, /no interactive operator attached/, "anchor must state the session has no interactive operator");
+  assert.match(anchor, /record the blocker with the typed/, "anchor must tell a blocked cycle to record a typed blocker and move on");
+  assert.match(anchor, /wasted its lease/, "anchor must frame a no-artifact/no-blocker cycle as a wasted lease, not a coercive failure");
   assert.match(anchor, /operator-chat output style in CLAUDE\.md governs interactive operator turns only/, "anchor must override the operator-chat style that produced the menu replies");
+  assert.ok(!/EXECUTE NOW|FORBIDDEN RESPONSES|UNATTENDED|No human is present|FAILED cycle|bypass the usual/i.test(anchor), "anchor must not use coercive jailbreak-style framing that triggers model refusals");
   assert.match(anchor, /feedback action\|observation/, "anchor must still require the closing memory writes");
   // Opposite edge: the anchor may never be large enough for the final total cap to eat it. clipText
   // keeps the head 60% of the smallest backend cap (MLX total 48000), so stay far under that window.

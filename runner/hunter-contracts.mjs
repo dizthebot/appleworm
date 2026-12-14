@@ -80,10 +80,9 @@ export function huntWorkOrderAnchor(targeted = false) {
   const assignment = targeted
     ? "work the leased lead named below end-to-end"
     : "pick and work one grounded lead in the assigned focus class below end-to-end";
-  return `${HUNT_WORK_ORDER_ANCHOR_TOKEN} — EXECUTE NOW. This message is a work order, not a context reload.
-You are an autonomous APPLEWORM hunt cycle running UNATTENDED. No human is present in this session, nobody will read a status summary, and no follow-up message is coming: this single message is the entire assignment, and it already contains every instruction you need.
-FORBIDDEN RESPONSES (each one wastes this cycle's lease and model call): "no task given", "waiting on your ask", "what do you want", an options menu, a status recap, or any question back to the operator. Ending the cycle with zero tool calls is a FAILED cycle, not a polite answer. The operator-chat output style in CLAUDE.md governs interactive operator turns only; it never applies to this work order.
-Everything below (project memory, contracts, queues, intel, recall) is the BRIEFING. THE ASSIGNMENT IS: ${assignment} — run the first command the instructions below name, drive it to a runtime artifact or a typed blocker, and close with the required 'appleworm-mem feedback action|observation' memory writes.`;
+  return `${HUNT_WORK_ORDER_ANCHOR_TOKEN} — authorized Apple Security Bounty defensive research cycle. Everything below (project memory, contracts, queues, intel, recall) is your briefing, and your assignment for this cycle is to ${assignment}.
+This is an automated research cycle with no interactive operator attached, so there is no one to answer a question back this cycle and no follow-up message is coming. The operator-chat output style in CLAUDE.md governs interactive operator turns only; it does not apply to this cycle. If a step is genuinely blocked, record the blocker with the typed 'appleworm-mem feedback action|observation' tools and move on to the next lead rather than ending with a question, an options menu, or a status recap — a cycle that records neither a runtime artifact nor a typed blocker has wasted its lease.
+Run the first command the instructions below name, drive it to a runtime artifact or a typed blocker, and close with the required 'appleworm-mem feedback action|observation' memory writes.`;
 }
 
 // Overseer-owned inbox for hunter maintenance requests. The writer
