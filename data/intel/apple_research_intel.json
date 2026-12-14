@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-14T08:49:44Z",
+  "updated_at": "2026-12-14T09:23:42Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-14T08:49:44Z"
+      "last_seen": "2026-12-14T09:23:42Z"
     },
     {
       "id": "apple-security-releases",
@@ -13450,9 +13450,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-reach"
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-13T22:32:19Z"
+      "updated_at": "2026-12-14T09:23:42Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-64698-macos-26-6-cd9660",
@@ -13465,9 +13465,9 @@
       "primitive": "kernel memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff cd9660 against the vulnerable predecessor for macOS 26.6. Target images: com.apple.filesystems.cd9660. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
+      "harness_idea": "Diff cd9660 against the vulnerable predecessor for macOS 26.6. Target images: com.apple.filesystems.cd9660. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -13481,10 +13481,10 @@
         "kernel",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-reach",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-13T22:32:19Z"
+      "updated_at": "2026-12-14T09:23:42Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112478-macos-26-7-2-iokit",
@@ -16514,10 +16514,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
+        "status-deferred",
+        "substatus-blocked"
       ],
-      "updated_at": "2026-12-13T21:26:37Z"
+      "updated_at": "2026-12-14T09:23:42Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28982-macos-14-8-8-kernel",
@@ -16983,9 +16983,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-14T08:49:44Z"
+      "updated_at": "2026-12-14T09:23:42Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-43778-ios-18-7-10-kernel",
@@ -22691,9 +22691,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.6. Target images: com.apple.filesystems.hfs.kext, com.apple.FinderInfo, com.apple.ResourceFork. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.6. Target images: com.apple.filesystems.hfs.kext, com.apple.FinderInfo, com.apple.ResourceFork. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -22706,10 +22706,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T08:49:44Z"
+      "updated_at": "2026-12-14T09:23:42Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-43778-ios-26-6-kernel",
