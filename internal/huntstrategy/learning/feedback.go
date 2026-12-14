@@ -41,6 +41,7 @@ type FeedbackRecord struct {
 	LoopKind         string `json:"loop_kind,omitempty"`    // turn|goal|time|proactive
 	LoopTrigger      string `json:"loop_trigger,omitempty"` // user-prompt|lease|timer|schedule|event|feedback-row|resource-delta
 	ProgressMarker   string `json:"progress_marker,omitempty"`
+	Lane             string `json:"lane,omitempty"` // typed conversion lane this action/observation worked (yield row RecommendedLane)
 	Outcome          string `json:"outcome,omitempty"`
 	OracleResult     string `json:"oracle_result,omitempty"`
 	Artifact         string `json:"artifact,omitempty"`

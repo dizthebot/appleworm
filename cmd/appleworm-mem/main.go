@@ -7353,6 +7353,7 @@ func cmdFeedback(args []string) {
 		confirmationRole := fs.String("confirmation-role", "", "advisory verifier role: reachability-checker|dataflow-checker|gate0-checker")
 		stopRule := fs.String("stop-rule", "", "what permits package, pivot, or hard wall")
 		progressMarker := fs.String("progress-marker", "", "objective artifact/counter/state delta that proves a recurring loop iteration made progress")
+		lane := fs.String("lane", "", "typed conversion lane this action/observation worked (the leased yield row recommended lane)")
 		loopKind := fs.String("loop-kind", "", "loop type: turn|goal|time|proactive")
 		loopTrigger := fs.String("loop-trigger", "", "loop trigger: user-prompt|lease|timer|schedule|event|feedback-row|resource-delta")
 		outcome := fs.String("outcome", "", "invalid|illegal|runnable|parsed|rejected|crashed|flagged|leaked|quarantined|wall")
@@ -7404,6 +7405,7 @@ func cmdFeedback(args []string) {
 			ConfirmationRole:    *confirmationRole,
 			StopRule:            *stopRule,
 			ProgressMarker:      *progressMarker,
+			Lane:                strings.TrimSpace(*lane),
 			LoopKind:            *loopKind,
 			LoopTrigger:         *loopTrigger,
 			Outcome:             *outcome,

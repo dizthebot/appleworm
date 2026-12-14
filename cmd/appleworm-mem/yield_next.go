@@ -8012,6 +8012,10 @@ func yieldNextFromChain(opts yieldNextOptions) []yieldNextItem {
 		})
 		// One row per lead: routing-prefix twins of the same lead must not each lease a chain upgrade.
 		chainRows = dedupeChainRowsByRoutingIdentity(chainRows)
+		// A typed lane-satisfied observation (lead + lane + clean artifact + convert/package) retires that lane for that lead.
+		chainRows = slices.DeleteFunc(chainRows, func(row chainComposition) bool {
+			return chainLaneSatisfiedByFeedback(row.LeadKey, row.RecommendedLane, feedbackRecords)
+		})
 		laneClusterItems, clusteredLanes := chainLaneClusterItems(chainRows, laneResourceFeedback, feedbackRecords, outcomeEvents)
 		items = append(items, laneClusterItems...)
 		for _, row := range chainRows {
@@ -9756,6 +9760,39 @@ func recentNoProgressChainAttemptFromEvents(row chainComposition, outcomes []lea
 		}
 	}
 	return latest, count, count > 0
+}
+
+// chainLaneSatisfiedByFeedback reports whether a typed observation already satisfied the lane for the lead:
+// same lead, typed Lane equal to the lane, outcome not a no-progress class, failure_class none, a non-empty
+// artifact, and next_action convert|package. Keys off typed fields only, never prose.
+func chainLaneSatisfiedByFeedback(leadKey, lane string, records []learning.FeedbackRecord) bool {
+	leadKey = strings.TrimSpace(leadKey)
+	lane = strings.TrimSpace(lane)
+	if leadKey == "" || lane == "" {
+		return false
+	}
+	for _, r := range records {
+		if strings.ToLower(strings.TrimSpace(r.Kind)) != "observation" ||
+			!strings.EqualFold(strings.TrimSpace(r.Lane), lane) ||
+			!strings.EqualFold(strings.TrimSpace(r.Lead), leadKey) {
+			continue
+		}
+		switch strings.ToLower(strings.TrimSpace(r.Outcome)) {
+		case "", "hold", "wall", "rejected", "invalid", "illegal", "error", "blocked":
+			continue
+		}
+		if fc := strings.ToLower(strings.TrimSpace(r.FailureClass)); fc != "" && fc != "none" {
+			continue
+		}
+		if strings.TrimSpace(r.Artifact) == "" {
+			continue
+		}
+		switch strings.ToLower(strings.TrimSpace(r.NextAction)) {
+		case "convert", "package":
+			return true
+		}
+	}
+	return false
 }
 
 func recentNoProgressLaneAttempt(lane string) (string, bool) {

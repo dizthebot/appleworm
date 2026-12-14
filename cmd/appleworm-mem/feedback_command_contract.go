@@ -41,7 +41,7 @@ var feedbackActionValueFlags = map[string]bool{
 	"id": true, "lead": true, "action-type": true, "boundary": true, "target": true,
 	"input": true, "cheap-filter": true, "oracle": true, "expected-artifact": true,
 	"provenance": true, "confirmation-role": true, "stop-rule": true,
-	"progress-marker": true, "loop-kind": true, "loop-trigger": true,
+	"progress-marker": true, "lane": true, "loop-kind": true, "loop-trigger": true,
 	"resolution-key": true, "reconcile-after-unix": true,
 }
 
@@ -255,6 +255,7 @@ func feedbackRecordFromTokens(tokens []cmdWord) learning.FeedbackRecord {
 		ConfirmationRole: values["confirmation-role"],
 		StopRule:         values["stop-rule"],
 		ProgressMarker:   values["progress-marker"],
+		Lane:             strings.TrimSpace(values["lane"]),
 		LoopKind:         values["loop-kind"],
 		LoopTrigger:      values["loop-trigger"],
 		ResolutionKey:    values["resolution-key"],
