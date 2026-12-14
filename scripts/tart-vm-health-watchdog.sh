@@ -471,6 +471,17 @@ run_gui_capability_probe() {
 # watchdog's direct-maintenance lease before invoking it. On a failed smoke we
 # reacquire only around deep_cleanup, then release again before the retry.
 cleanup_lock
+
+# Autonomous consumer of typed lab-base demand: starts at most ONE detached exact-build victim
+# base build per tick (scripts/tart-victim-demand-builder.py owns every gate, the per-build
+# backoff, and the typed log logs/tart-victim-demand-builder.log). Opt-in per host: touch
+# data/TART_VICTIM_DEMAND_BUILDER_ENABLED to enable, remove it to disable; no reload needed.
+# Fault-isolated: a builder failure must never fail or reboot-escalate a health tick.
+if [ -f "$ROOT/data/TART_VICTIM_DEMAND_BUILDER_ENABLED" ] && [ -f "$ROOT/scripts/tart-victim-demand-builder.py" ]; then
+  run_as_owner env APPLEWORM_ROOT="$ROOT" python3 "$ROOT/scripts/tart-victim-demand-builder.py" >/dev/null 2>>"$LOG" || \
+    log "WARN: tart-victim-demand-builder exited non-zero (see logs/tart-victim-demand-builder.log)"
+fi
+
 defer=0
 healthy=0
 tick_failures=0

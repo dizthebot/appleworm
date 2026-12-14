@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Resolve macOS restore-image identity via AppleDB.
 
-Two directions, one producer:
+Three directions, one producer:
   (version, build) -> restore IPSW URL          [--build]
   version          -> the build that ships it   [--resolve-build]
+  build            -> the version it ships as   [--resolve-version]
 
 Single source of truth for the "which CDN URL serves UniversalMac_<version>_<build>_Restore.ipsw"
 question. Before this, the mapping lived inline in scripts/tart-restore-stage.sh and was
@@ -454,9 +455,50 @@ def resolve_build_mode(args, version: str) -> int:
     return 4
 
 
+def resolve_version_mode(args, build: str) -> int:
+    """build -> the version it ships as, printed as the typed '<version>/<build>' pair side.
+
+    A build identifies exactly one published UniversalMac restore image and Apple's own version
+    is carried in the image filename, so no caller-supplied version is needed. This is the route
+    for typed demand that names only an exact build (lab-base-absent): the consumer that must
+    stage a guest needs the marketing version the restore train is keyed on.
+    """
+    if args.manifest:
+        for row in load_manifest(args.manifest):
+            if (
+                isinstance(row, dict)
+                and str(row.get("build", "")).strip().lower() == build.lower()
+                and str(row.get("version", "")).strip()
+            ):
+                print(f"{str(row['version']).strip()}/{row['build']}\t{row.get('ipsw_url', '') or ''}\t")
+                return 0
+    scopes = ("beta", "released", "rc") if args.prefer == "beta" else ("released", "beta", "rc")
+    for scope in scopes:
+        url, sha, published_version = match_build(appledb_query(scope), build, "")
+        if not url or not published_version:
+            continue
+        if args.manifest and not args.no_persist:
+            persist(args.manifest, published_version, build, url, args.position)
+        print(f"{published_version}/{build}\t{url}\t{sha}")
+        return 0
+    print(
+        f"appledb-resolve: AppleDB publishes no macOS restore image for build {build}",
+        file=sys.stderr,
+    )
+    return 3
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--version", required=True)
+    ap.add_argument("--version", default="")
+    ap.add_argument(
+        "--resolve-version",
+        action="store_true",
+        help=(
+            "derive the version --build ships as from AppleDB and print "
+            "'<version>/<build>\\t<url>\\t<sha256>'; --version is not needed"
+        ),
+    )
     ap.add_argument(
         "--build",
         default="",
@@ -496,6 +538,11 @@ def main() -> int:
 
     version = args.version.strip()
     build = args.build.strip()
+    if args.resolve_version:
+        if version or args.resolve_build or not build:
+            print("appledb-resolve: --resolve-version takes --build only", file=sys.stderr)
+            return 2
+        return resolve_version_mode(args, build)
     if not version:
         print("appledb-resolve: --version must be non-empty", file=sys.stderr)
         return 2

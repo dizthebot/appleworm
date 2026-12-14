@@ -252,6 +252,27 @@ APPLEWORM_TEST_KEEP_STATE=1 APPLEWORM_TEST_GUI_RETRY=0 APPLEWORM_TEST_GUI_INTERV
 APPLEWORM_TEST_GUI_INTERVAL=3600 run_tick all-fail "$TMP/empty-fleet.json"
 [ "$(gui_calls)" = "0" ] || fail "gui probe ran on an unhealthy fleet tick"
 
+# 7. Hosting of the autonomous victim-base demand consumer: opt-in via the data/ marker, invoked
+#    once per tick as the owner, and fault-isolated (a failing builder never fails a health tick).
+cat >"$TMP/scripts/tart-victim-demand-builder.py" <<'STUB'
+import os, sys
+open(os.path.join(os.environ["APPLEWORM_TEST_STATE"], "builder.calls"), "a").write("root=%s\n" % os.environ.get("APPLEWORM_ROOT"))
+sys.exit(int(os.environ.get("APPLEWORM_TEST_BUILDER_RC", "0")))
+STUB
+mkdir -p "$TMP/data"
+rm -f "$TMP/data/TART_VICTIM_DEMAND_BUILDER_ENABLED"
+run_tick all-pass "$TMP/empty-fleet.json"
+[ ! -s "$TMP/state/builder.calls" ] || fail "demand builder ran without the opt-in marker"
+touch "$TMP/data/TART_VICTIM_DEMAND_BUILDER_ENABLED"
+run_tick all-pass "$TMP/empty-fleet.json"
+[ "$(wc -l <"$TMP/state/builder.calls" | tr -d ' ')" = "1" ] || fail "demand builder must run exactly once per enabled tick"
+grep -qx "root=$TMP" "$TMP/state/builder.calls" || fail "demand builder not given APPLEWORM_ROOT"
+APPLEWORM_TEST_BUILDER_RC=1 run_tick all-pass "$TMP/empty-fleet.json"
+logged "WARN: tart-victim-demand-builder exited non-zero" || fail "builder failure must be logged"
+[ "$(failures)" = "0" ] || fail "a failing demand builder must not count as a fleet failure, got $(failures)"
+[ "$(calls)" = "2" ] || fail "a failing demand builder must not skip the smokes, got $(calls)"
+rm -f "$TMP/data/TART_VICTIM_DEMAND_BUILDER_ENABLED"
+
 # Safety checker: the live Tart fleet must be byte-identical after the run.
 fleet_after="$(live_fleet_names)"
 if [ "$fleet_before" != "$fleet_after" ]; then

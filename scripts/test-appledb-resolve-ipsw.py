@@ -345,5 +345,15 @@ rc, out, err, calls = run_scoped(["--version", "13.7.9", "--build", "25A1", "--n
 check("build published on no channel still refuses without an rc answer",
       rc == 3 and out == "", f"rc={rc} out={out!r} calls={calls}")
 
+# R1 build alone resolves the version Apple published it under (typed lab-base demand names only a build).
+rc, out, err, _ = run(["--build", "25B78", "--resolve-version", "--no-persist"])
+check("resolve-version derives the published version from the build alone",
+      rc == 0 and out.startswith("26.1/25B78\thttps://"), f"rc={rc} out={out!r} err={err!r}")
+rc, out, err, _ = run(["--build", "99Z999", "--resolve-version", "--no-persist"])
+check("resolve-version refuses a build AppleDB never published",
+      rc == 3 and out == "", f"rc={rc} out={out!r}")
+rc, out, err, _ = run(["--version", "26.1", "--build", "25B78", "--resolve-version", "--no-persist"])
+check("resolve-version rejects a caller-supplied version", rc == 2, f"rc={rc} out={out!r}")
+
 print(f"{'FAIL' if FAILED else 'PASS'} scripts/test-appledb-resolve-ipsw.py ({len(FAILED)} failure(s))")
 sys.exit(1 if FAILED else 0)

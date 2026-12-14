@@ -1226,6 +1226,52 @@ def variant_stage_blocked(now_ts=None):
     level = "CRIT" if oldest_age_h >= 24 else "WARN"
     return level, "variant-stage-blocked", detail, " ".join(actions), {"lanes": meta_lanes}
 
+TART_VICTIM_DEMAND_STATE_REL = os.path.join("data", "tart_victim_demand_state.json")
+TART_VICTIM_DEMAND_BLOCKED_WARN_SEC = 24 * 3600
+TART_VICTIM_DEMAND_STALE_SEC = 6 * 3600
+
+
+def tart_victim_demand_blocked(now_ts=None):
+    """Typed demand for absent exact-build victim bases that nothing is building.
+
+    Keys off the consumer's own state file (scripts/tart-victim-demand-builder.py), never log
+    text: operator-gated builds (durable stage blocker), demand blocked >24h by a gate, or a
+    consumer that stopped running while demand is open. Returns (status, name, detail, hint).
+    """
+    key = "tart-victim-demand-builder"
+    path = os.path.join(ROOT, TART_VICTIM_DEMAND_STATE_REL)
+    try:
+        with open(path, encoding="utf-8") as fh:
+            state = json.load(fh)
+    except FileNotFoundError:
+        return ("SKIP", key, "demand builder has never run (opt-in marker data/TART_VICTIM_DEMAND_BUILDER_ENABLED)", "")
+    except (OSError, ValueError) as exc:
+        return ("WARN", key, "demand builder state unreadable: %s" % exc, "inspect %s" % TART_VICTIM_DEMAND_STATE_REL)
+    now_ts = now_ts if now_ts is not None else time.time()
+    demand = state.get("demand") or {}
+    gated = {b: e for b, e in (state.get("builds") or {}).items() if e.get("state") == "operator_gated"}
+    problems, hints = [], []
+    if gated:
+        problems.append("%d build(s) operator-gated: %s" % (
+            len(gated), ", ".join("%s(%s)" % (b, e.get("blocker_class", "?")) for b, e in sorted(gated.items()))))
+        for b, e in sorted(gated.items()):
+            hints.append("%s: %s; then 'python3 scripts/tart-victim-demand-builder.py --reset %s'" % (
+                b, e.get("next_action") or "read logs/tart-cve-victim-stage.log", b))
+    since = demand.get("blocked_since_unix")
+    open_n = int(demand.get("open") or 0)
+    if since and open_n > 0 and now_ts - float(since) > TART_VICTIM_DEMAND_BLOCKED_WARN_SEC:
+        problems.append("%d demanded build(s) unbuilt for %.0fh, last skip reason=%s" % (
+            open_n, (now_ts - float(since)) / 3600.0, demand.get("last_skip_reason") or "?"))
+        hints.append("resolve the gate named by last_skip_reason (disk floor, VM slots, locks); the builder never evicts")
+    last = float(demand.get("last_invocation_unix") or 0)
+    if open_n > 0 and last and now_ts - last > TART_VICTIM_DEMAND_STALE_SEC:
+        problems.append("builder last ran %.0fh ago with %d demanded build(s)" % ((now_ts - last) / 3600.0, open_n))
+        hints.append("check data/TART_VICTIM_DEMAND_BUILDER_ENABLED and the tart-vm-health-watchdog job")
+    if problems:
+        return ("WARN", key, "; ".join(problems), " | ".join(hints))
+    return ("OK", key, "%d demanded victim build(s) open, none blocked" % open_n, "")
+
+
 def variant_demand_missing_builds(timeout=60):
     """Typed CVE variant demand stays visible until required builds are staged."""
     key = "variant-demand-missing-builds"
@@ -7586,6 +7632,11 @@ def audit():
     add(level, key, detail, demand_action, demand_meta)
     if demand_action:
         actions.append(demand_action)
+
+    level, key, detail, victim_action = tart_victim_demand_blocked()
+    add(level, key, detail)
+    if victim_action:
+        actions.append(victim_action)
 
     # ---- apple-cves uncertified-diff repair (actuator for a detect-only alert) ----
     # A `diffed` row whose artifact no longer certifies it reads as COVERED. The audit has

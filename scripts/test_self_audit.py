@@ -7559,6 +7559,61 @@ def test_launchd_keepalive_not_loaded_job_never_bootstrapped_or_kicked(tmp_path)
     assert not [c for c in calls if "kickstart" in c or "bootstrap" in c or "print-disabled" in c], calls
 
 
+def test_reward_loop_open_is_crit_when_verdict_signal_is_dead(tmp_path):
+    # The realized-payout reward loop is the system's ground-truth objective. A stale
+    # verdict ledger with NO portal snapshot means the signal is dead and the fleet is
+    # optimizing blind proxies -- that must be CRIT, not silently green.
+    import os, time
+    mod = load_self_audit()
+    old_root, old_learn = mod.ROOT, mod.LEARN
+    try:
+        learn = tmp_path / "data" / "learning"
+        learn.mkdir(parents=True)
+        led = learn / "apple_verdicts.jsonl"
+        led.write_text('{"status":"pending"}\n{"status":"accepted"}\n')
+        os.utime(str(led), (time.time() - 30 * 86400, time.time() - 30 * 86400))
+        mod.LEARN = str(learn)
+        mod.ROOT = str(tmp_path)
+        level, key, detail, _ = mod.reward_loop_open_findings()
+        assert key == "reward-loop-open"
+        assert level == "CRIT", "dead reward loop must be CRIT: %s" % detail
+        # A live loop (fresh ledger + a portal snapshot) must read OK -- no false-fire.
+        (tmp_path / "data" / "submitted_surfaces_portal_x.json").write_text("[]")
+        os.utime(str(led), None)
+        assert mod.reward_loop_open_findings()[0] == "OK"
+    finally:
+        mod.ROOT, mod.LEARN = old_root, old_learn
+
+
+
+def test_tart_victim_demand_blocked_keys_off_typed_state(tmp_path, monkeypatch):
+    mod = load_self_audit()
+    monkeypatch.setattr(mod, "ROOT", str(tmp_path))
+    (tmp_path / "data").mkdir()
+    state_path = tmp_path / "data" / "tart_victim_demand_state.json"
+    now = 1_800_000_000
+    assert mod.tart_victim_demand_blocked(now)[0] == "SKIP"
+
+    def write(builds, demand):
+        state_path.write_text(json.dumps({"builds": builds, "demand": demand}))
+
+    write({}, {"open": 2, "blocked_since_unix": None, "last_invocation_unix": now - 60})
+    assert mod.tart_victim_demand_blocked(now)[0] == "OK"
+    write({}, {"open": 2, "blocked_since_unix": now - 3600, "last_skip_reason": "disk-floor", "last_invocation_unix": now - 60})
+    assert mod.tart_victim_demand_blocked(now)[0] == "OK"
+    write({}, {"open": 2, "blocked_since_unix": now - 25 * 3600, "last_skip_reason": "disk-floor", "last_invocation_unix": now - 60})
+    level, _, detail, _ = mod.tart_victim_demand_blocked(now)
+    assert level == "WARN" and "disk-floor" in detail
+    write({"25G76": {"state": "operator_gated", "blocker_class": "victim-sipon-packer-failed", "next_action": "repair template"}},
+          {"open": 1, "blocked_since_unix": None, "last_invocation_unix": now - 60})
+    level, _, detail, hint = mod.tart_victim_demand_blocked(now)
+    assert level == "WARN" and "25G76" in detail and "repair template" in hint and "--reset 25G76" in hint
+    write({}, {"open": 1, "blocked_since_unix": None, "last_invocation_unix": now - 7 * 3600})
+    assert mod.tart_victim_demand_blocked(now)[0] == "WARN"
+    write({}, {"open": 0, "blocked_since_unix": None, "last_invocation_unix": now - 99 * 3600})
+    assert mod.tart_victim_demand_blocked(now)[0] == "OK"
+
+
 if __name__ == "__main__":
     collected = {name for name, fn in globals().items() if name.startswith("test_") and callable(fn)}
     uncollected = sorted(_declared_test_names() - collected)
@@ -7587,30 +7642,3 @@ if __name__ == "__main__":
                     monkeypatch.undo()
                 if tmpdir is not None:
                     tmpdir.cleanup()
-
-
-def test_reward_loop_open_is_crit_when_verdict_signal_is_dead(tmp_path):
-    # The realized-payout reward loop is the system's ground-truth objective. A stale
-    # verdict ledger with NO portal snapshot means the signal is dead and the fleet is
-    # optimizing blind proxies -- that must be CRIT, not silently green.
-    import os, time
-    mod = load_self_audit()
-    old_root, old_learn = mod.ROOT, mod.LEARN
-    try:
-        learn = tmp_path / "data" / "learning"
-        learn.mkdir(parents=True)
-        led = learn / "apple_verdicts.jsonl"
-        led.write_text('{"status":"pending"}\n{"status":"accepted"}\n')
-        os.utime(str(led), (time.time() - 30 * 86400, time.time() - 30 * 86400))
-        mod.LEARN = str(learn)
-        mod.ROOT = str(tmp_path)
-        level, key, detail, _ = mod.reward_loop_open_findings()
-        assert key == "reward-loop-open"
-        assert level == "CRIT", "dead reward loop must be CRIT: %s" % detail
-        # A live loop (fresh ledger + a portal snapshot) must read OK -- no false-fire.
-        (tmp_path / "data" / "submitted_surfaces_portal_x.json").write_text("[]")
-        os.utime(str(led), None)
-        assert mod.reward_loop_open_findings()[0] == "OK"
-    finally:
-        mod.ROOT, mod.LEARN = old_root, old_learn
-
