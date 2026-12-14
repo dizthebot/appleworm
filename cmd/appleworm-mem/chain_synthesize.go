@@ -36,10 +36,12 @@ type chainBridge struct {
 	RewardCeiling    int      `json:"reward_ceiling_usd,omitempty"`
 	Confidence       int      `json:"confidence,omitempty"`
 	Status           string   `json:"status"`
-	Source           string   `json:"source"`
-	Model            string   `json:"model,omitempty"`
-	CreatedAt        string   `json:"created_at,omitempty"`
-	UpdatedAt        string   `json:"updated_at"`
+	// RetireReason is the typed cause of a retired-non-composable bridge (chainBridgeRetireReasons).
+	RetireReason string `json:"retire_reason,omitempty"`
+	Source       string `json:"source"`
+	Model        string `json:"model,omitempty"`
+	CreatedAt    string `json:"created_at,omitempty"`
+	UpdatedAt    string `json:"updated_at"`
 }
 
 type chainBridgeCandidate struct {
@@ -47,6 +49,8 @@ type chainBridgeCandidate struct {
 	Sink   chainNode `json:"sink"`
 	Score  int       `json:"score"`
 	Reason string    `json:"reason"`
+	// tieOverlap is distinctiveTokenOverlap of the two endpoints: a sort tie-break only, never a gate.
+	tieOverlap int
 }
 
 type chainSynthesisModelResult struct {
@@ -679,27 +683,33 @@ func stripJSONFences(text string) string {
 	return text
 }
 
+// chainBridgeCandidates returns every ordered pair of open nodes that COMPOSE: the typed position the
+// source grants satisfies the sink's requirement, both rows are primitive-deep and distinct, and the
+// span outranks either link alone (chainBridgeCompose). Pairs are scored by the span's impact rank,
+// stage depth and grant rung; keyword overlap only breaks ties.
 func chainBridgeCandidates(nodes []chainNode, limit int) []chainBridgeCandidate {
-	var out []chainBridgeCandidate
-	for i := range nodes {
-		if chainNodeIsChainBridgePseudoComponent(nodes[i]) {
+	var typed []chainNode
+	for _, n := range nodes {
+		if strings.TrimSpace(n.LeadKey) == "" || chainNodeIsChainBridgePseudoComponent(n) || !chainNodePositionsKnown(n) {
 			continue
 		}
-		for j := range nodes {
-			if i == j || strings.TrimSpace(nodes[i].LeadKey) == "" || strings.TrimSpace(nodes[j].LeadKey) == "" {
+		typed = append(typed, n)
+	}
+	var out []chainBridgeCandidate
+	for i := range typed {
+		for j := range typed {
+			if i == j {
 				continue
 			}
-			if chainNodeIsChainBridgePseudoComponent(nodes[j]) {
+			v := chainBridgeCompose(typed[i], typed[j])
+			if v.Reason != "" || v.Score <= 0 {
 				continue
 			}
-			if chainBridgeNodesSameEndpoint(nodes[i], nodes[j]) {
-				continue
-			}
-			score, reason := chainBridgePairScore(nodes[i], nodes[j])
-			if score <= 0 {
-				continue
-			}
-			out = append(out, chainBridgeCandidate{Source: nodes[i], Sink: nodes[j], Score: score, Reason: reason})
+			out = append(out, chainBridgeCandidate{
+				Source: typed[i], Sink: typed[j], Score: v.Score,
+				Reason:     fmt.Sprintf("span=%s source.grants=%s sink.requires=%s", v.Span, typed[i].Grants, typed[j].Requires),
+				tieOverlap: distinctiveTokenOverlap(chainNodeBrief(typed[i]), chainNodeBrief(typed[j])),
+			})
 		}
 	}
 	sort.SliceStable(out, func(i, j int) bool {
@@ -708,6 +718,9 @@ func chainBridgeCandidates(nodes []chainNode, limit int) []chainBridgeCandidate 
 		}
 		if out[i].Source.RewardCeiling+out[i].Sink.RewardCeiling != out[j].Source.RewardCeiling+out[j].Sink.RewardCeiling {
 			return out[i].Source.RewardCeiling+out[i].Sink.RewardCeiling > out[j].Source.RewardCeiling+out[j].Sink.RewardCeiling
+		}
+		if out[i].tieOverlap != out[j].tieOverlap {
+			return out[i].tieOverlap > out[j].tieOverlap
 		}
 		return out[i].Source.LeadKey+"|"+out[i].Sink.LeadKey < out[j].Source.LeadKey+"|"+out[j].Sink.LeadKey
 	})
@@ -847,62 +860,6 @@ func chainBridgePseudoLeadKey(key string) bool {
 		strings.Contains(norm, "chain-synthesis")
 }
 
-func chainBridgePairScore(source, sink chainNode) (int, string) {
-	sourceScore := chainBridgeSourceScore(source)
-	sinkScore := chainBridgeSinkScore(sink)
-	if sourceScore == 0 || sinkScore == 0 {
-		return 0, ""
-	}
-	text := strings.ToLower(chainNodeBrief(source) + " " + chainNodeBrief(sink))
-	score := sourceScore + sinkScore
-	if containsAny(text, "backupd", "diskimage", "disk image", "hfs", "filesystem") {
-		score += 25
-	}
-	if containsAny(text, "app sandbox", "sandbox", "seatbelt") && containsAny(text, "protected", "tcc", "fda", "root", "kernel") {
-		score += 20
-	}
-	if containsAny(text, "target flag", "controlled write", "controlled read", "pc control") {
-		score += 20
-	}
-	if overlap := distinctiveTokenOverlap(chainNodeBrief(source), chainNodeBrief(sink)); overlap > 0 {
-		score += overlap * 8
-	}
-	if score < 55 {
-		return 0, ""
-	}
-	return score, fmt.Sprintf("source/reach score=%d sink/impact score=%d overlap=%d", sourceScore, sinkScore, distinctiveTokenOverlap(chainNodeBrief(source), chainNodeBrief(sink)))
-}
-
-func chainBridgeSourceScore(node chainNode) int {
-	text := strings.ToLower(chainNodeBrief(node))
-	score := 0
-	if containsAny(text, "app sandbox", "sandbox", "seatbelt", "mach", "xpc", "listener", "service", "endpoint", "broker") {
-		score += 30
-	}
-	if containsAny(text, "confused deputy", "deputy", "reach", "delivery", "trigger", "input", "attacker", "public", "unentitled") {
-		score += 25
-	}
-	if containsAny(text, "backupd", "quicklook", "mdworker", "spotlight", "blastdoor", "webkit", "safari", "airdrop") {
-		score += 15
-	}
-	return score
-}
-
-func chainBridgeSinkScore(node chainNode) int {
-	text := strings.ToLower(chainNodeBrief(node))
-	score := 0
-	if containsAny(text, "target flag", "flag_captured", "controlled write", "controlled read", "arbitrary write", "arbitrary read", "pc control", "code execution") {
-		score += 35
-	}
-	if containsAny(text, "kernel", "root", "privileged", "hfs", "filesystem", "parser", "diskarbitrationd", "tcc.db", "tcc", "fda", "protected") {
-		score += 30
-	}
-	if containsAny(text, "crash", "memory-safety", "oob", "overflow", "uaf", "type confusion", "race", "toctou") {
-		score += 20
-	}
-	return score
-}
-
 func deterministicChainBridges(candidates []chainBridgeCandidate, limit int) []chainBridge {
 	if limit <= 0 {
 		limit = 6
@@ -913,15 +870,17 @@ func deterministicChainBridges(candidates []chainBridgeCandidate, limit int) []c
 			break
 		}
 		target := chainBridgeTarget(c)
+		span := learning.ChainImpactClass(c.Source.Requires, c.Sink.Grants)
+		boundary, hypothesis, requiredArtifact, rejectIf := chainBridgeJunctionText(c.Source, c.Sink, span)
 		bridges = append(bridges, chainBridge{
 			SourceLeadKey:    c.Source.LeadKey,
 			SinkLeadKey:      c.Sink.LeadKey,
-			Hypothesis:       fmt.Sprintf("Bridge %s into %s by proving the missing delivery/privilege transition, not by reusing either component alone.", c.Source.LeadKey, c.Sink.LeadKey),
+			Hypothesis:       hypothesis,
 			Target:           target,
-			Boundary:         "distinct Apple victim or privileged/default consumer receives attacker-controlled input from the source component and reaches the sink component",
+			Boundary:         boundary,
 			Probe:            chainBridgeProbe(c),
-			RequiredArtifact: "one-run artifact showing the source component caused the sink component in a distinct victim: crash/log/protected readback/Target Flag; return code alone is invalid",
-			RejectIf:         "only the source primitive fires, only the sink harness fires, or the artifact is same-process/no-boundary",
+			RequiredArtifact: requiredArtifact,
+			RejectIf:         rejectIf,
 			Skill:            chainBridgeSkill(target + " " + c.Source.Stage + " " + c.Sink.Stage),
 			RewardCeiling:    maxInt(c.Source.RewardCeiling, c.Sink.RewardCeiling),
 			Confidence:       minInt(95, 45+c.Score/3),
@@ -950,8 +909,9 @@ func validateChainBridges(raw []chainBridge, candidates []chainBridgeCandidate, 
 		if !nodeKeys[b.SourceLeadKey] || !nodeKeys[b.SinkLeadKey] {
 			continue
 		}
-		c := candidateKeys[b.SourceLeadKey+"\x00"+b.SinkLeadKey]
-		if chainBridgeCandidateSameEndpoint(c) {
+		c, isCandidate := candidateKeys[b.SourceLeadKey+"\x00"+b.SinkLeadKey]
+		if !isCandidate || chainBridgeCandidateSameEndpoint(c) {
+			// Only pairs the composer produced may become bridges; a model cannot invent a junction.
 			continue
 		}
 		if strings.TrimSpace(b.Hypothesis) == "" || strings.TrimSpace(b.Target) == "" || strings.TrimSpace(b.Probe) == "" || strings.TrimSpace(b.RequiredArtifact) == "" || strings.TrimSpace(b.RejectIf) == "" {
@@ -960,6 +920,9 @@ func validateChainBridges(raw []chainBridge, candidates []chainBridgeCandidate, 
 		if chainBridgeWeakArtifact(b.RequiredArtifact) {
 			continue
 		}
+		// The junction contract comes from the typed positions, never from model prose.
+		span := learning.ChainImpactClass(c.Source.Requires, c.Sink.Grants)
+		b.Boundary, _, _, b.RejectIf = chainBridgeJunctionText(c.Source, c.Sink, span)
 		if b.Skill == "" {
 			b.Skill = chainBridgeSkill(b.Target + " " + b.Hypothesis + " " + b.Boundary)
 		}
@@ -1143,7 +1106,9 @@ func chainBridgeTarget(c chainBridgeCandidate) string {
 func chainBridgeProbe(c chainBridgeCandidate) string {
 	source := chainBridgeEndpointLabel(c.Source)
 	sink := chainBridgeEndpointLabel(c.Sink)
-	delivery := fmt.Sprintf("record the denied baseline from the App-Sandbox producer, then drive %s (stage=%s) as the delivery step", source, chainBridgeStageLabel(c.Source.Stage))
+	delivery := fmt.Sprintf("from position %s, drive %s (stage=%s) to obtain %s (rung %s), then hold only that position as the delivery step",
+		firstNonEmptyString(string(c.Source.Requires), "unknown"), source, chainBridgeStageLabel(c.Source.Stage),
+		firstNonEmptyString(string(c.Source.Grants), "unknown"), firstNonEmptyString(c.Source.GrantRung, "unproven"))
 	var capture string
 	switch strings.ToLower(strings.TrimSpace(c.Sink.Stage)) {
 	case "controlled-primitive":
@@ -1209,11 +1174,17 @@ func refreshDeterministicChainBridgeProbes(graph *chainGraph) int {
 		if !okSource || !okSink {
 			continue
 		}
-		probe := chainBridgeProbe(chainBridgeCandidate{Source: source, Sink: sink})
-		if probe == bridge.Probe {
+		c := chainBridgeCandidate{Source: source, Sink: sink}
+		next := *bridge
+		next.Probe = chainBridgeProbe(c)
+		if chainBridgeCompose(source, sink).Reason == "" {
+			span := learning.ChainImpactClass(source.Requires, sink.Grants)
+			next.Boundary, next.Hypothesis, next.RequiredArtifact, next.RejectIf = chainBridgeJunctionText(source, sink, span)
+		}
+		if chainBridgesEqualIgnoringTimestamps(next, *bridge) {
 			continue
 		}
-		bridge.Probe = probe
+		*bridge = next
 		changed++
 	}
 	return changed

@@ -2966,6 +2966,10 @@ func cmdEscalateBackfill(args []string) {
 	// and the breakdown goes on a second line that deliberately omits that phrase.
 	fmt.Printf("backfilled escalations: %d new row(s)\n", findings+discoveries)
 	fmt.Printf("  from confirmed findings: %d; from blocker-unlock discoveries: %d\n", findings, discoveries)
+	// Transitional producer: type the position fields of legacy/untyped rows. Deliberately omits the
+	// "N new row(s)" phrase the overseer parses above.
+	pos := learning.BackfillEscalationPositions(false)
+	fmt.Printf("  positions typed: filled=%d unknown=%d skipped-hunter=%d\n", pos.Filled, pos.Unknown, pos.SkippedHunter)
 }
 
 func cmdEscalateReconcile(args []string) {
@@ -4847,6 +4851,9 @@ func cmdObserve(args []string) {
 	targetFlag := fs.String("target-flag", "", "commpage-user|commpage-kernel|tcc|n/a (informational)")
 	componentClass := fs.String("component-class", "", "structured duplicate identity: Apple component/victim class")
 	boundary := fs.String("boundary", "", "structured duplicate identity: delivery/privilege boundary")
+	requiresPos := fs.String("requires", "", "typed attacker position this lead must be triggered from: "+learning.PositionVocabulary())
+	grantsPos := fs.String("grants", "", "typed position this lead's primitive grants once exploited: "+learning.PositionVocabulary())
+	grantRung := fs.String("grant-rung", "", "primitive rung the grant is proven at: "+strings.Join(ips.RungLadder(), "|"))
 	impactClass := fs.String("impact-class", "", "typed payout-impact class: "+impactClassFlagUsage()+" (optional; otherwise derived from typed fields)")
 	primitive := fs.String("primitive", "", "structured duplicate identity: primitive/root cause")
 	basePackage := fs.String("base-package", "", "typed link to the SENT package (submissions/<dir>) this lead builds on; enables the sent-ticket addendum lane")
@@ -5010,6 +5017,10 @@ func cmdObserve(args []string) {
 	// Count confirmed findings around the call so we can report whether this claim actually banked
 	// one, rather than inferring it from policy we would then have to keep in sync.
 	bankedBefore := len(learning.ConfirmedFindings())
+	if msg := validateObservePositionFlags(*requiresPos, *grantsPos, *grantRung); msg != "" {
+		fmt.Fprintln(os.Stderr, "observe: "+msg)
+		os.Exit(2)
+	}
 	if strings.TrimSpace(*impactClass) != "" {
 		if _, ok := learning.ParseImpactClass(*impactClass); !ok {
 			fmt.Fprintf(os.Stderr, "observe: invalid -impact-class %q (want one of %s)\n", *impactClass, impactClassFlagUsage())
@@ -5029,6 +5040,7 @@ func cmdObserve(args []string) {
 		Novel: *novel, Converted: *converted, FAR: *far, Evidence: *evidence, Note: *note,
 		Lead: *lead, TargetFlag: *targetFlag,
 		ComponentClass: *componentClass, Boundary: *boundary, Primitive: *primitive, BasePackage: *basePackage, ImpactClass: *impactClass,
+		Requires: strings.TrimSpace(*requiresPos), Grants: strings.TrimSpace(*grantsPos), GrantRung: strings.TrimSpace(*grantRung),
 		RootCauseLocation: *rootCauseLocation,
 		Class:             *class, Method: *method, Location: loc, CoverageKey: *coverageKey, Build: *build, Walled: *walled,
 		WallLead:    *wallLead,

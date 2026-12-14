@@ -27,6 +27,10 @@ func yieldNextFromChainBridges(opts yieldNextOptions) []yieldNextItem {
 		if chainBridgeHasTerminalEndpoint(bridge, graph.Nodes) {
 			continue
 		}
+		// Re-check the composition rule on the live graph: only a bridge that still composes produces.
+		if chainBridgeRetireReason(bridge, graph.Nodes) != "" {
+			continue
+		}
 		priority := chainBridgeYieldPriority(bridge)
 		nextCommand := chainBridgeNextCommand(bridge)
 		why := chainBridgeWhy(bridge)

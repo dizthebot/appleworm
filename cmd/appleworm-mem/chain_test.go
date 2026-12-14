@@ -959,6 +959,7 @@ func TestChainSynthesizeUsesLLMBridgeRows(t *testing.T) {
 			Status:        "open",
 		},
 	}
+	nodes = typeChainFixtureNodes(nodes, "backupd-appsandbox-xpc", "hfs-parser-control")
 	candidates := chainBridgeCandidates(nodes, 10)
 	if len(candidates) == 0 {
 		t.Fatalf("expected backupd/HFS bridge candidate")
@@ -1123,6 +1124,7 @@ func TestChainSynthesizeEndpointFilterUsesFullCandidateSet(t *testing.T) {
 			},
 		)
 	}
+	nodes = typeChainFixtureNodes(nodes, "target-gatekeeper-source", "target-ditto-sink")
 	saveChainGraph(chainGraph{Version: 1, Nodes: nodes})
 
 	out := captureStdout(t, func() {
@@ -1204,6 +1206,7 @@ func TestChainBridgeCandidatesSkipPseudoBridgeComponents(t *testing.T) {
 		},
 	}
 
+	nodes = typeChainFixtureNodes(nodes, "backupd-appsandbox-xpc", "hfs-parser-control")
 	candidates := chainBridgeCandidates(nodes, 20)
 	if len(candidates) == 0 {
 		t.Fatalf("expected at least one real bridge candidate")
@@ -1254,6 +1257,7 @@ func TestChainBridgeYieldNextSurfacesSynthesizedBridge(t *testing.T) {
 	    "updated_at": "2026-07-15T00:00:00Z"
 	  }]
 	}`)
+	typeChainFixtureBridgeEndpoints(t, filepath.Join(dir, "chain.json"))
 	items := yieldNextItems(yieldNextOptions{Limit: 5, MinReward: 100000, StaleDays: 3, PackageRoot: ""})
 	if len(items) == 0 {
 		t.Fatalf("expected chain bridge yield item")
@@ -1345,6 +1349,7 @@ func TestChainBridgeYieldNextSkipsPseudoBridgeEndpoints(t *testing.T) {
 		"status": "open"
 	}]
 }`)
+	typeChainFixtureBridgeEndpoints(t, filepath.Join(dir, "chain.json"))
 
 	items := yieldNextItems(yieldNextOptions{Limit: 10, MinReward: 100000, StaleDays: 3, PackageRoot: ""})
 	realFound := false
@@ -1410,6 +1415,7 @@ func TestChainBridgeYieldNextDedupesReciprocalPair(t *testing.T) {
 			"status": "open"
 		}]
 	}`)
+	typeChainFixtureBridgeEndpoints(t, filepath.Join(dir, "chain.json"))
 
 	items := yieldNextItems(yieldNextOptions{Limit: 10, MinReward: 100000, StaleDays: 3, PackageRoot: ""})
 	got := countYieldItems(items, func(item yieldNextItem) bool { return item.Kind == "chain-bridge" })
@@ -1482,6 +1488,7 @@ func TestChainBridgeYieldNextSkipsSameEndpointAliasBridge(t *testing.T) {
     "status": "open"
   }]
 }`)
+	typeChainFixtureBridgeEndpoints(t, filepath.Join(dir, "chain.json"))
 	items := yieldNextItems(yieldNextOptions{Limit: 5, MinReward: 100000, StaleDays: 3, PackageRoot: ""})
 	if yieldNextHasLead(items, "chain-bridge", "bridge-iokit-self-alias") {
 		t.Fatalf("same endpoint alias bridge surfaced: %+v", items)
@@ -1594,6 +1601,7 @@ func TestChainBridgeYieldNextSkipsTerminalEndpointBridge(t *testing.T) {
     "status": "open"
   }]
 }`)
+	typeChainFixtureBridgeEndpoints(t, filepath.Join(dir, "chain.json"))
 	items := yieldNextItems(yieldNextOptions{Limit: 5, MinReward: 100000, StaleDays: 3, PackageRoot: ""})
 	if yieldNextHasLead(items, "chain-bridge", "bridge-walled-backupd-iohid") {
 		t.Fatalf("bridge with terminal endpoint surfaced: %+v", items)
@@ -1643,6 +1651,7 @@ func TestChainBridgeYieldNextCoolsRecentNoProgressFeedback(t *testing.T) {
     "status": "open"
   }]
 }`)
+	typeChainFixtureBridgeEndpoints(t, filepath.Join(dir, "chain.json"))
 	blockedLead := "bridge-quicklook-hydrarenderingservice-fda-file-read-shared-boundary-conversion-quicklook-hydrarenderingservice-fda-file-read-shared-sandbox"
 	recordYieldNextFeedbackAction(t, "bridge-feedback-action", blockedLead)
 	if _, err := recordLearningFeedbackForTest(t, learning.FeedbackRecord{
@@ -1728,6 +1737,7 @@ func TestYieldNextQueuesChainSynthesisWhenComponentsLackBridge(t *testing.T) {
 	    "updated_at": "2026-07-15T00:00:00Z"
 	  }]
 	}`)
+	typeChainFixtureNodeRoles(t, filepath.Join(dir, "chain.json"), []string{"backupd-appsandbox-xpc"}, []string{"hfs-parser-control"})
 	items := yieldNextItems(yieldNextOptions{Limit: 5, MinReward: 100000, StaleDays: 3, PackageRoot: ""})
 	if len(items) == 0 || items[0].Kind != "chain-synthesis" {
 		t.Fatalf("items=%+v, want chain-synthesis first", items)
@@ -1781,6 +1791,7 @@ func TestYieldNextChainSynthesisIgnoresInfrastructureNodes(t *testing.T) {
     "updated_at": "2026-07-18T00:00:00Z"
   }]
 }`)
+	typeChainFixtureNodeRoles(t, filepath.Join(dir, "chain.json"), []string{"diskimages-rootcopy"}, []string{"hfs-parser-control"})
 	items := yieldNextItems(yieldNextOptions{Limit: 5, MinReward: 100000, StaleDays: 3, PackageRoot: ""})
 	if len(items) == 0 || items[0].Kind != "chain-synthesis" {
 		t.Fatalf("items=%+v, want real chain-synthesis", items)

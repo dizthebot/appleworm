@@ -8010,6 +8010,8 @@ func yieldNextFromChain(opts yieldNextOptions) []yieldNextItem {
 		chainRows = slices.DeleteFunc(chainRows, func(row chainComposition) bool {
 			return leadAwaitingResourceDeltaForStage(row.LeadKey, yieldQueueKindChainUpgrade, laneResourceFeedback)
 		})
+		// One row per lead: routing-prefix twins of the same lead must not each lease a chain upgrade.
+		chainRows = dedupeChainRowsByRoutingIdentity(chainRows)
 		laneClusterItems, clusteredLanes := chainLaneClusterItems(chainRows, laneResourceFeedback, feedbackRecords, outcomeEvents)
 		items = append(items, laneClusterItems...)
 		for _, row := range chainRows {

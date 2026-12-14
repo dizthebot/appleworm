@@ -44,6 +44,14 @@ type chainNode struct {
 	// field was added. Kept a scalar so chainNode stays == comparable (see the
 	// unchanged-node checks in upsertChainNode / refreshChainGraphEvidenceState).
 	SynthesisDepth int `json:"synthesis_depth,omitempty"`
+	// Requires/Grants/GrantRung are the TYPED chain positions copied from the matching escalation row
+	// (learning.LeadRoutingIdentity) by applyChainNodePositions; LinkStage is that row's escalation
+	// stage, which gates link depth. Bridges compose on these fields only. All scalars, so chainNode
+	// stays == comparable.
+	Requires  learning.Position `json:"requires,omitempty"`
+	Grants    learning.Position `json:"grants,omitempty"`
+	GrantRung string            `json:"grant_rung,omitempty"`
+	LinkStage string            `json:"link_stage,omitempty"`
 }
 
 type chainComposition struct {
@@ -64,6 +72,10 @@ type chainComposition struct {
 	NextUpgrade      string   `json:"next_upgrade"`
 	CoolingReason    string   `json:"cooling_reason,omitempty"`
 	HardwareGated    bool     `json:"hardware_gated,omitempty"`
+
+	// Dedupe inputs (never serialized): the escalation stage depth and evidence freshness of the node.
+	linkStageRank int
+	evidenceUnix  int64
 }
 
 // laneScopeHardwareGated reports whether a yield lane scope requires physical hardware (a paired
@@ -169,6 +181,12 @@ func cmdChain(args []string) {
 		printChainCompositions(rows)
 	case "synthesize":
 		cmdChainSynthesize(args)
+	case "positions":
+		cmdChainPositions(args)
+	case "positions-backfill":
+		cmdChainPositionsBackfill(args)
+	case "bridges-reconcile":
+		cmdChainBridgesReconcile(args)
 	case "list", "suggest":
 		fs := flag.NewFlagSet("chain "+sub, flag.ExitOnError)
 		status := fs.String("status", "open", "status filter; all disables")
@@ -185,7 +203,7 @@ func cmdChain(args []string) {
 		}
 		printChainNodes(rows)
 	default:
-		fmt.Fprintln(os.Stderr, "chain: expected suggest|list|compose|synthesize|record|backfill")
+		fmt.Fprintln(os.Stderr, "chain: expected suggest|list|compose|synthesize|positions|positions-backfill|bridges-reconcile|record|backfill")
 		os.Exit(2)
 	}
 }
@@ -373,7 +391,13 @@ func backfillChainGraphWithOutcomesAndWalled(graph *chainGraph, outcomes []learn
 	if n := applyClosedManifestSuppressions(graph); n > 0 {
 		changed += n
 	}
+	if n := applyChainNodePositions(graph, learning.EscalationPositionIndex()); n > 0 {
+		changed += n
+	}
 	if n := refreshDeterministicChainBridgeProbes(graph); n > 0 {
+		changed += n
+	}
+	if n := reconcileChainBridges(graph); n > 0 {
 		changed += n
 	}
 	return changed
@@ -842,23 +866,52 @@ func upsertChainNodeWithWalled(graph *chainGraph, node chainNode, walled []learn
 	if malformedGeneratedChainNode(node) {
 		return false
 	}
-	for i := range graph.Nodes {
-		if graph.Nodes[i].LeadKey == node.LeadKey {
-			if graph.Nodes[i].Source == "manual" && node.Source != "manual" {
-				return false
-			}
-			if chainNodeGeneratedSource(node.Source) && chainNodeTerminalStatus(graph.Nodes[i].Status) {
-				return false
-			}
-			if graph.Nodes[i] == node {
-				return false
-			}
-			graph.Nodes[i] = node
-			return true
+	i, exact := chainNodeUpsertIndex(graph.Nodes, node.LeadKey)
+	if i >= 0 && !exact {
+		// A routing-prefix twin ("leak|lead:leak|lead:X" for a stored "X") names the same lead: the
+		// stored node stands, no new node is minted, and the twin never overwrites it (twins carry
+		// different evidence text, so overwriting would flip the node every pass).
+		return false
+	}
+	if i >= 0 {
+		// Keep the derived typed positions so an unchanged node stays == and the ledger is not
+		// rewritten every pass.
+		node.Requires, node.Grants, node.GrantRung, node.LinkStage = graph.Nodes[i].Requires, graph.Nodes[i].Grants, graph.Nodes[i].GrantRung, graph.Nodes[i].LinkStage
+		if graph.Nodes[i].Source == "manual" && node.Source != "manual" {
+			return false
 		}
+		if chainNodeGeneratedSource(node.Source) && chainNodeTerminalStatus(graph.Nodes[i].Status) {
+			return false
+		}
+		if graph.Nodes[i] == node {
+			return false
+		}
+		graph.Nodes[i] = node
+		return true
 	}
 	graph.Nodes = append(graph.Nodes, node)
 	return true
+}
+
+// chainNodeUpsertIndex finds the stored node a lead key belongs to: the exact key first (exact=true),
+// else the first node with the same routing identity (learning.LeadRoutingIdentity strips "yield:"
+// and "<kind>|lead:" wrappers), so new "leak|lead:leak|lead:X" twins stop creating nodes. -1 = none.
+func chainNodeUpsertIndex(nodes []chainNode, leadKey string) (int, bool) {
+	for i := range nodes {
+		if nodes[i].LeadKey == leadKey {
+			return i, true
+		}
+	}
+	id := learning.LeadRoutingIdentity(leadKey)
+	if id == "" {
+		return -1, false
+	}
+	for i := range nodes {
+		if learning.LeadRoutingIdentity(nodes[i].LeadKey) == id {
+			return i, false
+		}
+	}
+	return -1, false
 }
 
 func refreshChainGraphEvidenceState(graph *chainGraph) int {
@@ -1160,6 +1213,8 @@ func composeChainNodesWithOptions(nodes []chainNode, lanes []yieldLane, limit in
 			ConfirmationDebt: stats.ConfirmationDebt,
 			MissingArtifacts: lane.RequiredArtifacts,
 			NextUpgrade:      lane.NextUpgrade,
+			linkStageRank:    learning.ImpactStageRank(learning.Stage(node.LinkStage)),
+			evidenceUnix:     chainNodeUpdatedUnix(node),
 		})
 	}
 	sort.SliceStable(rows, func(i, j int) bool {
