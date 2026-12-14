@@ -1633,8 +1633,10 @@ func DeferStalledNoProgressRows(minAttempts int, stale time.Duration) int {
 				continue
 			}
 			// Resource / pre-target / tool-contract waits are not investigative stalls; deferring
-			// them here would hide a lead that only needs a VM/device/session/repair to resume.
-			if e.PreTargetBlocked || strings.TrimSpace(e.ResourceBlockerSubtype) != "" || e.ToolContractBrokenUnix != 0 {
+			// them here would hide a lead that only needs a VM/device/session/repair to resume. An
+			// untyped park past its window is re-leased like any lead (preTargetParkActive), so it is
+			// a stall again and this defer is its rot bound.
+			if preTargetParkActive(e, now) || strings.TrimSpace(e.ResourceBlockerSubtype) != "" || e.ToolContractBrokenUnix != 0 {
 				continue
 			}
 			last := e.LastProgressUnix

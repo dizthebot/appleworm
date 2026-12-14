@@ -72,3 +72,38 @@ func TestPreTargetCoolingDownAgreesWithLeaseGate(t *testing.T) {
 		}
 	}
 }
+
+func TestStalledDeferHonorsUntypedParkWindow(t *testing.T) {
+	// An untyped park past its window is re-leased like any lead, so it is an investigative stall again: the
+	// attempted-but-stalled defer must be able to retire it, or a lead that keeps re-parking untyped churns
+	// forever. Inside the window, and for any typed park, it is still a prerequisite wait and is not deferred.
+	SetDataRoot(t.TempDir())
+	now := time.Now().Unix()
+	old := now - 40*24*3600
+	mk := func(key string, mut func(*Escalation)) {
+		OpenPrimitiveEscalation(key, "surface", "", "primitive ready")
+		withEscalationLock(func() {
+			m := readEscalations()
+			e := m[key]
+			e.Attempts, e.AttemptsSinceProgress = 12, 12
+			e.OpenedUnix, e.LastProgressUnix = old, old
+			e.PreTargetBlocked, e.PreTargetBlockedSet = true, true
+			mut(&e)
+			m[key] = e
+			writeEscalations(m)
+		})
+	}
+	mk("untyped-expired", func(e *Escalation) { e.LastAttemptUnix = now - untypedParkWindowSec(e.AttemptsSinceProgress) - 60 })
+	mk("untyped-fresh", func(e *Escalation) { e.LastAttemptUnix = now - 60 })
+	mk("typed-old", func(e *Escalation) { e.LastAttemptUnix = old; e.ResourceBlockerSubtype = "session-absent" })
+	DeferStalledNoProgressRows(10, 30*24*time.Hour)
+	var m map[string]Escalation
+	withEscalationLock(func() { m = readEscalations() })
+	if m["untyped-expired"].Status != StatusWalled {
+		t.Fatalf("an untyped park past its window must be deferrable as a stall: %+v", m["untyped-expired"])
+	}
+	if m["untyped-fresh"].Status != StatusOpen || m["typed-old"].Status != StatusOpen {
+		t.Fatalf("a park inside its window, or any typed park, is a prerequisite wait and must not be deferred: fresh=%s typed=%s",
+			m["untyped-fresh"].Status, m["typed-old"].Status)
+	}
+}
