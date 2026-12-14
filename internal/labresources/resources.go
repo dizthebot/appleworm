@@ -38,7 +38,9 @@ type Host struct {
 }
 
 type Tart struct {
-	ClonePrefix        string          `json:"clone_prefix" yaml:"clone_prefix"`
+	ClonePrefix string `json:"clone_prefix" yaml:"clone_prefix"`
+	// MaxConcurrent caps concurrently running Tart VMs; see EffectiveTartMaxConcurrent (env overrides).
+	MaxConcurrent      int             `json:"max_concurrent,omitempty" yaml:"max_concurrent,omitempty"`
 	ManagedSIPBases    ManagedSIPBases `json:"managed_sip_bases,omitempty" yaml:"managed_sip_bases,omitempty"`
 	SIPOffBase         string          `json:"sip_off_base" yaml:"sip_off_base"`
 	SIPOffFallbackBase string          `json:"sip_off_fallback_base" yaml:"sip_off_fallback_base"`

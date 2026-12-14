@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { tartMaxConcurrent } from "./lib/tart-cap.mjs";
 import { RESOURCE_ABSENCE_SUBTYPES } from "./resource-absence-subtypes.mjs";
 import path from "node:path";
 import os from "node:os";
@@ -828,7 +829,7 @@ export function resourcePosture(r = {}, opts = {}) {
     ? opts.tartRunningVMs.map((name) => String(name || "").trim()).filter(Boolean)
     : [];
   const tartRunningCount = tartRunningVMs.length || Math.max(0, Number(opts.tartRunningCount || 0));
-  const tartMaxRunning = Math.max(0, Number(opts.tartMaxRunning || process.env.APPLEWORM_TART_MAX_RUNNING || process.env.APPLEWORM_VERIFY_VM_MAX_CONCURRENT || 0));
+  const tartMaxRunning = Math.max(0, Number(opts.tartMaxRunning || tartMaxConcurrent()));
   const processVerifyVMCount = countProcesses(processText, processIsVerifyVM);
   const counts = {
     fuzzing: countProcesses(processText, processIsFuzzing),

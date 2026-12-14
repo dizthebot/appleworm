@@ -65,6 +65,7 @@ import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { tartMaxConcurrent } from "./lib/tart-cap.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MEM = process.env.APPLEWORM_MEM_BIN || path.join(ROOT, "bin", "appleworm-mem");
@@ -4314,7 +4315,7 @@ function tartSmokeRecoveryFleetCapacity() {
     return { available: false, evidence: "Tart fleet inventory unavailable" };
   }
   const running = parseTartRunningVMs(raw);
-  const configuredCap = Number(process.env.APPLEWORM_VERIFY_VM_MAX_CONCURRENT || "1");
+  const configuredCap = tartMaxConcurrent();
   const cap = Number.isFinite(configuredCap) && configuredCap >= 1 ? Math.floor(configuredCap) : 1;
   if (running.length >= cap) {
     return {

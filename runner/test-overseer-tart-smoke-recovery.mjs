@@ -18,6 +18,7 @@ const sandbox = {
   process: { env: {} },
   path,
   MEM: "/repo/bin/appleworm-mem",
+  tartMaxConcurrent: () => 1, // shared helper (runner/lib/tart-cap.mjs) is normally imported by overseer.mjs
   ROOT: "/repo",
   MEM_TIMEOUT_MS: 1000,
   doctorOutputCache: "cached",

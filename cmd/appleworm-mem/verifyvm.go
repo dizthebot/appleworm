@@ -3564,15 +3564,7 @@ func verifyVMRunSlotContention(res map[string]any, evidence string) {
 }
 
 func verifyVMMaxConcurrent() int {
-	s := strings.TrimSpace(os.Getenv("APPLEWORM_VERIFY_VM_MAX_CONCURRENT"))
-	if s == "" {
-		return 1
-	}
-	n, err := strconv.Atoi(s)
-	if err != nil || n < 1 {
-		return 1
-	}
-	return n
+	return labresources.EffectiveTartMaxConcurrent(labResourcesConfigPath(""))
 }
 
 func verifyVMRunLockTimeout() time.Duration {

@@ -89,6 +89,7 @@ import {
   HUNTER_PROTECTED_SOURCE_EDIT_SUFFIX,
 } from "./hunter-contracts.mjs";
 import { loadObserveTypedEnums, typedPositionContract } from "./lib/typed-positions.mjs";
+import { tartMaxConcurrent } from "./lib/tart-cap.mjs";
 import { CLAUDE_CACHE_STABLE_ENV, WORK_ORDER_READ_TURNS, acquireWorkOrderSlot, stageWorkOrder } from "./lib/hunt-work-order.mjs";
 
 Object.assign(process.env, await ensureHeadroomProxy("anthropic"));
@@ -4115,7 +4116,7 @@ function resources() {
     providersDown: bothProvidersDown(),
     mlxEnabled: process.env.APPLEWORM_LOCAL_LLM === "1",
     tartRunningVMs,
-    tartMaxRunning: Number(process.env.APPLEWORM_TART_MAX_RUNNING || process.env.APPLEWORM_VERIFY_VM_MAX_CONCURRENT || 2),
+    tartMaxRunning: tartMaxConcurrent(),
   });
   return { ncpu, load1, freeGB, diskFreeGB, posture };
 }

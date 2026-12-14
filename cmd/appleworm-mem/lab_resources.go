@@ -27,6 +27,7 @@ func cmdLabResources(args []string) {
 	protectedCVEVictims := fs.Bool("protected-cve-victim-tart-bases", false, "print protected role=cve-victim Tart base names, space-separated")
 	verificationTarget := fs.Bool("verification-target", false, "print the pinned SIP-base macOS target as '<version> <build>'; empty line when unpinned (callers fall back to the live host)")
 	hostExactExemptionActive := fs.Bool("host-exact-exemption-active", false, "exit 0 if the live host matches a configured host-exact exemption, else exit 1")
+	tartMaxConcurrent := fs.Bool("tart-max-concurrent", false, "print the effective concurrent Tart VM cap (env override > tart.max_concurrent > default)")
 	prompt := fs.Bool("prompt", false, "print compact prompt summary")
 	refreshTartBases := fs.Bool("refresh-tart-bases", false, "update config/lab-resources.yaml to select verified refreshed Tart SIP bases")
 	registerProtectedTartBase := fs.Bool("register-protected-tart-base", false, "add independently verified CVE-victim metadata without changing the selected SIP pair")
@@ -48,7 +49,7 @@ func cmdLabResources(args []string) {
 	// -json is an OUTPUT FORMAT for -base-demand, not a competing mode. Counting
 	// it as a mode would reject the documented `-base-demand -json` invocation.
 	jsonIsMode := *jsonOut && !*baseDemand && !*hardwareDemand
-	modes := labResourceModeCount(jsonIsMode, *sipOffBase, *sipOffFallbackBase, *sipOnBase, *clonePrefix, *protected, *protectedCVEVictims, *verificationTarget, *hostExactExemptionActive, *prompt, *refreshTartBases, *registerProtectedTartBase, *unregisterProtectedTartBase, *baseDemand, *hardwareDemand)
+	modes := labResourceModeCount(jsonIsMode, *sipOffBase, *sipOffFallbackBase, *sipOnBase, *clonePrefix, *protected, *protectedCVEVictims, *verificationTarget, *hostExactExemptionActive, *tartMaxConcurrent, *prompt, *refreshTartBases, *registerProtectedTartBase, *unregisterProtectedTartBase, *baseDemand, *hardwareDemand)
 	if modes != 1 {
 		fmt.Fprintln(os.Stderr, "lab-resources: choose exactly one output flag; no default output mode")
 		fs.Usage()
@@ -105,6 +106,11 @@ func cmdLabResources(args []string) {
 			os.Exit(1)
 		}
 		fmt.Println(written)
+		return
+	}
+
+	if *tartMaxConcurrent {
+		fmt.Println(labresources.EffectiveTartMaxConcurrent(labResourcesConfigPath(*configPath)))
 		return
 	}
 
@@ -175,15 +181,19 @@ func labResourceModeCount(modes ...bool) int {
 	return n
 }
 
-func loadLabResources(configPath string) (labresources.Resources, error) {
-	configPath = strings.TrimSpace(configPath)
-	if configPath != "" {
-		return labresources.Load(configPath)
+// labResourcesConfigPath resolves the lab resources path: explicit flag > env > default.
+func labResourcesConfigPath(configPath string) string {
+	if p := strings.TrimSpace(configPath); p != "" {
+		return p
 	}
 	if envPath := strings.TrimSpace(os.Getenv(labresources.EnvConfigPath)); envPath != "" {
-		return labresources.Load(envPath)
+		return envPath
 	}
-	return labresources.Load(defaultLabResourcesConfig)
+	return defaultLabResourcesConfig
+}
+
+func loadLabResources(configPath string) (labresources.Resources, error) {
+	return labresources.Load(labResourcesConfigPath(configPath))
 }
 
 // --- oracle-gated protected Tart base registration ---

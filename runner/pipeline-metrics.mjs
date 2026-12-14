@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { tartMaxConcurrent } from "./lib/tart-cap.mjs";
 import { RESOURCE_ABSENCE_SUBTYPES } from "./resource-absence-subtypes.mjs";
 import { readLogTailLines } from "./log-tail.mjs";
 import crypto from "node:crypto";
@@ -2261,7 +2262,7 @@ export function runtimeResourcePosture(root, hunter = {}, mlxDetail = "") {
       mlxEnabled: process.env.APPLEWORM_LOCAL_LLM === "1" || /mlx:advisory/i.test(providers),
       mlxActive: mlxStatusIsUp(mlxDetail),
       tartRunningVMs,
-      tartMaxRunning: Number(process.env.APPLEWORM_TART_MAX_RUNNING || process.env.APPLEWORM_VERIFY_VM_MAX_CONCURRENT || 2),
+      tartMaxRunning: tartMaxConcurrent(),
     },
   );
   return {

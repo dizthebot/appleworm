@@ -171,10 +171,20 @@ for row in rows:
 # therefore do not create a feedback action) when the Tart fleet is already at
 # its configured capacity. verify-vm repeats this check under its own run-slot
 # lock, which closes the race between this read-only preflight and admission.
+# Go owns the cap (env override > lab-resources tart.max_concurrent > default); fail closed to 1.
+tart_max_concurrent() {
+  local cap
+  cap="$(cd "$ROOT" && "$MEM" lab-resources -tart-max-concurrent 2>/dev/null)" || cap=""
+  if ! [[ "$cap" =~ ^[1-9][0-9]*$ ]]; then
+    echo "WARN tart cap: lab-resources -tart-max-concurrent unavailable; failing closed to 1" >&2
+    cap=1
+  fi
+  printf '%s\n' "$cap"
+}
+
 tart_fleet_has_capacity() {
   local cap
-  cap="${APPLEWORM_VERIFY_VM_MAX_CONCURRENT:-1}"
-  [[ "$cap" =~ ^[1-9][0-9]*$ ]] || cap=1
+  cap="$(tart_max_concurrent)"
   run_as_owner tart list --format json 2>/dev/null | \
     APPLEWORM_VERIFY_VM_MAX_CONCURRENT="$cap" python3 -c '
 import json, os, sys
