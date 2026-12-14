@@ -584,6 +584,9 @@ func cmdAppleCVEs(args []string) {
 			fixed, err := fixAppleCVEMissReviews(ctx, store, rows)
 			if err != nil {
 				fmt.Fprintln(os.Stderr, "apple-cves audit:", err)
+				if intelligence.IsAppleCVEStoreBusy(err) {
+					os.Exit(75) // EX_TEMPFAIL: transient contention, committed progress kept
+				}
 				os.Exit(1)
 			}
 			audit.FixedMissReview = fixed

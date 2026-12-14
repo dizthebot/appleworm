@@ -545,6 +545,9 @@ def run_apple_cve_miss_review_actuator(timeout=900):
         return apple_cves_miss_review_actuator_finding(None, ok=False, error="timed out after %ss" % timeout)
     except Exception as e:
         return apple_cves_miss_review_actuator_finding(None, ok=False, error=str(e))
+    if proc.returncode == 75:  # EX_TEMPFAIL: typed SQLITE_BUSY contention, progress kept
+        return ("WARN", "apple-cve-miss-review-actuator",
+                "miss-review actuator hit transient store contention (exit 75); committed progress kept, retry next pass", "")
     if proc.returncode != 0:
         return apple_cves_miss_review_actuator_finding(
             None, ok=False, error=_miss_review_actuator_error_tail(proc))

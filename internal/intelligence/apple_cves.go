@@ -21,7 +21,7 @@ import (
 	"strings"
 	"time"
 
-	_ "github.com/mattn/go-sqlite3"
+	sqlite3 "github.com/mattn/go-sqlite3"
 	"golang.org/x/net/html"
 
 	"github.com/hazcod/appleworm/internal/variantdiff"
@@ -194,15 +194,27 @@ func NewAppleCVEStore(path string) (*AppleCVEStore, error) {
 		db:     db,
 		client: &http.Client{Timeout: 30 * time.Second},
 	}
-	if _, err := db.Exec(`PRAGMA busy_timeout = 5000`); err != nil {
+	if _, err := db.Exec(`PRAGMA busy_timeout = 30000`); err != nil {
 		_ = db.Close()
 		return nil, err
 	}
+	// WAL is persistent: readers stop blocking the long miss-review writer.
+	// Best effort; a busy DB keeps its current journal mode.
+	_, _ = db.Exec(`PRAGMA journal_mode = WAL`)
 	if err := s.ensureSchema(); err != nil {
 		_ = db.Close()
 		return nil, err
 	}
 	return s, nil
+}
+
+// IsAppleCVEStoreBusy reports a typed SQLITE_BUSY/SQLITE_LOCKED error.
+func IsAppleCVEStoreBusy(err error) bool {
+	var se sqlite3.Error
+	if errors.As(err, &se) {
+		return se.Code == sqlite3.ErrBusy || se.Code == sqlite3.ErrLocked
+	}
+	return false
 }
 
 func (s *AppleCVEStore) Close() error {
