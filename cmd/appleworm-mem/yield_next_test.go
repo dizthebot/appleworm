@@ -25806,3 +25806,16 @@ func TestFeedbackFailureClassRemediationIgnoresGuardPresentTargetVerdicts(t *tes
 		t.Fatalf("entitlement-gate must still emit, got %d", len(got))
 	}
 }
+
+func TestReachableParserHotTargetBlockerClassUsesFailurePair(t *testing.T) {
+	hot := learning.HotTarget{Key: "k1", Readiness: 90, Score: 100}
+	lead := reachableParserHotTargetLeadKey(hot)
+	gates := map[string]reachableParserHotTargetGate{lead: {class: bountyNoProgressPrerequisiteMissing, failureClass: "reachability-wall", failureSubtype: "producer-absent"}}
+	if got := reachableParserHotTargetItem(hot, gates).BlockerClass; got != "producer-materialization" {
+		t.Fatalf("producer-absent got %q", got)
+	}
+	gates[lead] = reachableParserHotTargetGate{class: bountyNoProgressPrerequisiteMissing}
+	if got := reachableParserHotTargetItem(hot, gates).BlockerClass; got != "external-admission" {
+		t.Fatalf("fallback got %q", got)
+	}
+}

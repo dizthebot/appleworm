@@ -125,7 +125,12 @@ func reachableParserHotTargetItem(hot learning.HotTarget, gates map[string]reach
 		item.FailureClass = gate.failureClass
 		item.FailureSubtype = gate.failureSubtype
 		item.NextAction = gate.nextAction
-		item.BlockerClass = yieldNextBlockerClassForBountyNoProgress(gate.class)
+		// One typed pair, one class: the failure-pair mapping wins so
+		// producer-absent/consumer-absent never split from the non-hot-target path.
+		item.BlockerClass = yieldNextBlockerClassForFailure(gate.failureClass, gate.failureSubtype)
+		if item.BlockerClass == "" {
+			item.BlockerClass = yieldNextBlockerClassForBountyNoProgress(gate.class)
+		}
 		applyBountyPrerequisiteMissingCooldown(&item, gate.reason)
 	}
 	return item
