@@ -1189,6 +1189,15 @@ type OutcomeEvent struct {
 	CoverageKey        string                `json:"coverage_key,omitempty"`
 	Build              string                `json:"build,omitempty"`
 	SandboxImpact      string                `json:"sandbox_impact,omitempty"`
+	// Typed Gate-0 boundary facts, persisted so a later replay (regate) judges a row with the same
+	// SelfHarness / SameUIDNoBoundary / sandbox-impact inputs Observe saw. Absent on older rows.
+	SelfHarness              bool `json:"self_harness,omitempty"`
+	BoundaryUIDsReported     bool `json:"boundary_uids_reported,omitempty"`
+	AttackerUID              int  `json:"attacker_uid,omitempty"`
+	VictimUID                int  `json:"victim_uid,omitempty"`
+	AttackerSandboxed        bool `json:"attacker_sandboxed,omitempty"`
+	EntitlementGated         bool `json:"entitlement_gated,omitempty"`
+	AttackerCSPlatformBinary bool `json:"attacker_cs_platform_binary,omitempty"`
 	// PreTargetBlockedSet/PreTargetBlocked are the durable scheduler-state fields
 	// for attempts that stopped before the Apple target trigger. Consumers must
 	// key off these instead of parsing note prose.
@@ -1301,7 +1310,10 @@ func RecordOutcome(r AttemptResult) float64 {
 		ExploitStage:      mergeExploitStageContract(nil, r.ExploitStage),
 		RootCauseLocation: r.RootCauseLocation,
 		Class:             r.Class, Method: r.Method, Location: r.Location, CoverageKey: r.CoverageKey, Build: build,
-		SandboxImpact:    strings.TrimSpace(r.SandboxImpact),
+		SandboxImpact: strings.TrimSpace(r.SandboxImpact),
+		SelfHarness:   r.SelfHarness, BoundaryUIDsReported: r.BoundaryUIDsReported,
+		AttackerUID: r.AttackerUID, VictimUID: r.VictimUID, AttackerSandboxed: r.AttackerSandboxed,
+		EntitlementGated: r.EntitlementGated, AttackerCSPlatformBinary: r.AttackerCSPlatformBinary,
 		PreTargetBlocked: r.PreTargetBlocked, PreTargetBlockedSet: r.PreTargetBlockedSet,
 		CoverageAdmitted: r.CoverageAdmitted, CoverageAdmittedSet: r.CoverageAdmittedSet,
 		FailureSubtype:            strings.TrimSpace(r.FailureSubtype),

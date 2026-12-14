@@ -7,7 +7,9 @@ import (
 	"os"
 	"runtime/debug"
 	"sort"
+	"strconv"
 	"strings"
+	"time"
 )
 
 // Crash re-gate: self-healing for gate / IPS-classifier changes.
@@ -33,6 +35,10 @@ const (
 	RegateRoute   RegateAction = "route"
 	RegateSurface RegateAction = "surface"
 	RegateSkip    RegateAction = "skip"
+	// RegateRouteImplicitConversion: a plain leaked/crashed outcome row, recorded before Observe claimed
+	// implicit conversions, whose lead's escalation is STILL open at a sub-artifact stage and which passes
+	// today's gates as an implicit conversion. Banked and advanced without a new outcome row or bandit update.
+	RegateRouteImplicitConversion RegateAction = "route-implicit-conversion"
 )
 
 // Typed skip reasons (Reason column) so a probe can say WHY a row was not routed.
@@ -42,10 +48,21 @@ const (
 	RegateSkipStandingGate   = "standing-gate"
 	RegateSkipLiveRefuses    = "live-routing-refuses"
 	RegateSkipDuplicateInRun = "same-lead-already-routed"
+	// RegateSkipImplicitGate: the implicit claim was nominated but a current gate (impact, suppress,
+	// submitted-surface, quarantine, killed-fp, repeat-conversion) stripped it.
+	RegateSkipImplicitGate = "implicit-claim-stripped-by-gate"
 )
+
+// regateImplicitWindowEnv overrides the implicit-conversion replay window, in days.
+const regateImplicitWindowEnv = "AVHS_REGATE_IMPLICIT_WINDOW_DAYS"
+
+const regateImplicitWindowDefaultDays = 30
 
 type RegateOptions struct {
 	DryRun bool // evaluate only: write no escalation, finding, cache, or surfaced state
+	// ImplicitWindowDays bounds the implicit-conversion replay to outcome rows newer than this many days.
+	// 0 = AVHS_REGATE_IMPLICIT_WINDOW_DAYS, else 30.
+	ImplicitWindowDays int
 }
 
 type RegateRow struct {
@@ -281,6 +298,9 @@ func RegateCrashArtifacts(opts RegateOptions) RegateReport {
 		rep.Rows = append(rep.Rows, row)
 	}
 
+	// IMPLICIT: plain artifact rows recorded before implicit conversion existed.
+	regateImplicitConversions(opts, evs, rows, routedKeys, &rep)
+
 	// REVERSE: banked, but failing the current gates. Surfaced, never closed.
 	surfaced := map[string]RegateRow{}
 	for _, f := range ConfirmedFindings() {
@@ -334,4 +354,93 @@ func RegateCrashArtifacts(opts RegateOptions) RegateReport {
 		}
 	}
 	return rep
+}
+
+func regateImplicitWindow(opts RegateOptions) time.Duration {
+	days := opts.ImplicitWindowDays
+	if days <= 0 {
+		if v, err := strconv.Atoi(strings.TrimSpace(os.Getenv(regateImplicitWindowEnv))); err == nil && v > 0 {
+			days = v
+		}
+	}
+	if days <= 0 {
+		days = regateImplicitWindowDefaultDays
+	}
+	return time.Duration(days) * 24 * time.Hour
+}
+
+// regateReplayAttempt rebuilds the attempt Observe saw for a recorded outcome row: the routing fields
+// attemptFromOutcomeEvent carries plus the typed fields the claim gates read.
+func regateReplayAttempt(ev OutcomeEvent) AttemptResult {
+	r := attemptFromOutcomeEvent(ev)
+	r.FAR, r.Class, r.RootCauseLocation, r.Method, r.Location, r.CoverageKey = ev.FAR, ev.Class, ev.RootCauseLocation, ev.Method, ev.Location, ev.CoverageKey
+	r.SandboxImpact, r.ExfilSink, r.LeakSensitivity, r.CrashVerdict = ev.SandboxImpact, ev.ExfilSink, ev.LeakSensitivity, ev.CrashVerdict
+	r.SelfHarness, r.BoundaryUIDsReported, r.AttackerUID, r.VictimUID = ev.SelfHarness, ev.BoundaryUIDsReported, ev.AttackerUID, ev.VictimUID
+	r.AttackerSandboxed, r.EntitlementGated, r.AttackerCSPlatformBinary = ev.AttackerSandboxed, ev.EntitlementGated, ev.AttackerCSPlatformBinary
+	r.Lead = leadKey(r)
+	if kind, rep := classifyCrashArtifact(r.Evidence); kind != crashArtifactNone && rep.SelfHarness {
+		r.SelfHarness = true
+	}
+	return r
+}
+
+// regateImplicitConversions replays stranded plain leaked/crashed rows. Observe claims an implicit
+// conversion only at write time, so a row observed before that claim existed was recorded plain, banked
+// no finding, and counted as no-progress against an escalation it actually decided. Each candidate runs
+// through applyClaimGates, the SAME chain live Observe applies, against the pass-local escalation
+// snapshot. A pass banks it (recordFinding) and advances the escalation (routeEscalation); it writes no
+// outcome row and does not touch the strategy bandit. Replaying advances the escalation off the
+// sub-artifact stage, and at most one row per escalation key routes per run, so reruns are no-ops.
+func regateImplicitConversions(opts RegateOptions, evs []OutcomeEvent, rows map[string]Escalation, routedKeys map[string]bool, rep *RegateReport) {
+	cutoff := time.Now().Add(-regateImplicitWindow(opts)).Unix()
+	lookup := func(key string) (Escalation, bool) { e, ok := rows[key]; return e, ok }
+	noIgnore := func(AttemptResult, string) {}
+	order := make([]int, 0, len(evs))
+	for i, ev := range evs {
+		if ev.Unix >= cutoff {
+			order = append(order, i)
+		}
+	}
+	sort.SliceStable(order, func(a, b int) bool { return evs[order[a]].Unix > evs[order[b]].Unix }) // newest first
+	for _, i := range order {
+		ev := evs[i]
+		oc := strings.ToLower(strings.TrimSpace(ev.Outcome))
+		if (oc != "leaked" && oc != "crashed") || ev.Novel || ev.Converted || ev.ImplicitConversion {
+			continue
+		}
+		r := regateReplayAttempt(ev)
+		key := escalationAttemptKey(r, r.Lead)
+		if key == "" {
+			continue
+		}
+		if e, ok := rows[key]; !ok || e.Status != StatusOpen || (e.Stage != StagePrimitive && e.Stage != StageBoundary) {
+			continue // the escalation is not waiting on this artifact (or was already advanced)
+		}
+		row := RegateRow{Lead: r.Lead, Surface: r.Surface, FAR: r.FAR, Evidence: r.Evidence}
+		if routedKeys[key] {
+			row.Action, row.Reason = RegateSkip, RegateSkipDuplicateInRun
+			rep.Rows = append(rep.Rows, row)
+			continue
+		}
+		rep.Scanned++
+		if _, ok := implicitConversionStageIn(r, lookup); !ok {
+			row.Action, row.Reason = RegateSkip, RegateSkipStillFails
+			rep.Rows = append(rep.Rows, row)
+			continue
+		}
+		g, _ := applyClaimGates(r, lookup, noIgnore)
+		if !g.ImplicitConversion || !g.Converted {
+			row.Action, row.Reason = RegateSkip, RegateSkipImplicitGate
+			rep.Rows = append(rep.Rows, row)
+			continue
+		}
+		row.Action = RegateRouteImplicitConversion
+		routedKeys[key] = true
+		rep.Routed++
+		if !opts.DryRun {
+			recordFinding(g, Reward(g))
+			routeEscalation(g)
+		}
+		rep.Rows = append(rep.Rows, row)
+	}
 }
