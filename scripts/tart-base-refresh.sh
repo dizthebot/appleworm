@@ -199,6 +199,23 @@ TART_DELETE_TIMEOUT_SEC="${APPLEWORM_TART_BASE_REFRESH_TART_DELETE_TIMEOUT_SEC:-
 VERIFY_VM_SMOKE_TIMEOUT_SEC="${APPLEWORM_TART_BASE_REFRESH_VERIFY_VM_SMOKE_TIMEOUT_SEC:-1200}"
 VERIFY_VM_ENV_PROOF_TIMEOUT="${APPLEWORM_TART_BASE_REFRESH_VERIFY_VM_ENV_PROOF_TIMEOUT:-${APPLEWORM_VERIFY_VM_ENV_PROOF_TIMEOUT:-4m}}"
 
+# Base builds rank below hunter verify-vm: a live waiter marker (written by verify-vm while it
+# queues for a run slot) means a conversion is waiting, so defer the multi-hour rebuild.
+defer_for_verify_vm_waiter() {
+  local dir="${APPLEWORM_VERIFY_VM_WAITER_DIR:-$LOCKROOT/appleworm-verify-vm-waiters}" w wpid
+  [ -d "$dir" ] || return 0
+  for w in "$dir"/*.waiting; do
+    [ -e "$w" ] || continue
+    wpid="$(cat "$w" 2>/dev/null || true)"
+    if [ -n "$wpid" ] && kill -0 "$wpid" 2>/dev/null; then
+      log "WAIT: verify-vm pid $wpid is queued for a run slot; deferring base refresh"
+      return 75
+    fi
+    rm -f "$w" 2>/dev/null || true
+  done
+  return 0
+}
+
 acquire_run_lock() {
   mkdir -p "$(dirname "$RUN_LOCKDIR")"
   if ! mkdir "$RUN_LOCKDIR" 2>/dev/null; then
@@ -1698,6 +1715,7 @@ create_sipoff_candidate() {
 }
 
 acquire_run_lock || exit $?
+if ! defer_for_verify_vm_waiter; then release_run_lock; exit 0; fi
 now="$(date +%s)"
 last="$(cat "$LAST" 2>/dev/null || echo 0)"
 if [ "$FORCE" != "1" ] && [ "$last" -gt 0 ] && [ $((now - last)) -lt "$COOLDOWN_SEC" ]; then
