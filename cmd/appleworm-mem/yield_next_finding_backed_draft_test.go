@@ -120,3 +120,26 @@ func TestFindingBackedDraftWithNoProgressAttemptRotatesBelowFloor(t *testing.T) 
 		t.Fatalf("rotated priority=%d, want floor-55=%d (lifted=%d)", row.Priority, findingBackedDraftPriorityFloor-55, lifted.Priority)
 	}
 }
+
+// After the probe scaffold stopped emitting internal branding (1b031403), a fresh finding scaffold
+// carries ONLY scaffold residue (missing root ZIP), which packageLintIssueRecordsAreInertScaffoldDraft
+// classifies as inert and drops from the queue entirely. A finding-backed draft is never inert: it must
+// still be served (at the floor), while a scaffold with no finding/escalation behind it stays skipped.
+func TestFindingBackedResidueOnlyScaffoldIsNotSkippedAsInert(t *testing.T) {
+	data := t.TempDir()
+	setYieldNextFixtureEnv(t, data)
+	root := filepath.Join(data, "submissions")
+	dir := addendumWriteStatus(t, root, "1700000200-synthetic-clean-scaffold", fbdDraftStatus("autonomous"))
+	writeTestFile(t, filepath.Join(dir, "apple", "REPORT.md"), "# Synthetic draft\n\nScaffold boilerplate.\n")
+	for _, it := range yieldNextFromPackages(fbdOpts(root)) {
+		if it.PackageDir == dir {
+			t.Skipf("residue-only scaffold is not classified inert in this fixture (%s/%d); nothing to prove", it.Kind, it.Priority)
+		}
+	}
+	opts := fbdOpts(root)
+	opts.findings = []learning.Finding{fbdFinding(fbdLead)}
+	row := fbdRow(t, yieldNextFromPackages(opts), dir)
+	if row.Priority < findingBackedDraftPriorityFloor {
+		t.Fatalf("finding-backed residue-only scaffold served at %d, want >= %d", row.Priority, findingBackedDraftPriorityFloor)
+	}
+}

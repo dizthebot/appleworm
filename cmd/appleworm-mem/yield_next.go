@@ -10997,7 +10997,10 @@ func yieldNextFromPackages(opts yieldNextOptions) []yieldNextItem {
 		if packageStatusSuppressesPackageWork(statusRec) && !holdExpired {
 			continue
 		}
-		if packageLintIssueRecordsAreInertScaffoldDraft(status, issueRecords) {
+		// A scaffold drafted from a typed finding (or an artifact-stage escalation) is the closest-to-payout
+		// packaging work, not inert residue: keep it in the repair queue, where the floor and the no-progress
+		// rotation below govern it.
+		if packageLintIssueRecordsAreInertScaffoldDraft(status, issueRecords) && !packageStatusFindingBackedDraft(statusRec, findingBacked) {
 			continue
 		}
 		if packageStatusAutonomousRepairable(statusRec) && len(issues) == 0 {
