@@ -156,6 +156,49 @@ FAKE_BLOCKER_CLASS= run_builder >/dev/null; wait_calls $((n + 1))
 check "--reset re-arms the build" "$((n + 1))" "$(ncalls)"
 teardown
 
+# 5b. setup-screen-drift blocker: gated like a durable one, but re-armed automatically once the Packer template changes
+setup
+mkdir -p "$T/root/scripts"; echo 'template v1' > "$T/root/scripts/tart-sipon-ipsw.pkr.hcl"
+sha1="$(shasum -a 256 "$T/root/scripts/tart-sipon-ipsw.pkr.hcl" | cut -d' ' -f1)"
+demand 25G76:9
+FAKE_BLOCKER_CLASS=victim-sipon-setup-screen-drift run_builder >/dev/null
+wait_calls 1; wait_dead "$(state_field 25G76 pid)"
+out="$(FAKE_BLOCKER_CLASS= run_builder)"
+contains "drift blocker is operator-gated" "OPERATOR_GATED build=25G76 blocker_class=victim-sipon-setup-screen-drift" "$out"
+check "failure records the template sha256" "$sha1" "$(state_field 25G76 template_sha256)"
+out="$(run_builder)"
+contains "unchanged template does not re-arm" "SKIP reason=operator-gated" "$out"
+case "$out" in *REARM*) echo "FAIL: unchanged template re-armed"; fail=1 ;; esac
+check "no relaunch with unchanged template" "1" "$(ncalls)"
+echo 'template v2 (new flow)' > "$T/root/scripts/tart-sipon-ipsw.pkr.hcl"
+out="$(FAKE_BLOCKER_CLASS= run_builder)"
+contains "changed template re-arms the drift build" "REARM build=25G76 reason=template-changed" "$out"
+wait_calls 2
+contains "re-armed build relaunches" "--build 25G76" "$(tail -1 "$T/calls")"
+teardown
+
+# 5c. unreadable template never re-arms; a durable (non-drift) gate never re-arms on template change
+setup
+mkdir -p "$T/root/scripts"; echo 'template v1' > "$T/root/scripts/tart-sipon-ipsw.pkr.hcl"
+demand 25G76:9
+FAKE_BLOCKER_CLASS=victim-sipon-setup-screen-drift run_builder >/dev/null
+wait_calls 1; wait_dead "$(state_field 25G76 pid)"
+FAKE_BLOCKER_CLASS= run_builder >/dev/null
+mv "$T/root/scripts/tart-sipon-ipsw.pkr.hcl" "$T/root/scripts/tart-sipon-ipsw.pkr.hcl.gone"
+out="$(FAKE_BLOCKER_CLASS= run_builder)"
+case "$out" in *REARM*) echo "FAIL: unreadable template re-armed"; fail=1 ;; *) echo "ok: unreadable template never re-arms" ;; esac
+teardown
+setup
+mkdir -p "$T/root/scripts"; echo 'template v1' > "$T/root/scripts/tart-sipon-ipsw.pkr.hcl"
+demand 25G76:9
+FAKE_BLOCKER_CLASS=victim-sipon-packer-failed run_builder >/dev/null
+wait_calls 1; wait_dead "$(state_field 25G76 pid)"
+FAKE_BLOCKER_CLASS= run_builder >/dev/null
+echo 'template v2' > "$T/root/scripts/tart-sipon-ipsw.pkr.hcl"
+out="$(FAKE_BLOCKER_CLASS= run_builder)"
+case "$out" in *REARM*) echo "FAIL: non-drift durable gate re-armed"; fail=1 ;; *) echo "ok: non-drift durable gate is not re-armed by template changes" ;; esac
+teardown
+
 # 6. non-macOS and malformed typed rows are skipped with typed reasons
 setup
 python3 - "$FAKE_DEMAND" <<'P'

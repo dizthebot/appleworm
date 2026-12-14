@@ -410,4 +410,13 @@ if grep -Fq 'launchctl kickstart -kp "gui/$(id -u)/org.cirruslabs.tart-guest-age
   exit 1
 fi
 
+# scripts/packer_stall_evidence.py classifies a stall as Setup Assistant drift only while the desktop
+# text has never been OCR'd; that boundary is this template's own `<wait 'Finder'>` step.
+EVIDENCE_PY="$ROOT/scripts/packer_stall_evidence.py"
+desktop_marker="$(sed -n 's/^DESKTOP_MARKER = "\(.*\)"$/\1/p' "$EVIDENCE_PY")"
+[ -n "$desktop_marker" ] && grep -Fq "<wait '$desktop_marker'>" "$PACKER" || {
+  echo "packer_stall_evidence.py DESKTOP_MARKER ('$desktop_marker') must match a <wait '...'> desktop-boundary step in the sipon template" >&2
+  exit 1
+}
+
 echo "tart sip-on IPSW Packer boot command tests passed"

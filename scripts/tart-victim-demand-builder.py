@@ -22,7 +22,11 @@ resolver (`appledb-resolve-ipsw.py --resolve-version`), which only knows macOS r
 
 This script never deletes anything. Disk pressure means skip.
 
-Typed log verbs: LAUNCH, SKIP reason=..., BACKOFF, OPERATOR_GATED.
+A `*-setup-screen-drift` blocker (Setup Assistant showed a screen the Packer template does not handle)
+is operator-gated like any durable one, but the template sha256 is recorded with the failure and the
+gate is lifted automatically (REARM) once scripts/tart-sipon-ipsw.pkr.hcl differs from that recording.
+
+Typed log verbs: LAUNCH, SKIP reason=..., BACKOFF, OPERATOR_GATED, REARM.
 State: data/tart_victim_demand_state.json (gitignored). `--reset <build>` clears an operator gate.
 """
 
@@ -30,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import hashlib
 import importlib.util
 import json
 import os
@@ -45,6 +50,7 @@ RESOLVER = os.environ.get("APPLEWORM_APPLEDB_RESOLVER") or os.path.join(ROOT, "s
 TARGETS = os.environ.get("APPLEWORM_MACOS_VARIANT_TARGETS") or os.path.join(ROOT, "data", "intel", "macos_variant_targets.json")
 DEST_ROOT = os.environ.get("APPLEWORM_MACOS_IPSW_ROOT") or os.path.join(os.path.expanduser("~"), "ipsw-macos")
 RUNTIME_CFG = os.environ.get("APPLEWORM_RUNTIME_CONFIG") or os.path.join(ROOT, "config", "runtime.yaml")
+TEMPLATE = os.environ.get("APPLEWORM_TART_SIPON_TEMPLATE") or os.path.join(ROOT, "scripts", "tart-sipon-ipsw.pkr.hcl")
 BLOCKER = os.path.join(ROOT, "work", "tart-cve-victim-stage.blocker.json")
 STATE_PATH = os.environ.get("APPLEWORM_TART_VICTIM_DEMAND_STATE") or os.path.join(ROOT, "data", "tart_victim_demand_state.json")
 LOG_PATH = os.path.join(ROOT, "logs", "tart-victim-demand-builder.log")
@@ -54,6 +60,8 @@ DATA_VOLUME = os.environ.get("APPLEWORM_TART_VICTIM_DEMAND_DATA_VOLUME", "/Syste
 # Everything else is durable and goes to the operator. `victim-disk-floor` is a pure resource gate.
 TRANSIENT_CLASS_SUFFIXES = ("-vnc-stall", "-interrupted")
 TRANSIENT_CLASSES = frozenset({"victim-disk-floor"})
+# Durable, but fixed by a Packer template edit: re-armed automatically when the template sha256 changes.
+TEMPLATE_REARM_SUFFIX = "-setup-screen-drift"
 
 BACKOFF_BASE_SEC = int(os.environ.get("APPLEWORM_TART_VICTIM_DEMAND_BACKOFF_BASE_SEC", "1800"))
 BACKOFF_MAX_SEC = int(os.environ.get("APPLEWORM_TART_VICTIM_DEMAND_BACKOFF_MAX_SEC", "21600"))
@@ -121,6 +129,15 @@ def pid_is_stage(pid) -> bool:
 
 def is_transient(cls: str) -> bool:
     return cls in TRANSIENT_CLASSES or cls.endswith(TRANSIENT_CLASS_SUFFIXES)
+
+
+def template_sha256() -> str:
+    """sha256 of the SIP-on Packer template bytes, or "" when unreadable."""
+    try:
+        with open(TEMPLATE, "rb") as fh:
+            return hashlib.sha256(fh.read()).hexdigest()
+    except OSError:
+        return ""
 
 
 def backoff_sec(failures: int) -> int:
@@ -279,6 +296,14 @@ def reconcile(state: dict, in_demand: set, now: int):
     builds = state.setdefault("builds", {})
     for key in list(builds):
         entry = builds[key]
+        if entry.get("state") == "operator_gated" and str(entry.get("blocker_class") or "").endswith(TEMPLATE_REARM_SUFFIX):
+            recorded, current = str(entry.get("template_sha256") or ""), template_sha256()
+            if recorded and current and recorded != current:
+                for field in ("gate_reason", "gated_unix"):
+                    entry.pop(field, None)
+                entry.update(state="backoff", next_retry_unix=now, failures=0)
+                events.append(("REARM", dict(build=entry["build"], reason="template-changed", blocker_class=entry.get("blocker_class"))))
+                continue
         if entry.get("state") != "launched":
             if key not in in_demand and entry.get("state") != "operator_gated":
                 del builds[key]
@@ -296,6 +321,12 @@ def reconcile(state: dict, in_demand: set, now: int):
             entry["next_action"] = str(blocker.get("next_action") or "")
             entry["reason"] = str(blocker.get("reason") or "")[:300]
             entry["failures"] = int(entry.get("failures") or 0) + 1
+            # The template the failed build actually ran with (captured at launch), else the current one.
+            sha = str(entry.get("launch_template_sha256") or "") or template_sha256()
+            if sha:
+                entry["template_sha256"] = sha
+            else:
+                entry.pop("template_sha256", None)
             if is_transient(cls) and entry["failures"] < MAX_TRANSIENT_FAILURES:
                 wait = backoff_sec(entry["failures"])
                 entry.update(state="backoff", next_retry_unix=now + wait)
@@ -399,7 +430,7 @@ def decide(state: dict, now: int, dry_run: bool):
         out.close()
         builds[build] = dict(
             (entry or {}), build=build, version=version, state="launched", pid=child.pid,
-            launch_unix=now, launches=attempts, failures=int((entry or {}).get("failures") or 0),
+            launch_unix=now, launches=attempts, launch_template_sha256=template_sha256(), failures=int((entry or {}).get("failures") or 0),
         )
         return "LAUNCH", dict(build=build, version=version, pid=child.pid, lead_count=cand["lead_count"], launches=attempts, **extra), demand_meta
 

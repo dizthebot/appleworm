@@ -10,6 +10,12 @@
 # PACKER_VNC_STALL_SEC seconds, the half-built VM is removed via the caller's cleanup hook, and the
 # build is retried PACKER_VNC_STALL_RETRIES times.
 #
+# A stall is NOT always host-side: when Setup Assistant shows a screen the template's OCR step does not
+# expect, the plugin waits forever on a static screen, which the VNC server also stops updating. Before any
+# retry the attempt's log (Packer truncates it per attempt) is classified by scripts/packer_stall_evidence.py;
+# a `setup-screen-drift` is not retried (same template = same hang) and the caller gets PACKER_STALL_KIND /
+# PACKER_STALL_EVIDENCE_JSON so it can file a template-repair blocker instead of a retryable VNC one.
+#
 # Callers (tart-cve-victim-stage.sh, tart-base-refresh.sh) must set ROOT, and may define:
 #   log()                      -- logger (falls back to echo)
 #   PACKER_STALL_CLEANUP_FN    -- name of a function called with the VM name to delete the half-built VM
@@ -29,7 +35,8 @@ packer_stall_log() {
 }
 
 # run_sipon_packer_guarded <deadline-sec> <packer-log> <vm-name> <output-log> <packer build args...>
-# rc = rc of the final attempt (PACKER_VNC_STALL_EXIT when it stalled). Sets PACKER_STALL_ATTEMPTS.
+# rc = rc of the final attempt (PACKER_VNC_STALL_EXIT when it stalled). Sets PACKER_STALL_ATTEMPTS and,
+# on a stall, exports PACKER_STALL_KIND (vnc-stall|setup-screen-drift) and PACKER_STALL_EVIDENCE_JSON.
 run_sipon_packer_guarded() {
 	psg_deadline="$1"; psg_plog="$2"; psg_vm="$3"; psg_out="$4"
 	shift 4
@@ -44,6 +51,9 @@ run_sipon_packer_guarded() {
 		return $?
 	fi
 	PACKER_STALL_ATTEMPTS=0
+	PACKER_STALL_KIND=""
+	PACKER_STALL_EVIDENCE_JSON=""
+	export PACKER_STALL_KIND PACKER_STALL_EVIDENCE_JSON
 	while :; do
 		PACKER_STALL_ATTEMPTS=$((PACKER_STALL_ATTEMPTS + 1))
 		PACKER_LOG=1 PACKER_LOG_PATH="$psg_plog" "$ROOT/scripts/bounded-command.sh" --deadline "$psg_deadline" \
@@ -51,12 +61,25 @@ run_sipon_packer_guarded() {
 			--stall-ignore "$PACKER_VNC_STALL_IGNORE_REGEX" -- packer build "$@" >>"$psg_out" 2>&1
 		psg_rc=$?
 		[ "$psg_rc" -eq "$PACKER_VNC_STALL_EXIT" ] || return "$psg_rc"
-		packer_stall_log "VNC_STALL: packer build for $psg_vm made no progress for ${PACKER_VNC_STALL_SEC}s (attempt $PACKER_STALL_ATTEMPTS of $((PACKER_VNC_STALL_RETRIES + 1))); log=$psg_plog"
+		PACKER_STALL_KIND="vnc-stall"
+		PACKER_STALL_EVIDENCE_JSON=""
+		if [ -f "$ROOT/scripts/packer_stall_evidence.py" ]; then
+			psg_evidence="$(python3 "$ROOT/scripts/packer_stall_evidence.py" "$psg_plog" 2>/dev/null | head -n 1)" || psg_evidence=""
+			if [ -n "$psg_evidence" ]; then
+				PACKER_STALL_EVIDENCE_JSON="$psg_evidence"
+				psg_kind="$(printf '%s' "$psg_evidence" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("kind",""))' 2>/dev/null)" || psg_kind=""
+				[ "$psg_kind" = "setup-screen-drift" ] && PACKER_STALL_KIND="setup-screen-drift"
+			fi
+		fi
+		psg_click="$(printf '%s' "$PACKER_STALL_EVIDENCE_JSON" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("last_click") or "")' 2>/dev/null)" || psg_click=""
+		packer_stall_log "VNC_STALL: packer build for $psg_vm made no progress for ${PACKER_VNC_STALL_SEC}s (attempt $PACKER_STALL_ATTEMPTS of $((PACKER_VNC_STALL_RETRIES + 1))) kind=$PACKER_STALL_KIND last_click=${psg_click:-none}; log=$psg_plog"
 		# The wrapper's TERM/KILL may not give Packer time to run its own cleanup; remove the half-built VM
 		# so the retry (and any later RESUME probe) cannot pick it up.
 		if [ -n "${PACKER_STALL_CLEANUP_FN:-}" ] && declare -F "$PACKER_STALL_CLEANUP_FN" >/dev/null 2>&1; then
 			"$PACKER_STALL_CLEANUP_FN" "$psg_vm" || true
 		fi
+		# Drift is deterministic: the same template hangs on the same screen, so a retry only burns a VM slot.
+		[ "$PACKER_STALL_KIND" != "setup-screen-drift" ] || return "$psg_rc"
 		[ "$PACKER_STALL_ATTEMPTS" -le "$PACKER_VNC_STALL_RETRIES" ] || return "$psg_rc"
 	done
 }

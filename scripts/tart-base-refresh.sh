@@ -1287,8 +1287,14 @@ packer_failure_class() {
 	packer_failure_durable="${2:-}"
 	packer_failure_rc="${3:-}"
 	if [ "$packer_failure_rc" = "${PACKER_VNC_STALL_EXIT:-123}" ]; then
-		# A VNC framebuffer stall is host-side flakiness, not a template defect, once retries are spent.
-		printf '%s\n' "${packer_failure_durable%-packer-failed}-vnc-stall"
+		# packer-stall-guard.sh classifies the stall from the attempt's log. A stable Setup Assistant screen
+		# (setup-screen-drift) is a template defect that needs a version-flow edit; anything else is host-side
+		# VNC flakiness, retryable once retries are spent.
+		if [ "${PACKER_STALL_KIND:-}" = "setup-screen-drift" ]; then
+			printf '%s\n' "${packer_failure_durable%-packer-failed}-setup-screen-drift"
+		else
+			printf '%s\n' "${packer_failure_durable%-packer-failed}-vnc-stall"
+		fi
 		return 0
 	fi
 	if [ "$packer_failure_rc" = "124" ]; then
@@ -1305,6 +1311,16 @@ packer_failure_class() {
 
 # packer_failure_next_action <class> <durable-class> <template> <durable-next-action>
 packer_failure_next_action() {
+	case "${1:-}" in
+	*-setup-screen-drift)
+		printf 'Setup Assistant drift on this macOS version: the build stalled on a stable screen (see stall_evidence in the reason: last_screen) lacking the next boot step target after last_click; adjust the version-selected flow in %s (local.setup_assistant_*_steps, selected from host_version) to the observed text and extend the packer-console flow pin in scripts/test-tart-sipon-ipsw-packer.sh; the refresh retries once the template changes\n' "${3:-the Packer template}"
+		return 0
+		;;
+	*-vnc-stall)
+		printf 'retry this packer rung; the VZ VNC server stopped delivering frames (host-side) and the stall did not match the Setup Assistant drift signature; edit %s only for a setup-screen-drift blocker\n' "${3:-the Packer template}"
+		return 0
+		;;
+	esac
 	if [ "${1:-}" = "${2:-}" ]; then
 		printf '%s\n' "${4:-}"
 		return 0
@@ -1538,7 +1554,7 @@ build_sipon_candidate_rung() {
 				sipon_durable_class="${sipon_durable_class:-sipon-ipsw-packer-failed}"
 				sipon_failure_class="$(packer_failure_class "$packer_log" "$sipon_durable_class" "$packer_rc")"
 				record_sipon_rung_failure "$sipon_failure_class" \
-					"SIP-on IPSW Packer build failed for $tmp from $ipsw; packer_rc=$packer_rc timeout=${IPSW_PACKER_TIMEOUT_SEC}s log=$packer_log" \
+					"SIP-on IPSW Packer build failed for $tmp from $ipsw; packer_rc=$packer_rc timeout=${IPSW_PACKER_TIMEOUT_SEC}s log=$packer_log${PACKER_STALL_EVIDENCE_JSON:+ stall_evidence=$PACKER_STALL_EVIDENCE_JSON}" \
 					"$(packer_failure_next_action "$sipon_failure_class" "$sipon_durable_class" "$sipon_packer" \
 						"inspect the Setup Assistant Packer log and repair scripts/tart-sipon-ipsw.pkr.hcl boot_command or guest-agent provisioning; keep old configured bases")"
 				return 1
