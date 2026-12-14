@@ -537,6 +537,22 @@ def _find_dead_pid():
             continue
     raise RuntimeError("no dead pid found")
 
+class PairBracketsFixTest(unittest.TestCase):
+    def test_post_fix_pair_rejected(self):
+        self.assertFalse(vkd.pair_old_precedes_fix("26.6", "26.6.1"))
+        self.assertFalse(vkd.pair_old_precedes_fix("26.6", "26.6"))
+        self.assertFalse(vkd.pair_old_precedes_fix("27", "27.0"))
+
+    def test_bracketing_pair_accepted(self):
+        self.assertTrue(vkd.pair_old_precedes_fix("26.6", "26.5.1"))
+        self.assertTrue(vkd.pair_old_precedes_fix("27", "26.6.2"))
+        self.assertTrue(vkd.pair_old_precedes_fix("27.2", "27.1"))
+
+    def test_unparseable_fails_closed(self):
+        self.assertFalse(vkd.pair_old_precedes_fix("26.6", ""))
+        self.assertFalse(vkd.pair_old_precedes_fix("26.6", "abc"))
+        self.assertFalse(vkd.pair_old_precedes_fix("", "26.5"))
+
 
 if __name__ == "__main__":
     unittest.main()

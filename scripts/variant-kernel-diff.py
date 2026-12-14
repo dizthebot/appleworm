@@ -433,6 +433,33 @@ def image_covered(target_image, delta_images, ranked_tokens):
     return target_image.split(".")[-1] in ranked_tokens
 
 
+def _version_tuple(version):
+    parts = []
+    for piece in str(version).strip().split("."):
+        if not piece.isdigit():
+            return None
+        parts.append(int(piece))
+    while len(parts) < 3:
+        parts.append(0)
+    return tuple(parts)
+
+
+def pair_old_precedes_fix(row_version, old_version):
+    """True when the pair's OLD build is strictly before the release the row was fixed in.
+
+    version_series_match only checks the NEW side, so a row fixed in 26.6 was attributed to the
+    26.6.1 -> 26.6.2 pair: both builds are post-fix, the patch cannot be in that diff, and the
+    row sat diffed on wrong-pair evidence (CVE-2026-28982). The old version must sort before the
+    row's fixed version ("27" is 27.0.0, "26.6" is 26.6.0). An unparseable or missing old version
+    is not bracketed (fail closed: the row stays needs-diff).
+    """
+    rv = _version_tuple(row_version)
+    ov = _version_tuple(old_version)
+    if rv is None or ov is None:
+        return False
+    return ov < rv
+
+
 def version_series_match(row_version, pair_version):
     """True when a CVE row versioned `row_version` is bracketed by a diff pair whose
     FIXED build is `pair_version`.
@@ -791,6 +818,8 @@ def mark_pair_rows(platform, args, result, out_path, rel_out):
         delta_images, ranked_tokens = artifact_signals(fh.read())
     for row in needs_diff_rows(product):
         if not version_series_match(row.get("version", ""), result["new_version"]):
+            continue
+        if not pair_old_precedes_fix(row.get("version", ""), result.get("old_version", "")):
             continue
         lead_key = str(row.get("lead_key", "")).strip()
         if not lead_key:
