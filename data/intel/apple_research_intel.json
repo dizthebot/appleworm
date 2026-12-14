@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-14T14:01:00Z",
+  "updated_at": "2026-12-14T14:02:10Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -3115,7 +3115,7 @@
       "trust": "operator",
       "refresh": "manual",
       "notes": "Operator-authored confirmed-live leads; never feed-generated, never auto-retired.",
-      "last_seen": "2026-12-14T13:38:57Z"
+      "last_seen": "2026-12-14T14:02:10Z"
     },
     {
       "id": "upstream-brotli-decoder-commits",
@@ -13171,283 +13171,6 @@
         "unvetted-external"
       ],
       "updated_at": "2026-12-13T20:52:08Z"
-    },
-    {
-      "id": "imageio-plugin-dimprod-multifactor-27-2",
-      "title": "ImageIO plugin 32-bit width x height alloc siblings of CVE-2026-28990 (multi-factor shaping)",
-      "status": "needs-run",
-      "priority": 150,
-      "component": "ImageIO.framework plugins (EXRReadPlugin, other *ReadPlugin decodeBlock*/decodeImage*) + libAppleEXR",
-      "boundary": "attacker image -> distinct Apple consumer full decode (Photos syndication, Preview, QuickLook preview, BlastDoor)",
-      "bug_class": "integer-overflow-alloc (32-bit dimension product -> undersized malloc -> heap OOB write)",
-      "primitive": "32-bit mul/madd of attacker width/height/channels/bpc feeding _malloc_type_malloc/calloc without umulh/overflow check, CVE-2026-28990 shape",
-      "attacker_model": "remote attacker sends image file",
-      "preconditions": "",
-      "harness_idea": "Disasm every ImageIO plugin decode entry on 27.2/26B118 for 32-bit size muls feeding malloc; for each, craft with EVERY factor below its own cap (e.g. width=2^16,height=2^16) rather than one factor at the cap; the 2026-05 EXR fold shaped height only and missed CVE-2026-28990",
-      "artifact_requirement": "crash IPS in distinct Apple consumer with plugin decode leaf on faulting thread, FAR past undersized MALLOC chunk",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26b118",
-        "operator-seeded"
-      ],
-      "yield_tier": "A",
-      "updated_at": "2026-11-05T07:51:39Z"
-    },
-    {
-      "id": "srvsvc-rpcsvchost-uid501-root-dcerpc",
-      "title": "RE-mapped 10-16: pre-auth make_sharepoint_key@0x3ecc (utf16_strlen NUL-scan, likely NDR-[string]-terminated=NEG, confirm via MIDL fmt string first) vs STRONGER make_sharepoint@0x5b3c _SECURITY_DESCRIPTOR SID subauth/ACE-count/ACL-size parse via NetrShareAdd/SetInfo (admin->root boundary)",
-      "status": "needs-run",
-      "priority": 150,
-      "component": "rpcsvchost/SRVSVC DCE-RPC (srvsvc.bundle 26A434)",
-      "boundary": "local uid-501 (or admin->root) via 0666 /var/rpc/ncacn_np/srvsvc to root rpcsvchost",
-      "bug_class": "memory-corruption",
-      "primitive": "RE-mapped 10-16: pre-auth make_sharepoint_key@0x3ecc (utf16_strlen NUL-scan, likely NDR-[string]-terminated=NEG, confirm via MIDL fmt string first) vs STRONGER make_sharepoint@0x5b3c _SECURITY_DESCRIPTOR SID subauth/ACE-count/ACL-size parse via NetrShareAdd/SetInfo (admin->root boundary)",
-      "attacker_model": "uid-501 for ungated opnums; group admin(80) for NetrShareAdd/SetInfo (admin->root still a boundary)",
-      "preconditions": "",
-      "harness_idea": "STEP1 read MIDL format string / NdrServerCall2 proc desc for NetrShareGetInfo NetName ([string]? => utf16_strlen safe). STEP2 build conn-oriented DCE-RPC NDR client over AF_UNIX, bind {4b324fc8-1670-01d3-1278-5a47bf6ee188} v3.0. STEP3 fuzz NetrShareAdd/SetInfo _SECURITY_DESCRIPTOR SID subauthority-count + ACE count/size (structure-preserving). RUN IN A SACRIFICIAL TART GUEST, never bare-metal M2.",
-      "artifact_requirement": "root rpcsvchost (uid 0) crash IPS, faulting frame in srvsvc.bundle (make_sharepoint/SD parse), from a uid-501/admin client in a Tart guest",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26a434",
-        "operator-seeded"
-      ],
-      "yield_tier": "A",
-      "updated_at": "2026-10-16T09:34:02Z"
-    },
-    {
-      "id": "calaccessd-forged-cadobjectid-calendar-tcc",
-      "title": "forged CADObjectID from a write-only (authValue=4) EventKit client reads cross-entity event metadata the grant should withhold",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "calaccessd / EventKit CADObjectID",
-      "boundary": "sandboxed Add-Events-Only app -> read third-party Calendar event PII (kTCCServiceCalendar bypass)",
-      "bug_class": "sandbox-tcc-bypass",
-      "primitive": "forged CADObjectID from a write-only (authValue=4) EventKit client reads cross-entity event metadata the grant should withhold",
-      "attacker_model": "App-Store-class sandboxed app holding only Add Events Only consent",
-      "preconditions": "",
-      "harness_idea": "OPERATOR-GATED: needs a real Add-Events-Only grant via the consent prompt on a SIP-on host (tccutil cannot create one; auto-click would itself be a consent bypass). Then re-run forged-objectid cross-entity sweep EK_REQUEST_WRITEONLY_RESPONDS=1; leakedRows>0 at authValue=4 => Tier B ship",
-      "artifact_requirement": "leakedRows>0 at authValue=4 under SIP-on: event title/notes/location/organizerEmail from a write-only grant",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26a434",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-10-16T06:53:29Z"
-    },
-    {
-      "id": "macos-linkd-app-intents-authz-variant-27-2",
-      "title": "macOS 27.2 linkd App Intents authorization-state variant of CVE-2026-113963 (iOS-only fix)",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "/usr/libexec/linkd (LinkServices/AppIntents)",
-      "boundary": "sandboxed third-party app -> linkd (TCC-allow AppleEvents/Desktop/Documents/Downloads) -> other app's intent/entity data",
-      "bug_class": "authorization bypass / state management",
-      "primitive": "app reads sensitive user data via linkd intent/entity query without authorization",
-      "attacker_model": "App-Store-class sandboxed app, uid 501, no TCC grants",
-      "preconditions": "",
-      "harness_idea": "Enumerate linkd Mach service listeners (registry, application-service, mediator, suggestedentities, transcript) and their client-entitlement/bundle-id checks with ipsw dyld disass on LinkServices; diff iOS 27.2 vs 27.2.1 LinkServices once staged; check whether macOS 27.2.1 already changed the same symbols",
-      "artifact_requirement": "denied-baseline vs bypass readback: same sandboxed app denied direct access, receives other-app/TCC-protected data via linkd XPC; linkd log line on privileged side",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26b118",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-11-12T05:00:41Z"
-    },
-    {
-      "id": "packagekit-shove-nofollow-any-residual-variant",
-      "title": "PackageKit shove: RENAME_NOFOLLOW_ANY still conditional on 26B118 outside PKBundleComponent fix (CVE-2026-28912 residual variant)",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "PackageKit.framework PKCoreShove (system_installd/installd payload shove)",
-      "boundary": "uid=501 user -> root installer write (user-authorized pkg, attacker-planted intermediate dir symlink in user-writable destination)",
-      "bug_class": "privilege-escalation/symlink-follow-conditional-nofollow",
-      "primitive": "root renamex_np/chmod/chown/xattr via _relinkFile:dest:/shoveOneLevel:dest:/_propagateFileModification with flags=0 when _linkResolutionProhibitted false; 26.6 fix _PKSIPOpenPathSafely only at PKBundleComponent init, _PKSIPWriteDataSafely, PKObsoletionInstallOperation",
-      "attacker_model": "local unprivileged app/user prepares destination tree; Apple-signed or attacker-delivered pkg installed by admin",
-      "preconditions": "",
-      "harness_idea": "1) enumerate payload types reaching _relinkFile/shoveOneLevel without PKBundleComponent (flat pkg, non-bundle file components, relocatable components); 2) build flat pkg installing into ~/Library or /Users/Shared subdir with intermediate symlink to /Library/LaunchDaemons; 3) verify-vm -sip-on with installer -pkg -target / and privileged readback. Disasm anchors in work/leads/yield_apple-cve-cve-2026-28912-macos-14-8-7-packagekit/evidence/miss_review.md",
-      "artifact_requirement": "SIP-on VM: file written/renamed as root at a path outside the declared destination (root-owned readback via stat/ls -l by privileged recheck, ORACLE_VALID=1 control without the symlink) by stock /usr/sbin/installer or Installer.app, with fs_usage/dtrace of renamex_np in installd",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26b118",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-10-30T01:52:00Z"
-    },
-    {
-      "id": "pdfkit-pdfannotation-setupakadaptor-race-uaf",
-      "title": "lazy-init data race: page-draw thread + VoiceOver AX thread + main thread each reach objc_release on the same stale _adaptor; UNFIXED byte-identical sibling of the 26.5 PDFForm os_unfair_lock patch (15 PDFForm methods + 3 PDFDocument accessors got the lock; PDFAnnotation did not)",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "PDFKit -[PDFAnnotation setupAKAnnotationAdaptorIfNecessary]",
-      "boundary": "malicious PDF opened/AX-previewed -> PDFKit double-release UAF on _adaptor ivar (uid 501 process memory)",
-      "bug_class": "race-uaf",
-      "primitive": "lazy-init data race: page-draw thread + VoiceOver AX thread + main thread each reach objc_release on the same stale _adaptor; UNFIXED byte-identical sibling of the 26.5 PDFForm os_unfair_lock patch (15 PDFForm methods + 3 PDFDocument accessors got the lock; PDFAnnotation did not)",
-      "attacker_model": "PDF delivered via Mail/Messages/web/QuickLook; VoiceOver or concurrent page render drives the AX path",
-      "preconditions": "",
-      "harness_idea": "re-confirm setupAKAnnotationAdaptorIfNecessary still lacks os_unfair_lock on current 26A434 (was 0x1aff6be7c byte-identical 26.4.1/26.5); build a concurrent open+AX+draw harness on a malicious annotated PDF; capture a distinct-consumer UAF crash IPS (PDFKit/QuickLookUIService/Preview) with the freed _adaptor on the faulting thread",
-      "artifact_requirement": "UAF crash IPS in a distinct PDF consumer (QuickLookUIService/Preview/pboardd) faulting on the freed _adaptor, SIP-on 26A434",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26a434",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-10-16T09:26:14Z"
-    },
-    {
-      "id": "printing-app-sandbox-path-handling-27x",
-      "title": "App Sandbox -> Printing path-handling (CVE-2026-20688 class) on 27.x",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "Printing: PrintCore printtool, PrintKit, PrintingPrivate, cupsd file-path inputs from sandboxed print clients",
-      "boundary": "app-sandbox -> uid501 unsandboxed (printtool/cupsd act on paths supplied by a sandboxed app)",
-      "bug_class": "sandbox_escape/path handling",
-      "bug_class_source": "typed-mark",
-      "primitive": "sandbox-escape via path validation gap (print-to-file/PDF destination, spool/ppd/icon path, sandbox extension issuance)",
-      "attacker_model": "malicious App Store-class sandboxed app using public print APIs (NSPrintOperation/PMPrintSession) or cups IPP over its allowed print entitlement",
-      "preconditions": "",
-      "harness_idea": "1) diff printtool/PrintKit/cupsd 25D125->25E246 for the 20688 path-validation fix; 2) enumerate printtool XPC/mach entry points reachable from com.apple.security.print sandbox; 3) negative-space-differential across path-taking selectors on 26C5056a",
-      "artifact_requirement": "signed App Sandbox app writes/reads outside its container via printtool/cupsd (denied-baseline + readback), SIP-independent per rulebook",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26c5056a",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-12-14T13:38:57Z"
-    },
-    {
-      "id": "syncservices-tcc-client-symlink-race-variant",
-      "title": "SyncServices TCC-entitled clients follow symlinks in user-writable ~/Library/Application Support/SyncServices (CVE-2026-28924 sibling)",
-      "status": "needs-run",
-      "priority": 130,
-      "component": "Sync Services: AddressBookSync (kTCCServiceAddressBook), EventKitExternalSyncTool (kTCCServiceCalendar/Reminders)",
-      "boundary": "unsandboxed uid=501 app without TCC grant -> TCC-entitled SyncServices client (Contacts/Calendar/Reminders)",
-      "bug_class": "race-toctou/symlink-follow TCC bypass",
-      "primitive": "TCC-entitled helper reads/writes attacker-placed symlink under non-TCC SyncServices store, copying protected Contacts/Calendar data into attacker-readable location",
-      "attacker_model": "local app, no Contacts/Calendar TCC grant, writes into ~/Library/Application Support/SyncServices/Local",
-      "preconditions": "",
-      "harness_idea": "load skills/race-toctou + skills/sandbox-tcc-bypass; diff AddressBookSync/SyncServices 26.4.1->26.5 for the symlink fix (O_NOFOLLOW/realpath/lstat added); then check whether EventKitExternalSyncTool and other SyncServices clients share the unfixed path on 27.2/26B118",
-      "artifact_requirement": "tccutil-denied baseline for attacker app + readback of protected Contacts/Calendar record bytes obtained only via the entitled helper, on SIP-on current build",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26b118",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-11-05T05:33:26Z"
-    },
-    {
-      "id": "calaccessd-ics-export-forged-cadobjectid-incomplete-fix",
-      "title": "CADDatabaseExportICSDataForCalendarItems:options:reply: and CADDatabaseExportICSForCalendarItemWithID:occurrenceDate:options:reply: accept forged event CADObjectIDs and return CalCreateiCalendarDataFromCalEntitiesWithOptions output without _CADObjectPassedOrSkippedAccessCheck (the CVE-2026-112678 fix covers only 10 CADObject getters on 26C5056a; single-item export checks only isCalendarRestricted:forAction:)",
-      "status": "needs-run",
-      "priority": 125,
-      "component": "calaccessd / CalendarDaemon CADXPCImplementation ICS export",
-      "boundary": "App-Sandbox app with no (eventAccessLevel=0) or Add-Events-Only (level=1) Calendar grant -> com.apple.CalendarAgent -> other-calendar event ICS (kTCCServiceCalendar bypass)",
-      "bug_class": "sandbox-tcc-bypass",
-      "primitive": "CADDatabaseExportICSDataForCalendarItems:options:reply: and CADDatabaseExportICSForCalendarItemWithID:occurrenceDate:options:reply: accept forged event CADObjectIDs and return CalCreateiCalendarDataFromCalEntitiesWithOptions output without _CADObjectPassedOrSkippedAccessCheck (the CVE-2026-112678 fix covers only 10 CADObject getters on 26C5056a; single-item export checks only isCalendarRestricted:forAction:)",
-      "attacker_model": "App-Store-class sandboxed app with com.apple.security.personal-information.calendars entitlement, user never granted full Calendar access",
-      "preconditions": "",
-      "harness_idea": "needs Aqua session: seed guest/host calendar with >=3 events in a non-attacker calendar, run CalICS with no grant (level 0) then Add-Events-Only (level 1, operator consent click); harness at work/leads/yield_research-intel-calaccessd-forged-cadobjectid-calendar-tcc/evidence/ics_variant_harness",
-      "harness_cmd": "./bin/avhs-mem verify-vm -sip-on -profile gui-victim -poc work/leads/yield_research-intel-calaccessd-forged-cadobjectid-calendar-tcc/evidence/ics_variant_harness/CalICS.app.zip -build 'ditto -x -k {{POC}} /tmp/ics && codesign -dv /tmp/ics/CalICS_1796283378.app' -run '/usr/bin/open -g -n /tmp/ics/CalICS_1796283378.app --args ics_out.txt 1 600 2; sleep 90; cat ~/Library/Containers/local.avhs.calics.r1796283378/Data/ics_out.txt'",
-      "artifact_requirement": "same-run: EventKit status!=3, BASELINE_GET_CALENDARS err=1013, gated getter denied, AND SINGLE_ICS/BATCH_ICS leakedRows>0 with BEGIN:VEVENT SUMMARY/ATTENDEE from other calendars, under SIP-on with Aqua session",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26c5056a",
-        "operator-seeded"
-      ],
-      "yield_tier": "B",
-      "updated_at": "2026-12-03T07:42:03Z"
-    },
-    {
-      "id": "online-auth-agent-chlw-missing-entitlement-confused-deputy",
-      "title": "per-message dispatcher at 0x1000056a8 routes by type string; ping/auth/blov checkEntitlement but a sibling handler does not (runtime-confirmed resu=0 vs resu=16 gated siblings on 25F71)",
-      "status": "needs-run",
-      "priority": 110,
-      "component": "online-auth-agent (MobileIdentityService) com.apple.online-auth-agent.xpc",
-      "boundary": "uid-501 -> root confused deputy: XPC listener has no peer-entitlement requirement; a handler returns success (resu=0) without checkEntitlement",
-      "bug_class": "auth-bypass",
-      "primitive": "per-message dispatcher at 0x1000056a8 routes by type string; ping/auth/blov checkEntitlement but a sibling handler does not (runtime-confirmed resu=0 vs resu=16 gated siblings on 25F71)",
-      "attacker_model": "any local uid-501 process connecting to com.apple.online-auth-agent.xpc",
-      "preconditions": "",
-      "harness_idea": "re-verify on 26A434 which type handler returns resu=0 without xpc entitlement check; drive it to a concrete state change / data read a sandboxed/unentitled caller should not get (launch_warning DB or online-auth profile); load auth-bypass skill",
-      "artifact_requirement": "runtime: unentitled uid-501 client gets a privileged result/state change from online-auth-agent on SIP-on 26A434 (resu=0 on the ungated handler + observable effect)",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26a434",
-        "operator-seeded"
-      ],
-      "yield_tier": "C",
-      "updated_at": "2026-10-16T09:26:14Z"
-    },
-    {
-      "id": "mail-lockdown-remote-content-sibling-gate-27-2",
-      "title": "Mail Lockdown Mode remote-content gate: viewer-vs-compose/reply/forward/draft/print/QuickLook/notification sibling differential (CVE-2026-28929 variant-by-spec)",
-      "status": "needs-run",
-      "priority": 95,
-      "component": "Mail.app remote content policy (LoadRemoteContentLDM) / Email.framework LockdownMode link / MailWebProcessSupport",
-      "boundary": "remote email sender -> Mail.app WebKit render under Lockdown Mode (remote fetch = read receipt / IP / open-tracking leak)",
-      "bug_class": "privacy_bypass/lockdown mode policy bypass (privileged-sink-gap: gated viewer path vs ungated sibling render path)",
-      "primitive": "remote URL fetch from Mail render path while Lockdown Mode forces remote-content block",
-      "attacker_model": "remote attacker sends HTML email with remote <img>/CSS/font URLs to a victim with Lockdown Mode on",
-      "preconditions": "",
-      "harness_idea": "On 27.2/26B118 SIP-on GUI victim with real Lockdown Mode ON: enumerate every Mail render path that loads message HTML (viewer, reply, reply-all, forward, redirect, edit-as-new, draft reopen, print/PDF export, MailQuickLookExtension, MailNotificationContentExtension, Spotlight preview, Share sheet); disasm callers of LoadRemoteContentLDM / blockRemoteContent / allowLoadingRemoteContent:remoteContentSettingsEnabled:withProxySchemePrefix: and find render paths that skip the LDM check; per path send a unique-URL HTML mail and log HTTP hits. Gated control = viewer path no-hit.",
-      "artifact_requirement": "attacker HTTP server access log showing victim fetch of a unique per-path URL from Mail/WebContent with Lockdown Mode ON, plus same-run gated control (message viewer) showing no fetch",
-      "rejection_risk": "",
-      "source_ids": [
-        "operator-manual-lead"
-      ],
-      "urls": null,
-      "tags": [
-        "build:26b118",
-        "operator-seeded"
-      ],
-      "yield_tier": "D",
-      "updated_at": "2026-11-05T15:18:52Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-64698-macos-26-6-cd9660",
@@ -265317,6 +265040,309 @@
         "variant-hunt"
       ],
       "updated_at": "2026-10-28T14:41:54Z"
+    },
+    {
+      "id": "imageio-plugin-dimprod-multifactor-27-2",
+      "title": "ImageIO plugin 32-bit width x height alloc siblings of CVE-2026-28990 (multi-factor shaping)",
+      "status": "needs-run",
+      "priority": 150,
+      "component": "ImageIO.framework plugins (EXRReadPlugin, other *ReadPlugin decodeBlock*/decodeImage*) + libAppleEXR",
+      "boundary": "attacker image -> distinct Apple consumer full decode (Photos syndication, Preview, QuickLook preview, BlastDoor)",
+      "bug_class": "integer-overflow-alloc (32-bit dimension product -> undersized malloc -> heap OOB write)",
+      "primitive": "32-bit mul/madd of attacker width/height/channels/bpc feeding _malloc_type_malloc/calloc without umulh/overflow check, CVE-2026-28990 shape",
+      "attacker_model": "remote attacker sends image file",
+      "preconditions": "",
+      "harness_idea": "Disasm every ImageIO plugin decode entry on 27.2/26B118 for 32-bit size muls feeding malloc; for each, craft with EVERY factor below its own cap (e.g. width=2^16,height=2^16) rather than one factor at the cap; the 2026-05 EXR fold shaped height only and missed CVE-2026-28990",
+      "artifact_requirement": "crash IPS in distinct Apple consumer with plugin decode leaf on faulting thread, FAR past undersized MALLOC chunk",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26b118",
+        "operator-seeded"
+      ],
+      "yield_tier": "A",
+      "updated_at": "2026-11-05T07:51:39Z"
+    },
+    {
+      "id": "srvsvc-rpcsvchost-uid501-root-dcerpc",
+      "title": "RE-mapped 10-16: pre-auth make_sharepoint_key@0x3ecc (utf16_strlen NUL-scan, likely NDR-[string]-terminated=NEG, confirm via MIDL fmt string first) vs STRONGER make_sharepoint@0x5b3c _SECURITY_DESCRIPTOR SID subauth/ACE-count/ACL-size parse via NetrShareAdd/SetInfo (admin->root boundary)",
+      "status": "needs-run",
+      "priority": 150,
+      "component": "rpcsvchost/SRVSVC DCE-RPC (srvsvc.bundle 26A434)",
+      "boundary": "local uid-501 (or admin->root) via 0666 /var/rpc/ncacn_np/srvsvc to root rpcsvchost",
+      "bug_class": "memory-corruption",
+      "primitive": "RE-mapped 10-16: pre-auth make_sharepoint_key@0x3ecc (utf16_strlen NUL-scan, likely NDR-[string]-terminated=NEG, confirm via MIDL fmt string first) vs STRONGER make_sharepoint@0x5b3c _SECURITY_DESCRIPTOR SID subauth/ACE-count/ACL-size parse via NetrShareAdd/SetInfo (admin->root boundary)",
+      "attacker_model": "uid-501 for ungated opnums; group admin(80) for NetrShareAdd/SetInfo (admin->root still a boundary)",
+      "preconditions": "",
+      "harness_idea": "STEP1 read MIDL format string / NdrServerCall2 proc desc for NetrShareGetInfo NetName ([string]? => utf16_strlen safe). STEP2 build conn-oriented DCE-RPC NDR client over AF_UNIX, bind {4b324fc8-1670-01d3-1278-5a47bf6ee188} v3.0. STEP3 fuzz NetrShareAdd/SetInfo _SECURITY_DESCRIPTOR SID subauthority-count + ACE count/size (structure-preserving). RUN IN A SACRIFICIAL TART GUEST, never bare-metal M2.",
+      "artifact_requirement": "root rpcsvchost (uid 0) crash IPS, faulting frame in srvsvc.bundle (make_sharepoint/SD parse), from a uid-501/admin client in a Tart guest",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26a434",
+        "operator-seeded"
+      ],
+      "yield_tier": "A",
+      "updated_at": "2026-10-16T09:34:02Z"
+    },
+    {
+      "id": "calaccessd-forged-cadobjectid-calendar-tcc",
+      "title": "forged CADObjectID from a write-only (authValue=4) EventKit client reads cross-entity event metadata the grant should withhold",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "calaccessd / EventKit CADObjectID",
+      "boundary": "sandboxed Add-Events-Only app -> read third-party Calendar event PII (kTCCServiceCalendar bypass)",
+      "bug_class": "sandbox-tcc-bypass",
+      "primitive": "forged CADObjectID from a write-only (authValue=4) EventKit client reads cross-entity event metadata the grant should withhold",
+      "attacker_model": "App-Store-class sandboxed app holding only Add Events Only consent",
+      "preconditions": "",
+      "harness_idea": "OPERATOR-GATED: needs a real Add-Events-Only grant via the consent prompt on a SIP-on host (tccutil cannot create one; auto-click would itself be a consent bypass). Then re-run forged-objectid cross-entity sweep EK_REQUEST_WRITEONLY_RESPONDS=1; leakedRows>0 at authValue=4 => Tier B ship",
+      "artifact_requirement": "leakedRows>0 at authValue=4 under SIP-on: event title/notes/location/organizerEmail from a write-only grant",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26a434",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-10-16T06:53:29Z"
+    },
+    {
+      "id": "macos-linkd-app-intents-authz-variant-27-2",
+      "title": "macOS 27.2 linkd App Intents authorization-state variant of CVE-2026-113963 (iOS-only fix)",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "/usr/libexec/linkd (LinkServices/AppIntents)",
+      "boundary": "sandboxed third-party app -> linkd (TCC-allow AppleEvents/Desktop/Documents/Downloads) -> other app's intent/entity data",
+      "bug_class": "authorization bypass / state management",
+      "primitive": "app reads sensitive user data via linkd intent/entity query without authorization",
+      "attacker_model": "App-Store-class sandboxed app, uid 501, no TCC grants",
+      "preconditions": "",
+      "harness_idea": "Enumerate linkd Mach service listeners (registry, application-service, mediator, suggestedentities, transcript) and their client-entitlement/bundle-id checks with ipsw dyld disass on LinkServices; diff iOS 27.2 vs 27.2.1 LinkServices once staged; check whether macOS 27.2.1 already changed the same symbols",
+      "artifact_requirement": "denied-baseline vs bypass readback: same sandboxed app denied direct access, receives other-app/TCC-protected data via linkd XPC; linkd log line on privileged side",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26b118",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-11-12T05:00:41Z"
+    },
+    {
+      "id": "netfs-mountpath-directory-path-validation",
+      "title": "NetFS.framework directory/mount-path validation sandbox escape (3 missed CVEs: 2025-43364, 2026-28827, 2026-43772)",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "NetFSFramework",
+      "boundary": "App Sandbox app -> NetFS mount path handling (uid501 / mount helper)",
+      "bug_class": "sandbox-escape/path-validation",
+      "bug_class_source": "typed-mark",
+      "primitive": "sandboxed app supplies crafted directory/mount path (.., symlink, trailing component) that NetFS resolves outside container",
+      "attacker_model": "sandboxed app, no special entitlements",
+      "preconditions": "",
+      "harness_idea": "Negative-space differential over NetFS entry points taking mountpath/directory (NetFSMountURLSync/Async, open options, NetFSPlugins xpc.bundle/smb.bundle) on cache 26C5056a via bounded ipsw dyld disass/xref; diff against 26.3->26.4 and 26.5->26.6 if staged; then signed App Sandbox probe (LaunchServices recipe) with denied baseline.",
+      "artifact_requirement": "Sandboxed app causes mount or file write outside its container, unified log names NetFS/mount helper, denied baseline without the crafted path",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26c5056a",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-12-14T14:02:10Z"
+    },
+    {
+      "id": "packagekit-shove-nofollow-any-residual-variant",
+      "title": "PackageKit shove: RENAME_NOFOLLOW_ANY still conditional on 26B118 outside PKBundleComponent fix (CVE-2026-28912 residual variant)",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "PackageKit.framework PKCoreShove (system_installd/installd payload shove)",
+      "boundary": "uid=501 user -> root installer write (user-authorized pkg, attacker-planted intermediate dir symlink in user-writable destination)",
+      "bug_class": "privilege-escalation/symlink-follow-conditional-nofollow",
+      "primitive": "root renamex_np/chmod/chown/xattr via _relinkFile:dest:/shoveOneLevel:dest:/_propagateFileModification with flags=0 when _linkResolutionProhibitted false; 26.6 fix _PKSIPOpenPathSafely only at PKBundleComponent init, _PKSIPWriteDataSafely, PKObsoletionInstallOperation",
+      "attacker_model": "local unprivileged app/user prepares destination tree; Apple-signed or attacker-delivered pkg installed by admin",
+      "preconditions": "",
+      "harness_idea": "1) enumerate payload types reaching _relinkFile/shoveOneLevel without PKBundleComponent (flat pkg, non-bundle file components, relocatable components); 2) build flat pkg installing into ~/Library or /Users/Shared subdir with intermediate symlink to /Library/LaunchDaemons; 3) verify-vm -sip-on with installer -pkg -target / and privileged readback. Disasm anchors in work/leads/yield_apple-cve-cve-2026-28912-macos-14-8-7-packagekit/evidence/miss_review.md",
+      "artifact_requirement": "SIP-on VM: file written/renamed as root at a path outside the declared destination (root-owned readback via stat/ls -l by privileged recheck, ORACLE_VALID=1 control without the symlink) by stock /usr/sbin/installer or Installer.app, with fs_usage/dtrace of renamex_np in installd",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26b118",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-10-30T01:52:00Z"
+    },
+    {
+      "id": "pdfkit-pdfannotation-setupakadaptor-race-uaf",
+      "title": "lazy-init data race: page-draw thread + VoiceOver AX thread + main thread each reach objc_release on the same stale _adaptor; UNFIXED byte-identical sibling of the 26.5 PDFForm os_unfair_lock patch (15 PDFForm methods + 3 PDFDocument accessors got the lock; PDFAnnotation did not)",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "PDFKit -[PDFAnnotation setupAKAnnotationAdaptorIfNecessary]",
+      "boundary": "malicious PDF opened/AX-previewed -> PDFKit double-release UAF on _adaptor ivar (uid 501 process memory)",
+      "bug_class": "race-uaf",
+      "primitive": "lazy-init data race: page-draw thread + VoiceOver AX thread + main thread each reach objc_release on the same stale _adaptor; UNFIXED byte-identical sibling of the 26.5 PDFForm os_unfair_lock patch (15 PDFForm methods + 3 PDFDocument accessors got the lock; PDFAnnotation did not)",
+      "attacker_model": "PDF delivered via Mail/Messages/web/QuickLook; VoiceOver or concurrent page render drives the AX path",
+      "preconditions": "",
+      "harness_idea": "re-confirm setupAKAnnotationAdaptorIfNecessary still lacks os_unfair_lock on current 26A434 (was 0x1aff6be7c byte-identical 26.4.1/26.5); build a concurrent open+AX+draw harness on a malicious annotated PDF; capture a distinct-consumer UAF crash IPS (PDFKit/QuickLookUIService/Preview) with the freed _adaptor on the faulting thread",
+      "artifact_requirement": "UAF crash IPS in a distinct PDF consumer (QuickLookUIService/Preview/pboardd) faulting on the freed _adaptor, SIP-on 26A434",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26a434",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-10-16T09:26:14Z"
+    },
+    {
+      "id": "printing-app-sandbox-path-handling-27x",
+      "title": "App Sandbox -> Printing path-handling (CVE-2026-20688 class) on 27.x",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "Printing: PrintCore printtool, PrintKit, PrintingPrivate, cupsd file-path inputs from sandboxed print clients",
+      "boundary": "app-sandbox -> uid501 unsandboxed (printtool/cupsd act on paths supplied by a sandboxed app)",
+      "bug_class": "sandbox_escape/path handling",
+      "bug_class_source": "typed-mark",
+      "primitive": "sandbox-escape via path validation gap (print-to-file/PDF destination, spool/ppd/icon path, sandbox extension issuance)",
+      "attacker_model": "malicious App Store-class sandboxed app using public print APIs (NSPrintOperation/PMPrintSession) or cups IPP over its allowed print entitlement",
+      "preconditions": "",
+      "harness_idea": "1) diff printtool/PrintKit/cupsd 25D125->25E246 for the 20688 path-validation fix; 2) enumerate printtool XPC/mach entry points reachable from com.apple.security.print sandbox; 3) negative-space-differential across path-taking selectors on 26C5056a",
+      "artifact_requirement": "signed App Sandbox app writes/reads outside its container via printtool/cupsd (denied-baseline + readback), SIP-independent per rulebook",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26c5056a",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-12-14T13:38:57Z"
+    },
+    {
+      "id": "syncservices-tcc-client-symlink-race-variant",
+      "title": "SyncServices TCC-entitled clients follow symlinks in user-writable ~/Library/Application Support/SyncServices (CVE-2026-28924 sibling)",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "Sync Services: AddressBookSync (kTCCServiceAddressBook), EventKitExternalSyncTool (kTCCServiceCalendar/Reminders)",
+      "boundary": "unsandboxed uid=501 app without TCC grant -> TCC-entitled SyncServices client (Contacts/Calendar/Reminders)",
+      "bug_class": "race-toctou/symlink-follow TCC bypass",
+      "primitive": "TCC-entitled helper reads/writes attacker-placed symlink under non-TCC SyncServices store, copying protected Contacts/Calendar data into attacker-readable location",
+      "attacker_model": "local app, no Contacts/Calendar TCC grant, writes into ~/Library/Application Support/SyncServices/Local",
+      "preconditions": "",
+      "harness_idea": "load skills/race-toctou + skills/sandbox-tcc-bypass; diff AddressBookSync/SyncServices 26.4.1->26.5 for the symlink fix (O_NOFOLLOW/realpath/lstat added); then check whether EventKitExternalSyncTool and other SyncServices clients share the unfixed path on 27.2/26B118",
+      "artifact_requirement": "tccutil-denied baseline for attacker app + readback of protected Contacts/Calendar record bytes obtained only via the entitled helper, on SIP-on current build",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26b118",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-11-05T05:33:26Z"
+    },
+    {
+      "id": "calaccessd-ics-export-forged-cadobjectid-incomplete-fix",
+      "title": "CADDatabaseExportICSDataForCalendarItems:options:reply: and CADDatabaseExportICSForCalendarItemWithID:occurrenceDate:options:reply: accept forged event CADObjectIDs and return CalCreateiCalendarDataFromCalEntitiesWithOptions output without _CADObjectPassedOrSkippedAccessCheck (the CVE-2026-112678 fix covers only 10 CADObject getters on 26C5056a; single-item export checks only isCalendarRestricted:forAction:)",
+      "status": "needs-run",
+      "priority": 125,
+      "component": "calaccessd / CalendarDaemon CADXPCImplementation ICS export",
+      "boundary": "App-Sandbox app with no (eventAccessLevel=0) or Add-Events-Only (level=1) Calendar grant -> com.apple.CalendarAgent -> other-calendar event ICS (kTCCServiceCalendar bypass)",
+      "bug_class": "sandbox-tcc-bypass",
+      "primitive": "CADDatabaseExportICSDataForCalendarItems:options:reply: and CADDatabaseExportICSForCalendarItemWithID:occurrenceDate:options:reply: accept forged event CADObjectIDs and return CalCreateiCalendarDataFromCalEntitiesWithOptions output without _CADObjectPassedOrSkippedAccessCheck (the CVE-2026-112678 fix covers only 10 CADObject getters on 26C5056a; single-item export checks only isCalendarRestricted:forAction:)",
+      "attacker_model": "App-Store-class sandboxed app with com.apple.security.personal-information.calendars entitlement, user never granted full Calendar access",
+      "preconditions": "",
+      "harness_idea": "needs Aqua session: seed guest/host calendar with >=3 events in a non-attacker calendar, run CalICS with no grant (level 0) then Add-Events-Only (level 1, operator consent click); harness at work/leads/yield_research-intel-calaccessd-forged-cadobjectid-calendar-tcc/evidence/ics_variant_harness",
+      "harness_cmd": "./bin/avhs-mem verify-vm -sip-on -profile gui-victim -poc work/leads/yield_research-intel-calaccessd-forged-cadobjectid-calendar-tcc/evidence/ics_variant_harness/CalICS.app.zip -build 'ditto -x -k {{POC}} /tmp/ics && codesign -dv /tmp/ics/CalICS_1796283378.app' -run '/usr/bin/open -g -n /tmp/ics/CalICS_1796283378.app --args ics_out.txt 1 600 2; sleep 90; cat ~/Library/Containers/local.avhs.calics.r1796283378/Data/ics_out.txt'",
+      "artifact_requirement": "same-run: EventKit status!=3, BASELINE_GET_CALENDARS err=1013, gated getter denied, AND SINGLE_ICS/BATCH_ICS leakedRows>0 with BEGIN:VEVENT SUMMARY/ATTENDEE from other calendars, under SIP-on with Aqua session",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26c5056a",
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-12-03T07:42:03Z"
+    },
+    {
+      "id": "online-auth-agent-chlw-missing-entitlement-confused-deputy",
+      "title": "per-message dispatcher at 0x1000056a8 routes by type string; ping/auth/blov checkEntitlement but a sibling handler does not (runtime-confirmed resu=0 vs resu=16 gated siblings on 25F71)",
+      "status": "needs-run",
+      "priority": 110,
+      "component": "online-auth-agent (MobileIdentityService) com.apple.online-auth-agent.xpc",
+      "boundary": "uid-501 -> root confused deputy: XPC listener has no peer-entitlement requirement; a handler returns success (resu=0) without checkEntitlement",
+      "bug_class": "auth-bypass",
+      "primitive": "per-message dispatcher at 0x1000056a8 routes by type string; ping/auth/blov checkEntitlement but a sibling handler does not (runtime-confirmed resu=0 vs resu=16 gated siblings on 25F71)",
+      "attacker_model": "any local uid-501 process connecting to com.apple.online-auth-agent.xpc",
+      "preconditions": "",
+      "harness_idea": "re-verify on 26A434 which type handler returns resu=0 without xpc entitlement check; drive it to a concrete state change / data read a sandboxed/unentitled caller should not get (launch_warning DB or online-auth profile); load auth-bypass skill",
+      "artifact_requirement": "runtime: unentitled uid-501 client gets a privileged result/state change from online-auth-agent on SIP-on 26A434 (resu=0 on the ungated handler + observable effect)",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26a434",
+        "operator-seeded"
+      ],
+      "yield_tier": "C",
+      "updated_at": "2026-10-16T09:26:14Z"
+    },
+    {
+      "id": "mail-lockdown-remote-content-sibling-gate-27-2",
+      "title": "Mail Lockdown Mode remote-content gate: viewer-vs-compose/reply/forward/draft/print/QuickLook/notification sibling differential (CVE-2026-28929 variant-by-spec)",
+      "status": "needs-run",
+      "priority": 95,
+      "component": "Mail.app remote content policy (LoadRemoteContentLDM) / Email.framework LockdownMode link / MailWebProcessSupport",
+      "boundary": "remote email sender -> Mail.app WebKit render under Lockdown Mode (remote fetch = read receipt / IP / open-tracking leak)",
+      "bug_class": "privacy_bypass/lockdown mode policy bypass (privileged-sink-gap: gated viewer path vs ungated sibling render path)",
+      "primitive": "remote URL fetch from Mail render path while Lockdown Mode forces remote-content block",
+      "attacker_model": "remote attacker sends HTML email with remote <img>/CSS/font URLs to a victim with Lockdown Mode on",
+      "preconditions": "",
+      "harness_idea": "On 27.2/26B118 SIP-on GUI victim with real Lockdown Mode ON: enumerate every Mail render path that loads message HTML (viewer, reply, reply-all, forward, redirect, edit-as-new, draft reopen, print/PDF export, MailQuickLookExtension, MailNotificationContentExtension, Spotlight preview, Share sheet); disasm callers of LoadRemoteContentLDM / blockRemoteContent / allowLoadingRemoteContent:remoteContentSettingsEnabled:withProxySchemePrefix: and find render paths that skip the LDM check; per path send a unique-URL HTML mail and log HTTP hits. Gated control = viewer path no-hit.",
+      "artifact_requirement": "attacker HTTP server access log showing victim fetch of a unique per-path URL from Mail/WebContent with Lockdown Mode ON, plus same-run gated control (message viewer) showing no fetch",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26b118",
+        "operator-seeded"
+      ],
+      "yield_tier": "D",
+      "updated_at": "2026-11-05T15:18:52Z"
     }
   ]
 }
