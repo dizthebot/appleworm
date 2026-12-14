@@ -2333,6 +2333,17 @@ function noProgressCooldownSec() {
   return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 2 * 60 * 60;
 }
 
+// Conversion-stage leads (reached primitive / proven boundary) are the finishing lane's depth
+// targets; driving a primitive to a Gate-0 artifact is inherently multi-cycle. A flat 2h
+// no-progress cooldown benched the top-EV critical like a dead breadth lead, starving the
+// "land criticals ASAP" goal. Conversion-stage leads get a much shorter cooldown so they
+// re-attempt fast, while the per-lead backoff below still applies (so a genuinely stuck
+// primitive cannot monopolise escalate-next or burn unbounded tokens).
+function conversionNoProgressCooldownSec() {
+  const n = Number(process.env.APPLEWORM_CONVERSION_NO_PROGRESS_COOLDOWN_SEC);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 10 * 60;
+}
+
 function noProgressCooldownNow() {
   return Math.floor(Date.now() / 1000);
 }
@@ -3843,7 +3854,9 @@ function recordModelCycleProgress(row = {}) {
   const leadKey = normalizedCycleLeadKey(row.lead_key);
   if (!leadKey) return null;
   const nowUnix = noProgressCooldownNow();
-  const cooldownSec = noProgressCooldownSec();
+  const cycleStage = String(row.stage || "").trim().toLowerCase();
+  const conversionStage = cycleStage === "primitive" || cycleStage === "boundary";
+  const cooldownSec = conversionStage ? conversionNoProgressCooldownSec() : noProgressCooldownSec();
   const hadProgress = Boolean(row.had_progress);
   // A lead that keeps restating the same state backs off 2h -> 4h -> 8h instead of re-leasing
   // every 2h forever; one state change resets the streak.
@@ -7669,6 +7682,7 @@ const spawnMLX = () => {
         const row = recordModelCycleProgress({
           lead_key: lead.lead_key,
           queue_kind: lead.yield_queue ? lead.surface : "escalation",
+          stage: lead.stage || "",
           mode: promptMode,
           backend: backendLabel,
           model: cycleModelName,
