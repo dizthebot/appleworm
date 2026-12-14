@@ -4272,6 +4272,25 @@ function clipSignature(s, n = 120) {
   return `${head}${suffix}`;
 }
 
+// A clipSignature() result longer than its budget is `head#<hash of the
+// UNclipped input>`. Two producers that clip the same logical signature from
+// differently-widened inputs (error side: normalized message; recovery side:
+// the resolution_key text recorded from an earlier, wider render) share the
+// identical truncated head but carry different hashes. The head is the only
+// canonical identity they share, so compare clipped signatures by head. Heads
+// cut at different widths are truncations of one signature, so the shorter
+// head must be a prefix of the longer one.
+function clippedSignatureHead(sig = "") {
+  const m = /^(.+)#[0-9a-f]{8}$/.exec(String(sig || ""));
+  return m ? m[1] : "";
+}
+
+function clippedSignaturesSameIdentity(a = "", b = "") {
+  const ha = clippedSignatureHead(a);
+  const hb = clippedSignatureHead(b);
+  return Boolean(ha && hb && (ha.startsWith(hb) || hb.startsWith(ha)));
+}
+
 function structuredFeedbackToken(value, fallback = "unknown", max = 72) {
   const raw = String(value || "").trim();
   if (!raw) return fallback;
@@ -6668,7 +6687,8 @@ export function recurringFeedbackErrors(root, opts = {}) {
     let prefixRecovered = false;
     for (const [prefix, recoveryUnix] of latestRecoveryBySignaturePrefix.entries()) {
       if (Number(recoveryUnix || 0) < rowUnix(row)) continue;
-      if (signature === prefix || signature.startsWith(prefix + "=") || signature.startsWith(prefix + ":")) {
+      if (signature === prefix || signature.startsWith(prefix + "=") || signature.startsWith(prefix + ":")
+        || clippedSignaturesSameIdentity(signature, prefix)) {
         prefixRecovered = true;
         break;
       }

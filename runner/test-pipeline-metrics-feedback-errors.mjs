@@ -377,7 +377,7 @@ assert.equal(launchServicesRegression.signatures[0].signature, "method-blocker:l
 
 const exactTruncatedRecoveryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "appleworm-feedback-exact-truncated-recovery-"));
 fs.mkdirSync(path.join(exactTruncatedRecoveryRoot, "data", "learning"), { recursive: true });
-const exactTruncatedSignature = "feedback-text:lead=verify-vm:iogpu-uaf-25f71:failure=transient-infra:outcome=error:action=verify:target=p:message=verify-vm status=error vm=appleworm-vm-n evidence=iogpu-uaf-25f71 latest verify-vm smoke outcome=boot_timeout id=ver#b741990c";
+const exactTruncatedSignature = "feedback-text:lead=verify-vm:iogpu-uaf-25f71:failure=transient-infra:outcome=error:action=verify:target=p:message=verify-vm status=error vm=appleworm-vm-n evidence=iogpu-uaf-25f71 latest verify-vm smoke outcome=boot_timeout i#5660055c";
 const exactTruncatedError = {
   kind: "observation",
   lead: "verify-vm:iogpu-uaf-25f71",
