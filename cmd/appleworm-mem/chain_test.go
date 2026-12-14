@@ -2469,3 +2469,22 @@ func TestUpsertChainBridgeIdenticalRerunDoesNotRewrite(t *testing.T) {
 		t.Fatalf("ledger was rewritten by an idempotent re-run:\nbefore=%s\nafter=%s", before, after)
 	}
 }
+
+// Live 2026-12-14: chain synthesis paired "leak|lead:yield:<lead>" with "<lead>" (the same lead under
+// its finding-signature spelling) and served a self-chain row. Endpoint identity must be the canonical
+// lead routing identity.
+func TestChainBridgeEndpointIdentityStripsFindingSigLeadWrapper(t *testing.T) {
+	lead := "reachable-parser:quarantine_kext_xattr_parser__local_app_-__kernel_-com_apple_security_quarantine__info_parse"
+	wrapped := "leak|lead:yield:" + lead
+	a := chainNode{LeadKey: wrapped, Surface: "Quarantine.kext setinfo"}
+	b := chainNode{LeadKey: lead, Surface: "com.apple.quarantine xattr parser"}
+	if !chainBridgeNodesSameEndpoint(a, b) {
+		t.Fatalf("%q and its bare lead are one endpoint; pairing them synthesizes a self-chain", wrapped)
+	}
+	if !chainBridgeSameEndpoint(chainBridge{SourceLeadKey: wrapped, SinkLeadKey: lead}) {
+		t.Fatalf("a bridge between a lead and its own finding-signature alias must be same-endpoint")
+	}
+	if chainBridgeNodesSameEndpoint(a, chainNode{LeadKey: "reachable-parser:other_parser_distinct_lead", Surface: "other surface"}) {
+		t.Fatalf("distinct leads must stay distinct endpoints")
+	}
+}

@@ -17,6 +17,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/hazcod/appleworm/internal/huntstrategy/learning"
 )
 
 type chainBridge struct {
@@ -1050,7 +1052,9 @@ func chainBridgeEndpointIdentity(parts ...string) string {
 }
 
 func chainBridgeEndpointIdentityPart(raw string) string {
-	raw = strings.ToLower(strings.TrimSpace(raw))
+	// Canonical lead identity first (strips yield: and <kind>|lead: finding-signature wrappers), so a
+	// lead and its own finding-signature alias are one endpoint and never synthesize a self-chain.
+	raw = learning.LeadRoutingIdentity(raw)
 	for {
 		next := raw
 		for _, prefix := range []string{"yield:", "leak|", "crash|", "flag|", "artifact|", "primitive|", "hold|"} {
