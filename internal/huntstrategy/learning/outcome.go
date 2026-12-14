@@ -82,7 +82,12 @@ type AttemptResult struct {
 	// (observe -base-package, normalized by NormalizeBasePackage). Never inferred from prose.
 	BasePackage string
 	// ImpactClass is the explicit typed payout class (observe -impact-class); see impact_class.go.
-	ImpactClass       string
+	ImpactClass string
+	// Requires/Grants/GrantRung are the hunter-typed chain positions (observe -requires/-grants/
+	// -grant-rung); position.go owns the vocabulary and escalation rows carry them.
+	Requires          string
+	Grants            string
+	GrantRung         string
 	ExploitStage      ExploitStageContract
 	RootCauseLocation string // exact selector/check/parser identity for conservative submitted-surface matching
 	Class             string // coverage bug-class (one of winClasses); empty = no coverage cell

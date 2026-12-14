@@ -452,11 +452,20 @@ type Escalation struct {
 	BasePackage string `json:"base_package,omitempty"`
 	// ImpactClass is the TYPED payout-impact class (impact_class.go), stamped by the producer
 	// (SetEscalationImpactClass) from typed signals only; never parsed from Boundary/Surface prose.
-	ImpactClass  ImpactClass           `json:"impact_class,omitempty"`
-	ExploitStage *ExploitStageContract `json:"exploit_stage,omitempty"`
-	Status       EscStatus             `json:"status"`
-	FAR          string                `json:"far,omitempty"`
-	Evidence     string                `json:"evidence,omitempty"`
+	ImpactClass ImpactClass `json:"impact_class,omitempty"`
+	// Requires/Grants are the TYPED attacker position this lead must be triggered from and the
+	// position its primitive grants (position.go). GrantRung is the internal/ips rung the grant is
+	// proven at. PositionProvenance is "hunter" (observe -requires/-grants) or "backfill-v1" (derived
+	// from the legacy Boundary prose by BackfillEscalationPositions). Chain composition reads ONLY
+	// these typed fields, never Boundary.
+	Requires           Position              `json:"requires,omitempty"`
+	Grants             Position              `json:"grants,omitempty"`
+	GrantRung          string                `json:"grant_rung,omitempty"`
+	PositionProvenance string                `json:"position_provenance,omitempty"`
+	ExploitStage       *ExploitStageContract `json:"exploit_stage,omitempty"`
+	Status             EscStatus             `json:"status"`
+	FAR                string                `json:"far,omitempty"`
+	Evidence           string                `json:"evidence,omitempty"`
 	// EvidenceMissing is computed at list time (never persisted): Evidence names a
 	// filesystem path that no longer exists, so the banked artifact must be re-captured.
 	EvidenceMissing       bool   `json:"evidence_missing,omitempty"`
@@ -1160,6 +1169,9 @@ func SetEscalationIdentity(key string, r AttemptResult) {
 		if v := NormalizeBasePackage(r.BasePackage); v != "" {
 			e.BasePackage = v
 		}
+		if applyHunterPositions(&e, r) {
+			e.PositionProvenance = PositionProvenanceHunter
+		}
 		e.ExploitStage = mergeExploitStageContract(e.ExploitStage, r.ExploitStage)
 		m[key] = e
 		writeEscalations(m)
@@ -1173,7 +1185,25 @@ func attemptHasStructuredIdentity(r AttemptResult) bool {
 		strings.TrimSpace(r.Boundary) != "" ||
 		strings.TrimSpace(r.Primitive) != "" ||
 		strings.TrimSpace(r.BasePackage) != "" ||
+		strings.TrimSpace(r.Requires) != "" || strings.TrimSpace(r.Grants) != "" || strings.TrimSpace(r.GrantRung) != "" ||
 		!normalizeExploitStageContract(r.ExploitStage).Empty()
+}
+
+// applyHunterPositions copies the hunter-typed position fields of an attempt onto an escalation row.
+// Only values on the closed vocabulary are applied (the observe command already rejected the rest), so
+// a stray string can never become a position. Returns true when any field was applied.
+func applyHunterPositions(e *Escalation, r AttemptResult) bool {
+	applied := false
+	if p, ok := ParsePosition(r.Requires); ok && p != PositionUnknown {
+		e.Requires, applied = p, true
+	}
+	if p, ok := ParsePosition(r.Grants); ok && p != PositionUnknown {
+		e.Grants, applied = p, true
+	}
+	if v := NormalizeGrantRung(r.GrantRung); v != "" {
+		e.GrantRung, applied = v, true
+	}
+	return applied
 }
 
 func escalationsFile() string { return dataPath("escalations.json") }
