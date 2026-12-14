@@ -905,13 +905,21 @@ func markAppleCVELeadWithCacheAdmissionContextAndBlocker(ctx context.Context, st
 	// targets above retain the strongest authority.
 	images := appleCVEStructuredEvidenceTargetImagesForComponent(evidence, row.Component)
 	evidenceTokens := appleCVEEvidenceLocationTokens(evidence)
-	if len(images) == 0 {
+	persistedImages := preferredAppleCVEConcreteTargetsForComponent(row.TargetImages, row.Component)
+	// Prose paths in evidence are suggestions, never a write over a row that
+	// already carries a clean concrete mapping: a status/blocker mark that
+	// mentions /usr/bin/security in passing re-mapped Security.framework to the
+	// CLI. Only the typed TARGET_IMAGES field (above) or -target-images may
+	// replace a clean persisted mapping; prose may only fill a missing or
+	// producer/support-only one.
+	cleanPersisted := len(images) == 0 && len(persistedImages) > 0 && len(persistedImages) == len(row.TargetImages) &&
+		!appleCVETargetImagesContainProducerOrSupport(row.TargetImages)
+	if len(images) == 0 && !cleanPersisted {
 		images = preferredAppleCVEConcreteTargetsForComponent(evidenceTokens, row.Component)
 	}
-	if len(images) == 0 {
+	if len(images) == 0 && !cleanPersisted {
 		images = preferredAppleCVEDiffImagesForComponent(evidenceTokens, row.Component)
 	}
-	persistedImages := preferredAppleCVEConcreteTargetsForComponent(row.TargetImages, row.Component)
 	var deterministicImages []string
 	if !intelligence.AppleCVERequiresProductSpecificTargetEvidence(row.Product) {
 		deterministicImages = preferredAppleCVEConcreteTargetsForComponent(appleCVEComponentImagesOnly(row), row.Component)

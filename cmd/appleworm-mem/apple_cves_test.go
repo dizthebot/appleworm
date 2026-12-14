@@ -4490,3 +4490,34 @@ func TestAppleCVEMissReviewAlreadyApplied(t *testing.T) {
 		t.Fatal("missing obligation must rewrite")
 	}
 }
+
+func TestAppleCVEMarkProseEvidenceKeepsCleanPersistedTargets(t *testing.T) {
+	dir := t.TempDir()
+	setYieldNextFixtureEnv(t, dir)
+	evidencePath := filepath.Join(dir, "miss-review.md")
+	if err := os.WriteFile(evidencePath, []byte("Write entry points include `/usr/bin/security` among others.\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"/System/Library/Frameworks/Security.framework/Security"}
+	row := intelligence.AppleCVEMatrixRow{
+		CVEID: "CVE-2026-28860", AdvisoryURL: "https://support.apple.com/example", ReleaseName: "macOS 26.4", Product: "macOS", Version: "26.4",
+		Component: "Security", Impact: "An app may be able to access sensitive user data", Category: "privacy_bypass",
+		Status: "needs-diff", Priority: 70, LeadKey: "apple-cve-cve-2026-28860-macos-26-4-security", TargetImages: want,
+	}
+	seedAppleCVERow(t, dir, row)
+	store, err := intelligence.NewAppleCVEStore(filepath.Join(dir, "cve.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	if _, err := markAppleCVELeadWithCacheAdmission(context.Background(), store, row.LeadKey, "needs-diff", evidencePath); err != nil {
+		t.Fatal(err)
+	}
+	got, err := appleCVEFindLeadRow(context.Background(), store, row.LeadKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got.TargetImages, want) {
+		t.Fatalf("target_images=%v, want unchanged %v", got.TargetImages, want)
+	}
+}
