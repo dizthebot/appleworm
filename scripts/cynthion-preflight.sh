@@ -111,5 +111,23 @@ if ! echo "$CYNTHION_CHECK" | grep -q "backend_cynthion_ok.*True"; then
 fi
 
 log "control plane OK"
+
+# 4. Configure path (deep, opt-in). Liveness (steps 1-3) does NOT prove the
+#    board is drivable: the SET_CONFIGURATION zero-length status-stage ACK
+#    (control_send to Moondancer) can time out while descriptor reads still
+#    work, so macOS instantiates ZERO IOUSBHostInterface children. This is the
+#    gap that let a degraded board report CYNTHION_READY. It connects a benign
+#    gadget (~11s), so it is opt-in: callers gating a real gadget lease, and
+#    cynthion-auto-recover, set APPLEWORM_CYNTHION_DEEP=1.
+if [[ "${APPLEWORM_CYNTHION_DEEP:-0}" == "1" ]]; then
+  CONFIGURE_PROBE_CMD="${APPLEWORM_CYNTHION_CONFIGURE_PROBE:-$PY $ROOT/scripts/cynthion-configure-probe.py}"
+  PROBE_OUT=$(timeout 40 bash -c "$CONFIGURE_PROBE_CMD" 2>&1)
+  PROBE_RC=$?
+  if [[ $PROBE_RC -ne 0 ]]; then
+    fail_infra "configure path broken, not just liveness: ${PROBE_OUT}. Software resets (pyusb dev.reset, apollo reconfigure, cynthion.reset) do NOT clear this -- needs a VBUS power-cycle: physical unplug/replug, or 'uhubctl -a cycle' if the board is on a per-port-power-switching hub."
+  fi
+  log "configure path OK (SET_CONFIGURATION ACK completes)"
+fi
+
 echo "CYNTHION_READY"
 exit 0

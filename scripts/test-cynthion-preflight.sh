@@ -64,6 +64,32 @@ set -e
 [[ "$bash_ready_output" != *"bad substitution"* ]] || { print -u2 -- "bash caller hit shell expansion error: $bash_ready_output"; exit 1; }
 [[ "$bash_ready_output" == *"CYNTHION_READY"* ]] || { print -u2 -- "bash caller ready edge failed: $bash_ready_output"; exit 1; }
 
+# Deep configure-path gate (opt-in via APPLEWORM_CYNTHION_DEEP). Liveness is
+# ready (ioreg stub above still present), but the control_send configure probe
+# decides drivability. This is the false-green guard: a live-but-unconfigurable
+# board must NOT report CYNTHION_READY. CONFIGURE_PROBE stub runs via `bash -c`,
+# so it uses echo, not the zsh `print` the harness itself uses.
+deep_env() {
+  env \
+    APPLEWORM_CYNTHION_PY="$TEST_DIR/python" \
+    APPLEWORM_CYNTHION_IOREG="$TEST_DIR/ioreg" \
+    APPLEWORM_CYNTHION_APOLLO="$TEST_DIR/apollo" \
+    APPLEWORM_CYNTHION_PROBE="$TEST_DIR/probe" \
+    APPLEWORM_CYNTHION_DEEP=1 \
+    APPLEWORM_CYNTHION_CONFIGURE_PROBE="$1" \
+    "$PREFLIGHT" --brief
+}
+set +e
+deep_fail_output="$(deep_env 'echo PROBE_RESULT:CONTROL_SEND_TIMEOUT; exit 1' 2>&1)"
+deep_fail_rc=$?
+set -e
+[[ $deep_fail_rc -eq 1 ]] || { print -u2 -- "expected deep configure-fail rc=1, got $deep_fail_rc: $deep_fail_output"; exit 1; }
+[[ "$deep_fail_output" == *"configure path broken"* ]] || { print -u2 -- "missing deep configure-fail classification: $deep_fail_output"; exit 1; }
+[[ "$deep_fail_output" != *"CYNTHION_READY"* ]] || { print -u2 -- "deep configure-fail must NOT report READY (false-green regression): $deep_fail_output"; exit 1; }
+
+deep_ok_output="$(deep_env 'echo PROBE_RESULT:CONFIGURED; exit 0' 2>&1)"
+[[ "$deep_ok_output" == *"CYNTHION_READY"* ]] || { print -u2 -- "deep configure-OK ready edge failed: $deep_ok_output"; exit 1; }
+
 write_fake probe 'print -r -- "supports_moondancer False"; print -r -- "backend_cynthion_ok True"'
 set +e
 api_output="$(run_preflight 2>&1)"
