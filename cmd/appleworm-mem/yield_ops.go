@@ -167,8 +167,8 @@ func cmdYieldAnalyst(args []string) {
 func cmdYieldXcode(args []string) {
 	fs := flag.NewFlagSet("yield-plan xcode", flag.ExitOnError)
 	dir := fs.String("dir", ".", "submission package or output directory")
-	name := fs.String("name", "APPLEWORMSandboxProbe", "Xcode target/app name")
-	bundle := fs.String("bundle", "com.appleworm.SandboxProbe", "bundle identifier")
+	name := fs.String("name", defaultSandboxProbeName, "Xcode target/app name")
+	bundle := fs.String("bundle", defaultSandboxProbeBundleID, "bundle identifier")
 	text := fs.String("text", "", "finding summary embedded in generated harness comments")
 	write := fs.Bool("write", false, "write scaffold files")
 	jsonOut := fs.Bool("json", false, "emit JSON")
@@ -538,12 +538,19 @@ func analystReviewWithEvidence(text string, ev analystEvidence) analystReview {
 	return analystReview{RiskScore: risk, Verdict: verdict, Findings: findings, CounterCase: counter, NextAction: next}
 }
 
+// Default identity of the App Sandbox probe scaffold. Its files are copied into Apple-facing packages,
+// so the defaults stay free of internal branding (package-lint packageAppleFacingPoCBrandingIssues).
+const (
+	defaultSandboxProbeName     = "SandboxProbe"
+	defaultSandboxProbeBundleID = "com.example.SandboxProbe"
+)
+
 func xcodeHarnessPlanForDir(dir, name, bundle, summary string, write bool) (xcodeHarnessPlan, error) {
 	if strings.TrimSpace(name) == "" {
-		name = "APPLEWORMSandboxProbe"
+		name = defaultSandboxProbeName
 	}
 	if strings.TrimSpace(bundle) == "" {
-		bundle = "com.appleworm.SandboxProbe"
+		bundle = defaultSandboxProbeBundleID
 	}
 	root := filepath.Join(dir, "xcode-poc")
 	files := []string{
@@ -609,7 +616,7 @@ func renderInfoPlist(bundle string) string {
   <key>CFBundleIdentifier</key>
   <string>%s</string>
   <key>CFBundleName</key>
-  <string>APPLEWORM Sandbox Probe</string>
+  <string>Sandbox Probe</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>NSPrincipalClass</key>
@@ -633,7 +640,7 @@ func renderSandboxEntitlements() string {
 
 func renderSandboxMain(name, bundle, summary string) string {
 	if strings.TrimSpace(summary) == "" {
-		summary = "APPLEWORM App Sandbox reachability harness"
+		summary = "App Sandbox reachability harness"
 	}
 	summary = strings.ReplaceAll(summary, "*/", "* /")
 	return fmt.Sprintf(`#import <Cocoa/Cocoa.h>
