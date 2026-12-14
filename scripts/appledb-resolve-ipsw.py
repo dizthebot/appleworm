@@ -50,6 +50,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import apple_build_order  # noqa: E402  (path must be set first: dash-named script, not a package)
 
+# Typed exit code for "nothing serves this version" (docstring row 4). Consumers classify on this value,
+# never on the stderr wording: scripts/sync_variant_targets_from_advisories.py loads it from here.
+EXIT_NO_SERVING_PRODUCER = 4
+
 
 def load_manifest(path: str) -> list:
     try:
@@ -452,7 +456,7 @@ def resolve_build_mode(args, version: str) -> int:
         f"appledb-resolve: no AppleDB restore IPSW or Apple full installer serves macOS {version}",
         file=sys.stderr,
     )
-    return 4
+    return EXIT_NO_SERVING_PRODUCER
 
 
 def resolve_version_mode(args, build: str) -> int:

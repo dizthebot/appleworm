@@ -14,6 +14,7 @@ IPSW target row, so an advisory landing is sufficient to make its diff pair runn
   (default) resolve and persist the missing rows
 """
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -100,7 +101,17 @@ def known_versions():
     return {str(r.get("version", "")).strip() for r in rows if isinstance(r, dict)}
 
 
-def resolve_and_persist(version, timeout=300):
+def resolver_exit_no_serving_producer():
+    """The resolver's typed "no restore IPSW or full installer serves this version" exit code, read from the
+    resolver itself so the two never drift (single source of truth)."""
+    spec = importlib.util.spec_from_file_location("appledb_resolve_ipsw", RESOLVER)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.EXIT_NO_SERVING_PRODUCER
+
+
+def resolve_version(version, timeout=300):
+    """Returns (pair, err, no_image). no_image is True only for the resolver's typed no-serving-producer exit."""
     proc = subprocess.run(
         [sys.executable, RESOLVER, "--version", version, "--resolve-build",
          # Newest-build-first, derived from the build. A positional prepend put an
@@ -109,14 +120,20 @@ def resolve_and_persist(version, timeout=300):
          "--manifest", TARGETS, "--position", "sorted"],
         cwd=ROOT, capture_output=True, text=True, timeout=timeout)
     if proc.returncode != 0:
-        return None, (proc.stderr or proc.stdout or "unknown error").strip()[:240]
+        err = (proc.stderr or proc.stdout or "unknown error").strip()[:240]
+        return None, err, proc.returncode == resolver_exit_no_serving_producer()
     fields = (proc.stdout or "").strip().split("\t")
     pair = fields[0] if fields else ""
     producer = fields[1] if len(fields) > 1 else ""
     if not pair or not producer:
         return None, "resolver returned no persisted IPSW target row for %s: %s" % (
-            version, (proc.stdout or "").strip()[:180])
-    return pair, ""
+            version, (proc.stdout or "").strip()[:180]), False
+    return pair, "", False
+
+
+def resolve_and_persist(version, timeout=300):
+    pair, err, _ = resolve_version(version, timeout)
+    return pair, err
 
 
 def main():
@@ -148,8 +165,8 @@ def main():
 
     if not args.check:
         for version, _title, _date in missing:
-            pair, err = resolve_and_persist(version)
-            if err and "publishes no" in err and "restore image" in err:
+            pair, err, no_image = resolve_version(version)
+            if no_image:
                 report["no_restore_image"].append({"version": version, "reason": err})
                 no_restore[version] = {"reason": err, "recorded_at": time.strftime("%Y-%m-%d")}
             elif err:
