@@ -2974,13 +2974,15 @@ func packageCompletenessMissingIssues(dir, status string) []string {
 			issues = append(issues, fmt.Sprintf("COMPLETENESS.txt MISSING: %s", item))
 			continue
 		}
-		tokens := refTok.FindAllString(item, -1)
+		// Group 1 is the path itself; the whole match also carries the leading delimiter
+		// ("(", "/", whitespace), which made "(evidence/x.txt)" resolve as "(evidence/x.txt".
+		tokens := refTok.FindAllStringSubmatch(item, -1)
 		if len(tokens) == 0 {
 			continue // prose item: its live check runs elsewhere in this lint
 		}
 		present := false
 		for _, tok := range tokens {
-			ref := strings.TrimPrefix(tok, "./")
+			ref := strings.TrimPrefix(tok[1], "./")
 			if packageReferencedFileExists(dir, ref) {
 				present = true
 				break
