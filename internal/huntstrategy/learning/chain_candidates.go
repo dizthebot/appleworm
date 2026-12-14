@@ -72,6 +72,17 @@ type ChainNode struct {
 	// grant ("" for an entry position, code-exec for a local one unless typed otherwise).
 	GrantCapability    Capability `json:"grant_capability,omitempty"`
 	RequiresCapability Capability `json:"requires_capability,omitempty"`
+	// Typed red-team facts of the row (chain_modifiers.go). Empty = unknown.
+	Build         string        `json:"build,omitempty"`
+	Delivery      Delivery      `json:"delivery,omitempty"`
+	Interaction   Interaction   `json:"interaction,omitempty"`
+	DefaultConfig DefaultConfig `json:"default_config,omitempty"`
+	UserVisible   UserVisible   `json:"user_visible,omitempty"`
+	SIPState      SIPState      `json:"sip_state,omitempty"`
+	Mitigation    Mitigation    `json:"mitigation,omitempty"`
+	// Pivot is set on a delivery-pivot VARIANT of a row (pivot.go pivotVariants): the same row with its
+	// effective requires lowered to the pivot's From position.
+	Pivot *PivotUse `json:"pivot,omitempty"`
 	// Members/parts are set only on a COMBINATION node: two same-domain rows (an info-leak and a write)
 	// composed into one arbitrary R/W node. The member rows stay in the pool on their own.
 	Members []string    `json:"members,omitempty"`
@@ -132,7 +143,10 @@ func ChainNodePool(rows []Escalation, exclude ChainExcluder) []ChainNode {
 			Requires: e.Requires, Grants: e.Grants, GrantRung: e.GrantRung, Stage: e.Stage, Status: e.Status,
 			LinkSource:         ChainLinkSourceEscalation,
 			GrantCapability:    ResolveGrantCapability(e.GrantCapability, e.GrantRung),
-			RequiresCapability: ResolveRequiresCapability(e.RequiresCapability, e.Requires)}
+			RequiresCapability: ResolveRequiresCapability(e.RequiresCapability, e.Requires),
+			Build:              e.Build, Delivery: NormalizeDelivery(e.Delivery), Interaction: NormalizeInteraction(e.Interaction),
+			DefaultConfig: NormalizeDefaultConfig(e.DefaultConfig), UserVisible: NormalizeUserVisible(e.UserVisible),
+			SIPState: NormalizeSIPState(e.SIPState), Mitigation: NormalizeMitigation(e.Mitigation)}
 		if e.Status == StatusSubmitted {
 			n.LinkSource = ChainLinkSourceSubmitted
 		}
@@ -169,11 +183,12 @@ const (
 	ChainHopLink        = "link"        // one escalation row
 	ChainHopConversion  = "conversion"  // the same node, raise its rung (mem-write -> pc-control/code-exec)
 	ChainHopCombination = "combination" // two same-domain rows combine (kernel write + kernel info-leak -> arbitrary R/W)
+	ChainHopPivot       = "pivot"       // a catalog pivot (delivery / capability) the chain rests on; Beta prior until verified
 )
 
 // ChainHopKinds lists every hop kind in a stable order.
 func ChainHopKinds() []string {
-	return []string{ChainHopLink, ChainHopConversion, ChainHopCombination}
+	return []string{ChainHopLink, ChainHopConversion, ChainHopCombination, ChainHopPivot}
 }
 
 // chainHopPriors are PRIORS, not measurements: the Beta(alpha, beta) every hop kind starts from before
@@ -183,6 +198,7 @@ func ChainHopKinds() []string {
 var chainHopPriors = map[string]struct{ Alpha, Beta float64 }{
 	ChainHopConversion:  {1, 3},
 	ChainHopCombination: {2, 1},
+	ChainHopPivot:       {1, 2}, // an unverified by-design pivot is more likely to need a precondition than not
 }
 
 func chainHopRate(kind string, k, n int) float64 {
@@ -362,6 +378,10 @@ type ChainHop struct {
 	Leads   []string `json:"leads"`
 	Verdict string   `json:"verdict"`
 	P       float64  `json:"p"`
+	// RedTeam is "pass" when every per-hop check passes, else "needs"; Needs lists each failing check with
+	// its concrete next action (chain_impact.go HopRedTeam).
+	RedTeam string    `json:"red_team,omitempty"`
+	Needs   []HopNeed `json:"needs,omitempty"`
 }
 
 // ChainCandidate is one type-compatible chain (or leak+write rung upgrade).
@@ -377,14 +397,27 @@ type ChainCandidate struct {
 	// conversion probability.
 	Impact       ImpactClass `json:"impact_class"`
 	ProvenImpact ImpactClass `json:"proven_impact_class,omitempty"`
-	Tier         string      `json:"tier"`        // class reached if EVERY hop completes
-	ProvenTier   string      `json:"proven_tier"` // what the current evidence proves (the honest headline)
+	Tier         string      `json:"tier"`        // priced from the chain as typed (no conversion hop assumed)
+	ProvenTier   string      `json:"proven_tier"` // only hops that pass EVERY red-team check (the honest headline)
 	ProvenRank   int         `json:"proven_rank"`
-	RungCapped   bool        `json:"rung_capped,omitempty"`
-	Route        string      `json:"route,omitempty"` // which route set EV: conversion | data-only
-	PotentialEV  float64     `json:"potential_ev"`
-	Hops         []ChainHop  `json:"hops"`
-	EV           float64     `json:"ev"`
+	// PotentialTier assumes every hop and conversion completes (code exec at the end position).
+	// proven_tier <= tier <= potential_tier. Objective is the potential objective; every tier is priced
+	// through ChainImpact (objective x start x worst-hop interaction/config/visibility).
+	PotentialTier   string          `json:"potential_tier"`
+	Objective       ImpactObjective `json:"objective,omitempty"`
+	ProvenObjective ImpactObjective `json:"proven_objective,omitempty"`
+	Interaction     Interaction     `json:"interaction"`
+	DefaultConfig   DefaultConfig   `json:"default_config"`
+	UserVisible     UserVisible     `json:"user_visible"`
+	// Needs are the distinct failing per-hop checks (needs:<check>), hop order.
+	Needs       []string `json:"needs,omitempty"`
+	PivotIDs    []string `json:"pivots,omitempty"`
+	redNeeds    []HopNeed
+	RungCapped  bool       `json:"rung_capped,omitempty"`
+	Route       string     `json:"route,omitempty"` // which route set EV: conversion | data-only
+	PotentialEV float64    `json:"potential_ev"`
+	Hops        []ChainHop `json:"hops"`
+	EV          float64    `json:"ev"`
 	// Conversions are the typed rung/capability conversions that would make a loose or capped chain strict.
 	Conversions   []ChainConversion `json:"conversions,omitempty"`
 	leaves        []ChainLink
@@ -597,12 +630,30 @@ func chainHasCombination(links []ChainNode) bool {
 }
 
 func buildCandidate(kind string, links []ChainNode, impact ImpactClass, probs ChainProbabilities) ChainCandidate {
-	c := ChainCandidate{ID: chainID(links), Kind: kind, Impact: impact, Tier: impact.Tier(), ProbProduct: 1}
+	return buildCandidateCtx(kind, links, impact, probs, ChainContext{})
+}
+
+func buildCandidateCtx(kind string, links []ChainNode, impact ImpactClass, probs ChainProbabilities, ctx ChainContext) ChainCandidate {
+	c := ChainCandidate{ID: chainID(links), Kind: kind, Impact: impact, ProbProduct: 1}
 	c.Start, c.End = chainPathPositions(links)
 	final := links[len(links)-1]
 	rw := len(final.parts) > 0
-	c.ProvenImpact, c.ProvenRank, c.RungCapped = ChainRungCappedImpact(impact, c.End, final.GrantRung, rw)
-	c.ProvenTier = ChainRankTier(c.ProvenRank)
+	_, _, c.RungCapped = ChainRungCappedImpact(impact, c.End, final.GrantRung, rw)
+	var hops, typedHops []ImpactHop
+	var hopPass []bool
+	typedBlocked := false
+	needSeen := map[string]bool{}
+	addNeed := func(need HopNeed) {
+		c.redNeeds = append(c.redNeeds, need)
+		if !needSeen[need.Need] {
+			needSeen[need.Need] = true
+			c.Needs = append(c.Needs, need.Need)
+		}
+	}
+	combinationP := probs.combinationP()
+	if ctx.pivotStatus(PivotComboLeakWrite) == PivotProven {
+		combinationP = 1
+	}
 	factor, combP := 1.0, 1.0
 	allComplete, loose := true, false
 	for i, l := range links {
@@ -624,16 +675,57 @@ func buildCandidate(kind string, links []ChainNode, impact ImpactClass, probs Ch
 				verdict = "needs-verification"
 			}
 			if !CapabilityCompatible(prev.GrantCapability, l.RequiresCapability) {
-				loose = true
-				c.NeedsHopVerification = true
-				factor *= ChainCapabilityLooseFactor
-				verdict = "needs-verification"
-				c.Conversions = append(c.Conversions, ChainConversion{
-					Kind: ChainConversionCapability, Lead: chainLeaves(prev)[len(chainLeaves(prev))-1].LeadKey, From: capLabel(prev.GrantCapability),
-					To: string(l.RequiresCapability), Position: prev.Grants,
-					Action: fmt.Sprintf("convert %s@%s to %s@%s (drive %s)", capLabel(prev.GrantCapability), prev.Grants, l.RequiresCapability, l.Requires, prev.LeadKey),
-				})
+				cp := ctx.capabilityPivotFor(prev, l)
+				if cp != nil && ctx.pivotStatus(cp.ID) == PivotProven {
+					// A proven capability pivot is a state-changing hop: the attacker now holds the converted capability.
+					ph := ImpactHop{Requires: prev.Grants, Grants: prev.Grants, Capability: cp.ToCapability, Interaction: cp.Interaction, Config: cp.DefaultConfig, Visible: cp.UserVisible}
+					hops, typedHops, hopPass = append(hops, ph), append(typedHops, ph), append(hopPass, true)
+					c.PivotIDs = append(c.PivotIDs, cp.ID)
+					c.Hops = append(c.Hops, ChainHop{Kind: ChainHopPivot, Leads: []string{prev.LeadKey}, Verdict: "proven", P: 1, RedTeam: "pass"})
+				} else {
+					loose = true
+					c.NeedsHopVerification = true
+					fac := ChainCapabilityLooseFactor
+					if cp != nil {
+						fac = ctx.pivotP()
+						ph := ImpactHop{Requires: prev.Grants, Grants: prev.Grants, Capability: cp.ToCapability, Interaction: cp.Interaction, Config: cp.DefaultConfig, Visible: cp.UserVisible}
+						hops, hopPass = append(hops, ph), append(hopPass, false)
+						c.PivotIDs = append(c.PivotIDs, cp.ID)
+						need := needOf(CheckPivot, prev.LeadKey, pivotAction(cp.ID, cp.Verify))
+						addNeed(need)
+						c.Hops = append(c.Hops, ChainHop{Kind: ChainHopPivot, Leads: []string{prev.LeadKey}, Verdict: "needs-verification", P: fac, RedTeam: "needs", Needs: []HopNeed{need}})
+					}
+					factor *= fac
+					verdict = "needs-verification"
+					c.Conversions = append(c.Conversions, ChainConversion{
+						Kind: ChainConversionCapability, Lead: chainLeaves(prev)[len(chainLeaves(prev))-1].LeadKey, From: capLabel(prev.GrantCapability),
+						To: string(l.RequiresCapability), Position: prev.Grants,
+						Action: fmt.Sprintf("convert %s@%s to %s@%s (drive %s)", capLabel(prev.GrantCapability), prev.Grants, l.RequiresCapability, l.Requires, prev.LeadKey),
+					})
+				}
 			}
+		}
+		pivotOK := true
+		if l.Pivot != nil {
+			c.PivotIDs = append(c.PivotIDs, l.Pivot.ID)
+			if l.Pivot.Status == PivotProven {
+				c.Hops = append(c.Hops, ChainHop{Kind: ChainHopPivot, Leads: []string{l.LeadKey}, Verdict: "proven", P: 1, RedTeam: "pass"})
+			} else {
+				pivotOK, loose, typedBlocked = false, true, true
+				c.NeedsHopVerification = true
+				pp := ctx.pivotP()
+				factor *= pp
+				need := needOf(CheckPivot, l.LeadKey, pivotAction(l.Pivot.ID, l.Pivot.Verify))
+				addNeed(need)
+				c.Hops = append(c.Hops, ChainHop{Kind: ChainHopPivot, Leads: []string{l.LeadKey}, Verdict: "needs-verification", P: pp, RedTeam: "needs", Needs: []HopNeed{need}})
+			}
+		}
+		lv0 := HopRedTeam(l, ctx)
+		hopPass = append(hopPass, lv0.Pass && pivotOK)
+		hops = append(hops, impactHopOf(l))
+		typedHops = append(typedHops, impactHopOf(l))
+		for _, need := range lv0.Needs {
+			addNeed(need)
 		}
 		for _, leaf := range chainLeaves(l) {
 			lv := "open"
@@ -643,16 +735,21 @@ func buildCandidate(kind string, links []ChainNode, impact ImpactClass, probs Ch
 			if verdict == "needs-verification" {
 				lv = verdict
 			}
-			c.Hops = append(c.Hops, ChainHop{Kind: ChainHopLink, Leads: []string{leaf.LeadKey}, Verdict: lv, P: probs.Link(leaf)})
+			lvv := HopRedTeam(leaf, ctx)
+			rt := "pass"
+			if !lvv.Pass {
+				rt = "needs"
+			}
+			c.Hops = append(c.Hops, ChainHop{Kind: ChainHopLink, Leads: []string{leaf.LeadKey}, Verdict: lv, P: probs.Link(leaf), RedTeam: rt, Needs: lvv.Needs})
 			c.leaves = append(c.leaves, ChainLink{ChainNode: leaf, P: probs.Link(leaf), Complete: linkComplete(leaf)})
 		}
 		if len(l.parts) > 0 {
-			combP *= probs.combinationP()
+			combP *= combinationP
 			leads := []string{}
 			for _, part := range l.parts {
 				leads = append(leads, part.LeadKey)
 			}
-			c.Hops = append(c.Hops, ChainHop{Kind: ChainHopCombination, Leads: leads, Verdict: "pending", P: probs.combinationP()})
+			c.Hops = append(c.Hops, ChainHop{Kind: ChainHopCombination, Leads: leads, Verdict: "pending", P: combinationP})
 		}
 	}
 	if c.RungCapped {
@@ -667,12 +764,25 @@ func buildCandidate(kind string, links []ChainNode, impact ImpactClass, probs Ch
 			Action: fmt.Sprintf("drive %s from %s to %s/%s", target.LeadKey, from, ips.RungPCControl, ips.RungCodeExec),
 		})
 	}
+	var typedImpact ChainImpactResult
+	if !typedBlocked { // a chain resting on an unverified delivery pivot has no typed (as-held) price
+		typedImpact = ChainImpact(c.Start, typedHops, ChainImpactOptions{})
+	}
+	potential := ChainImpact(c.Start, hops, ChainImpactOptions{AllowConversion: true, Assume: &EndState{Position: c.End, Capability: CapabilityCodeExec, RW: rw}})
+	c.Tier, c.PotentialTier, c.Objective = typedImpact.Tier, TierMax(potential.Tier, typedImpact.Tier), potential.Objective
+	c.Interaction, c.DefaultConfig, c.UserVisible = potential.Interaction, potential.DefaultConfig, potential.UserVisible
+	prefix := 0
+	for prefix < len(hopPass) && hopPass[prefix] {
+		prefix++
+	}
+	proven := ChainImpact(c.Start, hops[:prefix], ChainImpactOptions{})
+	c.ProvenTier, c.ProvenObjective, c.ProvenImpact, c.ProvenRank = proven.Tier, proven.Objective, proven.Class, TierRank(proven.Tier)
 	hopProduct := c.ProbProduct * factor * combP
 	c.ProbProduct = hopProduct
 	// Route A reaches the full class through every hop, conversion included. Route B (kernel arbitrary R/W
 	// only) is the data-only escalation to root: it needs no PAC bypass, so it is its own, higher-probability
 	// path and never hidden behind the conversion. EV is the better of the two.
-	routeA := float64(impact.Rank()) * hopProduct
+	routeA := TierValue(c.PotentialTier) * hopProduct
 	c.PotentialEV = routeA
 	if c.RungCapped {
 		routeA *= probs.conversionP()
@@ -681,7 +791,8 @@ func buildCandidate(kind string, links []ChainNode, impact ImpactClass, probs Ch
 	if c.RungCapped {
 		c.Route = ChainHopConversion
 		if rw && c.End == PositionKernel {
-			if routeB := float64(c.ProvenRank) * hopProduct; routeB > routeA {
+			dataOnly := ChainImpact(c.Start, hops, ChainImpactOptions{Assume: &EndState{Position: PositionKernel, Capability: CapabilityMemWrite, RW: true}})
+			if routeB := TierValue(dataOnly.Tier) * hopProduct; routeB > routeA {
 				c.EV, c.Route = routeB, "data-only"
 			}
 		}
@@ -732,6 +843,11 @@ func (c *ChainCandidate) pickWeakest() {
 		}
 	}
 	if c.WeakestLead != "" {
+		return
+	}
+	// Every link is at artifact depth. A not-yet-strict chain next owes its first failing red-team check.
+	if !c.ComposableNow && len(c.redNeeds) > 0 {
+		c.WeakestLead, c.WeakestRole, c.WeakestGain, c.NextAction = c.redNeeds[0].Lead, "weakest-link", c.EV, c.redNeeds[0].Need+": "+c.redNeeds[0].Action
 		return
 	}
 	// Every link is proven: the remaining work is a typed conversion (rung first, it prices the chain).
@@ -790,8 +906,13 @@ func isWriteRung(r string) bool {
 // leak+write rung upgrades, bounded to ChainTopKPerClass per impact class (separately for composable-now
 // and not-yet-composable chains).
 func ChainCandidates(pool []ChainNode, probs ChainProbabilities) []ChainCandidate {
+	return ChainCandidatesCtx(pool, probs, ChainContext{})
+}
+
+// ChainCandidatesCtx is ChainCandidates with the red-team context (target build) the per-hop verdicts use.
+func ChainCandidatesCtx(pool []ChainNode, probs ChainProbabilities, ctx ChainContext) []ChainCandidate {
 	live := chainLivePool(pool)
-	nodes := append(append([]ChainNode(nil), live...), chainCombinationNodes(live)...)
+	nodes := append(append(append([]ChainNode(nil), live...), pivotVariants(live, ctx)...), chainCombinationNodes(live)...)
 	seen := map[string]bool{}
 	var all []ChainCandidate
 	for _, links := range chainEnumerate(nodes, probs, ChainMaxLinks) {
@@ -803,6 +924,9 @@ func ChainCandidates(pool []ChainNode, probs ChainProbabilities) []ChainCandidat
 		case len(links[0].parts) > 0: // a lone combination: leak + write in one domain
 			span = ChainImpactClass(links[0].Requires, links[0].Grants)
 			ok = span.Rank() > 0
+		case links[0].Pivot != nil: // a lone row reached through a delivery pivot: the pivot must ADD privilege
+			span = ChainImpactClass(links[0].Requires, links[0].Grants)
+			ok = span.Rank() > ChainImpactClass(links[0].Pivot.BaseRequires, links[0].Grants).Rank()
 		}
 		if !ok {
 			continue
@@ -811,7 +935,7 @@ func ChainCandidates(pool []ChainNode, probs ChainProbabilities) []ChainCandidat
 		if chainHasCombination(links) {
 			kind = ChainKindCombination
 		}
-		c := buildCandidate(kind, links, span, probs)
+		c := buildCandidateCtx(kind, links, span, probs, ctx)
 		if !seen[c.ID] {
 			seen[c.ID] = true
 			all = append(all, c)
@@ -862,7 +986,10 @@ func chainCombinationNodes(live []ChainNode) []ChainNode {
 			out = append(out, ChainNode{LeadKey: leak.LeadKey + "+" + w.LeadKey, Identity: leak.Identity + "+" + w.Identity,
 				Requires: w.Requires, Grants: w.Grants, GrantRung: ips.RungArbitraryWrite, Stage: stage, Status: status,
 				LinkSource: src, GrantCapability: CapabilityMemWrite, RequiresCapability: w.RequiresCapability,
-				Members: []string{leak.Identity, w.Identity}, parts: []ChainNode{leak, w}})
+				Members: []string{leak.Identity, w.Identity}, parts: []ChainNode{leak, w},
+				Interaction:   WorstInteraction(leak.Interaction, w.Interaction),
+				DefaultConfig: WorstDefaultConfig(leak.DefaultConfig, w.DefaultConfig),
+				UserVisible:   WorstUserVisible(leak.UserVisible, w.UserVisible)})
 		}
 	}
 	return out
@@ -1112,6 +1239,11 @@ type ChainRefresh struct {
 // RefreshChainCandidates reads the CURRENT escalation rows (no cached snapshot), recomputes
 // candidates, gaps and the demand plan, and (unless dryRun) restamps the demand bonuses.
 func RefreshChainCandidates(exclude ChainExcluder, nowUnix int64, dryRun bool) ChainRefresh {
+	return RefreshChainCandidatesCtx(exclude, ChainContext{}, nowUnix, dryRun)
+}
+
+// RefreshChainCandidatesCtx is RefreshChainCandidates with the red-team context.
+func RefreshChainCandidatesCtx(exclude ChainExcluder, ctx ChainContext, nowUnix int64, dryRun bool) ChainRefresh {
 	var rows []Escalation
 	withEscalationLock(func() {
 		for _, e := range readEscalations() {
@@ -1132,7 +1264,7 @@ func RefreshChainCandidates(exclude ChainExcluder, nowUnix int64, dryRun bool) C
 			r.Submitted++
 		}
 	}
-	r.Candidates = ChainCandidates(pool, probs)
+	r.Candidates = ChainCandidatesCtx(pool, probs, ctx)
 	r.Gaps = append(append(ChainGaps(pool, probs), ChainConversionGaps(r.Candidates)...), ChainPartnerGaps(pool, probs)...)
 	r.Demand = ChainDemandPlan(r.Candidates)
 	r.DemandSet, r.DemandCleared = ApplyChainDemand(r.Demand, nowUnix, dryRun)

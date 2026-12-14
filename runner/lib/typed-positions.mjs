@@ -6,10 +6,14 @@ import { spawnSync } from "node:child_process";
 const TTL_MS = 10 * 60 * 1000;
 const cache = new Map();
 
-const FLAGS = { requires: "requires", grants: "grants", grantRung: "grant-rung", grantCapability: "grant-capability", requiresCapability: "requires-capability" };
+const FLAGS = {
+  requires: "requires", grants: "grants", grantRung: "grant-rung", grantCapability: "grant-capability", requiresCapability: "requires-capability",
+  interaction: "interaction", defaultConfig: "default-config", userVisible: "user-visible", delivery: "delivery", sipState: "sip-state", mitigation: "mitigation",
+};
+const emptyEnums = () => Object.fromEntries(Object.keys(FLAGS).map((k) => [k, []]));
 
 export function parseObserveTypedEnums(usage) {
-  const out = { requires: [], grants: [], grantRung: [], grantCapability: [], requiresCapability: [] };
+  const out = emptyEnums();
   const lines = String(usage || "").split("\n");
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^\s*-([a-z-]+)\s+string\s*$/);
@@ -27,7 +31,7 @@ export function parseObserveTypedEnums(usage) {
 export function loadObserveTypedEnums(memBin, { exec = null, now = Date.now } = {}) {
   const hit = cache.get(memBin);
   if (hit && now() - hit.at < TTL_MS) return hit.enums;
-  let enums = { requires: [], grants: [], grantRung: [], grantCapability: [], requiresCapability: [] };
+  let enums = emptyEnums();
   try {
     const run = exec || (() => {
       // Go's flag package prints -h usage on stderr (rc 0), so read both streams.
@@ -48,5 +52,11 @@ export function typedPositionContract(enums) {
   -grant-rung <rung the grant is proven at, when known>: ${list(enums && enums.grantRung)}
   -grant-capability <what the grant gives the attacker AT that position; a file-access grant does not imply code execution>: ${list(enums && enums.grantCapability)}
   -requires-capability <what this lead needs from the previous link's grant; omit to use the default>: ${list(enums && enums.requiresCapability)}
+  -interaction <what the victim must do for THIS hop to fire; priced: unknown costs a tier, so record it>: ${list(enums && enums.interaction)}
+  -default-config <does the hop work on a stock configuration>: ${list(enums && enums.defaultConfig)}
+  -user-visible <what the user sees when the hop fires>: ${list(enums && enums.userVisible)}
+  -delivery <the channel the attacker bytes reach the victim through; feeds the pivot catalog>: ${list(enums && enums.delivery)}
+  -sip-state <SIP state of the run that produced the artifact>: ${list(enums && enums.sipState)}
+  -mitigation <PAC/MIE status of a kernel hop that runs attacker code>: ${list(enums && enums.mitigation)}
 Use only these values (an invalid value exits 2 and the observation is lost; rerun with a valid one). Use 'unknown' for a position you cannot yet establish rather than guessing; omit -grant-rung and -grant-capability when not proven.`;
 }

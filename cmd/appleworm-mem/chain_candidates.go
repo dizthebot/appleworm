@@ -15,7 +15,8 @@ import (
 // refreshChainCandidates recomputes candidates, steering bonuses and gap demand from the current
 // escalation rows. dryRun reads only: it writes nothing.
 func refreshChainCandidates(dryRun bool) learning.ChainRefresh {
-	return learning.RefreshChainCandidates(learning.DefaultChainExcluder(learning.CurrentHostBuild()), time.Now().Unix(), dryRun)
+	build, ctx := chainContextNow()
+	return learning.RefreshChainCandidatesCtx(learning.DefaultChainExcluder(build), ctx, time.Now().Unix(), dryRun)
 }
 
 func chainComposableNow(cs []learning.ChainCandidate) int {
@@ -30,22 +31,35 @@ func chainComposableNow(cs []learning.ChainCandidate) int {
 
 type chainCandidatesReport struct {
 	learning.ChainRefresh
-	ByClass       map[string]int `json:"by_class"`
-	ComposableNow int            `json:"composable_now"`
-	DemandRows    int            `json:"demand_boosted_rows"`
-	StrictFed     int            `json:"strict_chains_fed_to_bridge_lane"`
-	DryRun        bool           `json:"dry_run"`
+	ByClass map[string]int `json:"by_class"`
+	// TierHistogram counts candidates per Gate-1 tier three ways: potential (every hop completes), tier (as
+	// typed) and proven (only hops passing every red-team check).
+	TierHistogram map[string]map[string]int `json:"tier_histogram"`
+	ComposableNow int                       `json:"composable_now"`
+	DemandRows    int                       `json:"demand_boosted_rows"`
+	StrictFed     int                       `json:"strict_chains_fed_to_bridge_lane"`
+	DryRun        bool                      `json:"dry_run"`
 }
 
 func buildChainCandidatesReport(r learning.ChainRefresh, dry bool) chainCandidatesReport {
-	rep := chainCandidatesReport{ChainRefresh: r, ByClass: map[string]int{}, ComposableNow: chainComposableNow(r.Candidates), DemandRows: len(r.Demand), DryRun: dry}
+	rep := chainCandidatesReport{ChainRefresh: r, ByClass: map[string]int{}, TierHistogram: map[string]map[string]int{"potential": {}, "tier": {}, "proven": {}}, ComposableNow: chainComposableNow(r.Candidates), DemandRows: len(r.Demand), DryRun: dry}
 	for _, c := range r.Candidates {
 		rep.ByClass[string(c.Impact)]++
+		rep.TierHistogram["potential"][tierKey(c.PotentialTier)]++
+		rep.TierHistogram["tier"][tierKey(c.Tier)]++
+		rep.TierHistogram["proven"][tierKey(c.ProvenTier)]++
 		if c.ComposableNow {
 			rep.StrictFed++
 		}
 	}
 	return rep
+}
+
+func tierKey(t string) string {
+	if t == "" {
+		return "unpriced"
+	}
+	return t
 }
 
 func chainLinkLabel(c learning.ChainCandidate) string {
@@ -70,7 +84,7 @@ func cmdChainCandidates(args []string) {
 	p := rep.Probabilities
 	fmt.Printf("chain candidates: %d (composable-now %d) from %d nodes (%d typed, %d submitted/proven); dry-run=%v\n", len(rep.Candidates), rep.ComposableNow, rep.Pool, rep.Typed, rep.Submitted, rep.DryRun)
 	fmt.Printf("  history (rows=%d): boundary->primitive=%.3f primitive->artifact=%.3f; excluded=%v\n", p.Rows, p.BoundaryToPrimitive, p.PrimitiveToArtifact, rep.Excluded)
-	fmt.Printf("  by impact class: %v\n", rep.ByClass)
+	fmt.Printf("  by impact class: %v; tiers %v\n", rep.ByClass, rep.TierHistogram)
 	fmt.Printf("  demand-boosted rows: %d (set=%d cleared=%d); gaps: %d\n", rep.DemandRows, rep.DemandSet, rep.DemandCleared, len(rep.Gaps))
 	for i, c := range rep.Candidates {
 		if i >= *top {
@@ -80,7 +94,7 @@ func cmdChainCandidates(args []string) {
 		if c.NeedsHopVerification {
 			verify = " needs_hop_verification"
 		}
-		fmt.Printf("%2d. EV=%.3f %s %s tier=%s proven=%s route=%q composable-now=%v%s\n    links: %s\n    weakest: %s (%s); next: %s\n", i+1, c.EV, c.Kind, c.Impact, c.Tier, c.ProvenTier, c.Route, c.ComposableNow, verify, chainLinkLabel(c), c.WeakestLead, c.WeakestRole, c.NextAction)
+		fmt.Printf("%2d. EV=%.3f %s %s potential=%s tier=%s proven=%s objective=%s interaction=%s route=%q composable-now=%v%s\n    links: %s\n    weakest: %s (%s); next: %s\n", i+1, c.EV, c.Kind, c.Impact, c.PotentialTier, c.Tier, c.ProvenTier, c.Objective, c.Interaction, c.Route, c.ComposableNow, verify, chainLinkLabel(c), c.WeakestLead, c.WeakestRole, c.NextAction)
 	}
 }
 

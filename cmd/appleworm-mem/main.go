@@ -260,6 +260,8 @@ func main() {
 		cmdOverseer(os.Args[2:])
 	case "chain":
 		cmdChain(os.Args[2:])
+	case "pivot":
+		cmdPivot(os.Args[2:])
 	case "package-lint":
 		cmdPackageLint(os.Args[2:])
 	case "package-quarantine-meta":
@@ -4715,6 +4717,8 @@ mark a crash-audit signature resolved after deterministic IPS/package/Gate-0 rev
   static-lead import|ingest-dir|import-wsolver|list|promote append/list/promote disasm/source-derived hypotheses; never confirmed proof
   yield-plan lanes|for|harness|flags|score|migrate|matrix|stage|analyst|xcode|next|execute [-class C|-cue ID] plan high-yield lane, queue, migration, bonus matrix, stage, rejection, harness, or execute a typed queue intent
   overseer run [-once] [-n N] [-workers N] [-dry-run] [-json]            Go autonomous control loop: select yield queue rows and execute typed intents with bounded goroutines
+  chain candidates|gaps|pivots [-json]                                  ranked chains, missing hops, and unverified pivots by marginal EV
+  pivot record -id ID -build B -verdict proven|refuted|blocked -artifact REF | pivot list [-json]
   chain suggest|list|compose|record|backfill [-n N]                        track confirmed artifacts as chain nodes and next higher-tier upgrade
   package-lint -dir DIR [-json|-structured-json] [-fix|-fix-zip-only|-migrate-legacy] lint/fix apple/REPORT.md, apple/evidence, and package metadata before Apple upload
   package-quarantine-meta [-root DIR] [-write] [-json]                       report/backfill legacy QUARANTINE_META.json sidecars for quarantined packages
@@ -4860,6 +4864,12 @@ func cmdObserve(args []string) {
 	grantRung := fs.String("grant-rung", "", "primitive rung the grant is proven at: "+strings.Join(ips.RungLadder(), "|"))
 	grantCapability := fs.String("grant-capability", "", "typed capability the grant gives at its position (file access is not code execution): "+learning.CapabilityVocabulary())
 	requiresCapability := fs.String("requires-capability", "", "typed capability this lead needs from the previous link grant (default code-exec locally): "+learning.CapabilityVocabulary())
+	interaction := fs.String("interaction", "", "what the victim must do for this hop to fire (chain pricing: one-click/preview cost a tier, multi-step two; unknown is priced as one-click): "+learning.InteractionVocabulary())
+	defaultConfig := fs.String("default-config", "", "does this hop work on a stock configuration (non-default costs a tier): "+learning.DefaultConfigVocabulary())
+	userVisible := fs.String("user-visible", "", "what the user sees when this hop fires (an approval prompt costs two tiers): "+learning.UserVisibleVocabulary())
+	deliveryFlag := fs.String("delivery", "", "typed channel the attacker bytes reach this hop's victim through (feeds the pivot catalog): "+learning.DeliveryVocabulary())
+	sipState := fs.String("sip-state", "", "SIP state of the run that produced this hop's artifact: "+learning.SIPStateVocabulary())
+	mitigation := fs.String("mitigation", "", "PAC/MIE status of a kernel code-exec hop: "+learning.MitigationVocabulary())
 	impactClass := fs.String("impact-class", "", "typed payout-impact class: "+impactClassFlagUsage()+" (optional; otherwise derived from typed fields)")
 	primitive := fs.String("primitive", "", "structured duplicate identity: primitive/root cause")
 	basePackage := fs.String("base-package", "", "typed link to the SENT package (submissions/<dir>) this lead builds on; enables the sent-ticket addendum lane")
@@ -5023,6 +5033,10 @@ func cmdObserve(args []string) {
 	// Count confirmed findings around the call so we can report whether this claim actually banked
 	// one, rather than inferring it from policy we would then have to keep in sync.
 	bankedBefore := len(learning.ConfirmedFindings())
+	if msg := validateObserveRedTeamFlags(*interaction, *defaultConfig, *userVisible, *deliveryFlag, *sipState, *mitigation); msg != "" {
+		fmt.Fprintf(os.Stderr, "observe: %s\n", msg)
+		os.Exit(2)
+	}
 	if msg := validateObserveCapabilityFlags(*grantCapability, *requiresCapability); msg != "" {
 		fmt.Fprintf(os.Stderr, "observe: %s\n", msg)
 		os.Exit(2)
@@ -5052,6 +5066,8 @@ func cmdObserve(args []string) {
 		ComponentClass: *componentClass, Boundary: *boundary, Primitive: *primitive, BasePackage: *basePackage, ImpactClass: *impactClass,
 		Requires: strings.TrimSpace(*requiresPos), Grants: strings.TrimSpace(*grantsPos), GrantRung: strings.TrimSpace(*grantRung),
 		GrantCapability: strings.TrimSpace(*grantCapability), RequiresCapability: strings.TrimSpace(*requiresCapability),
+		Interaction: strings.TrimSpace(*interaction), DefaultConfig: strings.TrimSpace(*defaultConfig), UserVisible: strings.TrimSpace(*userVisible),
+		Delivery: strings.TrimSpace(*deliveryFlag), SIPState: strings.TrimSpace(*sipState), Mitigation: strings.TrimSpace(*mitigation),
 		RootCauseLocation: *rootCauseLocation,
 		Class:             *class, Method: *method, Location: loc, CoverageKey: *coverageKey, Build: *build, Walled: *walled,
 		WallLead:    *wallLead,

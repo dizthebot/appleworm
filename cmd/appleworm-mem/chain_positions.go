@@ -259,6 +259,27 @@ func validateObserveCapabilityFlags(grant, requires string) string {
 	return ""
 }
 
+// validateObserveRedTeamFlags checks the red-team modifier flags against their closed vocabularies; ""
+// is valid (untyped = unknown) and "unknown" is accepted as an explicit non-answer.
+func validateObserveRedTeamFlags(interaction, config, visible, delivery, sip, mitigation string) string {
+	for _, f := range []struct {
+		name, val, vocab string
+		ok               func(string) bool
+	}{
+		{"-interaction", interaction, learning.InteractionVocabulary(), func(s string) bool { _, ok := learning.ParseInteraction(s); return ok }},
+		{"-default-config", config, learning.DefaultConfigVocabulary(), func(s string) bool { _, ok := learning.ParseDefaultConfig(s); return ok }},
+		{"-user-visible", visible, learning.UserVisibleVocabulary(), func(s string) bool { _, ok := learning.ParseUserVisible(s); return ok }},
+		{"-delivery", delivery, learning.DeliveryVocabulary(), func(s string) bool { _, ok := learning.ParseDelivery(s); return ok }},
+		{"-sip-state", sip, learning.SIPStateVocabulary(), func(s string) bool { _, ok := learning.ParseSIPState(s); return ok }},
+		{"-mitigation", mitigation, learning.MitigationVocabulary(), func(s string) bool { _, ok := learning.ParseMitigation(s); return ok }},
+	} {
+		if strings.TrimSpace(f.val) != "" && !f.ok(f.val) {
+			return fmt.Sprintf("invalid %s %q (want one of %s)", f.name, f.val, f.vocab)
+		}
+	}
+	return ""
+}
+
 func chainPositionNames(includeUnknown bool) []string {
 	var out []string
 	for _, p := range learning.Positions() {

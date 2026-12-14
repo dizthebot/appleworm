@@ -92,6 +92,9 @@ type AttemptResult struct {
 	// -grant-capability/-requires-capability); capability.go owns the vocabulary.
 	GrantCapability    string
 	RequiresCapability string
+	// Red-team modifiers and delivery of the hop (chain_modifiers.go owns every vocabulary). Hunter-typed
+	// on observe; an empty value is `unknown`.
+	Interaction, DefaultConfig, UserVisible, Delivery, SIPState, Mitigation string
 	ExploitStage      ExploitStageContract
 	RootCauseLocation string // exact selector/check/parser identity for conservative submitted-surface matching
 	Class             string // coverage bug-class (one of winClasses); empty = no coverage cell

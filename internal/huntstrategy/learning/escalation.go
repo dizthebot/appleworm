@@ -463,6 +463,14 @@ type Escalation struct {
 	GrantRung          string                `json:"grant_rung,omitempty"`
 	GrantCapability    string                `json:"grant_capability,omitempty"`
 	RequiresCapability string                `json:"requires_capability,omitempty"`
+	// Red-team modifiers (chain_modifiers.go): interaction, default config, what the user sees, the typed
+	// delivery channel, the SIP state of the artifact run and the PAC/MIE mitigation status. Empty = unknown.
+	Interaction   string `json:"interaction,omitempty"`
+	DefaultConfig string `json:"default_config,omitempty"`
+	UserVisible   string `json:"user_visible,omitempty"`
+	Delivery      string `json:"delivery,omitempty"`
+	SIPState      string `json:"sip_state,omitempty"`
+	Mitigation    string `json:"mitigation,omitempty"`
 	PositionProvenance string                `json:"position_provenance,omitempty"`
 	ExploitStage       *ExploitStageContract `json:"exploit_stage,omitempty"`
 	// ChainDemand* is the TYPED, bounded steering bonus the chain composer (chain_candidates.go) stamps
@@ -1198,6 +1206,8 @@ func attemptHasStructuredIdentity(r AttemptResult) bool {
 		strings.TrimSpace(r.BasePackage) != "" ||
 		strings.TrimSpace(r.Requires) != "" || strings.TrimSpace(r.Grants) != "" || strings.TrimSpace(r.GrantRung) != "" ||
 		strings.TrimSpace(r.GrantCapability) != "" || strings.TrimSpace(r.RequiresCapability) != "" ||
+		strings.TrimSpace(r.Interaction) != "" || strings.TrimSpace(r.DefaultConfig) != "" || strings.TrimSpace(r.UserVisible) != "" ||
+		strings.TrimSpace(r.Delivery) != "" || strings.TrimSpace(r.SIPState) != "" || strings.TrimSpace(r.Mitigation) != "" ||
 		!normalizeExploitStageContract(r.ExploitStage).Empty()
 }
 
@@ -1220,6 +1230,24 @@ func applyHunterPositions(e *Escalation, r AttemptResult) bool {
 	}
 	if c, ok := ParseCapability(r.RequiresCapability); ok && c != CapabilityUnknown {
 		e.RequiresCapability, applied = string(c), true
+	}
+	if v, ok := ParseInteraction(r.Interaction); ok && v != InteractionUnknown {
+		e.Interaction, applied = string(v), true
+	}
+	if v, ok := ParseDefaultConfig(r.DefaultConfig); ok && v != ConfigUnknown {
+		e.DefaultConfig, applied = string(v), true
+	}
+	if v, ok := ParseUserVisible(r.UserVisible); ok && v != VisibleUnknown {
+		e.UserVisible, applied = string(v), true
+	}
+	if v, ok := ParseDelivery(r.Delivery); ok && v != DeliveryUnknown {
+		e.Delivery, applied = string(v), true
+	}
+	if v, ok := ParseSIPState(r.SIPState); ok && v != SIPUnknown {
+		e.SIPState, applied = string(v), true
+	}
+	if v, ok := ParseMitigation(r.Mitigation); ok && v != MitigationUnknown {
+		e.Mitigation, applied = string(v), true
 	}
 	return applied
 }

@@ -19,6 +19,18 @@ const usage = `Usage of observe:
     	typed position this lead's primitive grants once exploited: pos-one|pos-two|pos-three
   -requires string
     	typed attacker position this lead must be triggered from: pos-one|pos-two|pos-three
+  -interaction string
+    	victim action needed: int-a|int-b
+  -default-config string
+    	stock config: cfg-a|cfg-b
+  -user-visible string
+    	what the user sees: vis-a|vis-b
+  -delivery string
+    	delivery channel: del-a|del-b|del-c
+  -sip-state string
+    	SIP state of the artifact run: sip-a|sip-b
+  -mitigation string
+    	PAC/MIE status: mit-a|mit-b
   -root-cause-location string
     	where: a|b
 `;
@@ -28,6 +40,12 @@ assert.deepEqual(e.grants, ["pos-one", "pos-two", "pos-three"]);
 assert.deepEqual(e.grantRung, ["rung-aa", "rung-bb"]);
 assert.deepEqual(e.grantCapability, ["cap-a", "cap-b", "cap-c"]);
 assert.deepEqual(e.requiresCapability, ["cap-a", "cap-b", "cap-c"]);
+assert.deepEqual(e.interaction, ["int-a", "int-b"]);
+assert.deepEqual(e.defaultConfig, ["cfg-a", "cfg-b"]);
+assert.deepEqual(e.userVisible, ["vis-a", "vis-b"]);
+assert.deepEqual(e.delivery, ["del-a", "del-b", "del-c"]);
+assert.deepEqual(e.sipState, ["sip-a", "sip-b"]);
+assert.deepEqual(e.mitigation, ["mit-a", "mit-b"]);
 
 let calls = 0;
 const stub = () => { calls++; return usage; };
@@ -37,7 +55,7 @@ assert.equal(calls, 1, "enum lookup is cached");
 assert.deepEqual(loaded, e);
 
 const text = typedPositionContract(loaded);
-for (const needle of ["-requires", "-grants", "-grant-rung", "-grant-capability", "-requires-capability", "cap-a|cap-b|cap-c", "-primitive", "-boundary", "pos-one|pos-two|pos-three", "rung-aa|rung-bb"]) {
+for (const needle of ["-requires", "-grants", "-grant-rung", "-grant-capability", "-requires-capability", "cap-a|cap-b|cap-c", "-primitive", "-boundary", "pos-one|pos-two|pos-three", "rung-aa|rung-bb", "-interaction", "-default-config", "-user-visible", "-delivery", "-sip-state", "-mitigation", "int-a|int-b", "del-a|del-b|del-c", "mit-a|mit-b"]) {
   assert.ok(text.includes(needle), `contract mentions ${needle}`);
 }
 // binary failure -> still instructs, pointing at `observe -h` instead of inventing values

@@ -189,6 +189,8 @@ func cmdChain(args []string) {
 		cmdChainBridgesReconcile(args)
 	case "candidates":
 		cmdChainCandidates(args)
+	case "pivots":
+		cmdChainPivots(args)
 	case "gaps":
 		cmdChainGaps(args)
 	case "list", "suggest":

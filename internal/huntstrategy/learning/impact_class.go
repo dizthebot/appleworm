@@ -21,6 +21,9 @@ const (
 	// B tier ($50-100K).
 	ImpactTCCBypass   ImpactClass = "tcc-bypass"
 	ImpactRootPrivesc ImpactClass = "root-privesc"
+	// C tier ($25-50K): a partial sandbox escape (file access, no code execution). Below B, so it is NOT
+	// a critical-lane class (Critical() stays S/A/B only).
+	ImpactPartialSandboxEscape ImpactClass = "partial-sandbox-escape"
 )
 
 // impactClassRank is the ONE tier order (higher = more payout). Absent = unknown = 0.
@@ -31,11 +34,13 @@ var impactClassRank = map[ImpactClass]int{
 	ImpactKernelLPE:     4,
 	ImpactTCCBypass:     2,
 	ImpactRootPrivesc:   2,
+
+	ImpactPartialSandboxEscape: 1,
 }
 
 // ImpactClasses lists every known class, highest tier first (stable order for exports and probes).
 func ImpactClasses() []ImpactClass {
-	return []ImpactClass{ImpactZeroClickRCE, ImpactKernelRCEPAC, ImpactSandboxEscape, ImpactKernelLPE, ImpactTCCBypass, ImpactRootPrivesc}
+	return []ImpactClass{ImpactZeroClickRCE, ImpactKernelRCEPAC, ImpactSandboxEscape, ImpactKernelLPE, ImpactTCCBypass, ImpactRootPrivesc, ImpactPartialSandboxEscape}
 }
 
 // ParseImpactClass validates an explicit class string; anything not in the enum is unknown.
@@ -48,8 +53,8 @@ func ParseImpactClass(s string) (ImpactClass, bool) {
 // Rank is the tier rank (0 = unknown).
 func (c ImpactClass) Rank() int { return impactClassRank[c] }
 
-// Critical reports a known S/A/B class.
-func (c ImpactClass) Critical() bool { return c.Rank() > 0 }
+// Critical reports a known S/A/B class (C and below never enter the critical-impact lanes).
+func (c ImpactClass) Critical() bool { return c.Rank() >= 2 }
 
 // Tier is "S", "A", "B", or "" for unknown.
 func (c ImpactClass) Tier() string {
@@ -60,6 +65,8 @@ func (c ImpactClass) Tier() string {
 		return "A"
 	case 2:
 		return "B"
+	case 1:
+		return "C"
 	}
 	return ""
 }

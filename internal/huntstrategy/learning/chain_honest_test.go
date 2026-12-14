@@ -12,9 +12,21 @@ import (
 func withCap(e Escalation, c Capability) Escalation { e.GrantCapability = string(c); return e }
 
 func twoHop(first, last Escalation) ChainCandidate {
-	rows := []Escalation{first, last}
-	c, _ := candByID(ChainCandidates(ChainNodePool(rows, keepAll), ChainHistory(rows)), first.LeadKey+" > "+last.LeadKey)
+	rows := []Escalation{recorded(first), recorded(last)}
+	c, _ := candByID(ChainCandidatesCtx(ChainNodePool(rows, keepAll), ChainHistory(rows), testChainCtx), first.LeadKey+" > "+last.LeadKey)
 	return c
+}
+
+const testBuild = "B1"
+
+var testChainCtx = ChainContext{TargetBuild: testBuild}
+
+// recorded is a row whose red-team modifiers, build and SIP state were all recorded by the hunter, so the
+// pre-existing composer assertions measure the composer, not the missing-evidence downgrades (those have
+// their own tests in chain_impact_test.go).
+func recorded(e Escalation) Escalation {
+	e.Build, e.SIPState, e.Interaction, e.DefaultConfig, e.UserVisible, e.Mitigation = testBuild, "on", "none", "default", "silent", "none-needed"
+	return e
 }
 
 // Defect 3 (amended): a short rung is an explicit conversion hop, never a cap that buries the chain. The
@@ -26,8 +38,8 @@ func TestChainShortRungIsConversionHopNotCap(t *testing.T) {
 	}
 	probs := ChainHistory([]Escalation{escape, raid(ips.RungArbitraryWrite)})
 	w := twoHop(escape, raid(ips.RungArbitraryWrite))
-	if w.ID == "" || w.Impact != ImpactKernelRCEPAC || w.Tier != "S" || w.ProvenTier != "B" || !w.RungCapped {
-		t.Fatalf("lone write keeps the full reachable tier S with an honest proven tier B: %+v", w)
+	if w.ID == "" || w.Impact != ImpactKernelRCEPAC || w.PotentialTier != "S" || w.ProvenTier != "A" || w.Tier != "A" || !w.RungCapped {
+		t.Fatalf("lone write keeps the full reachable tier S; the proven tier is only the sandbox escape already held (A): %+v", w)
 	}
 	conv := w.Hops[len(w.Hops)-1]
 	if conv.Kind != ChainHopConversion || conv.Verdict != "pending" || conv.P != probs.ConversionP || conv.P <= 0 || conv.P >= 1 {
@@ -39,12 +51,12 @@ func TestChainShortRungIsConversionHopNotCap(t *testing.T) {
 	if w.ComposableNow || !strings.Contains(w.NextAction, "drive appleraid from arbitrary-write to pc-control/code-exec") {
 		t.Fatalf("not composable; next action names the rung conversion: %q", w.NextAction)
 	}
-	if missing := twoHop(escape, raid("")); !missing.RungCapped || missing.Tier != "S" || !strings.Contains(missing.NextAction, "from unrated to pc-control/code-exec") {
-		t.Fatalf("missing rung is a conversion hop too: %+v", missing)
+	if missing := twoHop(escape, raid("")); !missing.RungCapped || missing.PotentialTier != "S" || len(missing.Conversions) == 0 || missing.Conversions[0].From != "unrated" || !strings.HasPrefix(missing.NextAction, "needs:") {
+		t.Fatalf("missing rung is a conversion hop too (and its cheap typed-field need comes first): %+v", missing)
 	}
 	for _, rung := range []string{ips.RungPCControl, ips.RungCodeExec} {
 		full := twoHop(escape, raid(rung))
-		if full.RungCapped || full.ProvenTier != "S" || full.Tier != "S" || !full.ComposableNow || len(full.Hops) != 2 {
+		if full.RungCapped || full.ProvenTier != "S" || full.Tier != "S" || full.PotentialTier != "S" || !full.ComposableNow || len(full.Hops) != 2 {
 			t.Fatalf("rung %s needs no conversion hop and is composable: %+v", rung, full)
 		}
 	}
@@ -66,14 +78,17 @@ func TestChainWritePlusLeakCombinationOutranksLoneWrite(t *testing.T) {
 		cEsc("kwrite", PositionUID501, PositionKernel, ips.RungArbitraryWrite, StageBoundary, StatusOpen, "w"),
 		cEsc("kleak", PositionUID501, PositionKernel, ips.RungArbitraryRead, StageArtifact, StatusOpen, "l"),
 	}
-	cs := ChainCandidates(ChainNodePool(rows, keepAll), ChainHistory(rows))
+	for i := range rows {
+		rows[i] = recorded(rows[i])
+	}
+	cs := ChainCandidatesCtx(ChainNodePool(rows, keepAll), ChainHistory(rows), testChainCtx)
 	lone, ok1 := candByID(cs, "icns > kwrite")
 	comb, ok2 := candByID(cs, "icns > kleak+kwrite")
 	solo, ok3 := candByID(cs, "kleak+kwrite")
 	if !ok1 || !ok2 || !ok3 || solo.Kind != ChainKindCombination || comb.Kind != ChainKindCombination {
 		t.Fatalf("combination candidates missing: %+v", cs)
 	}
-	if !(comb.EV > lone.EV) || comb.Route != "data-only" || comb.ProvenTier != "A" || comb.Tier != "S" {
+	if !(comb.EV > lone.EV) || comb.Route != "data-only" || comb.ProvenTier != "A" || comb.PotentialTier != "S" {
 		t.Fatalf("combination must outrank the lone write via the data-only route: comb=%+v lone ev=%v", comb, lone.EV)
 	}
 	kinds := map[string]bool{}
@@ -138,8 +153,11 @@ func TestChainFileAccessGrantDoesNotSatisfyCodeExecRequirement(t *testing.T) {
 	if loose.ComposableNow || !loose.NeedsHopVerification || loose.EV >= strict.EV {
 		t.Fatalf("file-write handoff must be loose, penalized, not composable: loose=%+v strict ev=%v", loose, strict.EV)
 	}
-	if !strings.Contains(loose.NextAction, "convert file-write@uid501-unsandboxed to code-exec@uid501-unsandboxed") {
-		t.Fatalf("next action must name the capability conversion: %q", loose.NextAction)
+	if len(loose.Conversions) == 0 || !strings.Contains(loose.Conversions[0].Action, "convert file-write@uid501-unsandboxed to code-exec@uid501-unsandboxed") {
+		t.Fatalf("the capability conversion must stay a typed conversion: %+v", loose.Conversions)
+	}
+	if !strings.Contains(loose.NextAction, "verify pivot capability-launchagent-file-write-uid501") {
+		t.Fatalf("the catalog pivot that would bridge the loose hop is the concrete next action: %q", loose.NextAction)
 	}
 	// An untyped capability (no typed rung) is loose too, never a silent pass.
 	unk := twoHop(cEsc("icns", PositionAppSandbox, PositionUID501, "", StageArtifact, StatusSubmitted, "icns"), raid)
