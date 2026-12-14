@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-14T07:40:24Z",
+  "updated_at": "2026-12-14T08:15:54Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-14T07:40:23Z"
+      "last_seen": "2026-12-14T08:15:54Z"
     },
     {
       "id": "apple-security-releases",
@@ -29724,7 +29724,7 @@
       "primitive": "kernel code execution",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff AVEVideoEncoder against the vulnerable predecessor for macOS 26.6. Target images: com.apple.driver.AppleAVE2. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
+      "harness_idea": "Diff AVEVideoEncoder against the vulnerable predecessor for macOS 26.6. Target images: com.apple.driver.AppleAVE2. Current status reason: runtime reach: uid501 IOServiceOpen(AppleAVE2Driver,type=1) kr=0 on 26C5056a, TARGET_TRIGGER_SENT=0; CVE leaf fixed on current build; variant candidate CheckLRMEInfo resolution-check omission + CheckInfo cap loosened to INT_MAX -> LRB wt2 32-bit wrap; next = configure-only probe on sacrificial bare-metal AVE2 host; public PoC c62251ce reach-only, replay withheld (panic-class on primary host).",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side; refresh the public PoC against the current target and record exact-fixed-CVE replay vs residual current-build variant before submission work",
       "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
@@ -29747,7 +29747,7 @@
         "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T07:02:07Z"
+      "updated_at": "2026-12-14T08:15:54Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-65359-macos-27-kernel",
@@ -73618,37 +73618,6 @@
         "substatus-needs-target-map"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-28972-macos-14-8-7-kernel",
-      "title": "CVE-2026-28972 · macOS 14.8.7 · Kernel · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Kernel",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/kernel memory corruption",
-      "primitive": "kernel memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-28972-macos-14-8-7-kernel: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28972-macos-14-8-7-kernel -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/127117"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
-      ],
-      "updated_at": "2026-12-08T23:34:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28972-macos-15-7-7-kernel",
@@ -254269,7 +254238,7 @@
       "primitive": "path handling",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff StorageKit against the vulnerable predecessor for macOS 27.2. Target images: /System/Library/PrivateFrameworks/StorageKit.framework/StorageKit. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
+      "harness_idea": "Diff StorageKit against the vulnerable predecessor for macOS 27.2. Target images: /usr/libexec/storagekitd, /System/Library/PrivateFrameworks/StorageKit.framework/StorageKit. Current status reason: leaf re-attributed to storagekitd setOwnerAndGroupAndModeOnVolume:policy: + SKCreateAPFSVolumeOperation run (path chown->O_NOFOLLOW_ANY fd fchown); uid501 entrypoint reached via diskutil eraseDisk TARGET_TRIGGER_SENT=1; patched guard sound @26C5056a; privileged-side log proof pending (seat log sandboxed) -> verify-vm macos-27.3-26c5056a-sipon; variant: 10 IOBSDNameMatching NOCHECK siblings.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
       "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
@@ -254287,7 +254256,7 @@
         "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T07:40:23Z"
+      "updated_at": "2026-12-14T08:15:54Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112511-macos-27-2-screen-sharing-server",
