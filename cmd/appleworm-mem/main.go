@@ -2970,6 +2970,10 @@ func cmdEscalateBackfill(args []string) {
 	// "N new row(s)" phrase the overseer parses above.
 	pos := learning.BackfillEscalationPositions(false)
 	fmt.Printf("  positions typed: filled=%d unknown=%d skipped-hunter=%d\n", pos.Filled, pos.Unknown, pos.SkippedHunter)
+	// Chain candidates, steering bonuses and gap demand are recomputed from the CURRENT rows every pass
+	// so they can never go stale. Also omits the "N new row(s)" phrase.
+	cr := refreshChainCandidates(false)
+	fmt.Printf("  chain candidates: %d (composable-now %d), demand rows set=%d cleared=%d, gaps=%d\n", len(cr.Candidates), chainComposableNow(cr.Candidates), cr.DemandSet, cr.DemandCleared, len(cr.Gaps))
 }
 
 func cmdEscalateReconcile(args []string) {

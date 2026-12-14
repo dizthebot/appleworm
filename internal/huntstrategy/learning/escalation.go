@@ -463,6 +463,15 @@ type Escalation struct {
 	GrantRung          string                `json:"grant_rung,omitempty"`
 	PositionProvenance string                `json:"position_provenance,omitempty"`
 	ExploitStage       *ExploitStageContract `json:"exploit_stage,omitempty"`
+	// ChainDemand* is the TYPED, bounded steering bonus the chain composer (chain_candidates.go) stamps
+	// on the weakest open link of a high-EV, not-yet-composable chain. Recomputed from scratch on every
+	// ApplyChainDemand pass (cleared when the chain disappears), capped at ChainDemandBonusCap, and read
+	// by yield-next as an additive priority. Never persisted as a verdict.
+	ChainDemandID    string  `json:"chain_demand_id,omitempty"`
+	ChainDemandEV    float64 `json:"chain_demand_ev,omitempty"`
+	ChainDemandRole  string  `json:"chain_demand_role,omitempty"`
+	ChainDemandBonus int     `json:"chain_demand_bonus,omitempty"`
+	ChainDemandUnix  int64   `json:"chain_demand_unix,omitempty"`
 	Status             EscStatus             `json:"status"`
 	FAR                string                `json:"far,omitempty"`
 	Evidence           string                `json:"evidence,omitempty"`

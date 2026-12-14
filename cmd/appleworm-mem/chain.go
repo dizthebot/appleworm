@@ -187,6 +187,10 @@ func cmdChain(args []string) {
 		cmdChainPositionsBackfill(args)
 	case "bridges-reconcile":
 		cmdChainBridgesReconcile(args)
+	case "candidates":
+		cmdChainCandidates(args)
+	case "gaps":
+		cmdChainGaps(args)
 	case "list", "suggest":
 		fs := flag.NewFlagSet("chain "+sub, flag.ExitOnError)
 		status := fs.String("status", "open", "status filter; all disables")
@@ -203,7 +207,7 @@ func cmdChain(args []string) {
 		}
 		printChainNodes(rows)
 	default:
-		fmt.Fprintln(os.Stderr, "chain: expected suggest|list|compose|synthesize|positions|positions-backfill|bridges-reconcile|record|backfill")
+		fmt.Fprintln(os.Stderr, "chain: expected suggest|list|compose|synthesize|positions|positions-backfill|bridges-reconcile|candidates|gaps|record|backfill")
 		os.Exit(2)
 	}
 }

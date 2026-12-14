@@ -9198,6 +9198,9 @@ func finishingLaneEnrich(c *finishingLaneCandidate, graphNodes map[string]chainN
 	}
 	c.priority = minInt(180, 130+rewardPriority(c.ceiling)+tierPriority(c.node.TargetTier))
 	c.priority -= finishingLaneNoProgressPenalty * min(c.esc.AttemptsSinceProgress, finishingLaneNoProgressPenaltyCap)
+	// Chain demand: the typed, bounded bonus the chain composer stamps on the weakest open link of a
+	// high-EV chain that is not composable yet. Capped so it can never outrank another lane outright.
+	c.priority += min(learning.ChainDemandBonusCap, max(0, c.esc.ChainDemandBonus))
 }
 
 // finishingLaneAdmissible applies the per-candidate ledger checks the chain-composed lane applies to its
@@ -9293,6 +9296,9 @@ func finishingLaneItem(c finishingLaneCandidate, backlog DiscoveryBacklogState, 
 	// (component class / surface / strategy / skill / lead key) exactly as the variant path derives it
 	// from component/product/skill. This is a SELECTION prior and stays DISTINCT from the strictly
 	// recorded FinishVictim above; absence stays absent, never a guess.
+	if e.ChainDemandBonus > 0 {
+		item.Why += fmt.Sprintf("; chain demand +%d: weakest link of chain %q (EV %.2f)", min(learning.ChainDemandBonusCap, e.ChainDemandBonus), e.ChainDemandID, e.ChainDemandEV)
+	}
 	item.CandidateVictim, item.BoundaryKind = candidateVictimFamily(e.ComponentClass, e.Surface, e.Strategy, item.Skill, e.LeadKey)
 	consumer, inputShape := yieldNextRuntimeConsumerAndInput(item)
 	if c.victim != "" {
