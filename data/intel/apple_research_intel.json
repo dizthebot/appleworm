@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-14T14:26:33Z",
+  "updated_at": "2026-12-14T14:29:20Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -3115,7 +3115,7 @@
       "trust": "operator",
       "refresh": "manual",
       "notes": "Operator-authored confirmed-live leads; never feed-generated, never auto-retired.",
-      "last_seen": "2026-12-14T14:26:33Z"
+      "last_seen": "2026-12-14T14:29:20Z"
     },
     {
       "id": "upstream-brotli-decoder-commits",
@@ -265116,6 +265116,31 @@
       ],
       "yield_tier": "B",
       "updated_at": "2026-12-14T14:26:33Z"
+    },
+    {
+      "id": "amfi-macos-task-policy-authorization-state-differential",
+      "title": "AMFI macos_task_policy task-port authorization state differential (CVE-2026-28824 class)",
+      "status": "needs-run",
+      "priority": 130,
+      "component": "com.apple.driver.AppleMobileFileIntegrity:macos_task_policy / amfi_task_policy_state_t",
+      "boundary": "uid501 app -> TCC-entitled process memory (sensitive user data)",
+      "bug_class": "authorization-state confusion (task-port policy)",
+      "bug_class_source": "typed-mark",
+      "primitive": "unentitled or non-debuggable caller obtains task/read/inspect port of a TCC-entitled or hardened-runtime victim",
+      "attacker_model": "local unsandboxed or sandboxed app, same uid",
+      "preconditions": "",
+      "harness_idea": "Disasm macos_task_policy on live build; enumerate every entitlement arm + state bit (get-task-allow, hardened runtime, platform binary, cs.debugger*, system-task-ports*); negative-space differential vs task_read/task_inspect flavors and exec-transition state (_cred_label_update_execve). Probe arms where state set before exec/suid transition persists after.",
+      "artifact_requirement": "denied-baseline task_for_pid/task_read_for_pid failure vs bypass run reading victim memory (secret not attacker-supplied) on SIP-on current build",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "operator-seeded"
+      ],
+      "yield_tier": "B",
+      "updated_at": "2026-12-14T14:29:20Z"
     },
     {
       "id": "calaccessd-forged-cadobjectid-calendar-tcc",
