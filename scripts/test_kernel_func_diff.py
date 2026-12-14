@@ -434,6 +434,41 @@ class XNUCallSequenceTests(unittest.TestCase):
         self.assertNotIn("region=", out)
 
 
+class TextSymbolDeltaTests(unittest.TestCase):
+    def load(self):
+        # The script runs its CLI at module level; load only the definitions above it.
+        src = SCRIPT.read_text()
+        head = src.split("old_kc, new_kc = ", 1)[0]
+        mod = type(os)("kfd")
+        mod.__file__ = str(SCRIPT)
+        exec(compile(head, str(SCRIPT), "exec"), mod.__dict__)
+        return mod
+
+    def run_channel(self, old, new):
+        import io, contextlib
+        mod = self.load()
+        mod.xnu_core_anchor_regions = lambda path, kext: old if path == "o" else new
+        result = mod.xnu_core_function_channel("o", "n", "com.apple.security.sandbox")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            mod.emit_xnu_core_function_channel("com.apple.security.sandbox", result)
+        return buf.getvalue()
+
+    def test_removed_and_added_symbols_are_emitted(self):
+        row = lambda: (64, (64,), "")
+        out = self.run_channel({"_keep": row(), "_macl_prepare_swap": row()},
+                               {"_keep": row(), "_hook_vnode_notify_will_rename_swap": row()})
+        self.assertRegex(out, r"(?m)^-FUNC +sandbox +_macl_prepare_swap$")
+        self.assertRegex(out, r"(?m)^\+FUNC +sandbox +_hook_vnode_notify_will_rename_swap$")
+        self.assertIn("XNU_CORE_TEXT_SYMBOL_REMOVED=1", out)
+
+    def test_identical_symbol_sets_emit_no_func_rows(self):
+        row = (64, (64,), "")
+        out = self.run_channel({"_keep": row}, {"_keep": row})
+        self.assertNotRegex(out, r"(?m)^[+-]FUNC ")
+        self.assertIn("XNU_CORE_TEXT_SYMBOL_REMOVED=0", out)
+
+
 class XNURegionGrowthTests(unittest.TestCase):
     """CVE-2026-64700 (Kernel UAF, CVSS 9.8) added an inline `casa`/`casl` process lock
     around `p_textvp` in `_proc_getexecutablevnode`, growing the leaf 76 -> 304 bytes on

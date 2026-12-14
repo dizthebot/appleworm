@@ -359,6 +359,8 @@ def xnu_core_function_channel(old_path, new_path, kext):
     ambiguous.sort(reverse=True)
     changed = len(semantic) + len(bti_noise) + len(ambiguous)
     return {
+        "removed": sorted(old.keys() - new.keys()),
+        "added": sorted(new.keys() - old.keys()),
         "anchors": len(old.keys() & new.keys()),
         "changed": changed,
         "semantic": semantic,
@@ -366,6 +368,19 @@ def xnu_core_function_channel(old_path, new_path, kext):
         "ambiguous": ambiguous,
         "codegen_contaminated": codegen_contaminated(len(bti_noise), changed),
     }
+
+
+def emit_text_symbol_delta(kext, short, result):
+    """Whole text symbols removed/added between builds (a fix that deletes vulnerable code
+    or adds a replacement helper never shows up as a size change of a common function)."""
+    removed, added = result.get("removed", []), result.get("added", [])
+    print(f"# XNU-CORE TEXT-SYMBOL DELTA {kext}: old={result['anchors'] + len(removed)}"
+          f" new={result['anchors'] + len(added)} +{len(added)} -{len(removed)}")
+    for name in added:
+        print(f"+FUNC {short:16s} {name}")
+    for name in removed:
+        print(f"-FUNC {short:16s} {name}")
+    print(f"XNU_CORE_TEXT_SYMBOL_REMOVED={len(removed)}")
 
 
 def emit_xnu_core_function_channel(kext, result):
@@ -392,6 +407,7 @@ def emit_xnu_core_function_channel(kext, result):
         sign = "+" if delta > 0 else ""
         print(f"{sign}{delta:<5d} {old_size:>5d}->{new_size:<5d} {short:16s} {name}"
               f" funcs={old_funcs}->{new_funcs}")
+    emit_text_symbol_delta(kext, short, result)
     if result["ambiguous"]:
         print(f"# XNU-CORE FUNC LAYOUT-AMBIGUOUS: {len(result['ambiguous'])} region(s) with"
               f" a changed successor or multiple functions; the extent measures the gap")
