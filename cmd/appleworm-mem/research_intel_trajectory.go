@@ -174,3 +174,27 @@ func researchIntelKilledFPSatisfiesDead(status, leadKey string, rows []learning.
 	}
 	return false
 }
+
+func openEscalationKeys() map[string]bool {
+	keys := map[string]bool{}
+	for _, e := range learning.ListEscalations("open") {
+		keys[e.LeadKey] = true
+	}
+	return keys
+}
+
+// researchIntelSupersededByOpenEscalations accepts a typed -superseded-by list only when it is non-empty and every named lead has an open escalation.
+func researchIntelSupersededByOpenEscalations(list string, open map[string]bool) bool {
+	n := 0
+	for _, k := range strings.Split(list, ",") {
+		k = strings.TrimSpace(k)
+		if k == "" {
+			continue
+		}
+		if !open[k] {
+			return false
+		}
+		n++
+	}
+	return n > 0
+}

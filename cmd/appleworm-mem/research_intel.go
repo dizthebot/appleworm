@@ -102,6 +102,7 @@ func cmdResearchIntel(args []string) {
 		id := fs.String("id", "", "research cue id")
 		status := fs.String("status", "", "new status: new|needs-run|researching|deferred|covered|dead|submitted")
 		evidence := fs.String("evidence", "", "evidence path or note")
+		supersededBy := fs.String("superseded-by", "", "comma-separated lead keys whose OPEN escalations carry this umbrella cue's work (retires covered|dead without its own trajectory)")
 		_ = fs.Parse(args)
 		if strings.TrimSpace(*id) == "" || strings.TrimSpace(*status) == "" {
 			fmt.Fprintln(os.Stderr, "research-intel mark: -id and -status required")
@@ -119,6 +120,8 @@ func cmdResearchIntel(args []string) {
 			}
 			if trajectory.Admitted && !trajectory.Complete && researchIntelKilledFPSatisfiesDead(*status, trajectory.LeadKey, learning.FalsePositives(), researchIntelTrajectoryHostBuild()) {
 				fmt.Fprintf(os.Stderr, "research-intel mark: trajectory incomplete for %s but anchored killed-fp row on live build covers the dead verdict\n", *id)
+			} else if trajectory.Admitted && !trajectory.Complete && researchIntelSupersededByOpenEscalations(*supersededBy, openEscalationKeys()) {
+				fmt.Fprintf(os.Stderr, "research-intel mark: trajectory incomplete for %s but open escalation(s) %s carry the work\n", *id, *supersededBy)
 			} else if trajectory.Admitted && !trajectory.Complete {
 				fmt.Fprintf(os.Stderr, "research-intel mark: trajectory incomplete for %s: missing %s\n", *id, strings.Join(trajectory.Missing, ", "))
 				os.Exit(1)

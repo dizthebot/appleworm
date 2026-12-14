@@ -107,3 +107,15 @@ func TestResearchIntelKilledFPSatisfiesDead(t *testing.T) {
 		}
 	}
 }
+
+func TestResearchIntelSupersededByOpenEscalations(t *testing.T) {
+	open := map[string]bool{"A": true, "B": true}
+	if !researchIntelSupersededByOpenEscalations("A, B", open) {
+		t.Fatal("all open must satisfy")
+	}
+	for name, l := range map[string]string{"empty": "", "blank": " , ", "missing": "A,C", "closed": "Z"} {
+		if researchIntelSupersededByOpenEscalations(l, open) {
+			t.Fatalf("%s must not satisfy", name)
+		}
+	}
+}
