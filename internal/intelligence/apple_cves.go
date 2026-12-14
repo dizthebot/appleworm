@@ -89,6 +89,9 @@ type AppleCVEMatrixRow struct {
 	Impact       string `json:"impact"`
 	Description  string `json:"description"`
 	AvailableFor string `json:"available_for"`
+	// AffectedArch is the typed CPU-architecture restriction parsed once at
+	// advisory ingest (all|intel|apple-silicon) so routing never re-reads prose.
+	AffectedArch string `json:"affected_arch,omitempty"`
 	Category     string `json:"category"`
 	VulnClass    string `json:"vuln_class"`
 	// RewardCeiling and Skill are the STRUCTURED routing/scoring fields. Both used to be
@@ -2501,6 +2504,7 @@ func MatrixRowsFromAppleEntry(entry AppleAdvisoryEntry) []AppleCVEMatrixRow {
 			Impact:       entry.Impact,
 			Description:  entry.Description,
 			AvailableFor: entry.AvailableFor,
+			AffectedArch: AppleCVEAffectedArch(entry.Impact, entry.Description),
 			Category:     category,
 			VulnClass:    vulnClass,
 			TargetImages: targets,
@@ -4075,6 +4079,10 @@ const (
 	// upstream issue/commit public. It remains a retryable diff-lane blocker,
 	// never a dead or negative verdict.
 	AppleCVEBlockerUpstreamEmbargoed = "upstream-embargoed"
+	// ArchUnsupported means the fix is restricted to an architecture the
+	// variant-kernel pipeline cannot diff (Intel-only fixes; the pipeline is
+	// arm64-only by design). Terminal for the diff lane, never a negative verdict.
+	AppleCVEBlockerArchUnsupported = "arch-unsupported"
 
 	// POST-DIFF blocker codes. Every code above describes a variant-diff INPUT
 	// gap: the diff cannot run. These describe the opposite state -- the diff and
@@ -4123,13 +4131,13 @@ func NormalizeAppleCVEBlockerCode(code string) (string, error) {
 	code = strings.ToLower(strings.TrimSpace(code))
 	switch code {
 	case "", AppleCVEBlockerNone, AppleCVEBlockerMissingInput, AppleCVEBlockerMissingPair,
-		AppleCVEBlockerExtraction, AppleCVEBlockerCacheMiss, AppleCVEBlockerCatalogMiss, AppleCVEBlockerUpstreamEmbargoed:
+		AppleCVEBlockerExtraction, AppleCVEBlockerCacheMiss, AppleCVEBlockerCatalogMiss, AppleCVEBlockerUpstreamEmbargoed, AppleCVEBlockerArchUnsupported:
 		return code, nil
 	}
 	if AppleCVEBlockerCodePostDiff(code) {
 		return code, nil
 	}
-	return "", fmt.Errorf("unsupported apple CVE blocker code %q: use none|missing-input|missing-pair|extraction|cache-miss|catalog-miss|upstream-embargoed|%s",
+	return "", fmt.Errorf("unsupported apple CVE blocker code %q: use none|missing-input|missing-pair|extraction|cache-miss|catalog-miss|upstream-embargoed|arch-unsupported|%s",
 		code, strings.Join(AppleCVEPostDiffBlockerCodes, "|"))
 }
 
@@ -4587,4 +4595,19 @@ const (
 // AppleCVEKernelVulnClass reports whether the structured vuln_class names a kernel-side bug.
 func AppleCVEKernelVulnClass(vulnClass string) bool {
 	return appleCVEKernelVulnClasses[strings.ToLower(strings.TrimSpace(vulnClass))]
+}
+
+// AppleCVEAffectedArch derives the typed architecture restriction from Apple's
+// structured impact/description phrasing at the single ingest point.
+func AppleCVEAffectedArch(impact, description string) string {
+	t := strings.ToLower(impact + " " + description)
+	intel := strings.Contains(t, "intel-based mac")
+	silicon := strings.Contains(t, "apple silicon")
+	switch {
+	case intel && !silicon:
+		return "intel"
+	case silicon && !intel:
+		return "apple-silicon"
+	}
+	return "all"
 }

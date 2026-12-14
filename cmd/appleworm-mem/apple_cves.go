@@ -317,7 +317,7 @@ func cmdAppleCVEs(args []string) {
 		statusSubstatus := fs.String("status-substatus", "", "explicit typed status_substatus override for -lead marks")
 		statusReason := fs.String("status-reason", "", "explicit typed status_reason override for -lead marks")
 		targetImages := fs.String("target-images", "", "comma/newline separated concrete Apple images; authoritative structured mapping that REPLACES target_images and skips evidence prose scraping")
-		blocker := fs.String("blocker", "", "typed variant-diff blocker: none|missing-input|missing-pair|extraction|cache-miss|catalog-miss|upstream-embargoed; authoritative structured signal that REPLACES evidence prose inference")
+		blocker := fs.String("blocker", "", "typed variant-diff blocker: none|missing-input|missing-pair|extraction|cache-miss|catalog-miss|upstream-embargoed|arch-unsupported; authoritative structured signal that REPLACES evidence prose inference")
 		requiredPairOld := fs.String("required-pair-old", "", "typed N-1 side of the variant pair this row needs staged, as <version>/<build> (e.g. 15.6.1/24G90); requires -lead and -required-pair-new")
 		requiredPairNew := fs.String("required-pair-new", "", "typed N side of the variant pair this row needs staged, as <version>/<build> (e.g. 15.7/24G222); requires -lead and -required-pair-old")
 		_ = fs.Parse(args)
@@ -3939,6 +3939,8 @@ func fixAppleCVEMissReviewGroup(ctx context.Context, store *intelligence.AppleCV
 			closeStatus, rootCause, evidence = "complete", "external-upstream", "variant diff blocked: extraction failure"
 		case "upstream-embargoed":
 			closeStatus, rootCause, evidence = "complete", "external-upstream", "variant diff blocked: upstream embargo"
+		case "arch-unsupported":
+			closeStatus, rootCause, evidence = "complete", "external-upstream", "variant diff blocked: fix restricted to an architecture the arm64 variant pipeline cannot diff"
 		case "hardware-absent", "device-absent", "consumer-absent", "prerequisite-missing":
 			closeStatus, rootCause, evidence = "complete", "external-upstream", fmt.Sprintf("variant diff complete; conversion blocked: %s", classifiedBlocker)
 		default:
