@@ -112,6 +112,17 @@ func cmdResearchIntel(args []string) {
 			fmt.Fprintf(os.Stderr, "research-intel mark: unknown cue id %q\n", *id)
 			os.Exit(2)
 		}
+		if researchIntelOmnibusGatedStatus(*status) {
+			for _, c := range manifest.Cues {
+				if c.ID != *id {
+					continue
+				}
+				if miss := researchIntelOmnibusUncoveredMembers(c.Component, func(loc string) int { return len(learning.CoverageCells("", "", loc, "")) }); len(miss) > 0 {
+					fmt.Fprintf(os.Stderr, "research-intel mark: omnibus cue %s has members with no coverage cell: %s; cover each (or split the cue) before -status %s\n", *id, strings.Join(miss, ", "), *status)
+					os.Exit(1)
+				}
+			}
+		}
 		if researchIntelTrajectoryTerminalStatus(*status) {
 			trajectory, err := checkResearchIntelTrajectory(*id, huntLogPath())
 			if err != nil {

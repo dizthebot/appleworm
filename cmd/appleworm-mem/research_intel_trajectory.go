@@ -198,3 +198,34 @@ func researchIntelSupersededByOpenEscalations(list string, open map[string]bool)
 	}
 	return n > 0
 }
+
+// researchIntelOmnibusUncoveredMembers returns the members of an omnibus cue
+// component (" / "-separated) that have no coverage cell. A terminal or
+// deferred verdict on an omnibus cue is only valid when every member has been
+// covered; otherwise the unaudited members are dropped silently (the
+// NetFSFramework miss). Single-component cues return nil.
+func researchIntelOmnibusUncoveredMembers(component string, cellCount func(location string) int) []string {
+	parts := strings.Split(component, " / ")
+	if len(parts) < 2 {
+		return nil
+	}
+	var out []string
+	for _, p := range parts {
+		p = strings.TrimSpace(p)
+		if p == "" {
+			continue
+		}
+		if cellCount(p) == 0 {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func researchIntelOmnibusGatedStatus(status string) bool {
+	switch strings.ToLower(strings.TrimSpace(status)) {
+	case "covered", "dead", "deferred":
+		return true
+	}
+	return false
+}
