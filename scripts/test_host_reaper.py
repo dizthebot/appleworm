@@ -85,7 +85,7 @@ host_reaper:
     - "{home}/.claude/projects/*"
 """
     config.write_text(config_text)
-    (root / "config" / "m2.yaml").write_text(
+    (root / "config" / "runtime.yaml").write_text(
         "resources:\n"
         "  min_free_gb_soft: 100\n"
         "  min_free_gb_hard: 80\n"
@@ -125,12 +125,36 @@ def load_configured(base, name="host_reaper_under_test"):
 class HostReaperTests(unittest.TestCase):
     def test_resource_soft_floor_covers_variant_stage_defaults(self):
         mod = import_host_reaper("host_reaper_stage_floor_contract")
-        configured = float(mod._yaml_value(ROOT / "config" / "m2.yaml", "resources", "min_free_gb_soft"))
+        if not os.path.isfile(mod.RUNTIME_CFG):
+            self.skipTest("host-local runtime config absent in this checkout: %s" % mod.RUNTIME_CFG)
+        configured = float(mod._yaml_value(mod.RUNTIME_CFG, "resources", "min_free_gb_soft"))
         stage_source = (ROOT / "scripts" / "variant-stage.sh").read_text()
         stage_floors = [int(value) for value in re.findall(r"STAGE_MIN_FREE_GB:-([0-9]+)", stage_source)]
 
         self.assertTrue(stage_floors)
         self.assertGreaterEqual(configured, max(stage_floors))
+
+    def test_reaper_and_demand_builder_floors_come_from_one_runtime_config(self):
+        # The reaper read config/m2.yaml after the open-source prep renamed it to config/runtime.yaml, so it
+        # silently fell back to 25/20GB while the Tart victim demand builder refused IPSW-download builds
+        # below runtime.yaml's 140GB: the builder waited on a floor the reaper never worked toward.
+        with tempfile.TemporaryDirectory() as tmp:
+            mod, root, _home, _config, env = load_configured(Path(tmp), "host_reaper_runtime_cfg")
+            try:
+                self.assertEqual(Path(mod.RUNTIME_CFG), root / "config" / "runtime.yaml")
+                mod.configure_host_reaper()
+                self.assertEqual(mod.HEAVY_CACHE_FLOOR_GB, 100)
+                self.assertEqual(mod.VARIANT_RECLAIM_FLOOR_GB, 100)
+                spec = importlib.util.spec_from_file_location(
+                    "tart_victim_demand_builder_floors", SCRIPT.with_name("tart-victim-demand-builder.py"))
+                builder = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(builder)
+                self.assertEqual(builder.disk_floors(), (100, 80))
+            finally:
+                env.__exit__(None, None, None)
+        builder_src = SCRIPT.with_name("tart-victim-demand-builder.py").read_text()
+        self.assertNotIn('"config", "runtime.yaml"', builder_src,
+                         "the builder must take the runtime config path from host_reaper.RUNTIME_CFG, not a copy")
 
     def test_heavy_cache_reclaim_tracks_resource_soft_floor(self):
         with tempfile.TemporaryDirectory() as td:

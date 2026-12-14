@@ -49,7 +49,6 @@ STAGE = os.environ.get("APPLEWORM_TART_VICTIM_STAGE") or os.path.join(ROOT, "scr
 RESOLVER = os.environ.get("APPLEWORM_APPLEDB_RESOLVER") or os.path.join(ROOT, "scripts", "appledb-resolve-ipsw.py")
 TARGETS = os.environ.get("APPLEWORM_MACOS_VARIANT_TARGETS") or os.path.join(ROOT, "data", "intel", "macos_variant_targets.json")
 DEST_ROOT = os.environ.get("APPLEWORM_MACOS_IPSW_ROOT") or os.path.join(os.path.expanduser("~"), "ipsw-macos")
-RUNTIME_CFG = os.environ.get("APPLEWORM_RUNTIME_CONFIG") or os.path.join(ROOT, "config", "runtime.yaml")
 TEMPLATE = os.environ.get("APPLEWORM_TART_SIPON_TEMPLATE") or os.path.join(ROOT, "scripts", "tart-sipon-ipsw.pkr.hcl")
 BLOCKER = os.path.join(ROOT, "work", "tart-cve-victim-stage.blocker.json")
 STATE_PATH = os.environ.get("APPLEWORM_TART_VICTIM_DEMAND_STATE") or os.path.join(ROOT, "data", "tart_victim_demand_state.json")
@@ -253,8 +252,9 @@ def disk_floors():
         )
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        soft = float(mod._yaml_value(RUNTIME_CFG, "resources", "min_free_gb_soft"))
-        hard = float(mod._yaml_value(RUNTIME_CFG, "resources", "min_free_gb_hard"))
+        # host_reaper.RUNTIME_CFG is the single definition of the runtime config path.
+        soft = float(mod._yaml_value(mod.RUNTIME_CFG, "resources", "min_free_gb_soft"))
+        hard = float(mod._yaml_value(mod.RUNTIME_CFG, "resources", "min_free_gb_hard"))
     except Exception:
         return None
     return int(soft), int(hard)

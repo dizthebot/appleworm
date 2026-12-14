@@ -30,7 +30,11 @@ OWNER_HOME    = os.environ.get("APPLEWORM_OWNER_HOME") or os.path.dirname(os.pat
 WORK          = os.path.join(ROOT, "work")
 LOGDIR        = os.path.join(ROOT, "logs")
 LOG           = os.path.join(LOGDIR, "host-reaper.log")
-CFG           = os.path.join(ROOT, "config", "m2.yaml")
+# Runtime config (renamed from config/m2.yaml in the open-source prep). The ONE definition of its path:
+# tart-victim-demand-builder.py reads its launch disk floors through RUNTIME_CFG, so the reaper's reclaim
+# floor and the builder's admission floor cannot come from different files again.
+RUNTIME_CFG   = os.environ.get("APPLEWORM_RUNTIME_CONFIG", "").strip() or os.path.join(ROOT, "config", "runtime.yaml")
+CFG           = RUNTIME_CFG
 LAB_RESOURCES_CONFIG = os.environ.get("APPLEWORM_LAB_RESOURCES_CONFIG", "").strip()
 VARIANT_TARGETS = os.path.join(ROOT, "data", "intel", "macos_variant_targets.json")
 VARIANT_TARGET_FILES = (
