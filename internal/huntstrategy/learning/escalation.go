@@ -458,33 +458,34 @@ type Escalation struct {
 	// proven at. PositionProvenance is "hunter" (observe -requires/-grants) or "backfill-v1" (derived
 	// from the legacy Boundary prose by BackfillEscalationPositions). Chain composition reads ONLY
 	// these typed fields, never Boundary.
-	Requires           Position              `json:"requires,omitempty"`
-	Grants             Position              `json:"grants,omitempty"`
-	GrantRung          string                `json:"grant_rung,omitempty"`
-	GrantCapability    string                `json:"grant_capability,omitempty"`
-	RequiresCapability string                `json:"requires_capability,omitempty"`
+	Requires           Position `json:"requires,omitempty"`
+	Grants             Position `json:"grants,omitempty"`
+	GrantRung          string   `json:"grant_rung,omitempty"`
+	GrantRungSource    string   `json:"grant_rung_source,omitempty"`
+	GrantCapability    string   `json:"grant_capability,omitempty"`
+	RequiresCapability string   `json:"requires_capability,omitempty"`
 	// Red-team modifiers (chain_modifiers.go): interaction, default config, what the user sees, the typed
 	// delivery channel, the SIP state of the artifact run and the PAC/MIE mitigation status. Empty = unknown.
-	Interaction   string `json:"interaction,omitempty"`
-	DefaultConfig string `json:"default_config,omitempty"`
-	UserVisible   string `json:"user_visible,omitempty"`
-	Delivery      string `json:"delivery,omitempty"`
-	SIPState      string `json:"sip_state,omitempty"`
-	Mitigation    string `json:"mitigation,omitempty"`
+	Interaction        string                `json:"interaction,omitempty"`
+	DefaultConfig      string                `json:"default_config,omitempty"`
+	UserVisible        string                `json:"user_visible,omitempty"`
+	Delivery           string                `json:"delivery,omitempty"`
+	SIPState           string                `json:"sip_state,omitempty"`
+	Mitigation         string                `json:"mitigation,omitempty"`
 	PositionProvenance string                `json:"position_provenance,omitempty"`
 	ExploitStage       *ExploitStageContract `json:"exploit_stage,omitempty"`
 	// ChainDemand* is the TYPED, bounded steering bonus the chain composer (chain_candidates.go) stamps
 	// on the weakest open link of a high-EV, not-yet-composable chain. Recomputed from scratch on every
 	// ApplyChainDemand pass (cleared when the chain disappears), capped at ChainDemandBonusCap, and read
 	// by yield-next as an additive priority. Never persisted as a verdict.
-	ChainDemandID    string  `json:"chain_demand_id,omitempty"`
-	ChainDemandEV    float64 `json:"chain_demand_ev,omitempty"`
-	ChainDemandRole  string  `json:"chain_demand_role,omitempty"`
-	ChainDemandBonus int     `json:"chain_demand_bonus,omitempty"`
-	ChainDemandUnix  int64   `json:"chain_demand_unix,omitempty"`
-	Status             EscStatus             `json:"status"`
-	FAR                string                `json:"far,omitempty"`
-	Evidence           string                `json:"evidence,omitempty"`
+	ChainDemandID    string    `json:"chain_demand_id,omitempty"`
+	ChainDemandEV    float64   `json:"chain_demand_ev,omitempty"`
+	ChainDemandRole  string    `json:"chain_demand_role,omitempty"`
+	ChainDemandBonus int       `json:"chain_demand_bonus,omitempty"`
+	ChainDemandUnix  int64     `json:"chain_demand_unix,omitempty"`
+	Status           EscStatus `json:"status"`
+	FAR              string    `json:"far,omitempty"`
+	Evidence         string    `json:"evidence,omitempty"`
 	// EvidenceMissing is computed at list time (never persisted): Evidence names a
 	// filesystem path that no longer exists, so the banked artifact must be re-captured.
 	EvidenceMissing       bool   `json:"evidence_missing,omitempty"`
@@ -3627,3 +3628,14 @@ func sameResourceDemand(e Escalation, r FeedbackRecord) bool {
 	return e.RequiredBuild == strings.TrimSpace(r.RequiredBuild) && e.RequiredBase == strings.TrimSpace(r.RequiredBase) &&
 		e.RequiredSIPOn == r.SIPEnabled
 }
+
+// GrantRung provenance sources (single source of truth: the crash backfill actuator AND the hunter
+// observe / submitted-ledger stamping paths all set Escalation.GrantRungSource to one of these). Only a
+// crash-sourced grant is capped at register-control, because a crash proves only a fault at a controlled
+// address -- never the attacker value+address an arbitrary-write needs or the readback an arbitrary-read
+// needs. Vetted (observe / submitted-ledger) rungs carry real control facts and are never capped.
+const (
+	GrantRungSourceCrash           = "crash"
+	GrantRungSourceObserve         = "observe"
+	GrantRungSourceSubmittedLedger = "submitted-ledger"
+)

@@ -393,19 +393,30 @@ func PositionsFromBoundary(boundary string) (requires, grants Position) {
 // GrantRungBackfillReport is the outcome of one BackfillEscalationGrantRungs pass.
 type GrantRungBackfillReport struct {
 	Examined int
-	Filled   int // rows whose empty GrantRung gained a crash-proven rung
-	Unknown  int // rows with no rung a crash artifact can prove (no live artifact / undecodable fault)
-	Skipped  int // rows already carrying a GrantRung, left untouched
+	Filled   int // crash-backed rows whose empty GrantRung gained the honest register-control floor
+	Recapped int // crash-sourced rows whose over-claim was capped to register-control (incl. one-time retrofit)
+	Unknown  int // rows with no decodable crash artifact to anchor a floor (retried when a crash lands)
+	Skipped  int // already-correct crash rows, or non-crash / vetted rows (never touched)
 }
 
-// BackfillEscalationGrantRungs stamps GrantRung on rows that lack it, from the only rung a crash can
-// honestly prove: ips.Report.MaxProvableRung of the row's linked crash artifact (read via
-// classifyCrashArtifact on Evidence). It never reads Primitive/ImpactClass prose, never overwrites an
-// existing rung, and never claims an arbitrary read (no crash carries a read-back). CapabilityFromRung
-// then derives GrantCapability, so a stamped write/exec-fault row flips composable in the same pass.
-// Idempotent: a row whose artifact is gone stays Unknown and is retried when a fresh crash lands.
+// BackfillEscalationGrantRungs anchors crash-SOURCED GrantRung to the only rung a crash can honestly
+// prove: register-control. A crash shows the leaf faulted at a controlled address -- the lowest rung. It
+// does NOT prove the attacker value + chosen address an arbitrary-write needs, nor the readback an
+// arbitrary-read needs, nor a chosen PC; ips.Report.MaxProvableRung's arbitrary-*/pc-control is a
+// CANDIDATE for hunt targeting, never a composition grant (AppleRAID CVE-2026-43681: a WnR=1 crash that
+// writes a PAC-signed pointer to a forward-bounded slot is NOT an arbitrary-write primitive). So an
+// empty crash-backed row is stamped register-control with GrantRungSource=crash, and a crash-SOURCED row
+// that still outranks register-control is capped down (defensive invariant). Composition-grade higher
+// rungs come only from VETTED control facts (GrantRungSource observe / submitted-ledger, set by the
+// hunter), and are NEVER touched here -- the gate is PROVENANCE, not a value match, so a vetted
+// arbitrary-write that happens to coincide with its crash candidate still composes. One-time retrofit: a
+// row carrying an outranking rung with NO source whose value equals its own crash candidate is a
+// pre-provenance-field crash stamp (verified: no vetted outranking unsourced rung existed when the field
+// was introduced; every new vetted stamp sets a source), so it is capped and marked crash, once.
+// Idempotent: an artifact-less row stays Unknown and is retried when a crash lands.
 func BackfillEscalationGrantRungs(dryRun bool) GrantRungBackfillReport {
 	var rep GrantRungBackfillReport
+	floor := ips.RungRegisterControl
 	withEscalationLock(func() {
 		m := readEscalations()
 		keys := make([]string, 0, len(m))
@@ -417,18 +428,31 @@ func BackfillEscalationGrantRungs(dryRun bool) GrantRungBackfillReport {
 		for _, k := range keys {
 			e := m[k]
 			rep.Examined++
-			if strings.TrimSpace(e.GrantRung) != "" {
-				rep.Skipped++
+			candidate := crashGrantCandidate(e)
+			if candidate == "" {
+				rep.Skipped++ // not crash-backed: leave any vetted rung (or empty) untouched
 				continue
 			}
-			rung := grantRungFromCrashArtifact(e)
-			if rung == "" {
-				rep.Unknown++
+			cur := strings.TrimSpace(e.GrantRung)
+			switch {
+			case cur == "":
+				e.GrantRung = floor
+				e.GrantRungSource = GrantRungSourceCrash
+				rep.Filled++
+			case e.GrantRungSource == GrantRungSourceCrash && ips.RungRank(cur) > ips.RungRank(floor):
+				// crash-sourced over-claim: provenance-based cap (ongoing defensive invariant)
+				e.GrantRung = floor
+				rep.Recapped++
+			case e.GrantRungSource == "" && cur == candidate && ips.RungRank(cur) > ips.RungRank(floor):
+				// one-time retrofit of a pre-provenance-field crash stamp (see doc); marks it crash
+				e.GrantRung = floor
+				e.GrantRungSource = GrantRungSourceCrash
+				rep.Recapped++
+			default:
+				rep.Skipped++ // already <= floor, or a vetted (sourced) rung -- never cap
 				continue
 			}
-			e.GrantRung = rung
 			m[k] = e
-			rep.Filled++
 			changed = true
 		}
 		if changed && !dryRun {
@@ -438,9 +462,10 @@ func BackfillEscalationGrantRungs(dryRun bool) GrantRungBackfillReport {
 	return rep
 }
 
-// grantRungFromCrashArtifact returns the normalized rung the row's linked crash artifact can prove on
-// its own, or "" when there is no decodable artifact at Evidence.
-func grantRungFromCrashArtifact(e Escalation) string {
+// crashGrantCandidate returns the (over-generous) rung ips.MaxProvableRung derives from the row's linked
+// crash artifact -- used ONLY to recognize a pre-provenance-field crash over-claim during the one-time
+// retrofit, never stamped as a grant. "" when there is no decodable artifact at Evidence.
+func crashGrantCandidate(e Escalation) string {
 	ev := strings.TrimSpace(e.Evidence)
 	if ev == "" {
 		return ""

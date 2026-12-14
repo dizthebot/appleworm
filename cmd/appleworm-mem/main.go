@@ -2965,7 +2965,7 @@ func cmdEscalateBackfill(args []string) {
 			pos := learning.BackfillEscalationPositions(true)
 			gr := learning.BackfillEscalationGrantRungs(true)
 			fmt.Printf("DRY positions: filled=%d unknown=%d skipped-hunter=%d\n", pos.Filled, pos.Unknown, pos.SkippedHunter)
-			fmt.Printf("DRY grant_rung: filled=%d unknown=%d skipped=%d\n", gr.Filled, gr.Unknown, gr.Skipped)
+			fmt.Printf("DRY grant_rung: filled=%d recapped=%d unknown=%d skipped=%d\n", gr.Filled, gr.Recapped, gr.Unknown, gr.Skipped)
 			return
 		}
 	}
@@ -2981,7 +2981,7 @@ func cmdEscalateBackfill(args []string) {
 	pos := learning.BackfillEscalationPositions(false)
 	fmt.Printf("  positions typed: filled=%d unknown=%d skipped-hunter=%d\n", pos.Filled, pos.Unknown, pos.SkippedHunter)
 	gr := learning.BackfillEscalationGrantRungs(false)
-	fmt.Printf("  grant_rung: filled=%d unknown=%d skipped=%d\n", gr.Filled, gr.Unknown, gr.Skipped)
+	fmt.Printf("  grant_rung: filled=%d recapped=%d unknown=%d skipped=%d\n", gr.Filled, gr.Recapped, gr.Unknown, gr.Skipped)
 	// Chain candidates, steering bonuses and gap demand are recomputed from the CURRENT rows every pass
 	// so they can never go stale. Also omits the "N new row(s)" phrase.
 	cr := refreshChainCandidates(false)
