@@ -5,5 +5,5 @@
 appleworm_slack_webhook_from() {
   local cfg="${1:-}"
   [[ -n "$cfg" && -r "$cfg" ]] || return 0
-  grep -m1 'slack_webhook' "$cfg" 2>/dev/null | sed -nE 's/.*"(https[^"]+)".*/\1/p'
+  grep -m1 -E '^[[:space:]]*slack_webhook:[[:space:]]*"https' "$cfg" 2>/dev/null | sed -nE 's/.*"(https[^"]+)".*/\1/p'
 }
