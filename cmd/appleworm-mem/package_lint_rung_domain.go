@@ -219,7 +219,11 @@ func packageTargetFlagRungDomainIssues(pkgRoot, payloadDir string, claims *packa
 	// Only register control is held: it is the rung Apple discounted and the one that most often
 	// converts in the same object. A read proven by its read-back ships under the OOB-read priority
 	// rule (hunt the write in parallel).
-	if !ladderClaim || achieved != ips.RungRegisterControl {
+	heldFloor := achieved == ips.RungRegisterControl || achieved == ips.RungArbitraryWrite
+	if !ladderClaim || !heldFloor {
+		return issues
+	}
+	if achieved == ips.RungArbitraryWrite && packageClaimsDeclareWriteEffect(claims) {
 		return issues
 	}
 	victimProc, evidence, access := "", "the package claims", ""
@@ -283,4 +287,18 @@ func packageHigherRungWallGaps(pkgRoot string, wall packageHigherRungWall, victi
 		return gaps, rung
 	}
 	return gaps, ""
+}
+
+// packageClaimsDeclareWriteEffect reports whether the package proves the controlled-address write
+// changed privileged state: a privilege gain, a security decision, or a persistent daemon-cache
+// mutation. A bare write FAULT (WnR=1) without one of these is the floor Apple pays ~$1K for, so
+// it is held for conversion exactly like register control.
+func packageClaimsDeclareWriteEffect(claims *packageClaims) bool {
+	if claims == nil {
+		return false
+	}
+	return packageBoolClaimTrue(claims.UserPrivesc) ||
+		packageBoolClaimTrue(claims.SecurityDecisionImpact) ||
+		packageBoolClaimTrue(claims.DaemonCacheStateMutation) ||
+		packageBoolClaimTrue(claims.SIPOnCacheDeletion)
 }

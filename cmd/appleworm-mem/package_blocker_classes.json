@@ -16,6 +16,7 @@
     "package-status": "code-actionable",
     "repackage-needed": "code-actionable",
     "report-structure": "code-actionable",
+    "report-accuracy": "code-actionable",
     "legacy-layout": "code-actionable",
     "zip-layout": "code-actionable",
     "xcode-placeholder": "code-actionable",

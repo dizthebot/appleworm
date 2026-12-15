@@ -659,6 +659,7 @@ func packageLintIssuesForStatus(dir, statusOverride string) []string {
 		issues = append(issues, packageAppleFacingTemplateIssues("apple/"+name, readme)...)
 		issues = append(issues, packageAppleFacingReadabilityIssues("apple/"+name, readme)...)
 		issues = append(issues, packageOverclaimImpactIssues("apple/"+name, readme, packageClaimsForPayload(payloadDir))...)
+		issues = append(issues, packageHedgedImpactIssues("apple/"+name, readme)...)
 		referenceText += "\n" + readme
 	}
 	issues = append(issues, packageAppleFacingPoCBrandingIssues(payloadDir)...)
@@ -678,6 +679,7 @@ func packageLintIssuesForStatus(dir, statusOverride string) []string {
 	}
 	issues = append(issues, packageCrashArtifactIssues(payloadDir)...)
 	issues = append(issues, packageTargetFlagRungDomainIssues(dir, payloadDir, packageClaimsForPayload(payloadDir), reviewText)...)
+	issues = append(issues, packageRecoverableDoSNegIssues(payloadDir, packageClaimsForPayload(payloadDir))...)
 	if packageHasCapturedTargetFlag(packageClaimsForPayload(payloadDir), reviewText) {
 		if bad, why := packageTargetFlagSelfReadFabrication(payloadDir); bad {
 			issues = append(issues, "target-flag INVALID (self-read fabrication): "+why)

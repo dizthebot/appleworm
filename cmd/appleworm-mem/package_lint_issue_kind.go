@@ -154,6 +154,16 @@ func packageLintIssueRecordFor(issue string) packageLintIssue {
 		rec.BlockerClass = "impact-conversion"
 		rec.Status = "hold"
 		rec.RequiredArtifact = "same-victim PC-control or arbitrary-write-at-chosen-address artifact, or a complete claims.higher_rung_wall {evidence, alternate_shapings, root_cause}"
+	case strings.HasPrefix(issue, packageLintRecoverableDoSNegPrefix):
+		rec.Code = packageLintIssueRecoverableDoSNeg
+		rec.BlockerClass = "insufficient-impact"
+		rec.Status = "not-ready"
+		rec.RequiredArtifact = "a distinct-victim artifact proving a primitive or a boundary bypass, or a typed impact claim (user_privesc / protected_bytes_read / security_decision_impact); otherwise do not submit -- recoverable DoS is NEG"
+	case strings.HasPrefix(issue, packageLintHedgedImpactPrefix):
+		rec.Code = packageLintIssueHedgedImpact
+		rec.Severity = "warning"
+		rec.BlockerClass = "report-accuracy"
+		rec.Status = "gated-review"
 	case issue == "package payload: missing apple/ upload directory":
 		rec.Code = packageLintIssueMissingPayloadDir
 		rec.BlockerClass = "legacy-layout"

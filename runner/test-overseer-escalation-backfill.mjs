@@ -56,8 +56,10 @@ function runReconcile({ backfillOut = "backfilled escalations: 0 new row(s)", re
 // No-op stays a no-op (no churn reported when nothing changed).
 {
   const { result, calls } = runReconcile();
-  assert.equal(calls.length, 3, "backfill + reconcile + stalled-churn backlog defer all run on a clean ledger");
+  assert.equal(calls.length, 5, "backfill + reconcile + backlog + aliases + submitted-overlap all run on a clean ledger");
   assert.ok(calls.some((c) => c[0] === "escalate-reconcile" && c[1] === "backlog"), "the stalled-churn backlog defer must be wired into every pass (else leads that reach a primitive but never convert re-lease forever)");
+  assert.ok(calls.some((c) => c[0] === "escalate-reconcile" && c[1] === "aliases"), "the alias-twin reconcile must be wired into every pass");
+  assert.ok(calls.some((c) => c[0] === "escalate-reconcile" && c[1] === "submitted-overlap"), "the submitted-overlap retire must be wired into every pass");
   assert.equal(result, "");
 }
 
