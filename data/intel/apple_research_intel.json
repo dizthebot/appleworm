@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-15T03:24:38Z",
+  "updated_at": "2026-12-15T04:35:07Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-15T03:24:38Z"
+      "last_seen": "2026-12-15T04:35:06Z"
     },
     {
       "id": "apple-security-releases",
@@ -49048,9 +49048,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-15T04:35:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112580-macos-15-8-4-mail",
@@ -75945,9 +75945,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-15T04:35:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132322-macos-15-8-4-hfs",
@@ -98234,9 +98234,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-15T04:35:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-145394-ios-26-7-4-security",
@@ -221473,9 +221473,9 @@
       "primitive": "memory corruption",
       "attacker_model": "remote content or malicious file delivered to the affected Apple consumer",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff CUPS against the vulnerable predecessor for macOS 27.3. Target images: /usr/sbin/cupsd. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff CUPS against the vulnerable predecessor for macOS 27.3. Target images: /usr/sbin/cupsd. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -221488,10 +221488,10 @@
         "patch-diff",
         "remote-code-execution",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-15T04:35:06Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-113949-macos-27-2-webkit",
@@ -221845,9 +221845,9 @@
       "primitive": "memory corruption",
       "attacker_model": "remote content or malicious file delivered to the affected Apple consumer",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff CUPS against the vulnerable predecessor for macOS 27.3. Target images: /usr/sbin/cupsd. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff CUPS against the vulnerable predecessor for macOS 27.3. Target images: /usr/sbin/cupsd. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -221860,10 +221860,10 @@
         "patch-diff",
         "remote-code-execution",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-15T04:35:06Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-20696-macos-26-4-applemobilefileintegrity",
@@ -335325,9 +335325,9 @@
       "primitive": "race condition",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff PackageKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/PrivateFrameworks/PackageKit.framework/PackageKit. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff PackageKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/PrivateFrameworks/PackageKit.framework/PackageKit. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -335340,10 +335340,10 @@
         "patch-diff",
         "race",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-15T04:35:06Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-20664-macos-26-4-webkit",
