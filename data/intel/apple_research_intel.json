@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-14T23:32:36Z",
+  "updated_at": "2026-12-15T00:09:36Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-14T23:32:35Z"
+      "last_seen": "2026-12-15T00:09:36Z"
     },
     {
       "id": "apple-security-releases",
@@ -20360,10 +20360,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-15T00:09:36Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84561-tvos-27-kernel",
@@ -23842,7 +23842,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84561-macos-27-kernel",
       "title": "CVE-2026-84561 · macOS 27 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 125,
       "component": "Kernel",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -23850,9 +23850,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 27. Target images: com.apple.kernel. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 27. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -23864,11 +23864,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T11:43:39Z"
+      "updated_at": "2026-12-15T00:09:36Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112424-macos-15-8-2-hfs",
@@ -75077,9 +75077,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-15T00:09:36Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132312-macos-15-8-4-hfs",
@@ -164817,10 +164817,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-15T00:09:36Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-65398-tvos-27-iomobileframebuffer",
@@ -192601,10 +192601,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T17:56:22Z"
+      "updated_at": "2026-12-15T00:09:36Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-86964-tvos-27-kernel",
@@ -215947,7 +215947,7 @@
     {
       "id": "apple-cve-variant-cve-2026-65398-macos-27-iomobileframebuffer",
       "title": "CVE-2026-65398 · macOS 27 · IOMobileFrameBuffer · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "IOMobileFrameBuffer",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -215955,9 +215955,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff IOMobileFrameBuffer against the vulnerable predecessor for macOS 27. Target images: com.apple.iokit.IOMobileFramebuffer, com.apple.iokit.IOMobileGraphicsFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff IOMobileFrameBuffer against the vulnerable predecessor for macOS 27. Target images: com.apple.iokit.IOMobileFramebuffer, com.apple.iokit.IOMobileGraphicsFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -215969,11 +215969,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-15T00:09:36Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84495-macos-27-2-kernel",
@@ -216260,7 +216260,7 @@
     {
       "id": "apple-cve-variant-cve-2026-86964-macos-27-kernel",
       "title": "CVE-2026-86964 · macOS 27 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "Kernel",
       "boundary": "Apple CVE variant boundary pending structured taxonomy",
@@ -216268,9 +216268,9 @@
       "primitive": "availability",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 27. Target images: com.apple.kernel, com.apple.AppleFSCompression.AppleFSCompressionTypeZlib. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 27. Target images: com.apple.kernel, com.apple.AppleFSCompression.AppleFSCompressionTypeZlib. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -216281,11 +216281,11 @@
         "apple-cve",
         "gate0",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T17:56:22Z"
+      "updated_at": "2026-12-15T00:09:36Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-86969-macos-27-2-coreaudio",
@@ -228961,9 +228961,9 @@
       "primitive": "authorization bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Keychain Access against the vulnerable predecessor for macOS 27.3. Target images: /System/Applications/Utilities/Keychain Access.app/Contents/MacOS/Keychain Access, /System/Library/Frameworks/Security.framework/Security. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Keychain Access against the vulnerable predecessor for macOS 27.3. Target images: /System/Applications/Utilities/Keychain Access.app/Contents/MacOS/Keychain Access, /System/Library/Frameworks/Security.framework/Security. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -228976,11 +228976,11 @@
         "gate0",
         "patch-diff",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-15T00:09:36Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132369-macos-27-3-applemobilefileintegrity",
