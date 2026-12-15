@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-15T02:19:39Z",
+  "updated_at": "2026-12-15T03:24:38Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-15T02:19:39Z"
+      "last_seen": "2026-12-15T03:24:38Z"
     },
     {
       "id": "apple-security-releases",
@@ -72783,9 +72783,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T21:56:33Z"
+      "updated_at": "2026-12-15T03:24:38Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-114008-macos-27-3-iosurfaceaccelerator",
@@ -74147,9 +74147,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-15T03:24:38Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-125350-visionos-27-3-libxslt",
@@ -85927,9 +85927,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-15T03:24:38Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132441-other-27-3-game-center",
@@ -229148,9 +229148,9 @@
       "primitive": "authorization bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Game Center against the vulnerable predecessor for macOS 27.3. Target images: /usr/libexec/gamed. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Game Center against the vulnerable predecessor for macOS 27.3. Target images: /usr/libexec/gamed. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -229163,11 +229163,11 @@
         "gate0",
         "patch-diff",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-15T03:24:38Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132441-other-27-3-game-center",
@@ -247657,9 +247657,9 @@
       "primitive": "authorization bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Local Authentication against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/LocalAuthentication.framework/Versions/A/LocalAuthentication. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff Local Authentication against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/LocalAuthentication.framework/Versions/A/LocalAuthentication. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -247672,11 +247672,11 @@
         "gate0",
         "patch-diff",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T21:56:33Z"
+      "updated_at": "2026-12-15T03:24:38Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-114028-macos-27-2-kernel",
@@ -258627,9 +258627,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff libxslt against the vulnerable predecessor for Safari 27.3. Target images: /usr/lib/libxslt.1.dylib. WebKit Bugzilla IDs: 330608. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff libxslt against the vulnerable predecessor for Safari 27.3. Target images: /usr/lib/libxslt.1.dylib. WebKit Bugzilla IDs: 330608. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -258642,10 +258642,10 @@
         "memory-corruption",
         "patch-diff",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T21:08:04Z"
+      "updated_at": "2026-12-15T03:24:38Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132304-macos-27-3-cfnetwork",
