@@ -53,6 +53,7 @@ func TestMaxProvableRungFollowsFaultingAccess(t *testing.T) {
 	}{
 		{"load through controlled pointer", "KERN_INVALID_ADDRESS at 0xbf60e7fa45741446", 0x92000004, 0xbf60e7fa45741446, 0x190e3483c, FaultAccessRead, RungRegisterControl},
 		{"store at controlled address", "KERN_INVALID_ADDRESS at 0xbf60e7fa45741446", 0x92000044, 0xbf60e7fa45741446, 0x190e3483c, FaultAccessWrite, RungArbitraryWrite},
+		{"pac-subtype masks a real store (attacker 0xCAFE marker)", "KERN_INVALID_ADDRESS at 0xcafe0000000040d8 -> 0xffff8000000040d8 (possible pointer authentication failure)", 0x92000044, 0xcafe0000000040d8, 0x190e3483c, FaultAccessWrite, RungArbitraryWrite},
 		{"branch to controlled pc", "KERN_INVALID_ADDRESS at 0x0000041414141414", 0x82000006, 0x41414141414, 0x41414141414, FaultAccessExec, RungPCControl},
 		{"pac-poisoned branch", "KERN_INVALID_ADDRESS at 0x2000041414141414 -> 0x0000041414141414 (possible pointer authentication failure)", 0x82000006, 0x2000041414141414, 0x2000041414141414, FaultAccessPACFail, RungRegisterControl},
 		{"fpac authentication trap", "KERN_INVALID_ADDRESS at 0x0000000000000000", 0x72000000, 0x8, 0x190e3483c, FaultAccessPACFail, RungRegisterControl},

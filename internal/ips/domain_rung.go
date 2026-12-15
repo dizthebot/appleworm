@@ -47,17 +47,36 @@ func execDomainForProcPath(procPath string) string {
 // authentication instruction itself traps with EC 0x1C.
 func esrFaultAccess(esr uint64, pacRejected bool) string {
 	ec := (esr >> 26) & 0x3f
-	switch {
-	case pacRejected || ec == 0x1c:
+	// FEAT_FPAC: the authentication instruction itself traps (EC 0x1c) -- an unambiguous PAC fault.
+	if ec == 0x1c {
 		return FaultAccessPACFail
-	case esrInstructionAbortVal(esr):
+	}
+	// Instruction Abort: PC landed on the fault address. A forged/poisoned CODE pointer that
+	// authentication rejected is a PAC-poisoned branch (register control), not clean PC control,
+	// so the producer's PAC verdict still wins for an instruction abort.
+	if esrInstructionAbortVal(esr) {
+		if pacRejected {
+			return FaultAccessPACFail
+		}
 		return FaultAccessExec
 	}
+	// Data Abort: the ESR WnR bit is the hard faulting-access fact and OVERRIDES the crash
+	// reporter's cosmetic "(possible pointer authentication failure)" subtype, which fires merely
+	// because the forged FAR has high bits set (e.g. an attacker 0xCAFE marker on a non-ptrauth
+	// struct field). Without FEAT_FPAC a rejected auth poisons the pointer and faults on USE as an
+	// ordinary Data Abort, so the ESR still carries the true access: a store (WnR=1) is an
+	// arbitrary-write candidate, a load (WnR=0) is register control -- never downgraded to pac-fail
+	// by the subtype guess alone (structured signal over substring match -- core rulebook HARD RULE).
 	if isRead, known := esrReadFaultVal(esr); known {
 		if isRead {
 			return FaultAccessRead
 		}
 		return FaultAccessWrite
+	}
+	// Not FPAC, not an instruction abort, and no decodable Data-Abort WnR: fall back to the
+	// producer's pointer-authentication verdict.
+	if pacRejected {
+		return FaultAccessPACFail
 	}
 	return ""
 }
