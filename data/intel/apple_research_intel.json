@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-16T15:05:36Z",
+  "updated_at": "2026-12-16T15:45:00Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-16T15:05:36Z"
+      "last_seen": "2026-12-16T15:45:00Z"
     },
     {
       "id": "apple-security-releases",
@@ -77832,10 +77832,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-16T15:45:00Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132348-macos-15-8-4-udf",
@@ -79227,10 +79227,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-16T15:45:00Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132361-macos-27-3-webkit",
@@ -83784,10 +83784,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-16T15:45:00Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132421-macos-15-8-4-security",
@@ -101237,10 +101237,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-16T15:45:00Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-145419-ios-26-7-4-accounts",
@@ -259143,7 +259143,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132360-macos-27-3-spotlight",
       "title": "CVE-2026-132360 · macOS 27.3 · Spotlight · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 85,
       "component": "Spotlight",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -259151,9 +259151,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Spotlight against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/CoreSpotlight.framework/CoreSpotlight, /System/Library/Frameworks/Metadata.framework/Metadata. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Spotlight against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/CoreSpotlight.framework/CoreSpotlight, /System/Library/Frameworks/Metadata.framework/Metadata. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -259165,11 +259165,11 @@
         "gate0",
         "patch-diff",
         "privilege-escalation",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-16T15:45:00Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132362-macos-15-8-4-image-capture",
@@ -290915,7 +290915,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132346-macos-27-3-spotlight",
       "title": "CVE-2026-132346 · macOS 27.3 · Spotlight · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 70,
       "component": "Spotlight",
       "boundary": "App Sandbox to protected user data/TCC boundary",
@@ -290923,9 +290923,9 @@
       "primitive": "privacy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Spotlight against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/CoreSpotlight.framework/CoreSpotlight, /System/Library/Frameworks/Metadata.framework/Metadata. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Spotlight against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/CoreSpotlight.framework/CoreSpotlight, /System/Library/Frameworks/Metadata.framework/Metadata. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -290936,12 +290936,12 @@
         "apple-cve",
         "gate0",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-16T15:45:00Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132358-macos-27-3-wallpaper",
@@ -291168,7 +291168,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132420-macos-27-3-spotlight",
       "title": "CVE-2026-132420 · macOS 27.3 · Spotlight · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 70,
       "component": "Spotlight",
       "boundary": "App Sandbox to protected user data/TCC boundary",
@@ -291176,9 +291176,9 @@
       "primitive": "privacy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Spotlight against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/CoreSpotlight.framework/CoreSpotlight, /System/Library/Frameworks/Metadata.framework/Metadata. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Spotlight against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/CoreSpotlight.framework/CoreSpotlight, /System/Library/Frameworks/Metadata.framework/Metadata. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -291189,12 +291189,12 @@
         "apple-cve",
         "gate0",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-16T15:45:00Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132443-macos-27-3-icloud",
@@ -291543,7 +291543,7 @@
     {
       "id": "apple-cve-variant-cve-2026-145417-macos-27-3-spotlight",
       "title": "CVE-2026-145417 · macOS 27.3 · Spotlight · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 70,
       "component": "Spotlight",
       "boundary": "App Sandbox to protected user data/TCC boundary",
@@ -291551,9 +291551,9 @@
       "primitive": "privacy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Spotlight against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/CoreSpotlight.framework/CoreSpotlight, /System/Library/Frameworks/Metadata.framework/Metadata. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Spotlight against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/CoreSpotlight.framework/CoreSpotlight, /System/Library/Frameworks/Metadata.framework/Metadata. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -291564,12 +291564,12 @@
         "apple-cve",
         "gate0",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-16T15:45:00Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-145442-macos-27-3-security",
