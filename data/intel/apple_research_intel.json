@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-16T05:59:25Z",
+  "updated_at": "2026-12-16T06:31:20Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-16T05:59:25Z"
+      "last_seen": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-security-releases",
@@ -79290,9 +79290,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132362-macos-15-8-4-image-capture",
@@ -82204,9 +82204,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132406-safari-27-3-webkit",
@@ -82235,9 +82235,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132406-visionos-27-3-webkit",
@@ -82390,9 +82390,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132408-other-27-3-webkit",
@@ -82452,9 +82452,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132408-tvos-27-3-webkit",
@@ -82824,9 +82824,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132411-safari-27-3-webkit",
@@ -82855,9 +82855,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132411-visionos-27-3-webkit",
@@ -100215,9 +100215,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-145406-safari-27-3-webkit",
@@ -210213,9 +210213,9 @@
       "primitive": "authorization bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff WebKit against the vulnerable predecessor for Safari 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU. WebKit Bugzilla IDs: 325964. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff WebKit against the vulnerable predecessor for Safari 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU, /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit. WebKit Bugzilla IDs: 325964. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -210228,11 +210228,11 @@
         "gate0",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-20667-macos-14-8-4-libxpc",
@@ -259712,9 +259712,9 @@
       "primitive": "location privacy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff WebKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU. WebKit Bugzilla IDs: 329816. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff WebKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU, /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit. WebKit Bugzilla IDs: 329816. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -259726,11 +259726,11 @@
         "gate0",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-20631-macos-26-4-packagekit",
@@ -268438,9 +268438,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff WebKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU. WebKit Bugzilla IDs: 327884. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff WebKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU, /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit. WebKit Bugzilla IDs: 327884. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -268453,10 +268453,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132406-safari-27-3-webkit",
@@ -268469,9 +268469,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff WebKit against the vulnerable predecessor for Safari 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU. WebKit Bugzilla IDs: 327884. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff WebKit against the vulnerable predecessor for Safari 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU, /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit. WebKit Bugzilla IDs: 327884. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -268484,10 +268484,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132408-macos-27-3-webkit",
@@ -268500,9 +268500,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff WebKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU. WebKit Bugzilla IDs: 333829. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff WebKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU, /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit. WebKit Bugzilla IDs: 333829. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -268515,10 +268515,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132408-other-27-3-webkit",
@@ -268562,9 +268562,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff WebKit against the vulnerable predecessor for Safari 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU. WebKit Bugzilla IDs: 333829. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff WebKit against the vulnerable predecessor for Safari 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU, /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit. WebKit Bugzilla IDs: 333829. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -268577,10 +268577,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132411-macos-27-3-webkit",
@@ -268593,9 +268593,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff WebKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU. WebKit Bugzilla IDs: 326944. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff WebKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU, /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit. WebKit Bugzilla IDs: 326944. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -268608,10 +268608,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132411-safari-27-3-webkit",
@@ -268624,9 +268624,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff WebKit against the vulnerable predecessor for Safari 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU. WebKit Bugzilla IDs: 326944. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff WebKit against the vulnerable predecessor for Safari 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU, /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit. WebKit Bugzilla IDs: 326944. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -268639,10 +268639,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-16T06:31:20Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132415-macos-27-3-webkit",
