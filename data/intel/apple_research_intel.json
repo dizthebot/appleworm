@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-16T19:23:33Z",
+  "updated_at": "2026-12-16T19:59:19Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-16T19:23:33Z"
+      "last_seen": "2026-12-16T19:59:19Z"
     },
     {
       "id": "apple-security-releases",
@@ -75012,9 +75012,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-16T19:59:19Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132309-macos-15-8-4-keychain-access",
@@ -77399,9 +77399,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-16T19:59:19Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132339-macos-15-8-4-model-i-o",
@@ -78577,9 +78577,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T21:56:33Z"
+      "updated_at": "2026-12-16T19:59:19Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132353-macos-15-8-4-nsopenpanel",
@@ -79135,9 +79135,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T21:56:33Z"
+      "updated_at": "2026-12-16T19:59:19Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132360-macos-15-8-4-spotlight",
@@ -87598,9 +87598,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-16T19:59:19Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132458-macos-15-8-4-notifications",
@@ -258934,9 +258934,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kerberos against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/Kerberos.framework/Versions/A/Kerberos. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff Kerberos against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/Kerberos.framework/Versions/A/Kerberos. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -258949,10 +258949,10 @@
         "patch-diff",
         "privilege-escalation",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T21:56:33Z"
+      "updated_at": "2026-12-16T19:59:19Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132356-macos-27-3-diskarbitration",
@@ -290737,9 +290737,9 @@
       "primitive": "privacy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Foundation against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/Foundation.framework/Foundation. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Foundation against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/Foundation.framework/Foundation. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -290751,11 +290751,11 @@
         "gate0",
         "patch-diff",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-16T19:59:19Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132338-macos-15-8-4-mail",
@@ -290830,9 +290830,9 @@
       "primitive": "privacy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Mail against the vulnerable predecessor for macOS 27.3. Target images: /System/Applications/Mail.app/Contents/MacOS/Mail, /System/Library/PrivateFrameworks/Message.framework/Message. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Mail against the vulnerable predecessor for macOS 27.3. Target images: /System/Applications/Mail.app/Contents/MacOS/Mail, /System/Library/PrivateFrameworks/Message.framework/Message. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -290844,11 +290844,11 @@
         "gate0",
         "patch-diff",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-16T19:59:19Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132346-macos-15-8-4-spotlight",
@@ -290954,9 +290954,9 @@
       "primitive": "privacy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Wallpaper against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/PrivateFrameworks/Wallpaper.framework/Versions/A/Wallpaper. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff Wallpaper against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/PrivateFrameworks/Wallpaper.framework/Versions/A/Wallpaper. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -290968,11 +290968,11 @@
         "gate0",
         "patch-diff",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T21:56:33Z"
+      "updated_at": "2026-12-16T19:59:19Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132370-macos-15-8-4-launchservices",
@@ -291331,9 +291331,9 @@
       "primitive": "privacy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Crash Reporter against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/CoreServices/ReportCrash. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Crash Reporter against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/CoreServices/ReportCrash. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -291345,11 +291345,11 @@
         "gate0",
         "patch-diff",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-16T19:59:19Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132484-macos-15-8-4-coreservices",
