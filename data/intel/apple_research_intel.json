@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-16T21:20:54Z",
+  "updated_at": "2026-12-16T22:07:09Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-16T21:20:54Z"
+      "last_seen": "2026-12-16T22:07:08Z"
     },
     {
       "id": "apple-security-releases",
@@ -67293,9 +67293,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T21:56:33Z"
+      "updated_at": "2026-12-16T22:07:08Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113930-macos-27-3-cfnetwork",
@@ -78949,9 +78949,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T21:56:33Z"
+      "updated_at": "2026-12-16T22:07:08Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132357-macos-15-8-4-hfs",
@@ -86420,9 +86420,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-16T22:07:08Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132443-visionos-27-3-icloud",
@@ -258373,9 +258373,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff syslog against the vulnerable predecessor for macOS 27.3. Target images: /usr/bin/syslog. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff syslog against the vulnerable predecessor for macOS 27.3. Target images: /usr/bin/syslog. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -258388,10 +258388,10 @@
         "patch-diff",
         "privilege-escalation",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T21:56:33Z"
+      "updated_at": "2026-12-16T22:07:08Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-114013-macos-27-3-smb",
@@ -258965,9 +258965,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff DiskArbitration against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff DiskArbitration against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/DiskArbitration.framework/Versions/A/DiskArbitration. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -258980,10 +258980,10 @@
         "patch-diff",
         "privilege-escalation",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T21:56:33Z"
+      "updated_at": "2026-12-16T22:07:08Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132357-macos-15-8-4-hfs",
@@ -291207,9 +291207,9 @@
       "primitive": "privacy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff iCloud against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/PrivateFrameworks/CloudDocs.framework/CloudDocs, /System/Library/PrivateFrameworks/iCloudDriveCore.framework/iCloudDriveCore. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff iCloud against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/PrivateFrameworks/CloudDocs.framework/CloudDocs, /System/Library/PrivateFrameworks/iCloudDriveCore.framework/iCloudDriveCore. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -291221,11 +291221,11 @@
         "gate0",
         "patch-diff",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-16T22:07:08Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132456-macos-27-3-focus",
