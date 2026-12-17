@@ -131,6 +131,30 @@ install_then_restart() {
   fi
 }
 
+# A major-version seed bump (26.x -> 27.x) forces the per-user Setup Assistant ("What's New",
+# Apple Intelligence, Lockdown Mode, ...) on first post-update login. Auto-login logs the user in,
+# but that assistant sits on top of the Aqua session waiting for a physical click, which strands
+# the Tart-driving gui/501 hunter -- this took the host fully down for ~1 day on the 26->27 bump
+# (2026-12-16). Pre-seed the assistant as "seen" for the auto-login user at the CURRENT product
+# version so the first post-reboot login goes straight to the desktop. Idempotent + best-effort:
+# never block or fail the update on this (software-only resilience fix, 2026-12-17).
+suppress_setup_assistant() {
+  local su pv k; local -a run
+  su="${APPLEWORM_HOST_AUTOUPDATE_AUTOLOGIN_USER:-}"
+  [ -z "$su" ] && su="$(defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser 2>/dev/null || true)"
+  [ -z "$su" ] && su="$(id -un)"
+  pv="$(sw_vers -productVersion 2>/dev/null || echo 0)"
+  if [ "$(id -un)" = "$su" ]; then run=(defaults); else run=(sudo -u "$su" defaults); fi
+  "${run[@]}" write com.apple.SetupAssistant DidSeeNewFeaturesProductVersion -string "$pv" 2>>"$LOG" || true
+  for k in DidSeeIntelligence DidSeeLockdownMode DidSeeAppStore DidSeeAvatarSetup DidSeeCloudSetup \
+           DidSeeSiriSetup DidSeePrivacy DidSeeTrueTone DidSeeTouchIDSetup DidSeeSyncSetup2 \
+           SkipFirstLoginOptimization; do
+    "${run[@]}" write com.apple.SetupAssistant "$k" -bool true 2>>"$LOG" || true
+  done
+  log "pre-seeded Setup Assistant as seen for '$su' at product version $pv (post-update first-login screen suppressed)"
+}
+suppress_setup_assistant
+
 if [ "$arch" = "arm64" ]; then
   # Apple Silicon: the install MUST be authenticated by a Secure Token volume owner.
   if [ ! -r "$pass_file" ]; then
