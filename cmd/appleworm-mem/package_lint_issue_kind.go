@@ -138,6 +138,10 @@ func packageLintIssueRecordFor(issue string) packageLintIssue {
 	switch {
 	case issue == "":
 		rec.Severity = ""
+	case strings.HasPrefix(issue, packageLintLabResourceHoldPrefix):
+		rec.BlockerClass = "lab-base-absent"
+		rec.Status = "hold"
+		rec.RequiredArtifact = "a runtime proof replayed on the required Tart base/build (SIP-on), then the typed requirement cleared with -required-build NONE"
 	case strings.HasPrefix(issue, packageLintTargetFlagDomainMismatchPrefix):
 		rec.Code = packageLintIssueTargetFlagDomainMismatch
 		rec.BlockerClass = "target-flag-invalid"

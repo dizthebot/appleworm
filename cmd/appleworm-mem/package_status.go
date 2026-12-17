@@ -132,9 +132,9 @@ func cmdPackageStatus(args []string) {
 	lead := fs.String("lead", "", "stable lead key this package belongs to (kept for rename-proof package dedup; existing value is preserved when omitted)")
 	leadFallback := fs.String("lead-fallback", "", "semantic dedup key to persist when -lead is empty or a package-dir path (keeps dedup off re-minted dir references)")
 	nextAction := fs.String("next-action", "", "runnable next action for autonomous blockers")
-	requiredBase := fs.String("required-base", "", "typed Tart base name required to clear lab-base blockers")
-	requiredBuild := fs.String("required-build", "", "typed macOS build required to clear lab-base blockers")
-	requiredSIP := fs.String("required-sip", "", "typed SIP state required to clear lab-base blockers: on|off")
+	requiredBase := fs.String("required-base", "", "typed Tart base name required to clear lab-base blockers (NONE clears it)")
+	requiredBuild := fs.String("required-build", "", "typed macOS build required to clear lab-base blockers (NONE clears it)")
+	requiredSIP := fs.String("required-sip", "", "typed SIP state required to clear lab-base blockers: on|off (NONE clears it)")
 	basePackage := fs.String("base-package", "", "addendum-ready only: the existing SENT package (submissions/<dir>) this addendum package extends")
 	jsonOut := fs.Bool("json", false, "emit JSON")
 	_ = fs.Parse(args)
@@ -486,13 +486,19 @@ func writePackageStatusRecord(dir string, rec packageStatusRecord) packageStatus
 	if rec.Lead == "" {
 		rec.Lead = strings.TrimSpace(existing.Lead)
 	}
-	if rec.RequiredBase == "" {
+	if strings.EqualFold(rec.RequiredBase, packageStatusClearSentinel) {
+		rec.RequiredBase = ""
+	} else if rec.RequiredBase == "" {
 		rec.RequiredBase = strings.TrimSpace(existing.RequiredBase)
 	}
-	if rec.RequiredBuild == "" {
+	if strings.EqualFold(rec.RequiredBuild, packageStatusClearSentinel) {
+		rec.RequiredBuild = ""
+	} else if rec.RequiredBuild == "" {
 		rec.RequiredBuild = strings.TrimSpace(existing.RequiredBuild)
 	}
-	if rec.RequiredSIP == "" {
+	if strings.EqualFold(rec.RequiredSIP, packageStatusClearSentinel) {
+		rec.RequiredSIP = ""
+	} else if rec.RequiredSIP == "" {
 		rec.RequiredSIP = strings.TrimSpace(existing.RequiredSIP)
 	}
 	if rec.BasePackage == "" {

@@ -654,6 +654,7 @@ func packageLintIssuesForStatusLead(dir, statusOverride, leadOverride string) []
 			issues = append(issues, fmt.Sprintf("PACKAGE_STATUS.json: unknown status %q", statusRec.RawStatus))
 		}
 	}
+	issues = append(issues, packageReadyLabResourceRequirementIssues(readPackageStatusFile(dir), status)...)
 	if packageReadyishStatus(status) {
 		// Gate #2 (patch-sufficiency on promotion): a finding whose lead carries a CVE id is a
 		// patched-dup-lineage candidate; a review-ready promotion must not proceed without a
