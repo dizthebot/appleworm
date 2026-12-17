@@ -5121,6 +5121,19 @@ function runEscalationReconcile() {
     const om = /submitted-overlap:\s+(\d+)\s+retired/i.exec(out || "");
     if (om && Number(om[1]) > 0) notes.push(`${om[1]} submitted-overlap retired`);
   } catch {}
+  // Wall-audit reopener: `wall-audit -dry-run` classifies prior walls, but the reopener (`-apply`) had
+  // NO periodic caller (orphan confirmed by chain_health_audit.wall_audit_effect_finding) -- the same
+  // "implemented but never scheduled" defect as the reconciles above. Weak-hard-walls (reason fails the
+  // five-field GATE-0c hard-wall contract) + typed resource blockers rot as StatusWalled, shrinking the
+  // pool the escalate-first + chain lanes draw from. AuditWalledEscalations flips ONLY reopen_now/
+  // requeue_on_resource (real-hard-wall + needs_human stay closed), sets a FORCED_REVERIFY next mutation,
+  // and a reopened row leaves the walled set so the next audit cannot re-reopen it (idempotent, cannot
+  // churn -- same safety bar as the siblings). Report only when it actually reopened rows.
+  try {
+    const out = mem(["wall-audit", "-apply"]);
+    const wm = /applied=(\d+)/i.exec(out || "");
+    if (wm && Number(wm[1]) > 0) notes.push(`${wm[1]} weak/stale wall(s) reopened`);
+  } catch {}
   return notes.join("; ");
 }
 
