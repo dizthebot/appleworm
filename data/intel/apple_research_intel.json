@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-17T20:06:24Z",
+  "updated_at": "2026-12-17T20:46:50Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-17T20:06:24Z"
+      "last_seen": "2026-12-17T20:46:50Z"
     },
     {
       "id": "apple-security-releases",
@@ -81116,37 +81116,6 @@
       "updated_at": "2026-12-15T17:44:23Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-132361-safari-27-3-webkit",
-      "title": "CVE-2026-132361 · Safari 27.3 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privacy_bypass/authorization bypass",
-      "primitive": "authorization bypass",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-132361-safari-27-3-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-132361-safari-27-3-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150149"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
-      ],
-      "updated_at": "2026-12-16T06:31:20Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-132362-macos-15-8-4-image-capture",
       "title": "CVE-2026-132362 · macOS 15.8.4 · Image Capture · miss review",
       "status": "needs-run",
@@ -92155,37 +92124,6 @@
         "substatus-needs-target-map"
       ],
       "updated_at": "2026-12-14T21:26:00Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-132509-macos-27-3-webkit",
-      "title": "CVE-2026-132509 · macOS 27.3 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-132509-macos-27-3-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-132509-macos-27-3-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150143"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
-      ],
-      "updated_at": "2026-12-16T09:34:23Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132509-safari-27-3-webkit",
@@ -109492,37 +109430,6 @@
         "substatus-queued-diff"
       ],
       "updated_at": "2026-12-14T12:18:29Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-28888-macos-26-4-cups",
-      "title": "CVE-2026-28888 · macOS 26.4 · CUPS · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "CUPS",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-28888-macos-26-4-cups: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-28888-macos-26-4-cups -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126794"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
-      ],
-      "updated_at": "2026-12-14T16:50:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-28889-xcode-26-4-simulator",
@@ -262334,7 +262241,7 @@
       "primitive": "sandbox escape",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Spotlight against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/CoreSpotlight.framework/CoreSpotlight, /System/Library/Frameworks/Metadata.framework/Metadata, /System/Library/Frameworks/CoreSpotlight.framework/Versions/A/CoreSpotlight. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
+      "harness_idea": "Diff Spotlight against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/PrivateFrameworks/SpotlightDaemon.framework/Versions/A/SpotlightDaemon, /System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities. Current status reason: fix window 26C5035r->26C5047e: SpotlightDaemon ___SPLogDirectory_block_invoke adds /.resolve/1 no-follow prefix; prior CoreSpotlight sub_18ef07c48 is slide phantom; entrypoint to writeDiagnostic unresolved; TARGET_TRIGGER_SENT=0; next base macos-27.2-26b123-sipon.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
       "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
@@ -262352,7 +262259,7 @@
         "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-16T11:14:54Z"
+      "updated_at": "2026-12-17T20:46:50Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132337-macos-15-8-4-audio",
@@ -263810,37 +263717,6 @@
         "variant-hunt"
       ],
       "updated_at": "2026-12-14T11:08:32Z"
-    },
-    {
-      "id": "apple-cve-variant-cve-2026-28888-macos-26-4-cups",
-      "title": "CVE-2026-28888 · macOS 26.4 · CUPS · variant hunt",
-      "status": "new",
-      "priority": 85,
-      "component": "CUPS",
-      "boundary": "local app/user to higher-privileged Apple service",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff CUPS against the vulnerable predecessor for macOS 26.4. Target images: /System/Library/SystemConfiguration/PrinterNotifications.bundle/Contents/MacOS/PrinterNotifications, /System/Library/SystemConfiguration/PrinterNotifications.bundle/Contents/MacOS/makequeues, /System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/PrintCore.framework/Versions/A/PrintCore, /usr/lib/libcups.2.dylib. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/126794"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "patch-diff",
-        "privilege-escalation",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-14T15:42:06Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-28994-macos-26-5-wi-fi",
