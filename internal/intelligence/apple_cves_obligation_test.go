@@ -92,3 +92,21 @@ func TestDeriveAppleCVEPrescribedFixSurfacesUnknownComponent(t *testing.T) {
 		t.Fatalf("reason=%q, want %q", reason, AppleCVEAppleObligationUnresolved)
 	}
 }
+
+// CVE-2026-113926 (Kernel, "bypass Pointer Authentication") was once classified
+// privacy_bypass/authorization bypass, which routed its prescribed fix to the
+// policy-bypass quarantine lane. A classified row must resolve to the PAC lane
+// that cites the CVE, never the sibling policy-bypass kernel lane.
+func TestDeriveAppleCVEPrescribedFixPointerAuthenticationKernel(t *testing.T) {
+	ledger := testLedgerHeader +
+		"XNU VFS quarantine\tkernel_task\tvfs mount flags\tvfs\tpolicy-bypass\txnu-source-diff\ttrigger\tCVE-2026-28954 quarantine\tw\tcommpage-user\tv\tu\topen\txnu-kernel-quarantine-propagation:disk-image-mount:policy-bypass\n" +
+		"XNU kernel PAC bypass\tkernel_task\tkernel PAC signers\tkernel-objects\tpac-bypass\txnu-source-diff\ttrigger\tLane missing before CVE-2026-113926\tw\tcommpage-kernel\tv\tu\topen\txnu-kernel-pac-krw-assumed:kernel-rw-holder:pac-bypass\n"
+	repoRoot, _ := writeTestReachableLedger(t, ledger)
+	impact := "An app with arbitrary kernel read and write capability may be able to bypass Pointer Authentication"
+	category, class := classifyAppleCVE("Kernel", impact, "An authorization issue was addressed with improved state management.")
+	row := AppleCVEMatrixRow{CVEID: "CVE-2026-113926", Component: "Kernel", Category: category, VulnClass: class, Impact: impact}
+	fix, _ := DeriveAppleCVEPrescribedFix(row, repoRoot)
+	if fix.MatchKey != "xnu-kernel-pac-krw-assumed:kernel-rw-holder:pac-bypass" {
+		t.Fatalf("matchKey=%q (category=%s class=%s), want PAC lane", fix.MatchKey, category, class)
+	}
+}
