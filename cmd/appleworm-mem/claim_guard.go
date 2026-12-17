@@ -46,6 +46,15 @@ var (
 	deniedClaimRe  = regexp.MustCompile(`(?i)\bdenied\b|\bblocked\b|front-door`)
 	invarianceRe   = regexp.MustCompile(`(?i)across\s+(?:two\s+|multiple\s+|separate\s+)?boots?|per-boot|reboot(?:ed)?|different\s+boots?`)
 	sameBootHintRe = regexp.MustCompile(`(?i)three\s+(?:independent\s+)?(?:launches|runs)|3\s+runs|runs?\s*x\s*3`)
+	// (4) A disasm "guard-absence" claim: the report asserts a shipping binary does NOT perform
+	// some check/guard. Such a claim is only verifiable by disassembly, so it must ship disasm
+	// evidence from the target build. This is the exact failure that let PackageKit 1797259408
+	// reach triage-ready on 2026-12-17 with a false "neither function calls rootless_check" root
+	// cause (_PKSIPOpenPathSafely was in the delete path all along). "no" alone is intentionally
+	// excluded so "no user interaction" and similar prose do not trip the guard.
+	guardAbsenceRe   = regexp.MustCompile(`(?i)\b(?:neither|does\s+not|do\s+not|doesn't|don't|did\s+not|didn't|never|lacks?|without|absent|missing|fails?\s+to)\b[^.\n]{0,60}?\b(?:calls?|checks?|guards?|validat\w*|verif\w*|rejects?|enforc\w*|rootless_check\w*|_isRestricted\w*|_PKSIP\w*|bounds[- ]?check\w*)\b`)
+	disasmContextRe  = regexp.MustCompile(`0x[0-9a-fA-F]{4,}|-\[[A-Za-z_][\w: ]*\]|rootless_check|_isRestricted|_PKSIP|\bunlinkat\b|\bmemcpy\b|disassembl`)
+	disasmEvidenceRe = regexp.MustCompile(`(?mi)^\s*0x[0-9a-fA-F]{4,}\s*:|disassembl|\.dis\b|\.s\b`)
 )
 
 // hasAffirmativeASLRClaim scopes polarity to the clause carrying the claim.
@@ -99,6 +108,17 @@ func ClaimGuardIssues(report, evidence string) []string {
 				"apple/REPORT.md: claims an ASLR/kASLR defeat but no evidence shows the disclosed values differ "+
 					"ACROSS BOOTS"+extra+"; unslid link-time addresses are identical every boot and leak nothing")
 		}
+	}
+
+	// (4) A disasm guard-absence claim must be backed by in-package disassembly from the target
+	// build; "X does not call/check Y" about a shipping binary is unverifiable without it.
+	if guardAbsenceRe.MatchString(report) && disasmContextRe.MatchString(report) &&
+		!disasmEvidenceRe.MatchString(evidence) {
+		issues = append(issues,
+			"apple/REPORT.md: asserts a shipping binary does NOT perform a check/guard (a disasm "+
+				"claim) but no disassembly evidence file backs it; a 'does not call / no check' root "+
+				"cause requires in-package disasm from the target build (an unbacked guard-absence "+
+				"claim reached triage-ready as a false root cause, PackageKit 1797259408 2026-12-17)")
 	}
 	return issues
 }

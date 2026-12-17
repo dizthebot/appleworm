@@ -101,3 +101,33 @@ func TestClaimGuardNeedsContradictingEvidence(t *testing.T) {
 		t.Errorf("no errno evidence must not fabricate a contradiction, got: %v", got)
 	}
 }
+
+// Gate #1 (2026-12-17): a disasm "guard-absence" claim ("neither function calls
+// rootless_check", "does not reject", "no SIP check") must be backed by in-package
+// disassembly evidence from the target build. This is the exact failure that let
+// PackageKit 1797259408 reach triage-ready with a false "no SIP check" root cause:
+// _PKSIPOpenPathSafely was in the delete path all along.
+func TestClaimGuardDisasmAbsenceNeedsEvidence(t *testing.T) {
+	// The original false ① root cause, with NO disasm evidence file -> must flag.
+	falseReport := "`-[PKObsoletionInstallOperation main]` removes each entry with `unlinkat` " +
+		"(26C5056a PackageKit `0x1b57e2f10`). Neither function calls `rootless_check_trusted_fd` " +
+		"or `_isRestrictedPath`; SIP does not block it."
+	if got := ClaimGuardIssues(falseReport, "run output: DIR_DELETED=1\nORACLE_VALID=1"); len(got) == 0 {
+		t.Fatalf("unbacked guard-absence disasm claim must be flagged, got none")
+	}
+	// Same claim, but a disassembly evidence file is present -> must NOT flag.
+	disasmEv := "pk_obsoletion_main.s\n0x1b57e2eec:  bl _PKSIPOpenPathSafely\n0x1b57e2f10:  bl j__unlinkat\n"
+	if got := ClaimGuardIssues(falseReport, disasmEv); len(got) != 0 {
+		t.Errorf("guard-absence claim backed by disasm evidence must not be flagged, got: %v", got)
+	}
+	// A POSITIVE disasm citation (no absence verb) with no evidence -> must NOT flag.
+	posReport := "`main` calls `_PKSIPOpenPathSafely` at `0x1b57e2eec` before the `unlinkat`."
+	if got := ClaimGuardIssues(posReport, ""); len(got) != 0 {
+		t.Errorf("positive disasm citation must not be flagged, got: %v", got)
+	}
+	// Non-disasm prose that merely contains "no ..." -> must NOT flag.
+	proseReport := "Full sandbox escape to unsandboxed code execution with no user interaction required."
+	if got := ClaimGuardIssues(proseReport, ""); len(got) != 0 {
+		t.Errorf("non-disasm prose must not be flagged, got: %v", got)
+	}
+}
