@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-17T23:09:24Z",
+  "updated_at": "2026-12-17T23:39:39Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-17T23:09:23Z",
+      "last_fetched": "2026-12-17T23:39:38Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-miss-review-cve-2019-5598-ios-26-7-2-kernel",
@@ -8808,7 +8808,6 @@
         "apple-cve-variant-cve-2026-132318-macos-27-3-model-i-o",
         "apple-cve-variant-cve-2026-132320-macos-15-8-4-packagekit",
         "apple-cve-variant-cve-2026-132320-macos-26-7-4-packagekit",
-        "apple-cve-variant-cve-2026-132320-macos-27-3-packagekit",
         "apple-cve-variant-cve-2026-132322-macos-15-8-4-hfs",
         "apple-cve-variant-cve-2026-132322-macos-26-7-4-hfs",
         "apple-cve-variant-cve-2026-132322-macos-27-3-hfs",
