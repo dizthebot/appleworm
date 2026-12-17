@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-17T14:59:57Z",
+  "updated_at": "2026-12-17T15:58:18Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-17T14:51:56Z",
+      "last_fetched": "2026-12-17T15:58:17Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-miss-review-cve-2019-5598-ios-26-7-2-kernel",
@@ -9248,7 +9248,6 @@
         "apple-cve-variant-cve-2026-145404-safari-27-3-webkit",
         "apple-cve-variant-cve-2026-145405-macos-27-3-webkit",
         "apple-cve-variant-cve-2026-145405-safari-27-3-webkit",
-        "apple-cve-variant-cve-2026-145406-macos-27-3-webkit",
         "apple-cve-variant-cve-2026-145406-safari-27-3-webkit",
         "apple-cve-variant-cve-2026-145407-macos-27-3-webkit",
         "apple-cve-variant-cve-2026-145407-safari-27-3-webkit",
