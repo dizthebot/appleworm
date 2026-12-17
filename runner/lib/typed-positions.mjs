@@ -58,5 +58,5 @@ export function typedPositionContract(enums) {
   -delivery <the channel the attacker bytes reach the victim through; feeds the pivot catalog>: ${list(enums && enums.delivery)}
   -sip-state <SIP state of the run that produced the artifact>: ${list(enums && enums.sipState)}
   -mitigation <PAC/MIE status of a kernel hop that runs attacker code>: ${list(enums && enums.mitigation)}
-Use only these values (an invalid value exits 2 and the observation is lost; rerun with a valid one). Use 'unknown' for a position you cannot yet establish rather than guessing; omit -grant-rung and -grant-capability when not proven.`;
+Use only these values (an invalid value exits 2 and the observation is lost; rerun with a valid one). Omit -requires/-grants when the position is not yet established rather than guessing ('unknown' is rejected for these two flags); omit -grant-rung and -grant-capability when not proven.`;
 }

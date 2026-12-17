@@ -403,3 +403,22 @@ func TestChainBridgeCandidatesCollapseRoutingPrefixTwinsAndSkipInfrastructure(t 
 		t.Fatalf("want one candidate from the deepest twin: %+v", got)
 	}
 }
+
+// The observe usage must not advertise a position value the validator rejects:
+// -requires/-grants reject "unknown", so their help text must not list it.
+func TestObserveHelpDoesNotAdvertiseRejectedUnknownPosition(t *testing.T) {
+	out, _ := runObserveHelper(t, t.TempDir(), "-h")
+	for _, flagName := range []string{"-requires", "-grants"} {
+		i := strings.Index(out, "\n  "+flagName+" string")
+		if i < 0 {
+			t.Fatalf("%s missing from observe -h: %q", flagName, out)
+		}
+		line := out[i+1:]
+		if j := strings.Index(line[1:], "\n  -"); j >= 0 {
+			line = line[:j+1]
+		}
+		if strings.Contains(line, "unknown") || !strings.Contains(line, "uid501-unsandboxed") {
+			t.Errorf("%s usage = %q", flagName, line)
+		}
+	}
+}
