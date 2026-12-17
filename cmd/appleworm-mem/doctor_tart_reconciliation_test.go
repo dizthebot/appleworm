@@ -153,7 +153,7 @@ func TestTartInventoryReconciliationReportsRetainedUnregisteredGuest(t *testing.
 		Guests: map[string]tartGuest{
 			"macos-26.5.2-25f84-sipon":  reconcileGuest("macos-26.5.2-25f84-sipon", 31, time.Hour, false, now),
 			"macos-26.5.2-25f84-sipoff": reconcileGuest("macos-26.5.2-25f84-sipoff", 28, time.Hour, false, now),
-			"appleworm-vm-25f71-yarr":        reconcileGuest("appleworm-vm-25f71-yarr", 23, 17*24*time.Hour, false, now),
+			"appleworm-vm-25f71-yarr":   reconcileGuest("appleworm-vm-25f71-yarr", 23, 17*24*time.Hour, false, now),
 		},
 	}
 	ok, hard, detail := tartInventoryReconciliationFromInventory(lab, inv, now)
@@ -181,9 +181,9 @@ func TestTartInventoryReconciliationReportsRecentlyTouchedRetainedGuest(t *testi
 		Names:   map[string]bool{"macos-26.5.2-25f84-sipon": true, "macos-26.5.2-25f84-sipoff": true, "appleworm-vm-25e253-jsc-b4c9": true},
 		Running: map[string]bool{},
 		Guests: map[string]tartGuest{
-			"macos-26.5.2-25f84-sipon":  reconcileGuest("macos-26.5.2-25f84-sipon", 31, time.Hour, false, now),
-			"macos-26.5.2-25f84-sipoff": reconcileGuest("macos-26.5.2-25f84-sipoff", 28, time.Hour, false, now),
-			"appleworm-vm-25e253-jsc-b4c9":   reconcileGuest("appleworm-vm-25e253-jsc-b4c9", 23, 21*time.Minute, false, now),
+			"macos-26.5.2-25f84-sipon":     reconcileGuest("macos-26.5.2-25f84-sipon", 31, time.Hour, false, now),
+			"macos-26.5.2-25f84-sipoff":    reconcileGuest("macos-26.5.2-25f84-sipoff", 28, time.Hour, false, now),
+			"appleworm-vm-25e253-jsc-b4c9": reconcileGuest("appleworm-vm-25e253-jsc-b4c9", 23, 21*time.Minute, false, now),
 		},
 	}
 	ok, hard, detail := tartInventoryReconciliationFromInventory(lab, inv, now)
@@ -263,10 +263,10 @@ func TestTartInventoryReconciliationIgnoresRegisteredClonesAndLiveGuests(t *test
 			"macos-26.5.2-25f84-sipon":  true,
 			"macos-26.5.2-25f84-sipoff": true,
 			"iogpu-uaf-25f71":           true,
-			"appleworm-vm-60962":             true,
-			"appleworm-vm-live-victim":       true,
+			"appleworm-vm-60962":        true,
+			"appleworm-vm-live-victim":  true,
 
-			"macos-27.0-26a5425a-sipon.candidate.9931":    true,
+			"macos-27.0-26a5425a-sipon.candidate.9931":         true,
 			"appleworm-refresh-macos-27.0-26a5425a-sipoff.881": true,
 		},
 		Running: map[string]bool{"appleworm-vm-live-victim": true},
@@ -274,10 +274,10 @@ func TestTartInventoryReconciliationIgnoresRegisteredClonesAndLiveGuests(t *test
 			"macos-26.5.2-25f84-sipon":  reconcileGuest("macos-26.5.2-25f84-sipon", 31, time.Hour, false, now),
 			"macos-26.5.2-25f84-sipoff": reconcileGuest("macos-26.5.2-25f84-sipoff", 28, time.Hour, false, now),
 			"iogpu-uaf-25f71":           reconcileGuest("iogpu-uaf-25f71", 23, 40*24*time.Hour, false, now),
-			"appleworm-vm-60962":             reconcileGuest("appleworm-vm-60962", 30, 30*24*time.Hour, false, now),
-			"appleworm-vm-live-victim":       reconcileGuest("appleworm-vm-live-victim", 23, 0, true, now),
+			"appleworm-vm-60962":        reconcileGuest("appleworm-vm-60962", 30, 30*24*time.Hour, false, now),
+			"appleworm-vm-live-victim":  reconcileGuest("appleworm-vm-live-victim", 23, 0, true, now),
 
-			"macos-27.0-26a5425a-sipon.candidate.9931":    reconcileGuest("macos-27.0-26a5425a-sipon.candidate.9931", 40, time.Hour, false, now),
+			"macos-27.0-26a5425a-sipon.candidate.9931":         reconcileGuest("macos-27.0-26a5425a-sipon.candidate.9931", 40, time.Hour, false, now),
 			"appleworm-refresh-macos-27.0-26a5425a-sipoff.881": reconcileGuest("appleworm-refresh-macos-27.0-26a5425a-sipoff.881", 40, 2*time.Hour, false, now),
 		},
 	}

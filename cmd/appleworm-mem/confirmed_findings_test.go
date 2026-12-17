@@ -120,4 +120,3 @@ func TestConfirmedFindingsTargetFlagApplicability(t *testing.T) {
 		})
 	}
 }
-

@@ -445,17 +445,17 @@ func TestAppleCVEVariantDemandSkipsNegativeCachedIPadOSSource(t *testing.T) {
 		{LeadKey: "apple-cve-ipados-zlib", OldVersion: "18.7.8", OldBuild: "22H352", NewVersion: "18.7.9", NewBuild: "22H355"},
 	}
 	rows := []intelligence.AppleCVEMatrixRow{{
-		LeadKey:              "apple-cve-ipados-zlib",
-		Product:              "iOS",
-		ReleaseName:          "iOS 18.7.9 and iPadOS 18.7.9",
-		Version:              "18.7.9",
-		Status:               "deferred",
-		StatusSubstatus:      "blocked",
-		DiffBlockerCode:      "catalog-miss",
-		Priority:             60,
-		TargetImages:         []string{"/usr/lib/libz.1.dylib"},
-		MissReviewStatus:     "complete",
-		MissReviewRootCause:  "external-upstream",
+		LeadKey:                   "apple-cve-ipados-zlib",
+		Product:                   "iOS",
+		ReleaseName:               "iOS 18.7.9 and iPadOS 18.7.9",
+		Version:                   "18.7.9",
+		Status:                    "deferred",
+		StatusSubstatus:           "blocked",
+		DiffBlockerCode:           "catalog-miss",
+		Priority:                  60,
+		TargetImages:              []string{"/usr/lib/libz.1.dylib"},
+		MissReviewStatus:          "complete",
+		MissReviewRootCause:       "external-upstream",
 		MissReviewAPPLEWORMChange: "no-change-justified",
 	}}
 	report := buildAppleCVEVariantDemandReportForRows(demands, rows)

@@ -10,17 +10,17 @@ import (
 // the red-team gate auditable numbers.
 func TestObserveImpactMetricsValidation(t *testing.T) {
 	cases := []struct {
-		name                  string
-		outcome               string
-		bytesLeaked           int64
-		rowsExposed           int64
-		requestsAmplified     int64
-		amplificationFactor   float64
-		keyHoursStranded      float64
-		exfilSink             string
-		evidence              string
-		wantErr               bool
-		wantErrContains       string
+		name                string
+		outcome             string
+		bytesLeaked         int64
+		rowsExposed         int64
+		requestsAmplified   int64
+		amplificationFactor float64
+		keyHoursStranded    float64
+		exfilSink           string
+		evidence            string
+		wantErr             bool
+		wantErrContains     string
 	}{
 		{"leak with bytes and sink", "leaked", 64, 0, 0, 0, 0, "ioregistry-readback", "", false, ""},
 		{"crash with bytes via evidence", "crashed", 64, 0, 0, 0, 0, "", "work/evidence/crash.ips", false, ""},

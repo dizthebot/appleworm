@@ -306,7 +306,7 @@ type agentdTraceResult struct {
 	Timeline        []agentdTraceEvent           `json:"timeline"`
 	Blockers        []agentdTraceBlocker         `json:"blockers"`
 	AdmissionBridge []agentdTraceAdmissionBridge `json:"admission_bridge"`
-	APPLEWORMRefs        agentdTraceAPPLEWORMRefs          `json:"appleworm_refs"`
+	APPLEWORMRefs   agentdTraceAPPLEWORMRefs     `json:"appleworm_refs"`
 	Errors          []agentdTraceError           `json:"errors"`
 }
 

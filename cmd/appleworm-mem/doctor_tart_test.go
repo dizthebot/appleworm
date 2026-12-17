@@ -433,7 +433,7 @@ func TestTartContainmentPostureFlagsUnmanagedRunningClone(t *testing.T) {
 	ok, hard, detail := tartVMContainmentPostureFromInventory(profiledLabResources(), tartVMInventory{
 		Names: map[string]bool{
 			"macos-26.5.2-25f84-sipon": true,
-			"appleworm-vm-orphan":           true,
+			"appleworm-vm-orphan":      true,
 		},
 		Running: map[string]bool{"appleworm-vm-orphan": true},
 	}, tartContainmentSourceAudit{
@@ -453,7 +453,7 @@ func TestTartContainmentPostureAllowsManagedVerifyVMClone(t *testing.T) {
 	ok, hard, detail := tartVMContainmentPostureFromInventory(profiledLabResources(), tartVMInventory{
 		Names: map[string]bool{
 			"macos-26.5.2-25f84-sipon": true,
-			"appleworm-vm-managed":          true,
+			"appleworm-vm-managed":     true,
 		},
 		Running:        map[string]bool{"appleworm-vm-managed": true},
 		ManagedRunning: map[string]bool{"appleworm-vm-managed": true},

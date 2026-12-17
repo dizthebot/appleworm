@@ -986,7 +986,7 @@ type arvoCalibrationRecord struct {
 	MetaSHA256     string   `json:"meta_sha256"`
 	PatchSHA256    string   `json:"patch_sha256,omitempty"`
 	Provenance     string   `json:"provenance"`
-	APPLEWORMUse        string   `json:"appleworm_use"`
+	APPLEWORMUse   string   `json:"appleworm_use"`
 }
 
 type arvoMeta struct {
@@ -1135,7 +1135,7 @@ func arvoCalibrationFromFile(path, patchDir, sourceRev string) (arvoCalibrationR
 		MetaSHA256:     metaSHA,
 		PatchSHA256:    patchSHA,
 		Provenance:     provenance,
-		APPLEWORMUse:        "calibration-only: use crash-state and patch-shape to rank Apple static leads; never treat OSS-Fuzz repros as Apple Gate-0 proof",
+		APPLEWORMUse:   "calibration-only: use crash-state and patch-shape to rank Apple static leads; never treat OSS-Fuzz repros as Apple Gate-0 proof",
 	}, nil
 }
 

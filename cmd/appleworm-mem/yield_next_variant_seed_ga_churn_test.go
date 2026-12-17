@@ -22,7 +22,7 @@ func TestYieldNextDropsPersistedSeedToGARemovedFunctionRows(t *testing.T) {
 	write := func(name, id, oldLabel, newLabel string) {
 		body, _ := json.Marshal([]map[string]any{{
 			"id": id, "source": "ipsw-cross-version-diff", "lead_type": "removed_function",
-			"target_binary": "/System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth",
+			"target_binary":   "/System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth",
 			"target_function": "sub_19c17759c", "changed_function": "sub_19c17759c",
 			"old_version": oldLabel, "new_version": newLabel, "confidence": 0.6, "rank": 0.5,
 			"hypothesis": "removed", "evidence": "census", "tags": []string{"ipsw", "cross-version", "removed-code"},
