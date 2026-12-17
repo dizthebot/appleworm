@@ -3514,6 +3514,13 @@ func holdHasProvenBoundary(r AttemptResult) bool {
 	if r.PreTargetBlockedSet && r.PreTargetBlocked {
 		return false
 	}
+	// A PROVEN boundary needs recorded evidence (typed Evidence path), not just boundary prose: a
+	// model-written boundary with no evidence (placeholder/garbled records from weak backends) must
+	// not consume a persistent escalation lease. Keyed off the typed field, never the prose.
+	ev := strings.TrimSpace(r.Evidence)
+	if ev == "" || strings.EqualFold(ev, "none") {
+		return false
+	}
 	return strings.TrimSpace(r.Boundary) != "" && strings.TrimSpace(r.Primitive) == ""
 }
 

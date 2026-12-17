@@ -61,12 +61,12 @@ func TestImpactClassForCVEMatrixColumns(t *testing.T) {
 
 func TestEscalationImpactClassStoredBeatsDerivedAndNeverDowngrades(t *testing.T) {
 	SetDataRoot(t.TempDir())
-	routeEscalation(AttemptResult{Outcome: "hold", Lead: "k1", Surface: "kext x", Boundary: "user -> kernel", ComponentClass: "kernel", Note: "reachability proven"})
+	routeEscalation(AttemptResult{Outcome: "hold", Lead: "k1", Surface: "kext x", Boundary: "user -> kernel", Evidence: "evidence/boundary.txt", ComponentClass: "kernel", Note: "reachability proven"})
 	open := ListEscalations("open")
 	if len(open) != 1 || open[0].ImpactClass != ImpactKernelLPE {
 		t.Fatalf("producer must stamp typed impact class, got %+v", open)
 	}
-	routeEscalation(AttemptResult{Outcome: "hold", Lead: "k1", Surface: "kext x", Boundary: "user -> kernel", ComponentClass: "other", Note: "again", ImpactClass: "tcc-bypass"})
+	routeEscalation(AttemptResult{Outcome: "hold", Lead: "k1", Surface: "kext x", Boundary: "user -> kernel", Evidence: "evidence/boundary.txt", ComponentClass: "other", Note: "again", ImpactClass: "tcc-bypass"})
 	open = ListEscalations("open")
 	if open[0].ImpactClass != ImpactKernelLPE {
 		t.Fatalf("a lower tier must never replace a higher stored class, got %q", open[0].ImpactClass)

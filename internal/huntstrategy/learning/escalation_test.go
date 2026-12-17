@@ -2931,3 +2931,15 @@ func TestEscalationExcludeAdmitRejectsAliasTwins(t *testing.T) {
 		t.Fatal("blank excluded keys must yield a nil predicate")
 	}
 }
+
+func TestRouteEscalationBoundaryHoldRequiresEvidence(t *testing.T) {
+	SetDataRoot(t.TempDir())
+	routeEscalation(AttemptResult{Outcome: "hold", Lead: "ph1", Surface: "kext nowhere", Boundary: "user -> kernel (placeholder)", Note: "unverified"})
+	if open := ListEscalations("open"); len(open) != 0 {
+		t.Fatalf("evidence-free boundary hold must not open an escalation, got %+v", open)
+	}
+	routeEscalation(AttemptResult{Outcome: "hold", Lead: "ph2", Surface: "daemon y", Boundary: "uid501 -> root", Evidence: "evidence/reach.txt", Note: "proven"})
+	if open := ListEscalations("open"); len(open) != 1 {
+		t.Fatalf("evidenced boundary hold must still open, got %+v", open)
+	}
+}
