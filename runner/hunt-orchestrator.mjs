@@ -5731,7 +5731,7 @@ const copied = copyFindingEvidence(packagePayloadDir(dir), evidence);
       materializeXcodePoc(packagePayloadDir(dir), ev);
     }
     const pocNarrative = packagePoCNarrative(payloadHasPoCSource(packagePayloadDir(dir)));
-    const reportMd = `# Security Report Review Copy
+    const reportMd = `# [Rewrite as a boundary-first impact title: name the boundary crossed and the proven impact in one line; see apple-submission-report "Clean report exemplar"]
 
 Platform: macOS arm64; exact version and build are recorded in the attached runtime evidence.
 Component: ${ev.surface}
