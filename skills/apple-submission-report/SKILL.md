@@ -452,3 +452,83 @@ If the finding is at its bug-class ceiling (an authorization/logic bug that stru
 reach PAC/RW/RCE/escape/flag), set `impact_ceiling_reached` in APPLEWORM_PACKAGE.json so the pipeline
 accepts it as a legitimate mid-tier finding instead of retackling forever — the honest alternative
 to dressing it up as a higher tier.
+
+## Clean report exemplar (the quality bar)
+
+The template above lists the required sections; this shows what an A-grade *filled* report reads like. Pattern-match its voice and discipline — do not copy its content. It is the operator-approved rewrite of a report that first shipped as token-compressed notes and was rejected as unreadable (2026-12-17).
+
+**The scaffold anti-patterns this fixes.** The package scaffold seeds `REPORT.md` with a placeholder title `# Security Report Review Copy` and the same raw finding note in BOTH `## Worst-Case Impact` and `## Root Cause`. `package-lint` passes on structure alone, so lightly editing the skeleton ships notes, not a report. Before anything else: rewrite the placeholder into a boundary-first title, and write Impact and Root Cause as different prose.
+
+**What makes the exemplar good:**
+- **Boundary-first title** — names the boundary crossed and the impact in one line, no run-on, no file paths in the title.
+- **Impact ≠ Root Cause** — Worst-Case Impact states the attacker capability and why it matters; Root Cause states the exact missing check and the code path. Never the same text twice.
+- **Active voice, full sentences, one claim each** — no bare symbol / offset / path fragments in the prose.
+- **Specifics live in the Evidence Map and evidence files** — disasm offsets, exact paths, the planted artifact are named precisely in Evidence Map bullets and referenced from the body, not dumped into the narrative.
+- **Logic / authorization bypass spine: Baseline → Observed → Security Boundary** — first prove the attacker position cannot do X directly (the oracle baseline), then show X after the trigger, then state the boundary that was crossed. This is what survives the "attacker already had privilege / by design" rejection.
+
+```text
+# System Integrity Protection (SIP) Bypass in PackageKit Allows Unauthorised Modification of Gatekeeper Policy
+
+Platform: macOS 27.3 (26C5056a), arm64, stock virtual machine
+Component: PackageKit / `system_installd` obsolete-content removal, consumed by `syspolicyd`
+Tested: 14 December 2026, System Integrity Protection enabled (recorded on the first line of the run output)
+Attacker position: root (uid 0). No user interaction. Neither SIP nor Gatekeeper is disabled.
+
+## Worst-Case Impact
+An attacker with root privileges can circumvent restrictions imposed by System Integrity Protection and
+compromise the integrity of Gatekeeper's application assessment policy. During testing, an unauthorised
+policy modification caused Gatekeeper to accept an application it had previously rejected, while Gatekeeper
+still reported `assessments enabled` and SIP remained enabled. A compromised system therefore continues to
+report that both controls are operational while its effective assessment policy has been changed.
+[Impact states capability + why it matters. It does NOT restate the mechanism.]
+
+## Background
+[1-2 short paragraphs: what the component does, which boundary it enforces, why a caller on the attacker's
+side normally cannot do this. Name the exact protected resource (e.g. `/private/var/db/SystemPolicyConfiguration`)
+and the untrusted input store (e.g. the root-writable `/var/db/receipts` BOM) once, here.]
+
+## Root Cause
+[2-3 paragraphs, DIFFERENT prose from Impact: the exact unvalidated input (the previous-version BOM is
+root-writable and not bound to what was installed), the code path that consumes it, why the privileged
+service performs the operation root cannot (the SIP exemption), and the one sentence naming the bug class
+("a confused-deputy vulnerability across the SIP boundary"). Label proven vs inferred claims explicitly.]
+
+## Relationship to Previous Security Hardening
+[When the surface had a prior CVE/fix, the mandatory patch-sufficiency argument goes here, concretely:
+name the prior CVE, state that its hardening is PRESENT on the tested build (cite the disasm evidence file),
+and explain why it does not apply to this bug — proven on the post-fix build.]
+
+## Observed Behaviour
+### Baseline Verification
+The following were confirmed while operating as root on a SIP-enabled install of macOS 27.3:
+- Attempts to modify, rename or remove the protected directory failed with `Operation not permitted`.
+- A direct write to the policy database failed with `attempt to write a readonly database`.
+- The ad-hoc signed test application was assessed `rejected`.
+[The baseline is the single strongest asset against the "already had privilege" rejection: it proves the
+attacker position could NOT perform the change directly.]
+
+### Post-Test Verification
+After the package upgrade, the protected directory no longer carried the `restricted` flag, the planted rule
+was present, and the same application was reassessed `accepted`, with Gatekeeper still reporting
+`assessments enabled`.
+
+## Security Boundary
+Although exploitation requires existing root privileges, SIP is explicitly designed to restrict the root
+account. The baseline proves root could not modify the configuration directly; the result proves the
+restriction was circumvented through a privileged system component. State honestly what was NOT established
+(here: no initial privilege escalation, no persistence across OS updates) — in this section, never by
+hedging the Impact.
+
+## Reproduction
+[Exact steps on a stock system, with the expected typed markers the run output prints.]
+
+## Evidence Map
+- `evidence/<run>.txt`: the runtime artifact — baseline denials, the trigger, the state change, and the
+  before/after security decision, with the privileged-side log/dtrace lines.
+- `evidence/<disasm>.txt`: the disassembly backing the root-cause and patch-sufficiency claims (exact symbols
+  and offsets live HERE, not in the body).
+- `poc/<script>`: how to build and run the reproducer.
+
+## Remediation
+[1-3 sentences: the specific gate/bind/authorization check that closes the root cause.]
+```
