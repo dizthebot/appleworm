@@ -4584,3 +4584,36 @@ func TestVerifyGateLaunchServicesAppLaunchBlocker(t *testing.T) {
 		}
 	}
 }
+
+func TestPgrepProcessIDsUsesAncestorFlagForRunnerPatterns(t *testing.T) {
+	dir := t.TempDir()
+	argsFile := filepath.Join(dir, "args")
+	script := "#!/bin/sh\necho \"$@\" > " + argsFile + "\nif [ \"$1\" = \"-afl\" ]; then echo '1560 node runner/hunt-orchestrator.mjs'; echo '1561 /bin/zsh -c pgrep runner/hunt-orchestrator.mjs'; exit 0; fi\nexit 1\n"
+	if err := os.WriteFile(filepath.Join(dir, "pgrep"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir+":"+os.Getenv("PATH"))
+	scan := pgrepProcessIDs("runner/hunt-orchestrator.mjs")
+	if len(scan.pids) != 1 || scan.pids[0] != "1560" {
+		t.Fatalf("want only the node orchestrator pid 1560 (ancestor shell rejected), got %+v", scan)
+	}
+	if b, _ := os.ReadFile(argsFile); !strings.HasPrefix(string(b), "-afl ") {
+		t.Fatalf("runner/ pattern must use -afl, got %q", b)
+	}
+	// opposite edge: non-runner patterns keep -fl
+	pgrepProcessIDs("some-daemon")
+	if b, _ := os.ReadFile(argsFile); !strings.HasPrefix(string(b), "-fl ") {
+		t.Fatalf("non-runner pattern must keep -fl, got %q", b)
+	}
+}
+
+func TestLaunchdSelfHealingRespawnProbeDisabledIsNotNoJob(t *testing.T) {
+	t.Setenv("APPLEWORM_DOCTOR_LAUNCHD_PROBES", "0")
+	if doctorLaunchdProbesEnabled() {
+		t.Skip("probes enabled in this env")
+	}
+	ok, detail := launchdSelfHealingRespawn(procScanResult{}, nil, "hunt", "hunt.log", 0, true, time.Minute)
+	if ok || !strings.Contains(detail, "probe disabled") || strings.Contains(detail, "no launchd") {
+		t.Fatalf("got ok=%v detail=%q", ok, detail)
+	}
+}

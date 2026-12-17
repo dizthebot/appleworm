@@ -568,7 +568,14 @@ func processIDs(pattern string) procScanResult {
 }
 
 func pgrepProcessIDs(pattern string) procScanResult {
-	out, err := runDoctorCommand(doctorProcessScanTimeout, "pgrep", "-fl", pattern)
+	// macOS pgrep hides the caller and all its ancestors unless -a is given; a hunt-child seat's
+	// own ancestor is the orchestrator, so runner/ entrypoints need -a. runnerCommandMatches below
+	// still rejects ancestor shells whose argv merely contains the pattern text.
+	flags := "-fl"
+	if strings.HasPrefix(pattern, "runner/") {
+		flags = "-afl"
+	}
+	out, err := runDoctorCommand(doctorProcessScanTimeout, "pgrep", flags, pattern)
 	out = strings.TrimSpace(out)
 	if err != nil && out == "" {
 		if processProbeUnavailable(err, out) {
@@ -931,6 +938,9 @@ func launchdSelfHealingRespawn(scan procScanResult, statuses []launchdProcStatus
 			loadedState = strings.TrimSpace(st.label + " " + state)
 			break
 		}
+	}
+	if loadedState == "" && statuses == nil && !doctorLaunchdProbesEnabled() {
+		return false, fmt.Sprintf("launchd probe disabled in this seat; cannot tell whether a launchd %s job would respawn the %s", jobName, subjectName)
 	}
 	if loadedState == "" {
 		return false, fmt.Sprintf("no launchd %s job is loaded, so nothing will respawn the %s", jobName, subjectName)
