@@ -364,7 +364,7 @@ func TestObserveRejectsInvalidPositionFlagsWithExit2(t *testing.T) {
 func TestObserveRoutesPositionsOntoTheEscalationRow(t *testing.T) {
 	root := t.TempDir()
 	out, code := runObserveHelper(t, root, "-surface", "lead:chain-pos-x", "-outcome", "hold", "-lead", "chain-pos-x",
-		"-boundary", "uid-501 -> root over XPC", "-component-class", "fixture-daemon", "-class", "privileged-sink",
+		"-boundary", "uid-501 -> root over XPC", "-evidence", "XPC round-trip: fixture-daemon accepted the uid-501 request and returned a response", "-component-class", "fixture-daemon", "-class", "privileged-sink",
 		"-note", "privileged victim ingested attacker input across the boundary and responded", "-requires", "app-sandbox", "-grants", "root", "-grant-rung", "write")
 	if code != 0 {
 		t.Fatalf("exit=%d out=%s", code, out)
