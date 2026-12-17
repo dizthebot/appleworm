@@ -5093,9 +5093,50 @@ function retacklePlanFromText(redteam, report) {
   return parts.join("; ");
 }
 
-function packageNeedsRetackle(rec, dir) {
+// Surface = package/submission basename minus the leading "<digits>-" package id, so a finding
+// matches across sibling packages that share one surface under different ids (the submitted copy
+// and a stale hold copy do NOT share a numeric id -- 1794399629 vs 1793853253 mediaremoted).
+function packageSurfaceFromName(name) {
+  return String(name || "").trim().replace(/^\d+-/, "");
+}
+function packageSurface(rec, dir) {
+  return packageSurfaceFromName(rec?.package || path.basename(dir || ""));
+}
+// Set of surfaces already recorded as SUBMITTED in any submitted-surfaces ledger. A surface here
+// was sent to Apple under SOME package id, so re-tackling it -- or a stale sibling package that
+// shares its surface under a different id -- is "noise that re-opens finished work" (see the
+// conversion-suppression note below). Structured signal only: the ledger entries[].token
+// submission path, surface-normalized; never a substring scan. Fails OPEN (empty set => no
+// suppression) if a ledger is unreadable, so a missing/locked ledger can never silently muzzle a
+// live retackle (core rulebook: detection/visibility default-open).
+function loadSubmittedSurfaceSet() {
+  const set = new Set();
+  try {
+    const dataDir = path.join(ROOT, "data");
+    const files = fs.readdirSync(dataDir).filter((n) => /^submitted_surfaces(_portal_.*)?\.json$/.test(n));
+    for (const name of files) {
+      try {
+        const d = JSON.parse(fs.readFileSync(path.join(dataDir, name), "utf8"));
+        for (const e of (Array.isArray(d?.entries) ? d.entries : [])) {
+          const tok = String(e?.token || "").trim();
+          if (!tok) continue;
+          const surface = packageSurfaceFromName(tok.split("/").pop() || "");
+          if (surface) set.add(surface);
+        }
+      } catch { /* skip an unreadable ledger; fail open */ }
+    }
+  } catch { /* data dir unreadable (e.g. test VM has no ROOT): fail open */ }
+  return set;
+}
+
+function packageNeedsRetackle(rec, dir, submittedSurfaces) {
   if (!rec || !RETACKLE_ELIGIBLE_STATUSES.has(rec.status)) return null;
   if (rec.status === "hold" && RETACKLE_SUPPRESSED_HOLD_BLOCKERS.has(String(rec.blocker_class || "").trim().toLowerCase())) return null;
+  // Already submitted (under any package id for this surface) => the impact decision is made;
+  // resubmit happens only on a deliberate tier change, never an automatic retackle nag. Any
+  // further impact-climb is driven by the escalation ledger / finishing lane, not this card.
+  const submitted = (submittedSurfaces && typeof submittedSurfaces.has === "function") ? submittedSurfaces : loadSubmittedSurfaceSet();
+  if (submitted.has(packageSurface(rec, dir))) return null;
   const sig = packageRetackleSignals(dir);
   const hasBug = sig.hasMemoryCorruption || sig.hasLogicBug;
   if (!hasBug) return null;         // no proven bug class to mutate
@@ -5156,10 +5197,11 @@ function scanRetackleWorthyPackages(force = false) {
   }
   console.log(`[retackle] scanning ${dirs.length} package dir(s)`);
   const state = loadRetackleState();
+  const submittedSurfaces = loadSubmittedSurfaceSet();
   let changed = false;
   for (const dir of dirs) {
     const rec = packageReadinessRecord(dir);
-    const rt = packageNeedsRetackle(rec, dir);
+    const rt = packageNeedsRetackle(rec, dir, submittedSurfaces);
     if (!rt) {
       console.log(`[retackle] skip ${path.basename(dir)}: packageNeedsRetackle returned null (status=${rec?.status || "no-rec"})`);
       continue;

@@ -110,6 +110,22 @@ assert.match(candidateNeed.plan, /checker: cmd=10 readback before\/after/);
 assert.match(candidateNeed.plan, /stop rule: runtime artifact or hard-wall fields/);
 assert.doesNotMatch(candidateNeed.plan, /full PAC bypass/);
 
+// 7. Submitted-surface suppression: a package whose SURFACE is already in a submitted ledger must
+//    not retackle (it re-opens finished work), matched by SURFACE not package id -- a stale
+//    sibling with a DIFFERENT numeric id still matches the sent surface. Structured signal only.
+assert.ok(block.includes("function loadSubmittedSurfaceSet"), "submitted-surface loader must be defined in the retackle block");
+assert.ok(/e\?\.token/.test(block) && /d\?\.entries/.test(block), "submitted-surface set must be built from the structured entries[].token field, not a substring scan");
+assert.ok(block.includes("if (submitted.has(packageSurface(rec, dir))) return null;"), "retackle must suppress an already-submitted surface");
+{
+  const pnr = vm.runInContext("packageNeedsRetackle", context);
+  const subSurface = "com-apple-mediaremoted-spoofed-identity-bypass";
+  const sentPkg = mkPackage(`1793853253-${subSurface}`, logicBug);
+  assert.equal(pnr(rec(sentPkg), sentPkg, new Set([subSurface])), null, "a package whose surface is already submitted must not retackle");
+  assert.ok(pnr(rec(sentPkg), sentPkg, new Set()), "a surface NOT in the submitted set must still retackle (opposite edge)");
+  const siblingPkg = mkPackage(`1794399629-${subSurface}`, logicBug);
+  assert.equal(pnr(rec(siblingPkg), siblingPkg, new Set([subSurface])), null, "surface match must ignore the numeric package id");
+}
+
 // 6. Text-heuristic path (no APPLEWORM_PACKAGE.json, the real submission shape): a structured
 //    QA_STATUS.json ceiling suppresses retackle, its absence still retackles, and a ceiling
 //    asserted only in REPORT.md prose never suppresses.
