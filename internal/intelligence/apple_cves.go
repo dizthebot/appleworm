@@ -3548,6 +3548,10 @@ func classifyAppleCVE(component, impact, description string) (string, string) {
 			strings.Contains(t, "mail data") || strings.Contains(t, "icloud keychain") ||
 			strings.Contains(t, "clipboard data")):
 		return "privacy_bypass", "protected data access"
+	// Pointer Authentication bypass is a mitigation (PAC) bypass, not an authorization bypass; it must
+	// sit before the generic authentication arms below (CVE-2026-113926, 86958, 132361).
+	case strings.Contains(t, "pointer authentication"):
+		return "memory_corruption", "pointer authentication bypass"
 	case strings.Contains(t, "arbitrary code with kernel privileges"):
 		return "privilege_escalation", AppleCVEVulnClassKernelCodeExecution
 	case strings.Contains(t, "bypass gatekeeper") || strings.Contains(t, "quarantine bypass") || strings.Contains(t, "bypass code signing"):
