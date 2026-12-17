@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-17T20:46:50Z",
+  "updated_at": "2026-12-17T21:17:31Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-17T20:46:50Z"
+      "last_seen": "2026-12-17T21:17:31Z"
     },
     {
       "id": "apple-security-releases",
@@ -84521,9 +84521,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-reach"
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-16T06:31:20Z"
+      "updated_at": "2026-12-17T21:17:31Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132411-safari-27-3-webkit",
@@ -102754,9 +102754,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-17T02:16:05Z"
+      "updated_at": "2026-12-17T21:17:31Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-145427-other-27-3-audio",
@@ -262241,7 +262241,7 @@
       "primitive": "sandbox escape",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Spotlight against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/PrivateFrameworks/SpotlightDaemon.framework/Versions/A/SpotlightDaemon, /System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities. Current status reason: fix window 26C5035r->26C5047e: SpotlightDaemon ___SPLogDirectory_block_invoke adds /.resolve/1 no-follow prefix; prior CoreSpotlight sub_18ef07c48 is slide phantom; entrypoint to writeDiagnostic unresolved; TARGET_TRIGGER_SENT=0; next base macos-27.2-26b123-sipon.",
+      "harness_idea": "Diff Spotlight against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/PrivateFrameworks/SpotlightDaemon.framework/Versions/A/SpotlightDaemon, /System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities. Current status reason: cycle96 26C5056a: all _SPLogDirectory consumers (collectlogs/diagnose/diagnosemd/saveCorruptIndex) reach only via issue command gated by MDSearchableIndexService _isInternal (com.apple.private.corespotlight.internal) else -1003; runtime TARGET_TRIGGER_SENT=1 unentitled client -> -1003; gate identical 26B123; log-dir symlink plant not app-writable; remaining angle _saveCorruptIndexWithPath via app-owned index on macos-27.2-26b123-sipon.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
       "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
@@ -262259,7 +262259,7 @@
         "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T20:46:50Z"
+      "updated_at": "2026-12-17T21:17:31Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132337-macos-15-8-4-audio",
@@ -262582,7 +262582,7 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Spotlight against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities, /System/Library/PrivateFrameworks/SpotlightDaemon.framework/Versions/A/SpotlightDaemon, /System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/osx-spotlight.appex/Contents/XPCServices/SpotlightHelper. Current status reason: leaf re-attributed on 26B123->26C5056a: mddiagnose -[MDSDiagnostic initWithPath:avoidRestricted:] /.resolve/1 nofollow prefix + new MetadataUtilities _MDPathByStrippingLookupPrefix; prior CoreSpotlight sub_18ef07c48 killed-fp (image slide phantom); root entrypoints sudo|sysdiagnose|SpotlightHelper (entitlement-gated); TARGET_TRIGGER_SENT=0.",
+      "harness_idea": "Diff Spotlight against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/PrivateFrameworks/SpotlightDaemon.framework/Versions/A/SpotlightDaemon, /System/Library/PrivateFrameworks/MetadataUtilities.framework/Versions/A/MetadataUtilities. Current status reason: runtime reach PROVEN cycle-84: root /usr/bin/mddiagnose -[MDSDiagnostic initWithPath:avoidRestricted:] follows uid-501 -f intermediate symlink on 26B123 (root dir created in /Library/LaunchDaemons), blocked on 26C5056a by /.resolve/1; default path /private/var/tmp/mddiagnose.mdsdiagnostic plant (dangling/existing/uid501-dir) safe on both builds; SPLogDirectory site same-uid. TARGET_TRIGGER_SENT=1. Open sibling: SpotlightHelper runDiagnosticWithDestinationDir moveItem:toDestinationDir (entitlement com.apple.DiagnosticExtensions.xpc-helper-access gated).",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
       "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
@@ -262600,7 +262600,7 @@
         "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T20:06:24Z"
+      "updated_at": "2026-12-17T21:17:31Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132362-macos-15-8-4-image-capture",
@@ -263171,9 +263171,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Audio against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/AudioToolbox.framework/AudioToolbox, /System/Library/Frameworks/CoreAudio.framework/CoreAudio. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Audio against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/AudioToolbox.framework/AudioToolbox, /System/Library/Frameworks/CoreAudio.framework/CoreAudio, /System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -263186,10 +263186,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T15:58:17Z"
+      "updated_at": "2026-12-17T21:17:31Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-145427-other-27-3-audio",
@@ -270630,9 +270630,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff WebKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU, /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit. WebKit Bugzilla IDs: 326944. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
+      "harness_idea": "Diff WebKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore. WebKit Bugzilla IDs: 326944. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -270645,10 +270645,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-reach",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-16T06:31:20Z"
+      "updated_at": "2026-12-17T21:17:31Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132411-safari-27-3-webkit",
