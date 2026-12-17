@@ -332,3 +332,24 @@ func TestImpactClaimDistinctVictimFalseStructuredBlocks(t *testing.T) {
 		t.Fatal("explicit distinct_victim=false must block the impact claim")
 	}
 }
+
+func TestYieldIssueForDirTypedImpactIgnoresPathOnlyProse(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, packageApplePayloadDir), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	text := "macOS no TCC grant not same-process metadata path history; checking the workflow path only by string prefix"
+	if packageYieldIssueForDir(dir, text) == "" {
+		t.Fatal("without typed claims the prose gate must still fire")
+	}
+	qa := `{"claims":{"app_sandbox_reach":true,"sandbox_impact":"code-exec-outside-sandbox"}}`
+	if err := os.WriteFile(filepath.Join(dir, packageQAStatusFilename), []byte(qa), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if issue := packageYieldIssueForDir(dir, text); issue != "" {
+		t.Fatalf("typed sandbox impact must clear prose yield gate, got %q", issue)
+	}
+	if issue := packageYieldIssueForDir(dir, text+"\nyield: hold"); issue == "" {
+		t.Fatal("explicit yield line must still be honored")
+	}
+}

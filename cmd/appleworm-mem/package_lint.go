@@ -746,7 +746,7 @@ func packageLintIssuesForStatusLead(dir, statusOverride, leadOverride string) []
 	if packageIdentityMatchesSubmittedSurface(dir) && !addendumBaseValid {
 		issues = append(issues, "apple/REPORT.md: matches submitted/dead surface denylist")
 	}
-	if issue := packageYieldIssue(combined); issue != "" {
+	if issue := packageYieldIssueForDir(dir, combined); issue != "" {
 		issues = append(issues, issue)
 	}
 	if issue := packageAnalystIssue(payloadDir, combined); issue != "" {
@@ -2833,6 +2833,22 @@ func packageYieldIssue(text string) string {
 		return ""
 	}
 	return fmt.Sprintf("yield: %s; %s", score.Verdict, score.NextUpgrade)
+}
+
+// packageYieldIssueForDir prefers the typed QA_STATUS impact claims over prose scoring: a
+// package whose claims prove user privesc, protected-bytes read, or an App Sandbox reach with a
+// typed sandbox_impact is not metadata-only, whatever incidental wording REPORT.md uses. An
+// explicit "yield:" line is still honored. Absent typed impact it falls back to the text score.
+func packageYieldIssueForDir(dir, text string) string {
+	if claims := packageClaimsForPayload(filepath.Join(dir, packageApplePayloadDir)); claims != nil {
+		priv := claims.UserPrivesc != nil && *claims.UserPrivesc
+		prot := claims.ProtectedBytesRead != nil && *claims.ProtectedBytesRead
+		sbx := claims.AppSandboxReach != nil && *claims.AppSandboxReach && strings.TrimSpace(claims.SandboxImpact) != ""
+		if priv || prot || sbx {
+			return packageExplicitYieldIssue(text)
+		}
+	}
+	return packageYieldIssue(text)
 }
 
 func packageHasTypedRootDaemonStateMutation(dir string) bool {
