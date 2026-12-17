@@ -2943,3 +2943,25 @@ func TestRouteEscalationBoundaryHoldRequiresEvidence(t *testing.T) {
 		t.Fatalf("evidenced boundary hold must still open, got %+v", open)
 	}
 }
+
+func TestRevokeInvalidRecordEscalation(t *testing.T) {
+	SetDataRoot(t.TempDir())
+	ev := filepath.Join(t.TempDir(), "audit.txt")
+	if err := os.WriteFile(ev, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	OpenEscalation("garbled", "system\nproc:", "0x41", "")
+	OpenEscalation("clean", "avchttp", "0x41", "")
+	if ok, r := RevokeInvalidRecordEscalation("garbled", ""); ok || r != "evidence-required" {
+		t.Fatalf("must require evidence, got %v %q", ok, r)
+	}
+	if ok, r := RevokeInvalidRecordEscalation("clean", ev); ok || r != "record-not-garbled" {
+		t.Fatalf("clean real lead must not be revocable, got %v %q", ok, r)
+	}
+	if ok, r := RevokeInvalidRecordEscalation("garbled", ev); !ok {
+		t.Fatalf("garbled row must revoke, got %q", r)
+	}
+	if len(ListEscalations("open")) != 1 {
+		t.Fatalf("only the clean lead stays open")
+	}
+}

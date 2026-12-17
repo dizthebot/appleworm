@@ -2627,6 +2627,62 @@ func WallEscalationWithResult(key, note string) EscalationWallResult {
 	return result
 }
 
+// InvalidRecordWallPrefix types a revoke of an escalation whose lead record is invalid input (not a
+// target verdict). It is never a hard wall and never counts as target coverage.
+const InvalidRecordWallPrefix = "invalid-record: "
+
+// garbledRecordField reports a surface/location/boundary carrying control characters (newlines, NULs),
+// the typed signature of a model-garbled lead record.
+func garbledRecordField(s string) bool {
+	for _, r := range s {
+		if r < 0x20 || r == 0x7f || r == '\u300d' {
+			return true
+		}
+	}
+	return false
+}
+
+// RevokeInvalidRecordEscalation walls an open escalation as invalid input. It requires (1) the row to
+// carry a garbled Surface/Boundary/Primitive field and (2) an existing evidence file, so it cannot be
+// used to fold a real lead. Returns the typed refusal reason when not applied.
+func RevokeInvalidRecordEscalation(key, evidencePath string) (bool, string) {
+	key = strings.TrimSpace(key)
+	evidencePath = strings.TrimSpace(evidencePath)
+	if evidencePath == "" {
+		return false, "evidence-required"
+	}
+	if st, err := os.Stat(evidencePath); err != nil || st.IsDir() {
+		return false, "evidence-missing"
+	}
+	applied, reason := false, "no-escalation-row"
+	withEscalationLock(func() {
+		m := readEscalations()
+		e, ok := m[key]
+		if !ok {
+			return
+		}
+		if e.Status != StatusOpen {
+			reason = "not-open"
+			return
+		}
+		if !garbledRecordField(e.Surface) && !garbledRecordField(e.Boundary) && !garbledRecordField(e.Primitive) {
+			reason = "record-not-garbled"
+			return
+		}
+		e.Status = StatusWalled
+		e.WallReason = InvalidRecordWallPrefix + evidencePath
+		e.LastAttemptUnix = time.Now().Unix()
+		m[key] = e
+		writeEscalations(m)
+		applied = true
+	})
+	if applied {
+		_ = CloseLeadWorkspace(key, InvalidRecordWallPrefix+evidencePath)
+		return true, ""
+	}
+	return false, reason
+}
+
 // SubmittedEscalation marks a lead as terminal-inactive because its package was
 // submitted to Apple. This is NOT a hard wall; it simply stops the runner from
 // re-working a shipped report. Returns true iff the lead existed and was open.

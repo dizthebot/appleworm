@@ -3678,10 +3678,22 @@ func cmdEscalateClose(args []string) {
 	fs := flag.NewFlagSet("escalate-close", flag.ExitOnError)
 	lead := fs.String("lead", "", "lead key to wall")
 	wall := fs.String("wall", "", "hard_wall:<primitive>; flag=..; failed=..; alternate=..; root_cause=..")
+	invalid := fs.Bool("invalid-record", false, "TYPED revoke: the lead record itself is garbled input, not a target verdict; requires -evidence and a garbled row")
+	invEvidence := fs.String("evidence", "", "evidence file proving the record is invalid (with -invalid-record)")
 	_ = fs.Parse(args)
 	if strings.TrimSpace(*lead) == "" {
 		fmt.Fprintln(os.Stderr, "escalate-close: -lead required")
 		os.Exit(2)
+	}
+	if *invalid {
+		ok, reason := learning.RevokeInvalidRecordEscalation(*lead, *invEvidence)
+		if !ok {
+			fmt.Fprintln(os.Stderr, "escalate-close: invalid-record refused: "+reason)
+			os.Exit(3)
+		}
+		learning.ReleaseLead(*lead)
+		fmt.Println("revoked-invalid-record")
+		return
 	}
 	switch learning.WallEscalationWithResult(*lead, *wall) {
 	case learning.EscalationWallApplied:
