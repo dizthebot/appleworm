@@ -655,6 +655,20 @@ func packageLintIssuesForStatusLead(dir, statusOverride, leadOverride string) []
 		}
 	}
 	if packageReadyishStatus(status) {
+		// Gate #2 (patch-sufficiency on promotion): a finding whose lead carries a CVE id is a
+		// patched-dup-lineage candidate; a review-ready promotion must not proceed without a
+		// sufficient current-build patch-sufficiency row -- the SAME typed gate escalate-submit
+		// enforces (single source: learning.PatchSufficiency*), extended to this transition.
+		// A CVE number is not a patch check. Non-disruptive: only CVE-lead packages trip it.
+		if effLead != "" && learning.PatchSufficiencyGateApplies(effLead, false) {
+			psBuild := strings.TrimSpace(readPackageStatusFile(dir).RequiredBuild)
+			if psBuild == "" {
+				psBuild = learning.CurrentHostBuild()
+			}
+			if ok, _ := learning.PatchSufficiencyVerified(effLead, psBuild); !ok {
+				issues = append(issues, fmt.Sprintf("PACKAGE_STATUS.json: lead %q carries a CVE id (patched-dup lineage) but has no sufficient patch-sufficiency row on build %q; record one (appleworm-mem patch-sufficiency record -lead %s -build %s -verdict sufficient -patch-present -incomplete-fix-swept) before promotion -- a CVE number is not a patch check.", effLead, psBuild, effLead, psBuild))
+			}
+		}
 		if zipPath, ok := packageSingleRootZip(dir); ok {
 			issues = append(issues, packageZipPayloadParityIssues(dir, zipPath)...)
 		}

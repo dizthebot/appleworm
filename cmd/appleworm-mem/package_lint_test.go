@@ -4203,3 +4203,43 @@ func TestPackagePoCSourceExtsMatchSharedConfig(t *testing.T) {
 		}
 	}
 }
+
+func TestTriageReadyRequiresPatchSufficiencyForCVELead(t *testing.T) {
+	learningDir := filepath.Join(t.TempDir(), "learning")
+	if err := os.MkdirAll(learningDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	learning.SetDataRoot(learningDir)
+	defer learning.SetDataRoot("data/learning")
+
+	pkg := t.TempDir()
+	if err := writePackageLintTestFile(t, pkg, "REPORT.md", []byte("# Finding\n\nProven sandbox escape; see evidence.\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(pkg, "PACKAGE_STATUS.json"), []byte(`{"status":"gated-review","lead":"cve-2022-26712","required_build":"26C5056a"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	const want = "patched-dup lineage"
+	// Case A: CVE-id lead, no sufficient patch-sufficiency row -> promotion holds.
+	if issues := packageLintIssuesForStatus(pkg, "gated-review"); !containsIssue(issues, want) {
+		t.Fatalf("expected patch-sufficiency hold for CVE lead with no row; issues=%v", issues)
+	}
+	// Case B: a sufficient current-build row clears the gate (single source: learning ledger).
+	if _, err := learning.RecordPatchSufficiency(learning.PatchSufficiencyRecord{
+		Lead:               "cve-2022-26712",
+		TargetBuild:        "26C5056a",
+		Verdict:            "sufficient",
+		PatchPresent:       true,
+		IncompleteFixSwept: true,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if issues := packageLintIssuesForStatus(pkg, "gated-review"); containsIssue(issues, want) {
+		t.Fatalf("expected gate cleared after sufficient row; issues=%v", issues)
+	}
+	// Case C: a draft (not review-ready) is never patch-sufficiency gated.
+	if issues := packageLintIssuesForStatus(pkg, "draft"); containsIssue(issues, want) {
+		t.Fatalf("draft must not be patch-sufficiency gated; issues=%v", issues)
+	}
+}
