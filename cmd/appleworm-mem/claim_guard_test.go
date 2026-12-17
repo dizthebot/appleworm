@@ -150,3 +150,20 @@ func TestPackageLeadKeyIsDirPath(t *testing.T) {
 		}
 	}
 }
+
+func TestResolvePackageLead(t *testing.T) {
+	cases := []struct{ lead, fallback, want string }{
+		{"submissions/9999999999-fake", "root-sip-via-packagekit-sip-p", "root-sip-via-packagekit-sip-p"},
+		{"reachable-parser:precise", "coarse-slug", "reachable-parser:precise"},
+		{"", "my-slug", "my-slug"},
+		{"submissions/8888888888-x", "submissions/7777777777-y", "submissions/8888888888-x"},
+		{"1794399629-mediaremoted-dup", "mediaremoted-identity-spoof", "mediaremoted-identity-spoof"},
+		{"", "", ""},
+		{"semantic-only", "", "semantic-only"},
+	}
+	for _, c := range cases {
+		if got := resolvePackageLead(c.lead, c.fallback); got != c.want {
+			t.Errorf("resolvePackageLead(%q,%q)=%q want %q", c.lead, c.fallback, got, c.want)
+		}
+	}
+}

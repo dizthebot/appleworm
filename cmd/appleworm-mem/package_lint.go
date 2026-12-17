@@ -4328,6 +4328,21 @@ var packageDirLeadRe = regexp.MustCompile(`^(?:submissions/)?[0-9]{10}-`)
 // or a bare <10-digit mint-id>- basename) are unique per package and silently break
 // packageLeadKeys dedup. Single source of truth for the "invalid lead" definition:
 // both the lint guard and any future lead canonicalizer derive it from here.
+// resolvePackageLead picks the dedup key to persist: the precise -lead, unless it is empty or a
+// package-dir path (a re-mint echoing an existing submissions/<dir> back as the lead -- the
+// PackageKit x5 / mediaremoted x3 chain bug), in which case a semantic -lead-fallback takes
+// over. A fallback that is itself a dir path is rejected, leaving the path lead for the gate
+// to flag. Single source of the dir-path test: packageLeadKeyIsDirPath.
+func resolvePackageLead(lead, fallback string) string {
+	lead = strings.TrimSpace(lead)
+	if fb := strings.TrimSpace(fallback); fb != "" && !packageLeadKeyIsDirPath(fb) {
+		if lead == "" || packageLeadKeyIsDirPath(lead) {
+			return fb
+		}
+	}
+	return lead
+}
+
 func packageLeadKeyIsDirPath(lead string) bool {
 	lead = strings.TrimSpace(lead)
 	if lead == "" {

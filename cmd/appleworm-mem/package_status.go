@@ -130,6 +130,7 @@ func cmdPackageStatus(args []string) {
 	ownerReason := fs.String("owner-reason", "", "human prerequisite for operator-owned hold: consent|gui-seat|hardware|credentials|portal-decision|operator-claimed")
 	ownerSetBy := fs.String("owner-set-by", "", "actor asserting operator ownership")
 	lead := fs.String("lead", "", "stable lead key this package belongs to (kept for rename-proof package dedup; existing value is preserved when omitted)")
+	leadFallback := fs.String("lead-fallback", "", "semantic dedup key to persist when -lead is empty or a package-dir path (keeps dedup off re-minted dir references)")
 	nextAction := fs.String("next-action", "", "runnable next action for autonomous blockers")
 	requiredBase := fs.String("required-base", "", "typed Tart base name required to clear lab-base blockers")
 	requiredBuild := fs.String("required-build", "", "typed macOS build required to clear lab-base blockers")
@@ -181,6 +182,7 @@ func cmdPackageStatus(args []string) {
 		fmt.Fprintln(os.Stderr, "package-status:", err)
 		os.Exit(2)
 	}
+	*lead = resolvePackageLead(*lead, *leadFallback)
 	if !packageStatusHasSentIdentity(canon, *lead, readPackageStatusFile(*dir).Lead) {
 		fmt.Fprintln(os.Stderr, "package-status: sent requires -lead (no stable lead is recorded for this package)")
 		os.Exit(2)

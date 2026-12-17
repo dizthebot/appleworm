@@ -4562,6 +4562,7 @@ function writePackageStatusForAudit(dir, audit, ev) {
 			"-reason", "package-audit",
 			"-owner", "autonomous",
 			...(lead ? ["-lead", lead] : []),
+			"-lead-fallback", packageSlugForFinding(ev),
 		], { cwd: ROOT, encoding: "utf8", timeout: MEM_CMD_TIMEOUT_MS, maxBuffer: 1024 * 1024 });
 	} catch (e) {
 		console.log(`[package] status update failed for ${path.relative(ROOT, dir)}: ${String(e?.message || e).slice(0, 180)}`);
