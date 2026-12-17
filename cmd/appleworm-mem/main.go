@@ -1804,17 +1804,12 @@ func cmdDoctor(args []string) {
 		ck(false, true, "research-intel verify", err.Error())
 	} else {
 		researchManifest = manifest
-		issues := researchIntelVerifyIssues(manifest)
-		if ledger, err := intelligence.LoadResearchIntelRefreshLedger(researchIntelRefreshLedgerPath()); err != nil {
-			issues = append(issues, fmt.Sprintf("refresh-ledger: %v", err))
-		} else {
-			issues = append(issues, researchIntelVerifyLedgerIssues(manifest, ledger)...)
-			issues = append(issues, researchIntelVerifyFreshnessIssues(manifest, ledger, time.Now().UTC())...)
-			issues = append(issues, researchIntelVerifyRecentLedgerCoverageIssues(manifest, ledger, manifest.UpdatedAt)...)
+		issues, ledger := researchIntelVerifyAllIssues(manifest, time.Now().UTC())
+		if ledger != nil {
 			strictIssues := researchIntelVerifyLedgerCoverageIssues(manifest, ledger)
 			ck(len(strictIssues) == 0, false, "research-intel legacy ledger coverage", fmt.Sprintf("%d unledgered public source(s)", len(strictIssues)))
 		}
-		ck(len(issues) == 0, true, "research-intel verify", fmt.Sprintf("%d issue(s)", len(issues)))
+		ck(len(issues) == 0, true, "research-intel verify", fmt.Sprintf("%d issue(s): %v", len(issues), limitStrings(issues, 3)))
 	}
 	var bountyRewards *appleBountyRewards
 	if rewards, err := loadAppleBountyRewards(appleBountyRewardsPath()); err != nil {

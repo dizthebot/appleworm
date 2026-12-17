@@ -222,16 +222,9 @@ func cmdResearchIntel(args []string) {
 		jsonOut := fs.Bool("json", false, "emit JSON")
 		strictLedger := fs.Bool("strict-ledger", false, "require every non-local public source to have a refresh-ledger row")
 		_ = fs.Parse(args)
-		issues := append([]string{}, researchIntelVerifyIssues(manifest)...)
-		ledger, err := intelligence.LoadResearchIntelRefreshLedger(researchIntelRefreshLedgerPath())
-		if err != nil {
-			issues = append(issues, fmt.Sprintf("refresh-ledger: %v", err))
-		} else {
-			issues = append(issues, researchIntelVerifyLedgerIssues(manifest, ledger)...)
-			issues = append(issues, researchIntelVerifyFreshnessIssues(manifest, ledger, time.Now().UTC())...)
-			if *strictLedger {
-				issues = append(issues, researchIntelVerifyLedgerCoverageIssues(manifest, ledger)...)
-			}
+		issues, ledger := researchIntelVerifyAllIssues(manifest, time.Now().UTC())
+		if ledger != nil && *strictLedger {
+			issues = append(issues, researchIntelVerifyLedgerCoverageIssues(manifest, ledger)...)
 		}
 		if *jsonOut {
 			emitJSON(issues)
@@ -1650,4 +1643,19 @@ func projectSubmittedSurfaces() error {
 	}
 	target := filepath.Join(filepath.Dir(huntLogPath()), "submitted_surfaces.json")
 	return hl.Project("submitted_surfaces", target)
+}
+
+// researchIntelVerifyAllIssues is the single issue set shared by the `research-intel verify` CLI
+// and the doctor check, so the two can never disagree. The ledger is returned (nil on load error)
+// for callers that layer extra checks on top.
+func researchIntelVerifyAllIssues(manifest *intelligence.ResearchIntelManifest, now time.Time) ([]string, *intelligence.ResearchIntelRefreshLedger) {
+	issues := append([]string{}, researchIntelVerifyIssues(manifest)...)
+	ledger, err := intelligence.LoadResearchIntelRefreshLedger(researchIntelRefreshLedgerPath())
+	if err != nil {
+		return append(issues, fmt.Sprintf("refresh-ledger: %v", err)), nil
+	}
+	issues = append(issues, researchIntelVerifyLedgerIssues(manifest, ledger)...)
+	issues = append(issues, researchIntelVerifyFreshnessIssues(manifest, ledger, now)...)
+	issues = append(issues, researchIntelVerifyRecentLedgerCoverageIssues(manifest, ledger, manifest.UpdatedAt)...)
+	return issues, ledger
 }

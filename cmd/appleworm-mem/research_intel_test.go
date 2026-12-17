@@ -873,3 +873,34 @@ func TestResearchIntelPreconditionBuildDiffRejectsIncompleteEvidence(t *testing.
 		}
 	}
 }
+
+func TestResearchIntelVerifyAllIssuesIncludesRecentLedgerCoverage(t *testing.T) {
+	lp := filepath.Join(t.TempDir(), "ledger.json")
+	if err := os.WriteFile(lp, []byte(`{"entries":[]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("APPLEWORM_RESEARCH_INTEL_REFRESH_LEDGER", lp)
+	manifest := &intelligence.ResearchIntelManifest{
+		UpdatedAt: "2026-07-01",
+		Sources:   []intelligence.ResearchIntelSource{{ID: "fresh", URL: "https://example.test/fresh", Type: "public-research", LastSeen: "2026-07-01"}},
+	}
+	issues, ledger := researchIntelVerifyAllIssues(manifest, time.Date(2026, 7, 2, 0, 0, 0, 0, time.UTC))
+	if ledger == nil {
+		t.Fatal("ledger should load")
+	}
+	found := false
+	for _, i := range issues {
+		if strings.Contains(i, "fresh") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("shared issue set must surface the recent-source ledger gap, got %+v", issues)
+	}
+	// opposite edge: unreadable ledger yields an issue and nil ledger
+	t.Setenv("APPLEWORM_RESEARCH_INTEL_REFRESH_LEDGER", filepath.Join(t.TempDir(), "bad.json"))
+	os.WriteFile(os.Getenv("APPLEWORM_RESEARCH_INTEL_REFRESH_LEDGER"), []byte("{not json"), 0o644)
+	if is, l := researchIntelVerifyAllIssues(manifest, time.Now().UTC()); l != nil || len(is) == 0 {
+		t.Fatalf("bad ledger: issues=%v ledger=%v", is, l)
+	}
+}
