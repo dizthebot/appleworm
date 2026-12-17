@@ -2139,16 +2139,23 @@ function rebuildApplewormMemFromCleanCommit(expectedHead) {
   const builtBinary = path.join(buildRoot, "appleworm-mem.clean-new");
   const installTmp = path.join(ROOT, "bin", "appleworm-mem.clean-new");
   fs.mkdirSync(path.dirname(MEM), { recursive: true });
+  let step = "setup";
   try {
+    // Generous timeouts: under vm-heavy host load (load/core >> 10) a 30s git
+    // step ETIMEDOUTs and the parity repair never lands.
+    step = "git clone";
     execFileSync("git", ["clone", "--shared", "--no-checkout", ROOT, checkout], {
-      cwd: ROOT, encoding: "utf8", timeout: 30000,
+      cwd: ROOT, encoding: "utf8", timeout: 180000,
     });
+    step = "git checkout";
     execFileSync("git", ["checkout", "--detach", expectedHead || "HEAD"], {
-      cwd: checkout, encoding: "utf8", timeout: 30000,
+      cwd: checkout, encoding: "utf8", timeout: 180000,
     });
+    step = "go build";
     execFileSync("go", ["build", "-o", builtBinary, "./cmd/appleworm-mem"], {
-      cwd: checkout, encoding: "utf8", timeout: 120000,
+      cwd: checkout, encoding: "utf8", timeout: 400000,
     });
+    step = "go version -m";
     const info = applewormMemBuildInfo(builtBinary);
     if (info.modified) {
       return { ok: false, label: "go version -m bin/appleworm-mem.clean-new", output: "vcs.modified=true after clean committed rebuild" };
@@ -2161,7 +2168,7 @@ function rebuildApplewormMemFromCleanCommit(expectedHead) {
     return { ok: true, label: "clean committed appleworm-mem rebuild" };
   } catch (e) {
     try { fs.unlinkSync(installTmp); } catch {}
-    return { ok: false, label: "go version -m bin/appleworm-mem.clean-new", output: String(e?.message || e).trim() };
+    return { ok: false, label: `clean rebuild step ${step}`, output: String(e?.message || e).trim() };
   } finally {
     fs.rmSync(buildRoot, { recursive: true, force: true });
   }
