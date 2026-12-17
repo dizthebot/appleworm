@@ -621,6 +621,14 @@ func packageLintIssuesForStatus(dir, statusOverride string) []string {
 	// bijective). project_kctl_reg_list_kaslr_leak passed all of them and was still false. Read the
 	// evidence files and test the report's claims against them.
 	issues = append(issues, ClaimGuardIssues(report, packageEvidenceText(payloadDir))...)
+	// Lead-key dedup integrity (2026-12-17): packageLeadKeys dedups packages by the
+	// Lead field, so a Lead that is a package-dir path (submissions/<id>-... or a bare
+	// <mint-id>- basename) is never a valid dedup key -- it is unique per package and
+	// silently defeats dedup, which is how one PackageKit finding got packaged five times.
+	// Surface it (default-open) instead of letting it rot as a silent dedup miss.
+	if lead := strings.TrimSpace(readPackageStatusFile(dir).Lead); packageLeadKeyIsDirPath(lead) {
+		issues = append(issues, fmt.Sprintf("PACKAGE_STATUS.json: Lead %q is a package-dir path, not a semantic lead key; packageLeadKeys dedups on Lead, so a path value defeats dedup (one finding packaged N times). Set a semantic lead key (reachable-parser:... or the finding stable slug).", lead))
+	}
 
 	payloadText := combined + "\n" + manifest
 	low := strings.ToLower(payloadText)
@@ -4299,4 +4307,20 @@ func packageZipAddFile(zw *zip.Writer, root, path string) error {
 	defer in.Close()
 	_, err = io.Copy(writer, in)
 	return err
+}
+
+// packageDirLeadRe matches a package-dir mint-id basename used (wrongly) as a lead key.
+var packageDirLeadRe = regexp.MustCompile(`^(?:submissions/)?[0-9]{10}-`)
+
+// packageLeadKeyIsDirPath reports whether a package Lead value is actually a package
+// directory path rather than a semantic dedup key. Such values (submissions/<id>-...,
+// or a bare <10-digit mint-id>- basename) are unique per package and silently break
+// packageLeadKeys dedup. Single source of truth for the "invalid lead" definition:
+// both the lint guard and any future lead canonicalizer derive it from here.
+func packageLeadKeyIsDirPath(lead string) bool {
+	lead = strings.TrimSpace(lead)
+	if lead == "" {
+		return false
+	}
+	return strings.HasPrefix(lead, "submissions/") || packageDirLeadRe.MatchString(lead)
 }

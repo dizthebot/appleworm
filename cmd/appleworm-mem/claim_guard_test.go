@@ -131,3 +131,22 @@ func TestClaimGuardDisasmAbsenceNeedsEvidence(t *testing.T) {
 		t.Errorf("non-disasm prose must not be flagged, got: %v", got)
 	}
 }
+
+func TestPackageLeadKeyIsDirPath(t *testing.T) {
+	cases := []struct {
+		lead string
+		want bool
+	}{
+		{"reachable-parser:root_sip_packagekit_pkobsoletioninstalloperation", false},
+		{"root-sip-protected-filesystem-via-packagekit-target-flag-tcc", false},
+		{"submissions/1797264061-root-sip-protected-filesystem-via-packagekit-sip-p", true},
+		{"1797268158-root-SIP-protected-filesystem", true},
+		{"", false},
+		{"  submissions/1797268158-x  ", true},
+	}
+	for _, c := range cases {
+		if got := packageLeadKeyIsDirPath(c.lead); got != c.want {
+			t.Errorf("packageLeadKeyIsDirPath(%q)=%v want %v", c.lead, got, c.want)
+		}
+	}
+}
