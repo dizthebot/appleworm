@@ -226,3 +226,8 @@ submissions/*/PACKAGE_STATUS.json
 /run_tmp/
 !/data/intel/apple_research_intel.json
 !/data/intel/apple_research_refresh_ledger.json
+
+# timestamped tool-generated backups (e.g. scripts/*.sh.bak.<unix>, written by an in-place
+# edit's cp-to-rollback-point before rewriting a script). Scratch, referenced by zero source;
+# keeps the recurring "runtime source dirty" doctor WARN / deploy dirty gate from tripping (2026-12-17).
+*.bak.[0-9]*
