@@ -65,6 +65,7 @@ FILES=(
   "com.appleworm.admission-watch.plist"
   "com.appleworm.agentd.plist"
   "com.appleworm.host-autoupdate.plist"
+  "com.appleworm.hunt-events-rotate.plist"
 )
 
 for f in "${FILES[@]}"; do

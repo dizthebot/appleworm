@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.appleworm.hunt-events-rotate</string>
+  <key>ProgramArguments</key><array>
+    <string>/bin/bash</string>
+    <string>/Users/example/appleworm/scripts/hunt-events-rotate.sh</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/example/appleworm</string>
+  <key>EnvironmentVariables</key><dict>
+    <key>HOME</key><string>/Users/example</string>
+    <key>PATH</key><string>/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin</string>
+    <key>APPLEWORM_ROOT</key><string>/Users/example/appleworm</string>
+  </dict>
+  <key>UserName</key><string>user</string>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>1800</integer>
+  <key>StandardOutPath</key><string>/Users/example/appleworm/logs/hunt-events-rotate.out</string>
+  <key>StandardErrorPath</key><string>/Users/example/appleworm/logs/hunt-events-rotate.err</string>
+</dict></plist>
