@@ -578,6 +578,13 @@ func packageIdentityMatchesSubmittedSurface(dir string) bool {
 }
 
 func packageLintIssuesForStatus(dir, statusOverride string) []string {
+	return packageLintIssuesForStatusLead(dir, statusOverride, "")
+}
+
+// packageLintIssuesForStatusLead is packageLintIssuesForStatus with an explicit
+// effective lead (the -lead a package-status write is about to persist), so the
+// dedup-key guards evaluate the record being written, not the stale on-disk one.
+func packageLintIssuesForStatusLead(dir, statusOverride, leadOverride string) []string {
 	if !packageLintTarget(dir) {
 		return nil
 	}
@@ -626,7 +633,11 @@ func packageLintIssuesForStatus(dir, statusOverride string) []string {
 	// <mint-id>- basename) is never a valid dedup key -- it is unique per package and
 	// silently defeats dedup, which is how one PackageKit finding got packaged five times.
 	// Surface it (default-open) instead of letting it rot as a silent dedup miss.
-	if lead := strings.TrimSpace(readPackageStatusFile(dir).Lead); packageLeadKeyIsDirPath(lead) {
+	effLead := strings.TrimSpace(leadOverride)
+	if effLead == "" {
+		effLead = strings.TrimSpace(readPackageStatusFile(dir).Lead)
+	}
+	if lead := effLead; packageLeadKeyIsDirPath(lead) {
 		issues = append(issues, fmt.Sprintf("PACKAGE_STATUS.json: Lead %q is a package-dir path, not a semantic lead key; packageLeadKeys dedups on Lead, so a path value defeats dedup (one finding packaged N times). Set a semantic lead key (reachable-parser:... or the finding stable slug).", lead))
 	}
 

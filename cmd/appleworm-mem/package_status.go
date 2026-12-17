@@ -190,7 +190,7 @@ func cmdPackageStatus(args []string) {
 		os.Exit(2)
 	}
 	if packageStatusRequiresValidation(canon) {
-		if issues := packageLintIssuesForStatus(*dir, canon); len(issues) > 0 {
+		if issues := packageLintIssuesForStatusLead(*dir, canon, *lead); len(issues) > 0 {
 			if rec, ok := writePackageStatusValidationFailure(*dir, canon, issues); ok {
 				fmt.Fprintf(os.Stderr, "package-status: %s blocked by package QA; auto-fixed status=%s: %s\n", canon, rec.Status, packageLintIssueSummary(issues, 3))
 			} else {
