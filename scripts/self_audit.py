@@ -6237,6 +6237,9 @@ def check_hunter_provider_calls(now_unix=None, events_path=None, max_bytes=HUNTE
     if str(dexit) == "127":
         hint = ("executable not found: compare loaded launchd env `launchctl print gui/<uid>/com.appleworm.hunt` "
                 "with the plist; HOME/PATH drift (fix: bootout+bootstrap the job, kickstart -k does not re-read env)")
+    if dclass == "upstream-unavailable":
+        hint = ("claude gateway/upstream 5xx: check logs/headroom-proxy.err for upstream ConnectError; "
+                "kickstart com.appleworm.headroom (hunt stdout/stderr is ./hunt.log, not logs/hunt.err)")
     return ("FAIL", "hunter-provider-calls", detail, hint)
 
 

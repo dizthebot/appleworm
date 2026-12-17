@@ -22,7 +22,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import os from "node:os";
 import { resolveUserBinary } from "./lib/user-bin.mjs";
-import { buildClaudeCommand, createProviderBreaker, headlessClaudeGuardArgs } from "./lib/provider-spawn.mjs";
+import { buildClaudeCommand, CLAUDE_UPSTREAM_UNAVAILABLE_RE, createProviderBreaker, headlessClaudeGuardArgs } from "./lib/provider-spawn.mjs";
 import { renderActionCard, renderPackageReadyCard, renderHeartbeat, classifyForReview, cardVariant, topBlockers, appendNeedsAudit, countJsonlLines } from "./notify.mjs";
 import { codexArgsForRoute, codexCapUntilFromOutput, recordCodexCap, resolveCodexBin, resolveCodexRoute } from "./codex-model.mjs";
 import { k3Available, probeK3Health } from "./k3-agent.mjs";
@@ -4006,7 +4006,10 @@ function providerFailureClassForAttempt({ backend, providerNoWork, killed, kille
   if (spawnFailureClass) return spawnFailureClass;
   if (spawnErrorCode && exitCode == null) return "spawn-error";
   if (!providerNoWork && exitCode === 0) return "none";
-  if (!providerNoWork && exitCode !== 0 && exitCode != null) return "child-exit";
+  if (!providerNoWork && exitCode !== 0 && exitCode != null) {
+    if (backend === "claude" && CLAUDE_UPSTREAM_UNAVAILABLE_RE.test(String(tail || ""))) return "upstream-unavailable";
+    return "child-exit";
+  }
   if (onVenice || onK3) return "provider-unavailable";
   if (onMLX) return "local-backend";
   if (onCodex && CODEX_AUTH_DEAD_RE.test(tail)) return "auth-dead";

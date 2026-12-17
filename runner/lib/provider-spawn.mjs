@@ -25,8 +25,12 @@ const ENV_EXIT_CODES = new Set([126, 127]);
 const ENV_SPAWN_ERRORS = new Set(["ENOENT", "EACCES"]);
 
 // Deterministic environment failure: retrying cannot help until the operator/environment changes.
+// claude CLI error block when the gateway/upstream is down (e.g. headroom proxy stale DNS): 5xx + typed error.
+export const CLAUDE_UPSTREAM_UNAVAILABLE_RE = /\bAPI Error:?\s*5\d\d\b[\s\S]{0,200}"type":\s*"(?:connection_error|api_error|overloaded_error)"/;
+
 export function isEnvironmentFailure({ failureClass, exitCode, spawnErrorCode } = {}) {
   return failureClass === "binary-missing"
+    || failureClass === "upstream-unavailable"
     || ENV_EXIT_CODES.has(Number(exitCode))
     || ENV_SPAWN_ERRORS.has(String(spawnErrorCode || ""));
 }

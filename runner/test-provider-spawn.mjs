@@ -111,3 +111,18 @@ const overseerSrc = fs.readFileSync(new URL("./overseer.mjs", import.meta.url), 
 assert.match(overseerSrc, /import \{ HEADLESS_CLAUDE_DISALLOWED_TOOLS \} from "\.\/lib\/provider-spawn\.mjs"/);
 assert.match(overseerSrc, /"Bash\(git push -f \*\)", \.\.\.HEADLESS_CLAUDE_DISALLOWED_TOOLS\]/);
 console.log("test-provider-spawn overseer guard: ok");
+
+// 8. Gateway/upstream 5xx in the claude CLI error block is typed upstream-unavailable and opens the breaker.
+import { CLAUDE_UPSTREAM_UNAVAILABLE_RE, isEnvironmentFailure } from "./lib/provider-spawn.mjs";
+const envTail = 'API Error: 502 event: error\ndata: {"type": "error", "error": {"type": "connection_error", "message": "Failed to connect"}}';
+assert.ok(CLAUDE_UPSTREAM_UNAVAILABLE_RE.test(envTail));
+assert.ok(!CLAUDE_UPSTREAM_UNAVAILABLE_RE.test("I analysed the parser and found API usage fine; exit 1"));
+assert.equal(isEnvironmentFailure({ failureClass: "upstream-unavailable", exitCode: 1 }), true);
+assert.equal(isEnvironmentFailure({ failureClass: "child-exit", exitCode: 1 }), false);
+const br3 = createProviderBreaker({ threshold: 5, cooldownMs: 1000, now: () => 0 });
+let o3; for (let i = 0; i < 5; i++) o3 = br3.record("claude", { failureClass: "upstream-unavailable", exitCode: 1 });
+assert.equal(o3.opened, true);
+const br4 = createProviderBreaker({ threshold: 5, cooldownMs: 1000, now: () => 0 });
+for (let i = 0; i < 5; i++) o3 = br4.record("claude", { failureClass: "child-exit", exitCode: 1 });
+assert.equal(o3.opened, false);
+console.log("test-provider-spawn upstream-unavailable: ok");
