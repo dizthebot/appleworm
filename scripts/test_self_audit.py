@@ -7690,3 +7690,38 @@ if __name__ == "__main__":
                     monkeypatch.undo()
                 if tmpdir is not None:
                     tmpdir.cleanup()
+
+
+def _headroom_log(tmp_path, now_unix, rows):
+    import time as _t
+    lines = []
+    for age, status, conn in rows:
+        ts = _t.strftime("%Y-%m-%d %H:%M:%S", _t.localtime(now_unix - age)) + ",100"
+        if conn:
+            lines.append("%s - headroom.proxy - WARNING - [hr_1] Connection error to upstream API (attempt 1/3): ConnectError('[Errno 8] nodename nor servname provided, or not known'); retrying in 1490ms" % ts)
+        lines.append("%s - headroom.proxy - INFO - event=proxy_inbound_response id=i method=POST path=/v1/messages status=%d duration_ms=5.0" % (ts, status))
+    p = tmp_path / "headroom-proxy.err"
+    p.write_text("\n".join(lines) + "\n")
+    return str(p)
+
+
+def test_headroom_proxy_upstream_fails_on_stale_dns_502s(tmp_path):
+    mod = load_self_audit()
+    now_unix = 1_800_000_000
+    log = _headroom_log(tmp_path, now_unix, [(60 * i, 502, True) for i in range(1, 21)])
+    level, key, detail, hint = mod.check_headroom_proxy_upstream(now_unix, log)
+    assert (level, key) == ("FAIL", "headroom-proxy-upstream")
+    assert "kickstart" in hint and "0 status=200" in detail
+
+
+def test_headroom_proxy_upstream_ok_with_200s_few_samples_or_old_errors(tmp_path):
+    mod = load_self_audit()
+    now_unix = 1_800_000_000
+    mixed = [(60 * i, 200 if i % 2 else 502, True) for i in range(1, 21)]
+    assert mod.check_headroom_proxy_upstream(now_unix, _headroom_log(tmp_path, now_unix, mixed))[0] == "OK"
+    few = [(60 * i, 502, True) for i in range(1, 5)]
+    assert mod.check_headroom_proxy_upstream(now_unix, _headroom_log(tmp_path, now_unix, few))[0] == "OK"
+    old = [(7200 + 60 * i, 502, True) for i in range(1, 21)]
+    assert mod.check_headroom_proxy_upstream(now_unix, _headroom_log(tmp_path, now_unix, old))[0] == "OK"
+    non_dns = [(60 * i, 502, False) for i in range(1, 21)]
+    assert mod.check_headroom_proxy_upstream(now_unix, _headroom_log(tmp_path, now_unix, non_dns))[0] == "OK"

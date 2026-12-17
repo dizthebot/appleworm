@@ -6185,6 +6185,46 @@ HUNTER_CALLS_TAIL_BYTES = 16 * 1024 * 1024
 HUNTER_CALLS_ERROR_RATIO = 0.9
 
 
+HEADROOM_PROXY_LOG = os.path.join(ROOT, "logs", "headroom-proxy.err")
+HEADROOM_UPSTREAM_WINDOW_SEC = 3600
+HEADROOM_UPSTREAM_MIN_SAMPLE = 10
+HEADROOM_UPSTREAM_TAIL_BYTES = 8 * 1024 * 1024
+_HEADROOM_TS_RE = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}),\d+ ")
+_HEADROOM_STATUS_RE = re.compile(r"event=proxy_inbound_response\b.*\bpath=/v1/messages\b.*\bstatus=(\d{3})\b")
+
+
+def check_headroom_proxy_upstream(now_unix=None, log_path=None, max_bytes=HEADROOM_UPSTREAM_TAIL_BYTES):
+    """FAIL when the headroom proxy answered >=10 /v1/messages in 1h with zero 200s while upstream
+    ConnectError dominates: the process holds stale resolver state after the host DNS recovered
+    (2026-12-16/17: ~20h of 502s). Keys off the structured status= field and the ConnectError class."""
+    now_unix = int(now_unix if now_unix is not None else now())
+    text = read_tail_text(log_path or HEADROOM_PROXY_LOG, max_bytes)
+    total = ok = conn_err = 0
+    for line in text.splitlines():
+        m = _HEADROOM_TS_RE.match(line)
+        if not m:
+            continue
+        try:
+            ts = time.mktime(time.strptime(m.group(1), "%Y-%m-%d %H:%M:%S"))
+        except Exception:
+            continue
+        if now_unix - ts > HEADROOM_UPSTREAM_WINDOW_SEC:
+            continue
+        sm = _HEADROOM_STATUS_RE.search(line)
+        if sm:
+            total += 1
+            ok += 1 if sm.group(1) == "200" else 0
+        elif "Connection error to upstream API" in line and "ConnectError" in line:
+            conn_err += 1
+    if total < HEADROOM_UPSTREAM_MIN_SAMPLE:
+        return ("OK", "headroom-proxy-upstream", "%d /v1/messages response(s) in 1h; need %d to judge" % (total, HEADROOM_UPSTREAM_MIN_SAMPLE), "")
+    if ok == 0 and conn_err > 0:
+        return ("FAIL", "headroom-proxy-upstream",
+                "headroom answered %d /v1/messages in 1h with 0 status=200 and %d upstream ConnectError warning(s)" % (total, conn_err),
+                "stale resolver state in the proxy process: launchctl kickstart -k gui/$(id -u)/com.appleworm.headroom")
+    return ("OK", "headroom-proxy-upstream", "%d/%d /v1/messages ok in 1h" % (ok, total), "")
+
+
 def check_hunter_provider_calls(now_unix=None, events_path=None, max_bytes=HUNTER_CALLS_TAIL_BYTES):
     now_unix = int(now_unix if now_unix is not None else now())
     events_path = events_path or HUNT_LOG
@@ -6240,6 +6280,11 @@ def check_hunter_provider_calls(now_unix=None, events_path=None, max_bytes=HUNTE
     if dclass == "upstream-unavailable":
         hint = ("claude gateway/upstream 5xx: check logs/headroom-proxy.err for upstream ConnectError; "
                 "kickstart com.appleworm.headroom (hunt stdout/stderr is ./hunt.log, not logs/hunt.err)")
+    if str(dexit) == "1":
+        plvl, _pk, pdetail, phint = check_headroom_proxy_upstream(now_unix)
+        if plvl == "FAIL":
+            detail += "; producer: " + pdetail
+            hint = phint
     return ("FAIL", "hunter-provider-calls", detail, hint)
 
 
@@ -7898,7 +7943,7 @@ def audit():
         actions.append(ls_action)
 
     # ---- silent-outage detectors: real hunter call outcomes, launchd loaded-env drift, scrub placeholders ----
-    for _chk in (check_hunter_provider_calls, check_launchd_env_drift, check_launchd_job_failures, check_runtime_placeholder_paths):
+    for _chk in (check_headroom_proxy_upstream, check_hunter_provider_calls, check_launchd_env_drift, check_launchd_job_failures, check_runtime_placeholder_paths):
         try:
             so_level, so_key, so_detail, so_action = _chk()
         except Exception as e:
