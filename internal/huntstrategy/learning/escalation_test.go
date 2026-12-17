@@ -2964,4 +2964,14 @@ func TestRevokeInvalidRecordEscalation(t *testing.T) {
 	if len(ListEscalations("open")) != 1 {
 		t.Fatalf("only the clean lead stays open")
 	}
+	// fabricated evidence reference: row text is clean but its Evidence file does not exist
+	OpenEscalation("fab", "avchttp2", "0x41", filepath.Join(t.TempDir(), "no such τρόπος.pdf"))
+	if ok, r := RevokeInvalidRecordEscalation("fab", ev); !ok {
+		t.Fatalf("fabricated evidence ref must revoke, got %q", r)
+	}
+	// opposite edge: an existing evidence reference is a real lead and stays refused
+	OpenEscalation("real", "avchttp3", "0x41", ev)
+	if ok, r := RevokeInvalidRecordEscalation("real", ev); ok || r != "record-not-garbled" {
+		t.Fatalf("existing evidence ref must stay refused, got %v %q", ok, r)
+	}
 }

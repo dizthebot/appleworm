@@ -2642,6 +2642,17 @@ func garbledRecordField(s string) bool {
 	return false
 }
 
+// fabricatedEvidenceRef reports a row whose own Evidence reference is non-empty and names a file that
+// does not exist on disk (a fabricated artifact reference). Structured stat check, no text matching.
+func fabricatedEvidenceRef(evidence string) bool {
+	v := strings.TrimSpace(evidence)
+	if v == "" {
+		return false
+	}
+	_, err := os.Stat(v)
+	return err != nil && os.IsNotExist(err)
+}
+
 // RevokeInvalidRecordEscalation walls an open escalation as invalid input. It requires (1) the row to
 // carry a garbled Surface/Boundary/Primitive field and (2) an existing evidence file, so it cannot be
 // used to fold a real lead. Returns the typed refusal reason when not applied.
@@ -2665,7 +2676,7 @@ func RevokeInvalidRecordEscalation(key, evidencePath string) (bool, string) {
 			reason = "not-open"
 			return
 		}
-		if !garbledRecordField(e.Surface) && !garbledRecordField(e.Boundary) && !garbledRecordField(e.Primitive) {
+		if !garbledRecordField(e.Surface) && !garbledRecordField(e.Boundary) && !garbledRecordField(e.Primitive) && !fabricatedEvidenceRef(e.Evidence) {
 			reason = "record-not-garbled"
 			return
 		}
