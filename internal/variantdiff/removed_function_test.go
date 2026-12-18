@@ -1049,3 +1049,17 @@ func TestFilterRemovedFunctionObjCSelectorRename(t *testing.T) {
 		t.Fatal("non-ObjC symbol must not parse")
 	}
 }
+
+func TestDropIPCTupleDecoderInliningPhantoms(t *testing.T) {
+	dec := "__ZN3IPC7Decoder6decodeINSt3__15tupleIJN6WebKit27IDBDatabaseConnectionIdentifierENS2_21IDBResourceIdentifierEbEEEEENS1_8optionalIT_EEv"
+	removed := []IPSWFunctionFingerprint{{Image: webKitImage, Symbol: dec}, {Image: webKitImage, Symbol: "_realLeaf"}}
+	recv := "__ZN6WebKit21NetworkStorageManager25didFireVersionChangeEventEN6WebKit27IDBDatabaseConnectionIdentifierENS2_21IDBResourceIdentifierEb"
+	got := dropIPCTupleDecoderInliningPhantoms(removed, []IPSWFunctionFingerprint{{Image: webKitImage, Symbol: recv}})
+	if len(got) != 1 || got[0].Symbol != "_realLeaf" {
+		t.Fatalf("tuple decoder with surviving consumer must drop, got %v", got)
+	}
+	got = dropIPCTupleDecoderInliningPhantoms(removed, []IPSWFunctionFingerprint{{Image: webKitImage, Symbol: "_unrelated"}})
+	if len(got) != 2 {
+		t.Fatalf("tuple decoder with no surviving consumer must be kept, got %v", got)
+	}
+}

@@ -267,6 +267,50 @@ func dropIPCHandleMessageCodegenPhantoms(removed []IPSWFunctionFingerprint) []IP
 	return out
 }
 
+const ipcTupleDecoderPrefix = "__ZN3IPC7Decoder6decodeINSt3__15tupleIJ"
+
+// ipcTupleDecoderParams returns the mangled element sequence of an
+// IPC::Decoder::decode<std::tuple<T...>> instantiation, or "" for any other symbol.
+func ipcTupleDecoderParams(symbol string) string {
+	if !strings.HasPrefix(symbol, ipcTupleDecoderPrefix) {
+		return ""
+	}
+	rest := symbol[len(ipcTupleDecoderPrefix):]
+	if i := strings.Index(rest, "EEE"); i > 0 {
+		rest = rest[:i]
+	}
+	if len(rest) < 12 {
+		return ""
+	}
+	return rest
+}
+
+// dropIPCTupleDecoderInliningPhantoms removes removed IPC::Decoder::decode<std::tuple<...>>
+// instantiations whose element types still appear in a surviving symbol of the same image:
+// whether a tuple decoder stays out-of-line is an inliner decision, and the receiver that
+// consumes the same types surviving means the message was not removed.
+func dropIPCTupleDecoderInliningPhantoms(removed, survivors []IPSWFunctionFingerprint) []IPSWFunctionFingerprint {
+	out := make([]IPSWFunctionFingerprint, 0, len(removed))
+	for _, fn := range removed {
+		params := ipcTupleDecoderParams(fn.Symbol)
+		if params == "" {
+			out = append(out, fn)
+			continue
+		}
+		survived := false
+		for _, s := range survivors {
+			if s.Symbol != fn.Symbol && strings.Contains(s.Symbol, params) {
+				survived = true
+				break
+			}
+		}
+		if !survived {
+			out = append(out, fn)
+		}
+	}
+	return out
+}
+
 // stripLTOSuffix drops a trailing compiler/LTO disambiguation ordinal so a
 // renumbered local symbol can be matched across builds.
 func stripLTOSuffix(symbol string) string {
@@ -413,6 +457,7 @@ func buildRemovedFunctionLeads(oldFns, newFns []IPSWFunctionFingerprint, input I
 	// genuine full-message removal), in which case the meaningful row is preserved.
 	for imageKey, removed := range removedByImage {
 		removedByImage[imageKey] = dropIPCHandleMessageCodegenPhantoms(removed)
+		removedByImage[imageKey] = dropIPCTupleDecoderInliningPhantoms(removedByImage[imageKey], newByImage[imageKey])
 		if len(removedByImage[imageKey]) == 0 {
 			delete(removedByImage, imageKey)
 		}
