@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-18T01:31:35Z",
+  "updated_at": "2026-12-18T02:01:39Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-18T01:31:35Z"
+      "last_seen": "2026-12-18T02:01:39Z"
     },
     {
       "id": "apple-security-releases",
@@ -70136,10 +70136,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
+        "status-deferred",
+        "substatus-blocked"
       ],
-      "updated_at": "2026-12-17T18:21:03Z"
+      "updated_at": "2026-12-18T02:01:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113920-other-27-3-coreaudio",
@@ -82949,10 +82949,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
+        "status-deferred",
+        "substatus-blocked"
       ],
-      "updated_at": "2026-12-15T17:44:23Z"
+      "updated_at": "2026-12-18T02:01:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132362-macos-15-8-4-image-capture",
@@ -94703,10 +94703,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
+        "status-deferred",
+        "substatus-blocked"
       ],
-      "updated_at": "2026-12-16T09:34:23Z"
+      "updated_at": "2026-12-18T02:01:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132514-safari-27-3-webkit",
@@ -94734,10 +94734,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
+        "status-deferred",
+        "substatus-blocked"
       ],
-      "updated_at": "2026-12-16T09:34:23Z"
+      "updated_at": "2026-12-18T02:01:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132514-visionos-27-3-webkit",
@@ -95137,10 +95137,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
+        "status-deferred",
+        "substatus-blocked"
       ],
-      "updated_at": "2026-12-16T11:14:54Z"
+      "updated_at": "2026-12-18T02:01:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132518-visionos-27-3-webkit",
@@ -262141,7 +262141,7 @@
       "primitive": "sandbox escape",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff libxpc against the vulnerable predecessor for macOS 27.3. Target images: /usr/lib/system/libxpc.dylib. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
+      "harness_idea": "Diff libxpc against the vulnerable predecessor for macOS 27.3. Target images: /usr/lib/system/libxpc.dylib. Current status reason: cycle-165 launchd 26C5056a consumer map: rootfs bundle prop -> opts 0x800 -> job-creation sandbox_check skip @0x100030780; no attacker-writable rootfs path; TARGET_TRIGGER_SENT=0 this cycle (reach=1 cycle-132); next SIP-on harness: sandboxed caller bootstrapping bundle-plist (BundleProgram) job on 27.2/26B123 vs 27.3/26C5056a; 27.2 launchd not staged.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
       "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
@@ -262159,7 +262159,7 @@
         "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T02:01:39Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132554-macos-26-7-4-app-store",

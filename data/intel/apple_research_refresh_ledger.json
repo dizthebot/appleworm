@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-18T01:31:35Z",
+  "updated_at": "2026-12-18T02:01:39Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-18T01:31:35Z",
+      "last_fetched": "2026-12-18T02:01:39Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-miss-review-cve-2019-5598-ios-26-7-2-kernel",
@@ -8645,7 +8645,6 @@
         "apple-cve-variant-cve-2026-113917-macos-27-3-performance-trace",
         "apple-cve-variant-cve-2026-113918-macos-27-3-apple-neural-engine",
         "apple-cve-variant-cve-2026-113920-macos-15-8-4-coreaudio",
-        "apple-cve-variant-cve-2026-113920-macos-27-3-coreaudio",
         "apple-cve-variant-cve-2026-113920-other-27-3-coreaudio",
         "apple-cve-variant-cve-2026-113921-macos-15-8-4-kernel",
         "apple-cve-variant-cve-2026-113921-macos-26-7-4-kernel",
@@ -8846,7 +8845,6 @@
         "apple-cve-variant-cve-2026-132360-macos-15-8-4-spotlight",
         "apple-cve-variant-cve-2026-132360-macos-26-7-4-spotlight",
         "apple-cve-variant-cve-2026-132360-macos-27-3-spotlight",
-        "apple-cve-variant-cve-2026-132361-macos-27-3-webkit",
         "apple-cve-variant-cve-2026-132362-macos-15-8-4-image-capture",
         "apple-cve-variant-cve-2026-132362-macos-26-7-4-image-capture",
         "apple-cve-variant-cve-2026-132362-macos-27-3-image-capture",
@@ -9011,12 +9009,9 @@
         "apple-cve-variant-cve-2026-132512-other-27-3-webkit",
         "apple-cve-variant-cve-2026-132513-macos-27-3-webrtc",
         "apple-cve-variant-cve-2026-132513-safari-27-3-webrtc",
-        "apple-cve-variant-cve-2026-132514-macos-27-3-webkit",
-        "apple-cve-variant-cve-2026-132514-safari-27-3-webkit",
         "apple-cve-variant-cve-2026-132515-macos-27-3-webkit",
         "apple-cve-variant-cve-2026-132515-other-27-3-webkit",
         "apple-cve-variant-cve-2026-132517-macos-27-3-webkit",
-        "apple-cve-variant-cve-2026-132518-safari-27-3-webkit",
         "apple-cve-variant-cve-2026-132521-macos-27-3-webkit-storage",
         "apple-cve-variant-cve-2026-132521-other-27-3-webkit-storage",
         "apple-cve-variant-cve-2026-132522-macos-27-3-webkit",
