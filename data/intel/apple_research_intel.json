@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-18T02:42:59Z",
+  "updated_at": "2026-12-18T03:12:51Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -336606,6 +336606,90 @@
         "variant-hunt"
       ],
       "updated_at": "2026-10-28T14:41:54Z"
+    },
+    {
+      "id": "feed-github-search-sptm-kernelcache-6731941fea30",
+      "title": "Pikseel/UnderG-SPTM-Smart-Personel-Task-Manager-: OOAD Project: SPTM",
+      "status": "new",
+      "priority": 30,
+      "component": "Apple",
+      "boundary": "local app to Apple service",
+      "bug_class": "unknown",
+      "bug_class_source": "title-inferred",
+      "primitive": "OOAD Project: SPTM",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "OOAD Project: SPTM",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-sptm-kernelcache"
+      ],
+      "urls": [
+        "https://github.com/Pikseel/UnderG-SPTM-Smart-Personel-Task-Manager-"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-18T03:12:49Z"
+    },
+    {
+      "id": "feed-github-search-sptm-kernelcache-a184f84aa0ac",
+      "title": "sanyafakelag/Amfetamine: Semi-tethered iOS 14 jailbreak powered by Hemlock, Fugu14 & libhooker with offline kernelcache support for tethered downgrades",
+      "status": "new",
+      "priority": 30,
+      "component": "kernel",
+      "boundary": "unprivileged app to kernel",
+      "bug_class": "kernel",
+      "bug_class_source": "title-inferred",
+      "primitive": "Semi-tethered iOS 14 jailbreak powered by Hemlock, Fugu14 & libhooker with offline kernelcache support for tethered downgrades",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "Semi-tethered iOS 14 jailbreak powered by Hemlock, Fugu14 & libhooker with offline kernelcache support for tethered downgrades",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-sptm-kernelcache"
+      ],
+      "urls": [
+        "https://github.com/sanyafakelag/Amfetamine"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-18T03:12:49Z"
+    },
+    {
+      "id": "feed-github-search-ios-security-research-9f50e9baa72f",
+      "title": "Sailu5/Mobile-Security-Research-Framework: Android and iOS focused Mobile Security Research Framework",
+      "status": "new",
+      "priority": 30,
+      "component": "Security",
+      "boundary": "local app to Apple service",
+      "bug_class": "unknown",
+      "bug_class_source": "title-inferred",
+      "primitive": "Android and iOS focused Mobile Security Research Framework",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "Android and iOS focused Mobile Security Research Framework",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-ios-security-research"
+      ],
+      "urls": [
+        "https://github.com/Sailu5/Mobile-Security-Research-Framework"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-18T03:12:50Z"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-18T02:42:59Z",
+  "updated_at": "2026-12-18T03:12:52Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
@@ -9865,7 +9865,7 @@
     {
       "source_id": "apple-security-releases",
       "url": "https://support.apple.com/en-us/100100",
-      "last_fetched": "2026-12-17T20:46:39Z",
+      "last_fetched": "2026-12-18T03:12:39Z",
       "trust": "high",
       "extracted_cues": [
         "feed-apple-security-releases-51c6e44ea274"
@@ -9876,7 +9876,7 @@
     {
       "source_id": "calif-apple-mie",
       "url": "https://blog.calif.io/p/apple-mie-exploitation-challenge",
-      "last_fetched": "2026-12-17T20:46:39Z",
+      "last_fetched": "2026-12-18T03:12:39Z",
       "trust": "high",
       "extracted_cues": [
         "feed-calif-apple-mie-74587c3ed3e3"
@@ -9887,7 +9887,7 @@
     {
       "source_id": "google-project-zero-rss",
       "url": "https://googleprojectzero.blogspot.com/feeds/posts/default",
-      "last_fetched": "2026-12-17T20:46:40Z",
+      "last_fetched": "2026-12-18T03:12:40Z",
       "trust": "high",
       "extracted_cues": null,
       "human_approved": false,
@@ -9896,7 +9896,7 @@
     {
       "source_id": "specterops-blog",
       "url": "https://posts.specterops.io/feed",
-      "last_fetched": "2026-12-17T20:46:41Z",
+      "last_fetched": "2026-12-18T03:12:40Z",
       "trust": "medium",
       "extracted_cues": null,
       "human_approved": false,
@@ -9905,7 +9905,7 @@
     {
       "source_id": "stackhopper-vulnerabilities",
       "url": "https://github.com/stackhopper/vulnerabilities",
-      "last_fetched": "2026-12-17T20:46:44Z",
+      "last_fetched": "2026-12-18T03:12:44Z",
       "trust": "high",
       "extracted_cues": [
         "feed-stackhopper-vulnerabilities-c8d3101c4835"
@@ -9916,7 +9916,7 @@
     {
       "source_id": "defcon33-siriously-leaky-feed",
       "url": "https://richardim.com/writeups/siriously-leaky.html",
-      "last_fetched": "2026-12-17T20:46:44Z",
+      "last_fetched": "2026-12-18T03:12:44Z",
       "trust": "high",
       "extracted_cues": [
         "feed-defcon33-siriously-leaky-feed-a8ebc89e0da4"
@@ -9927,7 +9927,7 @@
     {
       "source_id": "defcon33-endpointsecurity-feed",
       "url": "https://infocondb.org/con/def-con/def-con-33/mastering-apples-endpoint-security-for-advanced-macos-malware-detection",
-      "last_fetched": "2026-12-17T20:46:46Z",
+      "last_fetched": "2026-12-18T03:12:45Z",
       "trust": "high",
       "extracted_cues": [
         "feed-defcon33-endpointsecurity-feed-e82756b47f03"
@@ -9938,7 +9938,7 @@
     {
       "source_id": "defcon33-nroottag-feed",
       "url": "https://infocondb.org/con/def-con/def-con-33/nroottag-exploiting-find-my-and-transforming-computers-into-unauthorized-trackers",
-      "last_fetched": "2026-12-17T20:46:46Z",
+      "last_fetched": "2026-12-18T03:12:45Z",
       "trust": "high",
       "extracted_cues": [
         "feed-defcon33-nroottag-feed-19f07101ac6d"
@@ -9949,7 +9949,7 @@
     {
       "source_id": "arxiv-too-private-apple-intelligence-feed",
       "url": "https://arxiv.org/abs/2604.15637",
-      "last_fetched": "2026-12-17T20:46:46Z",
+      "last_fetched": "2026-12-18T03:12:46Z",
       "trust": "high",
       "extracted_cues": [
         "feed-arxiv-too-private-apple-intelligence-feed-a7da732cf661"
@@ -9960,7 +9960,7 @@
     {
       "source_id": "arxiv-protocol-prying-airdrop-feed",
       "url": "https://arxiv.org/abs/2606.26967",
-      "last_fetched": "2026-12-17T20:46:46Z",
+      "last_fetched": "2026-12-18T03:12:46Z",
       "trust": "high",
       "extracted_cues": null,
       "human_approved": false,
@@ -9969,7 +9969,7 @@
     {
       "source_id": "arxiv-differentialprivacy-feed",
       "url": "https://arxiv.org/abs/2605.21378",
-      "last_fetched": "2026-12-17T20:46:47Z",
+      "last_fetched": "2026-12-18T03:12:46Z",
       "trust": "high",
       "extracted_cues": [
         "feed-arxiv-differentialprivacy-feed-56d42c604dbc"
@@ -9980,7 +9980,7 @@
     {
       "source_id": "mysk-webkit-private-relay-feed",
       "url": "https://mysk.blog/2026/08/04/webkit-proxy-icloud-private-relay-ip-leak/",
-      "last_fetched": "2026-12-17T20:46:47Z",
+      "last_fetched": "2026-12-18T03:12:46Z",
       "trust": "high",
       "extracted_cues": [
         "feed-mysk-webkit-private-relay-feed-a10f7abdb029"
@@ -9991,7 +9991,7 @@
     {
       "source_id": "mysk-archive-utility-feed",
       "url": "https://mysk.blog/2026/05/19/cve-2026-28910/",
-      "last_fetched": "2026-12-17T20:46:47Z",
+      "last_fetched": "2026-12-18T03:12:46Z",
       "trust": "high",
       "extracted_cues": [
         "feed-mysk-archive-utility-feed-3625a6cfd1aa"
@@ -10002,7 +10002,7 @@
     {
       "source_id": "apple-screen-sharing-26-6-1-feed",
       "url": "https://support.apple.com/en-us/148170",
-      "last_fetched": "2026-12-17T20:46:48Z",
+      "last_fetched": "2026-12-18T03:12:47Z",
       "trust": "high",
       "extracted_cues": null,
       "human_approved": false,
@@ -10011,7 +10011,7 @@
     {
       "source_id": "zdi-july26-apple-feed",
       "url": "https://www.thezdi.com/blog/2026/7/29/the-july-2026-apple-security-update-review",
-      "last_fetched": "2026-12-17T20:46:49Z",
+      "last_fetched": "2026-12-18T03:12:47Z",
       "trust": "medium",
       "extracted_cues": [
         "feed-zdi-july26-apple-feed-8c7c5bb5a9cc"
@@ -10022,7 +10022,7 @@
     {
       "source_id": "github-search-sptm-kernelcache",
       "url": "https://api.github.com/search/repositories?q=sptm+OR+kernelcache+in%3Aname%2Cdescription\u0026sort=updated\u0026order=desc\u0026per_page=30",
-      "last_fetched": "2026-12-16T00:16:04Z",
+      "last_fetched": "2026-12-18T03:12:49Z",
       "trust": "low",
       "extracted_cues": [
         "feed-github-search-sptm-kernelcache-0987ccee9ac0",
@@ -10051,6 +10051,7 @@
         "feed-github-search-sptm-kernelcache-63024c729c48",
         "feed-github-search-sptm-kernelcache-641363dcdf8f",
         "feed-github-search-sptm-kernelcache-67181ef9e856",
+        "feed-github-search-sptm-kernelcache-6731941fea30",
         "feed-github-search-sptm-kernelcache-68612085bb09",
         "feed-github-search-sptm-kernelcache-6f3bee8009a5",
         "feed-github-search-sptm-kernelcache-73135748301f",
@@ -10065,6 +10066,7 @@
         "feed-github-search-sptm-kernelcache-996253f3d78f",
         "feed-github-search-sptm-kernelcache-9d8e8bbb79e3",
         "feed-github-search-sptm-kernelcache-9fa077dd555a",
+        "feed-github-search-sptm-kernelcache-a184f84aa0ac",
         "feed-github-search-sptm-kernelcache-a6fcf7033107",
         "feed-github-search-sptm-kernelcache-a7af63c4a67d",
         "feed-github-search-sptm-kernelcache-a7d1fdbbb2c4",
@@ -10093,7 +10095,7 @@
     {
       "source_id": "github-search-ios-security-research",
       "url": "https://api.github.com/search/repositories?q=%22security+research%22+ios+in%3Aname%2Cdescription\u0026sort=updated\u0026order=desc\u0026per_page=30",
-      "last_fetched": "2026-12-16T00:16:05Z",
+      "last_fetched": "2026-12-18T03:12:50Z",
       "trust": "low",
       "extracted_cues": [
         "feed-github-search-ios-security-research-01d1c03ea463",
@@ -10124,6 +10126,7 @@
         "feed-github-search-ios-security-research-8e0df79cf458",
         "feed-github-search-ios-security-research-93f938cbdb92",
         "feed-github-search-ios-security-research-9be6b5502af1",
+        "feed-github-search-ios-security-research-9f50e9baa72f",
         "feed-github-search-ios-security-research-a075a8ac4710",
         "feed-github-search-ios-security-research-a1d1d7819025",
         "feed-github-search-ios-security-research-a32f58316418",
@@ -10153,7 +10156,7 @@
     {
       "source_id": "github-search-macos-security-research",
       "url": "https://api.github.com/search/repositories?q=%22security+research%22+macos+in%3Aname%2Cdescription\u0026sort=updated\u0026order=desc\u0026per_page=30",
-      "last_fetched": "2026-12-16T00:16:07Z",
+      "last_fetched": "2026-12-18T03:12:51Z",
       "trust": "low",
       "extracted_cues": [
         "feed-github-search-macos-security-research-02744c719be8",
@@ -12092,7 +12095,7 @@
     {
       "source_id": "upstream-brotli-decoder-commits",
       "url": "https://github.com/google/brotli/commits/master/c/dec.atom",
-      "last_fetched": "2026-12-17T20:46:49Z",
+      "last_fetched": "2026-12-18T03:12:51Z",
       "trust": "high",
       "extracted_cues": [
         "feed-upstream-brotli-decoder-commits-9f1dacfcebae",
