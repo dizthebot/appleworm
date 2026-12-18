@@ -2815,7 +2815,10 @@ func appleCVEExactComponentTargets(component string) []string {
 	case "gpu drivers", "iogpufamily":
 		return []string{"/System/Library/Extensions/IOGPUFamily.kext/Contents/MacOS/IOGPUFamily"}
 	case "iokit":
-		return []string{"com.apple.iokit.IOKit"}
+		// IOKit advisories are frequently fixed in fileset kexts outside the
+		// core IOKit image (CVE-2026-112478: IOgPTPPlugin/IOTimeSyncFamily), so
+		// the kernel image must stay in the target set for per-kext text-symbol diffs.
+		return []string{"com.apple.iokit.IOKit", "com.apple.kernel"}
 	case "ioskywalkfamily":
 		return []string{"com.apple.iokit.IOSkywalkFamily"}
 	case "pro res":
