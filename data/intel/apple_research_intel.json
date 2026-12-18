@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-18T02:01:39Z",
+  "updated_at": "2026-12-18T02:42:59Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-18T02:01:39Z"
+      "last_seen": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-security-releases",
@@ -13836,10 +13836,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-17T17:08:58Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132508-macos-27-3-logging",
@@ -14052,6 +14052,38 @@
         "variant-hunt"
       ],
       "updated_at": "2026-12-17T19:35:00Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-132508-macos-26-7-4-logging",
+      "title": "CVE-2026-132508 · macOS 26.7.4 · Logging · variant hunt",
+      "status": "researching",
+      "priority": 145,
+      "component": "Logging",
+      "boundary": "unprivileged app to kernel information-disclosure boundary",
+      "bug_class": "information_disclosure/kernel memory disclosure",
+      "primitive": "kernel memory disclosure",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Logging against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/150144"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "information-disclosure",
+        "kernel",
+        "patch-diff",
+        "status-diffed",
+        "substatus-needs-triage",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132508-macos-27-3-logging",
@@ -15259,10 +15291,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-65414-tvos-27-bluetooth",
@@ -16606,7 +16638,7 @@
     {
       "id": "apple-cve-variant-cve-2026-65414-macos-27-bluetooth",
       "title": "CVE-2026-65414 · macOS 27 · Bluetooth · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 135,
       "component": "Bluetooth",
       "boundary": "remote content to Apple parser/browser victim",
@@ -16614,9 +16646,9 @@
       "primitive": "memory corruption",
       "attacker_model": "remote content or malicious file delivered to the affected Apple consumer",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -16628,11 +16660,11 @@
         "gate0",
         "patch-diff",
         "remote-code-execution",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-86922-macos-27-webkit",
@@ -17400,10 +17432,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-17T17:08:58Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132322-macos-27-3-hfs",
@@ -17493,10 +17525,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-17T17:08:58Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132491-macos-27-3-kernel",
@@ -17586,10 +17618,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-17T21:58:24Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132534-macos-27-3-kernel",
@@ -17710,10 +17742,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-17T21:58:24Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-145390-macos-27-3-udf",
@@ -17865,10 +17897,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-17T21:58:24Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-145426-macos-27-3-avevideoencoder",
@@ -24438,7 +24470,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132322-macos-26-7-4-hfs",
       "title": "CVE-2026-132322 · macOS 26.7.4 · HFS · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 125,
       "component": "HFS",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -24446,9 +24478,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.hfs.kext. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.hfs.kext. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -24460,11 +24492,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T17:08:58Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132322-macos-27-3-hfs",
@@ -24562,7 +24594,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132491-macos-26-7-4-kernel",
       "title": "CVE-2026-132491 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 125,
       "component": "Kernel",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -24570,9 +24602,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -24584,11 +24616,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T17:08:58Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132491-macos-27-3-kernel",
@@ -24655,7 +24687,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132534-macos-26-7-4-kernel",
       "title": "CVE-2026-132534 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 125,
       "component": "Kernel",
       "boundary": "attacker-controlled timing across Apple privilege/state boundary",
@@ -24663,9 +24695,9 @@
       "primitive": "race condition",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -24677,11 +24709,11 @@
         "gate0",
         "patch-diff",
         "race",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T21:58:24Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132534-macos-27-3-kernel",
@@ -24779,7 +24811,7 @@
     {
       "id": "apple-cve-variant-cve-2026-145390-macos-26-7-4-udf",
       "title": "CVE-2026-145390 · macOS 26.7.4 · udf · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 125,
       "component": "udf",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -24787,9 +24819,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -24801,11 +24833,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T21:58:24Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-145390-macos-27-3-udf",
@@ -24872,7 +24904,7 @@
     {
       "id": "apple-cve-variant-cve-2026-145426-macos-26-7-4-avevideoencoder",
       "title": "CVE-2026-145426 · macOS 26.7.4 · AVEVideoEncoder · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 125,
       "component": "AVEVideoEncoder",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -24880,9 +24912,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff AVEVideoEncoder against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.driver.AppleAVE2. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff AVEVideoEncoder against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.driver.AppleAVE2. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -24894,11 +24926,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T21:58:24Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-145426-macos-27-3-avevideoencoder",
@@ -27539,10 +27571,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-17T15:58:17Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112581-macos-27-3-kernel",
@@ -27818,10 +27850,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-17T21:58:24Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132557-macos-27-3-smb",
@@ -28004,10 +28036,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-17T15:58:17Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-145391-macos-27-3-hfs",
@@ -33432,7 +33464,7 @@
     {
       "id": "apple-cve-variant-cve-2026-112581-macos-26-7-4-kernel",
       "title": "CVE-2026-112581 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 122,
       "component": "Kernel",
       "boundary": "unprivileged app to kernel information-disclosure boundary",
@@ -33440,9 +33472,9 @@
       "primitive": "kernel memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -33455,11 +33487,11 @@
         "information-disclosure",
         "kernel",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T15:58:17Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112581-macos-27-3-kernel",
@@ -33624,7 +33656,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132557-macos-26-7-4-smb",
       "title": "CVE-2026-132557 · macOS 26.7.4 · SMB · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 122,
       "component": "SMB",
       "boundary": "unprivileged app to kernel information-disclosure boundary",
@@ -33632,9 +33664,9 @@
       "primitive": "kernel memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.smbfs. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.smbfs. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -33647,11 +33679,11 @@
         "information-disclosure",
         "kernel",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T21:58:24Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132557-macos-27-3-smb",
@@ -33720,7 +33752,7 @@
     {
       "id": "apple-cve-variant-cve-2026-145391-macos-26-7-4-hfs",
       "title": "CVE-2026-145391 · macOS 26.7.4 · HFS · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 122,
       "component": "HFS",
       "boundary": "unprivileged app to kernel information-disclosure boundary",
@@ -33728,9 +33760,9 @@
       "primitive": "kernel memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.hfs.kext. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.hfs.kext. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -33743,11 +33775,11 @@
         "information-disclosure",
         "kernel",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T15:58:17Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-145391-macos-27-3-hfs",
@@ -44839,10 +44871,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112490-ios-26-7-4-kernel",
@@ -44932,10 +44964,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112491-ios-26-7-2-realitykit",
@@ -49990,10 +50022,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112550-macos-15-8-2-ncurses",
@@ -53214,10 +53246,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112578-macos-27-3-iokit",
@@ -53245,10 +53277,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112579-macos-15-8-4-cups",
@@ -53586,10 +53618,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112584-macos-27-3-kernel",
@@ -53865,10 +53897,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112588-macos-27-3-kernel",
@@ -54082,10 +54114,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112591-macos-27-3-bluetooth",
@@ -54175,10 +54207,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112592-macos-27-3-bluetooth",
@@ -64668,10 +64700,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112695-ios-26-7-2-webkit",
@@ -66338,10 +66370,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113884-macos-27-3-bluetooth",
@@ -66617,10 +66649,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113888-macos-27-3-exfat",
@@ -70111,37 +70143,6 @@
       "updated_at": "2026-12-14T21:26:00Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-113920-macos-27-3-coreaudio",
-      "title": "CVE-2026-113920 · macOS 27.3 · CoreAudio · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "CoreAudio",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-113920-macos-27-3-coreaudio: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-113920-macos-27-3-coreaudio -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150143"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-deferred",
-        "substatus-blocked"
-      ],
-      "updated_at": "2026-12-18T02:01:39Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-113920-other-27-3-coreaudio",
       "title": "CVE-2026-113920 · Other 27.3 · CoreAudio · miss review",
       "status": "needs-run",
@@ -70322,10 +70323,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113921-macos-27-3-kernel",
@@ -70539,10 +70540,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113925-macos-27-3-bluetooth",
@@ -70663,10 +70664,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113927-macos-27-3-iohidfamily",
@@ -70942,10 +70943,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113928-macos-27-3-apfs",
@@ -76007,10 +76008,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113998-macos-27-3-hfs",
@@ -78206,10 +78207,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132288-macos-27-3-smb",
@@ -80128,10 +80129,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132325-macos-27-3-cd9660",
@@ -80717,10 +80718,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132334-macos-27-3-kernel",
@@ -80903,10 +80904,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132336-macos-27-3-udf",
@@ -81337,10 +81338,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132343-macos-27-3-avevideoencoder",
@@ -81585,10 +81586,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132348-macos-27-3-udf",
@@ -82051,9 +82052,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-17T02:16:05Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132350-other-27-3-audio",
@@ -82515,10 +82516,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132355-macos-27-3-virtualization",
@@ -82701,10 +82702,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132357-macos-27-3-hfs",
@@ -82922,37 +82923,6 @@
         "substatus-needs-reach"
       ],
       "updated_at": "2026-12-16T16:17:18Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-132361-macos-27-3-webkit",
-      "title": "CVE-2026-132361 · macOS 27.3 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privacy_bypass/authorization bypass",
-      "primitive": "authorization bypass",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-132361-macos-27-3-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-132361-macos-27-3-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150143"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-deferred",
-        "substatus-blocked"
-      ],
-      "updated_at": "2026-12-18T02:01:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132362-macos-15-8-4-image-capture",
@@ -83228,10 +83198,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132366-macos-27-3-udf",
@@ -83321,10 +83291,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132367-macos-27-3-udf",
@@ -83414,10 +83384,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132368-macos-27-3-udf",
@@ -84686,9 +84656,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-17T04:13:55Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132400-other-27-3-coreui",
@@ -86762,10 +86732,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132416-macos-27-3-kernel",
@@ -89057,9 +89027,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-17T02:16:05Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132438-visionos-27-3-coreaudio",
@@ -89211,10 +89181,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132439-macos-27-3-kernel",
@@ -91446,10 +91416,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132460-macos-27-3-kernel",
@@ -91694,10 +91664,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132464-macos-27-3-bluetooth",
@@ -93275,10 +93245,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132485-macos-27-3-avevideoencoder",
@@ -93742,10 +93712,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132490-macos-27-3-avevideoencoder",
@@ -94678,68 +94648,6 @@
       "updated_at": "2026-12-14T21:26:00Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-132514-macos-27-3-webkit",
-      "title": "CVE-2026-132514 · macOS 27.3 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-132514-macos-27-3-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-132514-macos-27-3-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150143"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-deferred",
-        "substatus-blocked"
-      ],
-      "updated_at": "2026-12-18T02:01:39Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-132514-safari-27-3-webkit",
-      "title": "CVE-2026-132514 · Safari 27.3 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-132514-safari-27-3-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-132514-safari-27-3-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150149"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-deferred",
-        "substatus-blocked"
-      ],
-      "updated_at": "2026-12-18T02:01:39Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-132514-visionos-27-3-webkit",
       "title": "CVE-2026-132514 · visionOS 27.3 · WebKit · miss review",
       "status": "needs-run",
@@ -95110,37 +95018,6 @@
         "substatus-needs-target-map"
       ],
       "updated_at": "2026-12-14T21:26:00Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-132518-safari-27-3-webkit",
-      "title": "CVE-2026-132518 · Safari 27.3 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-132518-safari-27-3-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-132518-safari-27-3-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150149"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-deferred",
-        "substatus-blocked"
-      ],
-      "updated_at": "2026-12-18T02:01:39Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132518-visionos-27-3-webkit",
@@ -96904,10 +96781,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132533-macos-27-3-avevideoencoder",
@@ -97059,10 +96936,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132537-macos-27-3-kernel",
@@ -99074,10 +98951,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-145376-macos-27-3-apfs",
@@ -99229,10 +99106,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-145379-macos-27-3-udf",
@@ -99322,10 +99199,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-145380-macos-27-3-udf",
@@ -99508,10 +99385,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-145383-macos-27-3-wi-fi",
@@ -99911,10 +99788,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T23:02:03Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-145392-macos-27-3-hfs",
@@ -174417,10 +174294,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84548-macos-15-8-quick-look",
@@ -175564,10 +175441,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84560-tvos-27-bluetooth",
@@ -176469,10 +176346,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84569-macos-27-foundation",
@@ -176596,10 +176473,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84571-ios-27-coreui",
@@ -181037,10 +180914,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84613-tvos-27-bluetooth",
@@ -183858,10 +183735,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84632-ios-26-7-scenekit",
@@ -205617,7 +205494,7 @@
     {
       "id": "apple-cve-variant-cve-2026-112549-macos-26-7-4-kernel",
       "title": "CVE-2026-112549 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 110,
       "component": "Kernel",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -205625,9 +205502,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -205639,11 +205516,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T17:08:58Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112584-macos-15-8-4-kernel",
@@ -205680,7 +205557,7 @@
     {
       "id": "apple-cve-variant-cve-2026-112584-macos-26-7-4-kernel",
       "title": "CVE-2026-112584 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 110,
       "component": "Kernel",
       "boundary": "unprivileged app to kernel information-disclosure boundary",
@@ -205688,9 +205565,9 @@
       "primitive": "kernel memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -205703,11 +205580,11 @@
         "information-disclosure",
         "kernel",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112584-macos-27-3-kernel",
@@ -205874,7 +205751,7 @@
     {
       "id": "apple-cve-variant-cve-2026-113888-macos-26-7-4-exfat",
       "title": "CVE-2026-113888 · macOS 26.7.4 · exFAT · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 110,
       "component": "exFAT",
       "boundary": "unprivileged app to kernel information-disclosure boundary",
@@ -205882,9 +205759,9 @@
       "primitive": "kernel memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff exFAT against the vulnerable predecessor for macOS 26.7.4. Target images: /System/Library/ExtensionKit/Extensions/com.apple.fskit.exfat.appex/Contents/MacOS/com.apple.fskit.exfat, com.apple.filesystems.exfat. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff exFAT against the vulnerable predecessor for macOS 26.7.4. Target images: /System/Library/ExtensionKit/Extensions/com.apple.fskit.exfat.appex/Contents/MacOS/com.apple.fskit.exfat, com.apple.filesystems.exfat. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -205897,11 +205774,11 @@
         "information-disclosure",
         "kernel",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-113888-macos-27-3-exfat",
@@ -206004,7 +205881,7 @@
     {
       "id": "apple-cve-variant-cve-2026-113927-macos-26-7-4-iohidfamily",
       "title": "CVE-2026-113927 · macOS 26.7.4 · IOHIDFamily · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 110,
       "component": "IOHIDFamily",
       "boundary": "unprivileged app to kernel information-disclosure boundary",
@@ -206012,9 +205889,9 @@
       "primitive": "kernel memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff IOHIDFamily against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.iokit.IOHIDFamily. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff IOHIDFamily against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.iokit.IOHIDFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -206027,11 +205904,11 @@
         "information-disclosure",
         "kernel",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-113927-macos-27-3-iohidfamily",
@@ -206164,7 +206041,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132336-macos-26-7-4-udf",
       "title": "CVE-2026-132336 · macOS 26.7.4 · udf · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 110,
       "component": "udf",
       "boundary": "unprivileged app to kernel information-disclosure boundary",
@@ -206172,9 +206049,9 @@
       "primitive": "kernel memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -206187,11 +206064,11 @@
         "information-disclosure",
         "kernel",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132336-macos-27-3-udf",
@@ -206291,7 +206168,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132416-macos-26-7-4-kernel",
       "title": "CVE-2026-132416 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 110,
       "component": "Kernel",
       "boundary": "unprivileged app to kernel information-disclosure boundary",
@@ -206299,9 +206176,9 @@
       "primitive": "kernel memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -206314,11 +206191,11 @@
         "information-disclosure",
         "kernel",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132416-macos-27-3-kernel",
@@ -216520,7 +216397,7 @@
     {
       "id": "apple-cve-variant-cve-2026-112489-macos-26-7-4-kernel",
       "title": "CVE-2026-112489 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "Kernel",
       "boundary": "Apple CVE variant boundary pending structured taxonomy",
@@ -216528,9 +216405,9 @@
       "primitive": "availability",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -216541,11 +216418,11 @@
         "apple-cve",
         "gate0",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T15:58:17Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112517-macos-27-2-kernel",
@@ -216798,7 +216675,7 @@
     {
       "id": "apple-cve-variant-cve-2026-112588-macos-26-7-4-kernel",
       "title": "CVE-2026-112588 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "Kernel",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -216806,9 +216683,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -216820,11 +216697,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T15:58:17Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112588-macos-27-3-kernel",
@@ -216891,7 +216768,7 @@
     {
       "id": "apple-cve-variant-cve-2026-112592-macos-26-7-4-bluetooth",
       "title": "CVE-2026-112592 · macOS 26.7.4 · Bluetooth · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "Bluetooth",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -216899,9 +216776,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 26.7.4. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 26.7.4. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -216913,11 +216790,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T15:58:17Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112592-macos-27-3-bluetooth",
@@ -217077,7 +216954,7 @@
     {
       "id": "apple-cve-variant-cve-2026-112694-macos-26-7-4-kernel",
       "title": "CVE-2026-112694 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "Kernel",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -217085,9 +216962,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -217099,11 +216976,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T17:08:58Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-113923-macos-27-3-apple-neural-engine",
@@ -217170,7 +217047,7 @@
     {
       "id": "apple-cve-variant-cve-2026-113928-macos-26-7-4-apfs",
       "title": "CVE-2026-113928 · macOS 26.7.4 · APFS · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "APFS",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -217178,9 +217055,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff APFS against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.apfs. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff APFS against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.apfs. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -217192,11 +217069,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T17:08:58Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-113928-macos-27-3-apfs",
@@ -217480,7 +217357,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132348-macos-26-7-4-udf",
       "title": "CVE-2026-132348 · macOS 26.7.4 · udf · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "udf",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -217488,9 +217365,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -217502,11 +217379,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T15:58:17Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132348-macos-27-3-udf",
@@ -217573,7 +217450,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132366-macos-26-7-4-udf",
       "title": "CVE-2026-132366 · macOS 26.7.4 · udf · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "udf",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -217581,9 +217458,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -217595,11 +217472,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T15:58:17Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132366-macos-27-3-udf",
@@ -217666,7 +217543,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132368-macos-26-7-4-udf",
       "title": "CVE-2026-132368 · macOS 26.7.4 · udf · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "udf",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -217674,9 +217551,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -217688,11 +217565,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T15:58:17Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132368-macos-27-3-udf",
@@ -217759,7 +217636,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132439-macos-26-7-4-kernel",
       "title": "CVE-2026-132439 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "Kernel",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -217767,9 +217644,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -217781,11 +217658,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T17:08:58Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132439-macos-27-3-kernel",
@@ -217883,7 +217760,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132490-macos-26-7-4-avevideoencoder",
       "title": "CVE-2026-132490 · macOS 26.7.4 · AVEVideoEncoder · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "AVEVideoEncoder",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -217891,9 +217768,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff AVEVideoEncoder against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.driver.AppleAVE2. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff AVEVideoEncoder against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.driver.AppleAVE2. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -217905,11 +217782,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T17:08:58Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132490-macos-27-3-avevideoencoder",
@@ -218007,7 +217884,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132537-macos-26-7-4-kernel",
       "title": "CVE-2026-132537 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "Kernel",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -218015,9 +217892,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -218029,11 +217906,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T17:08:58Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132537-macos-27-3-kernel",
@@ -218131,7 +218008,7 @@
     {
       "id": "apple-cve-variant-cve-2026-145380-macos-26-7-4-udf",
       "title": "CVE-2026-145380 · macOS 26.7.4 · udf · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "udf",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -218139,9 +218016,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -218153,11 +218030,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T15:58:17Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-145380-macos-27-3-udf",
@@ -218255,7 +218132,7 @@
     {
       "id": "apple-cve-variant-cve-2026-145392-macos-26-7-4-hfs",
       "title": "CVE-2026-145392 · macOS 26.7.4 · HFS · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 102,
       "component": "HFS",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -218263,9 +218140,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.hfs.kext. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.hfs.kext. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -218277,11 +218154,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T21:58:24Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-145392-macos-27-3-hfs",
@@ -226710,7 +226587,7 @@
     {
       "id": "apple-cve-variant-cve-2026-113925-macos-26-7-4-bluetooth",
       "title": "CVE-2026-113925 · macOS 26.7.4 · Bluetooth · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 100,
       "component": "Bluetooth",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -226718,9 +226595,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 26.7.4. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 26.7.4. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -226732,11 +226609,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T17:08:58Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-113925-macos-27-3-bluetooth",
@@ -227888,7 +227765,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132533-macos-26-7-4-avevideoencoder",
       "title": "CVE-2026-132533 · macOS 26.7.4 · AVEVideoEncoder · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 100,
       "component": "AVEVideoEncoder",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -227896,9 +227773,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff AVEVideoEncoder against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.driver.AppleAVE2. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff AVEVideoEncoder against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.driver.AppleAVE2. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -227910,11 +227787,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T21:58:24Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132533-macos-27-3-avevideoencoder",
@@ -227981,7 +227858,7 @@
     {
       "id": "apple-cve-variant-cve-2026-145376-macos-26-7-4-apfs",
       "title": "CVE-2026-145376 · macOS 26.7.4 · APFS · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 100,
       "component": "APFS",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -227989,9 +227866,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff APFS against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.apfs. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff APFS against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.apfs. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -228003,11 +227880,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T21:58:24Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-145376-macos-27-3-apfs",
@@ -228136,7 +228013,7 @@
     {
       "id": "apple-cve-variant-cve-2026-145379-macos-26-7-4-udf",
       "title": "CVE-2026-145379 · macOS 26.7.4 · udf · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 100,
       "component": "udf",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -228144,9 +228021,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -228158,11 +228035,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T21:58:24Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-145379-macos-27-3-udf",
@@ -233150,7 +233027,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84568-macos-27-autofs",
       "title": "CVE-2026-84568 · macOS 27 · autofs · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 97,
       "component": "autofs",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -233158,9 +233035,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff autofs against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/automount, /usr/libexec/automountd, com.apple.filesystems.autofs. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff autofs against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/automount, /usr/libexec/automountd, com.apple.filesystems.autofs. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side; refresh the public PoC against the current target and record exact-fixed-CVE replay vs residual current-build variant before submission work",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -233175,17 +233052,17 @@
         "patch-diff",
         "privilege-escalation",
         "public-poc",
-        "status-needs-diff",
+        "status-diffed",
         "strong-public-poc",
-        "substatus-queued-diff",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84631-macos-27-bluetooth",
       "title": "CVE-2026-84631 · macOS 27 · Bluetooth · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 97,
       "component": "Bluetooth",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -233193,9 +233070,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -233207,11 +233084,11 @@
         "gate0",
         "patch-diff",
         "privilege-escalation",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-86894-macos-27-libxpc",
@@ -251294,7 +251171,7 @@
     {
       "id": "apple-cve-variant-cve-2026-112490-macos-26-7-4-kernel",
       "title": "CVE-2026-112490 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 90,
       "component": "Kernel",
       "boundary": "Apple CVE variant boundary pending structured taxonomy",
@@ -251302,9 +251179,9 @@
       "primitive": "availability",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -251315,11 +251192,11 @@
         "apple-cve",
         "gate0",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112501-macos-27-2-kernel",
@@ -251668,7 +251545,7 @@
     {
       "id": "apple-cve-variant-cve-2026-113921-macos-26-7-4-kernel",
       "title": "CVE-2026-113921 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 90,
       "component": "Kernel",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -251676,9 +251553,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -251690,11 +251567,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-113921-macos-27-3-kernel",
@@ -251917,7 +251794,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132325-macos-26-7-4-cd9660",
       "title": "CVE-2026-132325 · macOS 26.7.4 · cd9660 · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 90,
       "component": "cd9660",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -251925,9 +251802,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff cd9660 against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.cd9660. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff cd9660 against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.cd9660. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -251939,11 +251816,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132325-macos-27-3-cd9660",
@@ -252010,7 +251887,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132334-macos-26-7-4-kernel",
       "title": "CVE-2026-132334 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 90,
       "component": "Kernel",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -252018,9 +251895,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -252032,11 +251909,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132334-macos-27-3-kernel",
@@ -252103,7 +251980,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132355-macos-26-7-4-kernel",
       "title": "CVE-2026-132355 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 90,
       "component": "Kernel",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -252111,9 +251988,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -252125,11 +252002,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132402-macos-15-8-4-storage",
@@ -252707,7 +252584,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132460-macos-26-7-4-kernel",
       "title": "CVE-2026-132460 · macOS 26.7.4 · Kernel · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 90,
       "component": "Kernel",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -252715,9 +252592,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -252729,11 +252606,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132460-macos-27-3-kernel",
@@ -252929,7 +252806,7 @@
     {
       "id": "apple-cve-variant-cve-2026-145383-macos-26-7-4-wi-fi",
       "title": "CVE-2026-145383 · macOS 26.7.4 · Wi-Fi · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 90,
       "component": "Wi-Fi",
       "boundary": "App Sandbox to protected user data/TCC boundary",
@@ -252937,9 +252814,9 @@
       "primitive": "authorization bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Wi-Fi against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.iokit.IO80211Family, com.apple.driver.AppleBCMWLANCore. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Wi-Fi against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.iokit.IO80211Family, com.apple.driver.AppleBCMWLANCore. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -252951,12 +252828,12 @@
         "auth-bypass",
         "gate0",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-145383-macos-27-3-wi-fi",
@@ -255186,7 +255063,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84560-macos-27-bluetooth",
       "title": "CVE-2026-84560 · macOS 27 · Bluetooth · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 90,
       "component": "Bluetooth",
       "boundary": "App Sandbox to protected user data/TCC boundary",
@@ -255194,9 +255071,9 @@
       "primitive": "authorization bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -255208,12 +255085,12 @@
         "auth-bypass",
         "gate0",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84560-tvos-27-bluetooth",
@@ -260157,7 +260034,7 @@
     {
       "id": "apple-cve-variant-cve-2026-112578-macos-26-7-4-iokit",
       "title": "CVE-2026-112578 · macOS 26.7.4 · IOKit · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 85,
       "component": "IOKit",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -260165,9 +260042,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff IOKit against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.iokit.IOKit, com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff IOKit against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.iokit.IOKit, com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -260179,16 +260056,16 @@
         "gate0",
         "patch-diff",
         "privilege-escalation",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-18T01:31:35Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112578-macos-27-3-iokit",
       "title": "CVE-2026-112578 · macOS 27.3 · IOKit · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 85,
       "component": "IOKit",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -260196,9 +260073,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff IOKit against the vulnerable predecessor for macOS 27.3. Target images: com.apple.iokit.IOKit, com.apple.kernel. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff IOKit against the vulnerable predecessor for macOS 27.3. Target images: com.apple.iokit.IOKit, com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -260210,11 +260087,11 @@
         "gate0",
         "patch-diff",
         "privilege-escalation",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-18T01:31:35Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112607-macos-27-2-mdnsresponder",
@@ -261761,7 +261638,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132357-macos-26-7-4-hfs",
       "title": "CVE-2026-132357 · macOS 26.7.4 · HFS · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 85,
       "component": "HFS",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -261769,9 +261646,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.hfs.kext. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.hfs.kext. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -261783,11 +261660,11 @@
         "gate0",
         "patch-diff",
         "privilege-escalation",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132357-macos-27-3-hfs",
@@ -262071,7 +261948,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132464-macos-26-7-4-bluetooth",
       "title": "CVE-2026-132464 · macOS 26.7.4 · Bluetooth · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 85,
       "component": "Bluetooth",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -262079,9 +261956,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 26.7.4. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 26.7.4. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -262093,11 +261970,11 @@
         "gate0",
         "patch-diff",
         "privilege-escalation",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132464-macos-27-3-bluetooth",
@@ -291665,7 +291542,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132288-macos-26-7-4-smb",
       "title": "CVE-2026-132288 · macOS 26.7.4 · SMB · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 70,
       "component": "SMB",
       "boundary": "downloaded app to Gatekeeper/quarantine policy boundary",
@@ -291673,9 +291550,9 @@
       "primitive": "policy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.smbfs. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff SMB against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.smbfs. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -291688,11 +291565,11 @@
         "gatekeeper",
         "patch-diff",
         "policy-bypass",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132288-macos-27-3-smb",
@@ -294760,7 +294637,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84570-macos-27-autofs",
       "title": "CVE-2026-84570 · macOS 27 · autofs · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 70,
       "component": "autofs",
       "boundary": "downloaded app to Gatekeeper/quarantine policy boundary",
@@ -294768,9 +294645,9 @@
       "primitive": "policy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff autofs against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/automount, /usr/libexec/automountd, com.apple.filesystems.autofs. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff autofs against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/automount, /usr/libexec/automountd, com.apple.filesystems.autofs. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side; refresh the public PoC against the current target and record exact-fixed-CVE replay vs residual current-build variant before submission work",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -294785,12 +294662,12 @@
         "patch-diff",
         "policy-bypass",
         "public-poc",
-        "status-needs-diff",
+        "status-diffed",
         "strong-public-poc",
-        "substatus-queued-diff",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84573-macos-27-mail",
@@ -307533,7 +307410,7 @@
     {
       "id": "apple-cve-variant-cve-2026-112591-macos-26-7-4-bluetooth",
       "title": "CVE-2026-112591 · macOS 26.7.4 · Bluetooth · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 65,
       "component": "Bluetooth",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -307541,9 +307418,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 26.7.4. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 26.7.4. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -307555,11 +307432,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112591-macos-27-3-bluetooth",
@@ -308560,7 +308437,7 @@
     {
       "id": "apple-cve-variant-cve-2026-113998-macos-26-7-4-hfs",
       "title": "CVE-2026-113998 · macOS 26.7.4 · HFS · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 65,
       "component": "HFS",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -308568,9 +308445,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.hfs.kext. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff HFS against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.hfs.kext. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -308582,11 +308459,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-113998-macos-27-3-hfs",
@@ -309366,7 +309243,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132343-macos-26-7-4-avevideoencoder",
       "title": "CVE-2026-132343 · macOS 26.7.4 · AVEVideoEncoder · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 65,
       "component": "AVEVideoEncoder",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -309374,9 +309251,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff AVEVideoEncoder against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.driver.AppleAVE2. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff AVEVideoEncoder against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.driver.AppleAVE2. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -309388,11 +309265,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132343-macos-27-3-avevideoencoder",
@@ -309676,7 +309553,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132367-macos-26-7-4-udf",
       "title": "CVE-2026-132367 · macOS 26.7.4 · udf · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 65,
       "component": "udf",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -309684,9 +309561,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -309698,11 +309575,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132367-macos-27-3-udf",
@@ -310056,9 +309933,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff CoreUI against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/PrivateFrameworks/CoreUI.framework/CoreUI. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff CoreUI against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/PrivateFrameworks/CoreUI.framework/CoreUI, /System/Library/PrivateFrameworks/CoreUI.framework/Versions/A/CoreUI. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -310071,10 +309948,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T04:13:55Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132400-other-27-3-coreui",
@@ -311226,7 +311103,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132485-macos-26-7-4-avevideoencoder",
       "title": "CVE-2026-132485 · macOS 26.7.4 · AVEVideoEncoder · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 65,
       "component": "AVEVideoEncoder",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -311234,9 +311111,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff AVEVideoEncoder against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.driver.AppleAVE2. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff AVEVideoEncoder against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.driver.AppleAVE2. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -311248,11 +311125,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132485-macos-27-3-avevideoencoder",
@@ -313810,7 +313687,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84547-macos-27-bluetooth",
       "title": "CVE-2026-84547 · macOS 27 · Bluetooth · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 65,
       "component": "Bluetooth",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -313818,9 +313695,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -313832,11 +313709,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84548-macos-27-quick-look",
@@ -314089,7 +313966,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84613-macos-27-bluetooth",
       "title": "CVE-2026-84613 · macOS 27 · Bluetooth · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 65,
       "component": "Bluetooth",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -314097,9 +313974,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 27. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -314111,11 +313988,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T16:16:52Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84616-macos-27-avevideoencoder",
@@ -322867,9 +322744,9 @@
       "primitive": "process memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Audio against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/AudioToolbox.framework/AudioToolbox, /System/Library/Frameworks/CoreAudio.framework/CoreAudio. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Audio against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/AudioToolbox.framework/AudioToolbox, /System/Library/Frameworks/CoreAudio.framework/CoreAudio, /System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -322882,10 +322759,10 @@
         "information-disclosure",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T02:16:05Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132350-other-27-3-audio",
@@ -323146,9 +323023,9 @@
       "primitive": "process memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff CoreAudio against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/CoreAudio.framework/CoreAudio, /System/Library/Frameworks/AudioToolbox.framework/AudioToolbox. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff CoreAudio against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/CoreAudio.framework/CoreAudio, /System/Library/Frameworks/AudioToolbox.framework/AudioToolbox, /System/Library/Frameworks/CoreAudio.framework/Versions/A/CoreAudio. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -323161,10 +323038,10 @@
         "information-disclosure",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T02:16:05Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132513-macos-27-3-webrtc",
@@ -334335,7 +334212,7 @@
     {
       "id": "apple-cve-variant-cve-2026-113884-macos-26-7-4-bluetooth",
       "title": "CVE-2026-113884 · macOS 26.7.4 · Bluetooth · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 50,
       "component": "Bluetooth",
       "boundary": "attacker-controlled path to Apple file access boundary",
@@ -334343,9 +334220,9 @@
       "primitive": "path handling",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 26.7.4. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff Bluetooth against the vulnerable predecessor for macOS 26.7.4. Target images: /usr/sbin/bluetoothd, /System/Library/Frameworks/CoreBluetooth.framework/CoreBluetooth, /System/Library/Frameworks/IOBluetooth.framework/IOBluetooth, com.apple.iokit.IOBluetoothFamily. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -334357,11 +334234,11 @@
         "file-read",
         "gate0",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-18T02:42:58Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-113884-macos-27-3-bluetooth",
