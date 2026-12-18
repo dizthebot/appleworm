@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-18T03:12:51Z",
+  "updated_at": "2026-12-18T03:54:06Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-18T02:42:58Z"
+      "last_seen": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-security-releases",
@@ -13685,6 +13685,90 @@
       ],
       "yield_tier": "D",
       "updated_at": "2026-11-05T15:18:52Z"
+    },
+    {
+      "id": "feed-github-search-sptm-kernelcache-6731941fea30",
+      "title": "Pikseel/UnderG-SPTM-Smart-Personel-Task-Manager-: OOAD Project: SPTM",
+      "status": "new",
+      "priority": 30,
+      "component": "Apple",
+      "boundary": "local app to Apple service",
+      "bug_class": "unknown",
+      "bug_class_source": "title-inferred",
+      "primitive": "OOAD Project: SPTM",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "OOAD Project: SPTM",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-sptm-kernelcache"
+      ],
+      "urls": [
+        "https://github.com/Pikseel/UnderG-SPTM-Smart-Personel-Task-Manager-"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-18T03:12:49Z"
+    },
+    {
+      "id": "feed-github-search-sptm-kernelcache-a184f84aa0ac",
+      "title": "sanyafakelag/Amfetamine: Semi-tethered iOS 14 jailbreak powered by Hemlock, Fugu14 & libhooker with offline kernelcache support for tethered downgrades",
+      "status": "new",
+      "priority": 30,
+      "component": "kernel",
+      "boundary": "unprivileged app to kernel",
+      "bug_class": "kernel",
+      "bug_class_source": "title-inferred",
+      "primitive": "Semi-tethered iOS 14 jailbreak powered by Hemlock, Fugu14 & libhooker with offline kernelcache support for tethered downgrades",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "Semi-tethered iOS 14 jailbreak powered by Hemlock, Fugu14 & libhooker with offline kernelcache support for tethered downgrades",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-sptm-kernelcache"
+      ],
+      "urls": [
+        "https://github.com/sanyafakelag/Amfetamine"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-18T03:12:49Z"
+    },
+    {
+      "id": "feed-github-search-ios-security-research-9f50e9baa72f",
+      "title": "Sailu5/Mobile-Security-Research-Framework: Android and iOS focused Mobile Security Research Framework",
+      "status": "new",
+      "priority": 30,
+      "component": "Security",
+      "boundary": "local app to Apple service",
+      "bug_class": "unknown",
+      "bug_class_source": "title-inferred",
+      "primitive": "Android and iOS focused Mobile Security Research Framework",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "Android and iOS focused Mobile Security Research Framework",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-ios-security-research"
+      ],
+      "urls": [
+        "https://github.com/Sailu5/Mobile-Security-Research-Framework"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-18T03:12:50Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112411-macos-27-3-compression",
@@ -53680,10 +53764,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112586-macos-26-7-4-xsan",
@@ -53711,10 +53795,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112586-macos-27-3-xsan",
@@ -53742,10 +53826,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112587-macos-15-8-4-xsan",
@@ -53773,10 +53857,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112587-macos-26-7-4-xsan",
@@ -53804,10 +53888,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112587-macos-27-3-xsan",
@@ -53835,10 +53919,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112588-macos-15-8-4-kernel",
@@ -83074,10 +83158,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-missing-version-cache"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132365-macos-26-7-4-xsan",
@@ -83105,10 +83189,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132365-macos-27-3-xsan",
@@ -83136,10 +83220,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132366-macos-15-8-4-udf",
@@ -89001,37 +89085,6 @@
       "updated_at": "2026-12-14T23:02:03Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-132438-macos-27-3-coreaudio",
-      "title": "CVE-2026-132438 · macOS 27.3 · CoreAudio · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "CoreAudio",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "information_disclosure/process memory disclosure",
-      "primitive": "process memory disclosure",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-132438-macos-27-3-coreaudio: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-132438-macos-27-3-coreaudio -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150143"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
-      ],
-      "updated_at": "2026-12-18T02:42:58Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-132438-visionos-27-3-coreaudio",
       "title": "CVE-2026-132438 · visionOS 27.3 · CoreAudio · miss review",
       "status": "needs-run",
@@ -93375,37 +93428,6 @@
       "updated_at": "2026-12-14T23:02:03Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-132486-macos-27-3-libxpc",
-      "title": "CVE-2026-132486 · macOS 27.3 · libxpc · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "libxpc",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "sandbox_escape/sandbox escape",
-      "primitive": "sandbox escape",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-132486-macos-27-3-libxpc: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-132486-macos-27-3-libxpc -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150143"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
-      ],
-      "updated_at": "2026-12-14T21:26:00Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-132487-macos-27-3-xsan",
       "title": "CVE-2026-132487 · macOS 27.3 · Xsan · miss review",
       "status": "needs-run",
@@ -93431,10 +93453,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-needs-diff",
+        "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-14T20:11:36Z"
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132488-macos-15-8-4-shortcuts",
@@ -94550,9 +94572,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132513-safari-27-3-webrtc",
@@ -94581,9 +94603,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132513-visionos-27-3-webrtc",
@@ -201246,93 +201268,6 @@
       "updated_at": "2026-12-17T17:08:58Z"
     },
     {
-      "id": "apple-cve-target-map-cve-2026-112586-macos-15-8-4-xsan",
-      "title": "CVE-2026-112586 · macOS 15.8.4 · Xsan · target-map repair",
-      "status": "needs-run",
-      "priority": 110,
-      "component": "Xsan",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/kernel memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-112586 (macOS 15.8.4, component=Xsan): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150145"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-17T15:58:17Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-112586-macos-26-7-4-xsan",
-      "title": "CVE-2026-112586 · macOS 26.7.4 · Xsan · target-map repair",
-      "status": "needs-run",
-      "priority": 110,
-      "component": "Xsan",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/kernel memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-112586 (macOS 26.7.4, component=Xsan): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150144"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-17T15:58:17Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-112586-macos-27-3-xsan",
-      "title": "CVE-2026-112586 · macOS 27.3 · Xsan · target-map repair",
-      "status": "needs-run",
-      "priority": 110,
-      "component": "Xsan",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/kernel memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-112586 (macOS 27.3, component=Xsan): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150143"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-17T15:58:17Z"
-    },
-    {
       "id": "apple-cve-target-map-cve-2026-112665-ios-26-7-2-kernel",
       "title": "CVE-2026-112665 · iOS 26.7.2 · Kernel · target-map repair",
       "status": "needs-run",
@@ -202180,35 +202115,6 @@
         "target-map"
       ],
       "updated_at": "2026-12-14T19:10:19Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-132487-macos-27-3-xsan",
-      "title": "CVE-2026-132487 · macOS 27.3 · Xsan · target-map repair",
-      "status": "needs-run",
-      "priority": 110,
-      "component": "Xsan",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "information_disclosure/kernel memory disclosure",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-132487 (macOS 27.3, component=Xsan): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150143"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T19:08:53Z"
     },
     {
       "id": "apple-cve-target-map-cve-2026-28819-ios-18-7-9-wi-fi",
@@ -205619,6 +205525,68 @@
       "updated_at": "2026-12-14T20:11:36Z"
     },
     {
+      "id": "apple-cve-variant-cve-2026-112586-macos-26-7-4-xsan",
+      "title": "CVE-2026-112586 · macOS 26.7.4 · Xsan · variant hunt",
+      "status": "new",
+      "priority": 110,
+      "component": "Xsan",
+      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Xsan against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.acfs. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/150144"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "memory-corruption",
+        "patch-diff",
+        "status-needs-diff",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-18T03:54:06Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-112586-macos-27-3-xsan",
+      "title": "CVE-2026-112586 · macOS 27.3 · Xsan · variant hunt",
+      "status": "new",
+      "priority": 110,
+      "component": "Xsan",
+      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Xsan against the vulnerable predecessor for macOS 27.3. Target images: com.apple.filesystems.acfs. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/150143"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "memory-corruption",
+        "patch-diff",
+        "status-needs-diff",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-18T03:54:06Z"
+    },
+    {
       "id": "apple-cve-variant-cve-2026-112657-macos-15-8-4-kernel",
       "title": "CVE-2026-112657 · macOS 15.8.4 · Kernel · variant hunt",
       "status": "new",
@@ -206292,6 +206260,38 @@
         "variant-hunt"
       ],
       "updated_at": "2026-12-15T02:19:39Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-132487-macos-27-3-xsan",
+      "title": "CVE-2026-132487 · macOS 27.3 · Xsan · variant hunt",
+      "status": "new",
+      "priority": 110,
+      "component": "Xsan",
+      "boundary": "unprivileged app to kernel information-disclosure boundary",
+      "bug_class": "information_disclosure/kernel memory disclosure",
+      "primitive": "kernel memory disclosure",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Xsan against the vulnerable predecessor for macOS 27.3. Target images: com.apple.filesystems.acfs. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/150143"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "information-disclosure",
+        "kernel",
+        "patch-diff",
+        "status-needs-diff",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-28819-macos-26-5-wi-fi",
@@ -212375,93 +212375,6 @@
       "updated_at": "2026-12-03T18:03:17Z"
     },
     {
-      "id": "apple-cve-target-map-cve-2026-112587-macos-15-8-4-xsan",
-      "title": "CVE-2026-112587 · macOS 15.8.4 · Xsan · target-map repair",
-      "status": "needs-run",
-      "priority": 102,
-      "component": "Xsan",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/kernel memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-112587 (macOS 15.8.4, component=Xsan): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150145"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-17T15:58:17Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-112587-macos-26-7-4-xsan",
-      "title": "CVE-2026-112587 · macOS 26.7.4 · Xsan · target-map repair",
-      "status": "needs-run",
-      "priority": 102,
-      "component": "Xsan",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/kernel memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-112587 (macOS 26.7.4, component=Xsan): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150144"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-17T15:58:17Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-112587-macos-27-3-xsan",
-      "title": "CVE-2026-112587 · macOS 27.3 · Xsan · target-map repair",
-      "status": "needs-run",
-      "priority": 102,
-      "component": "Xsan",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/kernel memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-112587 (macOS 27.3, component=Xsan): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150143"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-17T15:58:17Z"
-    },
-    {
       "id": "apple-cve-target-map-cve-2026-112595-ios-27-2-thread",
       "title": "CVE-2026-112595 · iOS 27.2 · Thread · target-map repair",
       "status": "needs-run",
@@ -216640,6 +216553,68 @@
         "variant-hunt"
       ],
       "updated_at": "2026-12-17T15:58:17Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-112587-macos-26-7-4-xsan",
+      "title": "CVE-2026-112587 · macOS 26.7.4 · Xsan · variant hunt",
+      "status": "new",
+      "priority": 102,
+      "component": "Xsan",
+      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Xsan against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.acfs. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/150144"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "memory-corruption",
+        "patch-diff",
+        "status-needs-diff",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-18T03:54:06Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-112587-macos-27-3-xsan",
+      "title": "CVE-2026-112587 · macOS 27.3 · Xsan · variant hunt",
+      "status": "new",
+      "priority": 102,
+      "component": "Xsan",
+      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Xsan against the vulnerable predecessor for macOS 27.3. Target images: com.apple.filesystems.acfs. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/150143"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "memory-corruption",
+        "patch-diff",
+        "status-needs-diff",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112588-macos-15-8-4-kernel",
@@ -240903,93 +240878,6 @@
       "updated_at": "2026-12-14T19:08:53Z"
     },
     {
-      "id": "apple-cve-target-map-cve-2026-132365-macos-15-8-4-xsan",
-      "title": "CVE-2026-132365 · macOS 15.8.4 · Xsan · target-map repair",
-      "status": "needs-run",
-      "priority": 90,
-      "component": "Xsan",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/kernel memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-132365 (macOS 15.8.4, component=Xsan): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150145"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T19:08:53Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-132365-macos-26-7-4-xsan",
-      "title": "CVE-2026-132365 · macOS 26.7.4 · Xsan · target-map repair",
-      "status": "needs-run",
-      "priority": 90,
-      "component": "Xsan",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/kernel memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-132365 (macOS 26.7.4, component=Xsan): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150144"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T19:08:53Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-132365-macos-27-3-xsan",
-      "title": "CVE-2026-132365 · macOS 27.3 · Xsan · target-map repair",
-      "status": "needs-run",
-      "priority": 90,
-      "component": "Xsan",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/kernel memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-132365 (macOS 27.3, component=Xsan): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150143"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-14T19:08:53Z"
-    },
-    {
       "id": "apple-cve-target-map-cve-2026-132384-xcode-27-3-xcode-cloud",
       "title": "CVE-2026-132384 · Xcode 27.3 · Xcode Cloud · target-map repair",
       "status": "needs-run",
@@ -252007,6 +251895,68 @@
         "variant-hunt"
       ],
       "updated_at": "2026-12-18T02:42:58Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-132365-macos-26-7-4-xsan",
+      "title": "CVE-2026-132365 · macOS 26.7.4 · Xsan · variant hunt",
+      "status": "new",
+      "priority": 90,
+      "component": "Xsan",
+      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Xsan against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.acfs. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/150144"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "memory-corruption",
+        "patch-diff",
+        "status-needs-diff",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-18T03:54:06Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-132365-macos-27-3-xsan",
+      "title": "CVE-2026-132365 · macOS 27.3 · Xsan · variant hunt",
+      "status": "new",
+      "priority": 90,
+      "component": "Xsan",
+      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
+      "bug_class": "memory_corruption/kernel memory corruption",
+      "primitive": "kernel memory corruption",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Xsan against the vulnerable predecessor for macOS 27.3. Target images: com.apple.filesystems.acfs. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/150143"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "memory-corruption",
+        "patch-diff",
+        "status-needs-diff",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132402-macos-15-8-4-storage",
@@ -323054,9 +323004,9 @@
       "primitive": "process memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff WebRTC against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU. WebKit Bugzilla IDs: 328459. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff WebRTC against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU, /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit. WebKit Bugzilla IDs: 328459. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -323069,10 +323019,10 @@
         "information-disclosure",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132513-safari-27-3-webrtc",
@@ -323085,9 +323035,9 @@
       "primitive": "process memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff WebRTC against the vulnerable predecessor for Safari 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU. WebKit Bugzilla IDs: 328459. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff WebRTC against the vulnerable predecessor for Safari 27.3. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU, /System/Library/Frameworks/WebKit.framework/Versions/A/WebKit. WebKit Bugzilla IDs: 328459. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -323100,10 +323050,10 @@
         "information-disclosure",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-15T19:00:22Z"
+      "updated_at": "2026-12-18T03:54:06Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132530-macos-27-3-imageio",
@@ -336606,90 +336556,6 @@
         "variant-hunt"
       ],
       "updated_at": "2026-10-28T14:41:54Z"
-    },
-    {
-      "id": "feed-github-search-sptm-kernelcache-6731941fea30",
-      "title": "Pikseel/UnderG-SPTM-Smart-Personel-Task-Manager-: OOAD Project: SPTM",
-      "status": "new",
-      "priority": 30,
-      "component": "Apple",
-      "boundary": "local app to Apple service",
-      "bug_class": "unknown",
-      "bug_class_source": "title-inferred",
-      "primitive": "OOAD Project: SPTM",
-      "attacker_model": "malicious app / local attacker",
-      "preconditions": "stock macOS, SIP enabled",
-      "harness_idea": "OOAD Project: SPTM",
-      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
-      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
-      "source_ids": [
-        "github-search-sptm-kernelcache"
-      ],
-      "urls": [
-        "https://github.com/Pikseel/UnderG-SPTM-Smart-Personel-Task-Manager-"
-      ],
-      "tags": [
-        "feed",
-        "github-search",
-        "unvetted-external"
-      ],
-      "updated_at": "2026-12-18T03:12:49Z"
-    },
-    {
-      "id": "feed-github-search-sptm-kernelcache-a184f84aa0ac",
-      "title": "sanyafakelag/Amfetamine: Semi-tethered iOS 14 jailbreak powered by Hemlock, Fugu14 & libhooker with offline kernelcache support for tethered downgrades",
-      "status": "new",
-      "priority": 30,
-      "component": "kernel",
-      "boundary": "unprivileged app to kernel",
-      "bug_class": "kernel",
-      "bug_class_source": "title-inferred",
-      "primitive": "Semi-tethered iOS 14 jailbreak powered by Hemlock, Fugu14 & libhooker with offline kernelcache support for tethered downgrades",
-      "attacker_model": "malicious app / local attacker",
-      "preconditions": "stock macOS, SIP enabled",
-      "harness_idea": "Semi-tethered iOS 14 jailbreak powered by Hemlock, Fugu14 & libhooker with offline kernelcache support for tethered downgrades",
-      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
-      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
-      "source_ids": [
-        "github-search-sptm-kernelcache"
-      ],
-      "urls": [
-        "https://github.com/sanyafakelag/Amfetamine"
-      ],
-      "tags": [
-        "feed",
-        "github-search",
-        "unvetted-external"
-      ],
-      "updated_at": "2026-12-18T03:12:49Z"
-    },
-    {
-      "id": "feed-github-search-ios-security-research-9f50e9baa72f",
-      "title": "Sailu5/Mobile-Security-Research-Framework: Android and iOS focused Mobile Security Research Framework",
-      "status": "new",
-      "priority": 30,
-      "component": "Security",
-      "boundary": "local app to Apple service",
-      "bug_class": "unknown",
-      "bug_class_source": "title-inferred",
-      "primitive": "Android and iOS focused Mobile Security Research Framework",
-      "attacker_model": "malicious app / local attacker",
-      "preconditions": "stock macOS, SIP enabled",
-      "harness_idea": "Android and iOS focused Mobile Security Research Framework",
-      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
-      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
-      "source_ids": [
-        "github-search-ios-security-research"
-      ],
-      "urls": [
-        "https://github.com/Sailu5/Mobile-Security-Research-Framework"
-      ],
-      "tags": [
-        "feed",
-        "github-search",
-        "unvetted-external"
-      ],
-      "updated_at": "2026-12-18T03:12:50Z"
     }
   ]
 }
