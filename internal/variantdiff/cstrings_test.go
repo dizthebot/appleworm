@@ -460,3 +460,23 @@ func TestImageUnchangedByUUID(t *testing.T) {
 		}
 	}
 }
+
+func TestBuildIPSWStringDiffLeadsNormalizesInternalSDKAndMidLiteralBuildRoots(t *testing.T) {
+	image := "/System/Library/Frameworks/WebKit.framework/WebKit"
+	sdk := func(h string) string {
+		return "/AppleInternal/Library/BuildRoots/" + h + "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.Internal.sdk/usr/local/include/WebKitAdditions/WebPageProxyAdditionsImpl.cpp 50: Invalid message dispatched %s"
+	}
+	stub := func(h, line string) string {
+		return "Unimplemented at /AppleInternal/Library/BuildRoots/" + h + "/Library/Caches/com.apple.xbs/TemporaryDirectory.X/Sources/AppStoreDaemon/Stubs/ASDDownloadQueueRequestOptions_macOS.m:" + line + " : Not supported on macOS"
+	}
+	oldS := []IPSWStringFingerprint{{Image: image, Address: "0x1", Value: sdk("4~OLD")}, {Image: image, Address: "0x2", Value: stub("4~OLD", "18")}}
+	newS := []IPSWStringFingerprint{{Image: image, Address: "0x1", Value: sdk("4~NEW")}, {Image: image, Address: "0x2", Value: stub("4~NEW", "24")}}
+	if leads := BuildIPSWStringDiffLeads(oldS, newS, IPSWCrossVersionDiffInput{}); len(leads) != 0 {
+		t.Fatalf("build-root churn produced %d false addition(s): %+v", len(leads), leads)
+	}
+	// must still fire: a genuinely new literal under the SDK root.
+	newS = append(newS, IPSWStringFingerprint{Image: image, Address: "0x3", Value: strings.Replace(sdk("4~NEW"), "WebPageProxyAdditionsImpl.cpp 50", "Other.cpp 7", 1)})
+	if leads := BuildIPSWStringDiffLeads(oldS, newS, IPSWCrossVersionDiffInput{}); len(leads) != 1 {
+		t.Fatalf("new SDK-header literal produced %d lead(s), want 1", len(leads))
+	}
+}

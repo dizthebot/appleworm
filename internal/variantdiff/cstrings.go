@@ -177,8 +177,11 @@ var (
 	// 23F77). A token hit with neither shape is still EMITTED, one tier down -- admission
 	// stays permissive, only the guard CLASS is withheld.
 	guardDiagnosticMarkerRe = regexp.MustCompile(`(?i)\*\*\*|\berror\b|\bwarning\b|assert|\babort\b`)
-	appleBuildRootSourceRe  = regexp.MustCompile(`^/AppleInternal/Library/BuildRoots/[^/]+/Library/Caches/com\.apple\.xbs/TemporaryDirectory\.[^/]+/Sources/[^/]+/`)
-	sourceLineMarkerRe      = regexp.MustCompile(` ([0-9]+): `)
+	// Unanchored: stub macros embed the XBS path after a prefix ("Unimplemented at <root>/...").
+	// Two shapes: the project Sources tree, and Internal-SDK headers (WebKitAdditions).
+	appleBuildRootSourceRe = regexp.MustCompile(`/AppleInternal/Library/BuildRoots/[^/]+/(?:Library/Caches/com\.apple\.xbs/TemporaryDirectory\.[^/]+/Sources/[^/]+/|Applications/Xcode\.app/Contents/Developer/Platforms/[^/]+/Developer/SDKs/[^/]+/usr/(?:local/)?include/)`)
+	sourceLineMarkerRe     = regexp.MustCompile(` ([0-9]+): `)
+	sourceFileLineRe       = regexp.MustCompile(`(\.(?:m|mm|c|cc|cpp|swift|h)):[0-9]+\b`)
 	// Integer/size printf conversions. Apple retypes a diagnostic's interpolation
 	// ("[%ld * %ld]" -> "[%u * %u]") without touching the guard it reports; the guard
 	// existed on both builds, so the literal is not an addition. Measured FP: ImageIO
@@ -232,6 +235,7 @@ func isIdentifierLiteral(value string) bool {
 func normalizeGuardStringDiffKey(value string) string {
 	value = appleBuildRootSourceRe.ReplaceAllString(value, "")
 	value = sourceLineMarkerRe.ReplaceAllString(value, " <LINE>: ")
+	value = sourceFileLineRe.ReplaceAllString(value, "$1:<LINE>")
 	return printfIntConversionRe.ReplaceAllString(value, "%<INT>")
 }
 
