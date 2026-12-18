@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-18T21:23:58Z",
+  "updated_at": "2026-12-18T21:55:18Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-18T21:23:57Z"
+      "last_seen": "2026-12-18T21:55:18Z"
     },
     {
       "id": "apple-security-releases",
@@ -13821,6 +13821,34 @@
       ],
       "yield_tier": "D",
       "updated_at": "2026-12-18T06:30:08Z"
+    },
+    {
+      "id": "feed-github-search-ios-security-research-28b66cbe9ebd",
+      "title": "Szymon120000/0x1Break: 0x1Break — iOS 27.0.1 security research (formerly ISRace): IOSurfaceRoot lifecycle race, AppleAVE2 CVE-2026-112705 reproduction, diagnostics and lab tooling",
+      "status": "new",
+      "priority": 30,
+      "component": "Metal / GPU",
+      "boundary": "user to root via Apple authorization boundary",
+      "bug_class": "auth bypass",
+      "bug_class_source": "title-inferred",
+      "primitive": "0x1Break — iOS 27.0.1 security research (formerly ISRace): IOSurfaceRoot lifecycle race, AppleAVE2 CVE-2026-112705 reproduction, diagnostics and lab tooling",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "0x1Break — iOS 27.0.1 security research (formerly ISRace): IOSurfaceRoot lifecycle race, AppleAVE2 CVE-2026-112705 reproduction, diagnostics and lab tooling",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-ios-security-research"
+      ],
+      "urls": [
+        "https://github.com/Szymon120000/0x1Break"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-18T21:55:16Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112411-macos-27-3-compression",
