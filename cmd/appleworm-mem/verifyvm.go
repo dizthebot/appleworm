@@ -1196,6 +1196,11 @@ func cmdVerifyVM(args []string) {
 
 	res["target_trigger_sent"] = true
 	phase("target")
+	if vmProfile.Graphics && !*smoke {
+		runCommand = verifyVMGUIUserCommand(runCommand)
+		expandedControl = verifyVMGUIUserCommand(expandedControl)
+		res["run_as_gui_user"] = true
+	}
 	runOut, runErr := guestExec(name, runSecs.Int(), runCommand)
 	if *smoke && vmProfile.Graphics {
 		runOut = verifyVMResultString(res, "guest_gui_session") + "\n" + runOut
@@ -1926,6 +1931,19 @@ func verifyVMGUISessionBlocker() (string, bool) {
 		},
 		invoker,
 	)
+}
+
+// verifyVMGUIUserCommand wraps a trigger/control command so it runs as the
+// guest's console (Aqua) user inside that user's GUI launchd domain instead of
+// the root setup channel. Without it a gui-victim WebKit/WebContent crash IPS
+// records userID=0 even though a genuine uid-501 session exists, which is a
+// weaker default-runtime story than a normal-user crash.
+func verifyVMGUIUserCommand(command string) string {
+	if strings.TrimSpace(command) == "" {
+		return command
+	}
+	return "owner=$(stat -f %Su /dev/console) && uid=$(id -u \"$owner\") && " +
+		"launchctl asuser \"$uid\" sudo -u \"$owner\" /bin/sh -c " + shellQuote(command)
 }
 
 // verifyVMGuestAquaProof admits a graphics guest only after its own console
