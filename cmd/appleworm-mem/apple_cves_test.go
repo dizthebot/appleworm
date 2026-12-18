@@ -4521,3 +4521,13 @@ func TestAppleCVEMarkProseEvidenceKeepsCleanPersistedTargets(t *testing.T) {
 		t.Fatalf("target_images=%v, want unchanged %v", got.TargetImages, want)
 	}
 }
+
+func TestAppleCVEComponentMacOSImagesXsanMapsToACFS(t *testing.T) {
+	got := appleCVEComponentMacOSImages(" Xsan ")
+	if len(got) != 1 || got[0] != "com.apple.filesystems.acfs" {
+		t.Fatalf("Xsan => %v", got)
+	}
+	if got := appleCVEComponentMacOSImages("xsanx"); len(got) != 0 {
+		t.Fatalf("near-miss component mapped: %v", got)
+	}
+}

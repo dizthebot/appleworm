@@ -6785,6 +6785,8 @@ func appleCVEComponentMacOSImages(component string) []string {
 		return []string{"com.apple.driver.AppleProResHW"}
 	case "afpfs":
 		return []string{"com.apple.filesystems.afpfs"}
+	case "xsan":
+		return []string{"com.apple.filesystems.acfs"}
 	case "game center":
 		return []string{"/usr/libexec/gamed"}
 	case "sharedfilelist":
