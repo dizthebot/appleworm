@@ -4011,7 +4011,7 @@ func TestAppleCVEMarkRejectsArchInvalidStructuredTargetImage(t *testing.T) {
 }
 
 func TestAppleCVETargetValidatorAllowsKnownCommandCarriersButRejectsInspectionTools(t *testing.T) {
-	for _, carrier := range []string{"/usr/bin/ssh", "/usr/bin/sudo", "/bin/bash", "/bin/zsh"} {
+	for _, carrier := range []string{"/usr/bin/ssh", "/usr/bin/sudo", "/bin/bash", "/bin/zsh", "/usr/bin/mddiagnose"} {
 		if err := validateAppleCVETargetImageOverride([]string{carrier}); err != nil {
 			t.Fatalf("known Apple CVE carrier %q rejected: %v", carrier, err)
 		}

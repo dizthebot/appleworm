@@ -4608,7 +4608,7 @@ func appleCVEInspectionToolPathToken(token string) bool {
 // as tooling unless a dedicated component mapping adds them here.
 func appleCVEKnownCommandCarrierPathToken(token string) bool {
 	switch strings.TrimSpace(token) {
-	case "/bin/bash", "/bin/zsh", "/usr/bin/ssh", "/usr/bin/sudo":
+	case "/bin/bash", "/bin/zsh", "/usr/bin/ssh", "/usr/bin/sudo", "/usr/bin/mddiagnose":
 		return true
 	default:
 		return false
