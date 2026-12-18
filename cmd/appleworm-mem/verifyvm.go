@@ -1385,6 +1385,12 @@ func cmdVerifyVM(args []string) {
 	case runErr != nil:
 		st, subtype := verifyVMRunFailure(runErr)
 		res["status"] = st
+		// A deadline with a guest JetsamEvent means the guest stayed alive and ran out of
+		// memory: not a wedge or panic, so the panic probe is correctly empty. Type it so the
+		// stall is not misread as a missing panic capture.
+		if verifyVMDiagnosticIsJetsam(fmt.Sprint(res["diagnostic_ips"])) {
+			res["guest_jetsam"] = true
+		}
 		if subtype != "" {
 			res["failure_subtype"] = subtype
 		}
@@ -3902,4 +3908,9 @@ func recordVerifyVMTartSIPOnGuestExec(wantSIP string, explicitBase, ok bool) {
 		return
 	}
 	_ = learning.RecordTartSIPOnGuestExecCapability(ok, time.Now())
+}
+
+// verifyVMDiagnosticIsJetsam reports whether a persisted diagnostic is a guest JetsamEvent report.
+func verifyVMDiagnosticIsJetsam(path string) bool {
+	return strings.Contains(filepath.Base(strings.TrimSpace(path)), "_JetsamEvent-")
 }

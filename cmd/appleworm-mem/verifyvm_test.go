@@ -2033,3 +2033,14 @@ func TestVerifyVMRunSlotWaiterMarkerLifecycle(t *testing.T) {
 	}
 	unlock()
 }
+
+func TestVerifyVMDiagnosticIsJetsam(t *testing.T) {
+	if !verifyVMDiagnosticIsJetsam("work/verify-vm-evidence/avhs-vm-1_JetsamEvent-2026-12-17-180739.ips") {
+		t.Fatal("jetsam diagnostic not recognised")
+	}
+	for _, p := range []string{"", "<nil>", "work/verify-vm-evidence/avhs-vm-1_launchd-2026.ips"} {
+		if verifyVMDiagnosticIsJetsam(p) {
+			t.Fatalf("%q misclassified as jetsam", p)
+		}
+	}
+}
