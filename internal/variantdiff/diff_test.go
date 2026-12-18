@@ -3471,3 +3471,17 @@ func TestNormalizeAliasLabelTbzPhantom(t *testing.T) {
 		t.Fatal("register change must not be masked")
 	}
 }
+
+func TestBuildIPSWCrossVersionLeadsSkipsSyntheticSubSizeMispair(t *testing.T) {
+	in := IPSWCrossVersionDiffInput{OldBuild: "A", NewBuild: "B"}
+	oldFns := []IPSWFunctionFingerprint{{Image: "CoreSpotlight", Symbol: "sub_18ef07c48", Address: "0x18ef07c48", Size: 624, BytesSHA256: "aa"}}
+	newFns := []IPSWFunctionFingerprint{{Image: "CoreSpotlight", Symbol: "sub_18ef07c48", Address: "0x18ef07c48", Size: 48, BytesSHA256: "bb"}}
+	for _, l := range BuildIPSWCrossVersionLeads(oldFns, newFns, in) {
+		if l.ChangedFunction == "sub_18ef07c48" || l.TargetFunction == "sub_18ef07c48" {
+			t.Fatalf("phantom synthetic pair emitted: %+v", l)
+		}
+	}
+	if syntheticPairSizeDiverges(100, 150) || !syntheticPairSizeDiverges(100, 250) || syntheticPairSizeDiverges(0, 0) {
+		t.Fatal("size gate edges wrong")
+	}
+}

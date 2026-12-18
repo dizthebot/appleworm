@@ -543,6 +543,13 @@ func buildIPSWCrossVersionLeadCandidates(oldFns, newFns []IPSWFunctionFingerprin
 		if !strings.EqualFold(strings.TrimSpace(oldFn.Image), strings.TrimSpace(newFn.Image)) {
 			continue
 		}
+		// Address-synthesized names (sub_/func_<vaddr>) carry no identity across builds:
+		// after a cache relayout the same vaddr holds an unrelated function (measured
+		// CoreSpotlight 26C5047e->26C5056a: 624 B stream loop vs 48 B lazy init). Pair them
+		// only when the body size is plausibly the same function (<=2x apart).
+		if syntheticAddressSymbolHex(newFn.Symbol) != "" && syntheticPairSizeDiverges(oldFn.Size, newFn.Size) {
+			continue
+		}
 		rank, tags := rankIPSWChange(oldFn, newFn, input.SecurityKeywords)
 		changes = append(changes, ipswFunctionChange{Old: oldFn, New: newFn, Rank: rank, Tags: tags})
 		changedKeys[key] = true
@@ -7225,4 +7232,21 @@ func commonPrefixLen(left, right string) int {
 		}
 	}
 	return limit
+}
+
+// syntheticPairSizeDiverges reports whether two same-vaddr synthetic-name function bodies
+// differ in size by more than 2x, or exactly one size is unknown, so they cannot be the same
+// function across a relayout.
+func syntheticPairSizeDiverges(oldSize, newSize int) bool {
+	if oldSize <= 0 && newSize <= 0 {
+		return false
+	}
+	if oldSize <= 0 || newSize <= 0 {
+		return true
+	}
+	lo, hi := oldSize, newSize
+	if lo > hi {
+		lo, hi = hi, lo
+	}
+	return hi > 2*lo
 }
