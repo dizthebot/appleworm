@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-18T19:09:56Z",
+  "updated_at": "2026-12-18T19:43:59Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-18T19:09:56Z"
+      "last_seen": "2026-12-18T19:43:58Z"
     },
     {
       "id": "apple-security-releases",
@@ -260984,6 +260984,99 @@
       "updated_at": "2026-12-16T19:23:33Z"
     },
     {
+      "id": "apple-cve-variant-cve-2026-132421-macos-15-8-4-security",
+      "title": "CVE-2026-132421 · macOS 15.8.4 · Security · variant hunt",
+      "status": "new",
+      "priority": 85,
+      "component": "Security",
+      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
+      "bug_class": "memory_corruption/memory safety",
+      "primitive": "memory safety",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Security against the vulnerable predecessor for macOS 15.8.4. Target images: /System/Library/Frameworks/Security.framework/Security. Current status reason: awaiting variant diff inputs.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/150145"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "memory-corruption",
+        "patch-diff",
+        "status-needs-diff",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-18T19:43:58Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-132421-macos-26-7-4-security",
+      "title": "CVE-2026-132421 · macOS 26.7.4 · Security · variant hunt",
+      "status": "new",
+      "priority": 85,
+      "component": "Security",
+      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
+      "bug_class": "memory_corruption/memory safety",
+      "primitive": "memory safety",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Security against the vulnerable predecessor for macOS 26.7.4. Target images: /System/Library/Frameworks/Security.framework/Security. Current status reason: awaiting variant diff inputs.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/150144"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "memory-corruption",
+        "patch-diff",
+        "status-needs-diff",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-18T19:43:58Z"
+    },
+    {
+      "id": "apple-cve-variant-cve-2026-132421-macos-27-3-security",
+      "title": "CVE-2026-132421 · macOS 27.3 · Security · variant hunt",
+      "status": "new",
+      "priority": 85,
+      "component": "Security",
+      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
+      "bug_class": "memory_corruption/memory safety",
+      "primitive": "memory safety",
+      "attacker_model": "attacker-controlled input reaching the affected Apple component",
+      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
+      "harness_idea": "Diff Security against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/Security.framework/Security. Current status reason: awaiting variant diff inputs.",
+      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
+      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "source_ids": [
+        "apple-cve-matrix"
+      ],
+      "urls": [
+        "https://support.apple.com/en-us/150143"
+      ],
+      "tags": [
+        "apple-cve",
+        "gate0",
+        "memory-corruption",
+        "patch-diff",
+        "status-needs-diff",
+        "substatus-queued-diff",
+        "variant-hunt"
+      ],
+      "updated_at": "2026-12-18T19:43:58Z"
+    },
+    {
       "id": "apple-cve-variant-cve-2026-132429-macos-26-7-4-crash-reporter",
       "title": "CVE-2026-132429 · macOS 26.7.4 · Crash Reporter · variant hunt",
       "status": "new",
@@ -309002,99 +309095,6 @@
         "variant-hunt"
       ],
       "updated_at": "2026-12-14T19:10:19Z"
-    },
-    {
-      "id": "apple-cve-variant-cve-2026-132421-macos-15-8-4-security",
-      "title": "CVE-2026-132421 · macOS 15.8.4 · Security · variant hunt",
-      "status": "new",
-      "priority": 65,
-      "component": "Security",
-      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "attacker-controlled input reaching the affected Apple component",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Security against the vulnerable predecessor for macOS 15.8.4. Target images: /System/Library/Frameworks/Security.framework/Security. Current status reason: awaiting variant diff inputs.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150145"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "memory-corruption",
-        "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-14T19:08:53Z"
-    },
-    {
-      "id": "apple-cve-variant-cve-2026-132421-macos-26-7-4-security",
-      "title": "CVE-2026-132421 · macOS 26.7.4 · Security · variant hunt",
-      "status": "new",
-      "priority": 65,
-      "component": "Security",
-      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "attacker-controlled input reaching the affected Apple component",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Security against the vulnerable predecessor for macOS 26.7.4. Target images: /System/Library/Frameworks/Security.framework/Security. Current status reason: awaiting variant diff inputs.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150144"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "memory-corruption",
-        "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-14T19:08:53Z"
-    },
-    {
-      "id": "apple-cve-variant-cve-2026-132421-macos-27-3-security",
-      "title": "CVE-2026-132421 · macOS 27.3 · Security · variant hunt",
-      "status": "new",
-      "priority": 65,
-      "component": "Security",
-      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "attacker-controlled input reaching the affected Apple component",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Security against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/Security.framework/Security. Current status reason: awaiting variant diff inputs.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150143"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "memory-corruption",
-        "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-14T19:08:53Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132424-macos-15-8-4-applejpeg",
