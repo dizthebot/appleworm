@@ -1063,3 +1063,15 @@ func TestDropIPCTupleDecoderInliningPhantoms(t *testing.T) {
 		t.Fatalf("tuple decoder with no surviving consumer must be kept, got %v", got)
 	}
 }
+
+func TestDropIPCTupleDecoderInliningPhantomsSingleElement(t *testing.T) {
+	dec := "__ZN3IPC7Decoder6decodeINSt3__15tupleIJN7WebCore20ServiceWorkerJobDataEEEEEENS1_8optionalIT_EEv"
+	removed := []IPSWFunctionFingerprint{{Image: webKitImage, Symbol: dec}}
+	inner := "__ZN3IPC15ArgumentCoderIN7WebCore20ServiceWorkerJobDataEvE6decodeINS_7DecoderEEENSt3__18optionalIS2_EERT_"
+	if got := dropIPCTupleDecoderInliningPhantoms(removed, []IPSWFunctionFingerprint{{Image: webKitImage, Symbol: inner}}); len(got) != 0 {
+		t.Fatalf("single-element tuple decoder with surviving inner coder must drop, got %v", got)
+	}
+	if got := dropIPCTupleDecoderInliningPhantoms(removed, nil); len(got) != 1 {
+		t.Fatalf("no surviving consumer must keep, got %v", got)
+	}
+}
