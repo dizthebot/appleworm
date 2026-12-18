@@ -20,3 +20,15 @@ func TestReachableParserAwaitingNewAnchorSurvivesMetaEvolveObservation(t *testin
 		t.Fatal("progress observation did not un-park")
 	}
 }
+
+// A typed public-API-differential NEG close must park the lead until a new anchor.
+func TestReachableParserAwaitingNewAnchorPublicAPIDifferential(t *testing.T) {
+	neg := learning.FeedbackRecord{Unix: 100, Kind: "observation", Lead: "L", Outcome: "wall", FailureClass: "public-api-differential", NextAction: "retry-later"}
+	if !reachableParserHotTargetAwaitingNewAnchor("L", []learning.FeedbackRecord{neg}) {
+		t.Fatal("public-api-differential NEG did not park the lead")
+	}
+	prog := learning.FeedbackRecord{Unix: 102, Kind: "observation", Lead: "L", Outcome: "crashed", FailureClass: "none", NextAction: "extend", ResourceDelta: true}
+	if reachableParserHotTargetAwaitingNewAnchor("L", []learning.FeedbackRecord{neg, prog}) {
+		t.Fatal("progress did not un-park")
+	}
+}

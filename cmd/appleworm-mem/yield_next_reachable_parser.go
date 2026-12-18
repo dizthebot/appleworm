@@ -373,6 +373,9 @@ func reachableParserHotTargetAnchorDisposition(record learning.FeedbackRecord) b
 	if disposition == bountyAttemptNoProgress && failure == "not-apple" && (next == "suppress" || next == "pivot") {
 		return bountyAttemptNoProgress
 	}
+	if disposition == bountyAttemptNoProgress && failure == "public-api-differential" && (next == "retry-later" || next == "pivot" || next == "suppress") {
+		return bountyAttemptNoProgress
+	}
 	if failure != "none" {
 		return bountyAttemptNeutral
 	}
