@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-19T03:31:48Z",
+  "updated_at": "2026-12-19T04:08:34Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-19T03:31:48Z"
+      "last_seen": "2026-12-19T04:08:34Z"
     },
     {
       "id": "apple-security-releases",
@@ -13849,6 +13849,34 @@
         "unvetted-external"
       ],
       "updated_at": "2026-12-18T21:55:16Z"
+    },
+    {
+      "id": "feed-github-search-ios-security-research-f7ba59596d06",
+      "title": "liuyihui1998/liuyihui1998: Mobile security research profile — Android & iOS malware analysis and threat intelligence",
+      "status": "new",
+      "priority": 30,
+      "component": "Security",
+      "boundary": "local app to Apple service",
+      "bug_class": "unknown",
+      "bug_class_source": "title-inferred",
+      "primitive": "Mobile security research profile — Android & iOS malware analysis and threat intelligence",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "Mobile security research profile — Android & iOS malware analysis and threat intelligence",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-ios-security-research"
+      ],
+      "urls": [
+        "https://github.com/liuyihui1998/liuyihui1998"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-19T04:08:32Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112411-macos-27-3-compression",
