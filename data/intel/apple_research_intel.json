@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-19T21:52:07Z",
+  "updated_at": "2026-12-19T22:20:42Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -335371,6 +335371,34 @@
         "variant-hunt"
       ],
       "updated_at": "2026-10-28T14:41:54Z"
+    },
+    {
+      "id": "feed-github-search-sptm-kernelcache-c5a39afb0ef1",
+      "title": "MyDawgLoki/H-Fuzzer2.0: A coverage-guided fuzzer for iOS kernelcache and SPTM kernel addresses that runs target code under the Unicorn ARM64e emulator with AFL++, with a GUI, campaign launchers, crash monitoring and firmware extraction helpers, for authorized security research.",
+      "status": "new",
+      "priority": 30,
+      "component": "Security",
+      "boundary": "unprivileged app to kernel",
+      "bug_class": "kernel",
+      "bug_class_source": "title-inferred",
+      "primitive": "A coverage-guided fuzzer for iOS kernelcache and SPTM kernel addresses that runs target code under the Unicorn ARM64e emulator with AFL++, with a GUI, campaign launchers, crash monitoring and firmware extraction helpers, for authorized secu",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "A coverage-guided fuzzer for iOS kernelcache and SPTM kernel addresses that runs target code under the Unicorn ARM64e emulator with AFL++, with a GUI, campaign launchers, crash monitoring and firmware extraction helpers, for authorized security research.",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-sptm-kernelcache"
+      ],
+      "urls": [
+        "https://github.com/MyDawgLoki/H-Fuzzer2.0"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-19T22:20:39Z"
     }
   ]
 }
