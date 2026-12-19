@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-19T11:21:57Z",
+  "updated_at": "2026-12-19T11:56:07Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-19T11:21:56Z",
+      "last_fetched": "2026-12-19T11:56:07Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-historical-victim-cve-2026-84566-macos-27-kernel",
