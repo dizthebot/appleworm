@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-20T17:18:38Z",
+  "updated_at": "2026-12-20T18:21:02Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-20T17:18:38Z"
+      "last_seen": "2026-12-20T18:21:02Z"
     },
     {
       "id": "apple-security-releases",
@@ -162177,7 +162177,7 @@
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-20T17:18:38Z"
+      "updated_at": "2026-12-20T18:21:02Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-65381-macos-15-8-applemobilefileintegrity",
@@ -163200,7 +163200,7 @@
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-20T17:18:38Z"
+      "updated_at": "2026-12-20T18:21:02Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-65393-macos-27-xcode-ide",
@@ -173928,7 +173928,7 @@
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-20T17:18:38Z"
+      "updated_at": "2026-12-20T18:21:02Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84551-visionos-27-sandbox",
@@ -174393,7 +174393,7 @@
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-20T17:18:38Z"
+      "updated_at": "2026-12-20T18:21:02Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84556-macos-15-8-keychain-access",
@@ -181974,7 +181974,7 @@
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-20T17:18:38Z"
+      "updated_at": "2026-12-20T18:21:02Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84625-visionos-27-sandbox-profiles",
@@ -189170,7 +189170,7 @@
         "status-needs-diff",
         "substatus-queued-diff"
       ],
-      "updated_at": "2026-12-20T17:18:38Z"
+      "updated_at": "2026-12-20T18:21:02Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-86935-macos-27-tv-app",
@@ -229381,7 +229381,7 @@
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-20T17:18:38Z"
+      "updated_at": "2026-12-20T18:21:02Z"
     },
     {
       "id": "apple-cve-target-map-cve-2022-26704-ios-27-2-spotlight",
@@ -254179,7 +254179,7 @@
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-20T17:18:38Z"
+      "updated_at": "2026-12-20T18:21:02Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84558-macos-27-kernel",
@@ -262492,7 +262492,7 @@
         "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-20T17:18:38Z"
+      "updated_at": "2026-12-20T18:21:02Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84533-macos-27-heimdal",
@@ -293050,7 +293050,7 @@
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-20T17:18:38Z"
+      "updated_at": "2026-12-20T18:21:02Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-65382-macos-27-launchservices",
@@ -293518,7 +293518,7 @@
         "substatus-queued-diff",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-20T17:18:38Z"
+      "updated_at": "2026-12-20T18:21:02Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-84562-macos-26-6-virtualization",
@@ -294207,7 +294207,7 @@
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-20T17:18:38Z"
+      "updated_at": "2026-12-20T18:21:02Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-86937-macos-27-2-archiveservice",
