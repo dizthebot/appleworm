@@ -7254,6 +7254,22 @@ def should_rotate_frame_focus(frame_stale, coverage_flat_stalled, frame_held_sec
     return bool(frame_stale or coverage_flat_stalled or frame_held_sec >= frame_max_hold_sec)
 
 
+def frame_rotation_target(cur_idx, mem_age_h):
+    """Pick the next frame focus -> (idx, focus, held_for_memcorrupt).
+
+    Two-writer clobber fix: overseer maybeUnstickStarvedMemcorrupt sets focus=prefer-memory while
+    memory-corruption ($250K tier) is starved, but this round-robin used to overwrite it
+    unconditionally ~1h later and re-starve the class. While memcorrupt is starved (same
+    condition as the class-coverage WARN: age > CLASS_STARVE_H) hold prefer-memory, parking the
+    idx ON prefer-memory so normal round-robin resumes from there once hunting clears the starve.
+    """
+    if mem_age_h > CLASS_STARVE_H and "prefer-memory" in FRAME_FOCUS_SEQUENCE:
+        idx = FRAME_FOCUS_SEQUENCE.index("prefer-memory")
+        return idx, "prefer-memory", True
+    idx = (cur_idx + 1) % len(FRAME_FOCUS_SEQUENCE)
+    return idx, FRAME_FOCUS_SEQUENCE[idx], False
+
+
 def shell_quote(s):
     return shlex.quote(str(s))
 
@@ -7825,14 +7841,16 @@ def audit():
                 _cur_idx = int(_cur_idx)
             except (TypeError, ValueError):
                 _cur_idx = -1
-            idx = (_cur_idx + 1) % len(FRAME_FOCUS_SEQUENCE)
-            new_focus = FRAME_FOCUS_SEQUENCE[idx]
+            idx, new_focus, _held_mem = frame_rotation_target(_cur_idx, _mem_age_h)
             try:
                 write_focus(new_focus, "self-audit frame rotation")
                 focus = new_focus
                 st["frame_focus_ts"] = now()
                 st["frame_focus_idx"] = idx
-                actions.append("focus rotated (stale=%s coverage_flat=%s held=%.0fh) => data/focus.json focus=%s; round-robin so every payout frame incl. memcorrupt gets airtime" % (frame_stale, coverage_flat_stalled, _frame_held / 3600.0, new_focus))
+                if _held_mem:
+                    actions.append("focus rotation HELD on prefer-memory (memcorrupt starved %.0fh > %dh, $250K tier)" % (_mem_age_h, CLASS_STARVE_H))
+                else:
+                    actions.append("focus rotated (stale=%s coverage_flat=%s held=%.0fh) => data/focus.json focus=%s; round-robin so every payout frame incl. memcorrupt gets airtime" % (frame_stale, coverage_flat_stalled, _frame_held / 3600.0, new_focus))
             except Exception as e:
                 actions.append("frame-stale => focus rotation failed: %s" % e)
 

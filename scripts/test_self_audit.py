@@ -7750,3 +7750,23 @@ def test_headroom_proxy_upstream_ok_with_200s_few_samples_or_old_errors(tmp_path
     non_dns = [(60 * i, 502, False) for i in range(1, 21)]
     assert mod.check_headroom_proxy_upstream(now_unix, _headroom_log(tmp_path, now_unix, non_dns))[0] == "OK"
 
+
+
+def test_frame_rotation_holds_prefer_memory_while_memcorrupt_starved():
+    # Two-writer clobber regression: round-robin must not overwrite the overseer's prefer-memory
+    # while memory-corruption is starved; normal round-robin must resume when it is not.
+    mod = load_self_audit()
+    seq = mod.FRAME_FOCUS_SEQUENCE
+    pm = seq.index("prefer-memory")
+    starved = mod.CLASS_STARVE_H + 1
+    other = (pm + 2) % len(seq)
+    idx, focus, held = mod.frame_rotation_target(other, starved)
+    assert (idx, focus, held) == (pm, "prefer-memory", True)
+    # still held on the next rotation (idx already on prefer-memory)
+    assert mod.frame_rotation_target(pm, starved) == (pm, "prefer-memory", True)
+    # not starved: unchanged round-robin
+    for cur in range(-1, len(seq)):
+        idx, focus, held = mod.frame_rotation_target(cur, 1.0)
+        assert idx == (cur + 1) % len(seq) and focus == seq[idx] and held is False
+    # no memcorrupt hunt ever recorded (age 1e9) counts as starved
+    assert mod.frame_rotation_target(0, 1e9)[1] == "prefer-memory"
