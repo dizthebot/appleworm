@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-21T08:38:13Z",
+  "updated_at": "2026-12-21T09:08:41Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-21T08:38:13Z"
+      "last_seen": "2026-12-21T09:08:41Z"
     },
     {
       "id": "apple-security-releases",
@@ -46655,10 +46655,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-21T08:38:13Z"
+      "updated_at": "2026-12-21T09:08:41Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112488-ios-26-7-2-imageio",
@@ -51248,10 +51248,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-21T08:38:13Z"
+      "updated_at": "2026-12-21T09:08:41Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112542-macos-15-8-2-ppp",
@@ -240590,7 +240590,7 @@
     {
       "id": "apple-cve-variant-cve-2026-112487-macos-27-2-storage",
       "title": "CVE-2026-112487 · macOS 27.2 · Storage · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 97,
       "component": "Storage",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -240598,9 +240598,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Storage against the vulnerable predecessor for macOS 27.2. Target images: /System/Library/PrivateFrameworks/StorageManagement.framework/StorageManagement, /System/Library/PrivateFrameworks/StorageKit.framework/StorageKit. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff Storage against the vulnerable predecessor for macOS 27.2. Target images: /System/Library/PrivateFrameworks/StorageManagement.framework/StorageManagement, /System/Library/PrivateFrameworks/StorageKit.framework/StorageKit. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side; refresh the public PoC against the current target and record exact-fixed-CVE replay vs residual current-build variant before submission work",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -240614,12 +240614,12 @@
         "patch-diff",
         "privilege-escalation",
         "public-poc",
-        "status-needs-diff",
+        "status-diffed",
         "strong-public-poc",
-        "substatus-queued-diff",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-21T08:38:13Z"
+      "updated_at": "2026-12-21T09:08:41Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112492-macos-27-2-storagekit",
@@ -240779,7 +240779,7 @@
     {
       "id": "apple-cve-variant-cve-2026-112541-macos-27-2-storagekit",
       "title": "CVE-2026-112541 · macOS 27.2 · StorageKit · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 97,
       "component": "StorageKit",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -240787,9 +240787,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff StorageKit against the vulnerable predecessor for macOS 27.2. Target images: /System/Library/PrivateFrameworks/StorageKit.framework/StorageKit. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff StorageKit against the vulnerable predecessor for macOS 27.2. Target images: /System/Library/PrivateFrameworks/StorageKit.framework/StorageKit. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -240801,11 +240801,11 @@
         "gate0",
         "patch-diff",
         "privilege-escalation",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-21T08:38:13Z"
+      "updated_at": "2026-12-21T09:08:41Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112545-macos-15-8-2-configd",
