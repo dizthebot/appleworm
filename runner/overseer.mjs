@@ -4828,6 +4828,7 @@ function appleAdvisoryIndexLag(runMem, product, sinceDays, refetchStaleDays) {
     staleCount: Number(doc.stale_count || 0),
     refetchStaleAfterDays: Number(doc.refetch_stale_after_days || 0),
     stored: Number(doc.stored_releases || 0),
+    missingOutsideWindow: Number(doc.missing_outside_window || 0),
     newest: String(doc.newest_stored_release_date || "none"),
     // Derived bound, not a hardcoded window: refetch only back to the OLDEST advisory the store
     // is actually missing, so a 180d freshness window never costs a 180d refetch.
@@ -4844,6 +4845,7 @@ function appleAdvisoryIndexLag(runMem, product, sinceDays, refetchStaleDays) {
 // blind to two whole advisory releases. This is that actuator. Maker/checker split is explicit:
 // `apple-cves sync` produces, `apple-cves index-lag` (the detector's own oracle) verifies, and
 // a run that does not lower missing_count is reported as still-stale rather than as repaired.
+let lastAdvisoryBackfillMs = 0;
 function advisoryIngestAutoSync(runMem = runMemCapture) {
   if (maintenanceRestartActive()) return { changed: false, result: "" };
   if ((process.env.APPLEWORM_ADVISORY_AUTOSYNC || "1") === "0") return { changed: false, result: "" };
@@ -4857,14 +4859,23 @@ function advisoryIngestAutoSync(runMem = runMemCapture) {
   // (staleCount). Gating on missingCount alone is what kept 73 retro-added CVE rows -- including
   // CVE-2026-43667 (macOS 26.5, AirDrop, "Entry added August 25, 2026") -- permanently invisible:
   // 127115 was stored, so missingCount was 0 and this actuator never ran at all.
-  if (before.missingCount <= 0 && before.staleCount <= 0) return { changed: false, result: "" };
-  const sinceDays = Math.min(windowDays, Math.max(1, before.oldestMissingAgeDays + 1));
+  // Backfill axis (third starvation mode): advisories OLDER than the freshness window that the
+  // store never ingested. index-lag reports them as missing_outside_window but never as
+  // missingCount, so the edge path below is blind to them -- 208 advisories sat un-backfilled
+  // this way. Drain with an uncapped (-since-days 0) sync, throttled so a partial drain cannot
+  // hammer Apple every pass.
+  const outsideWindow = before.missingOutsideWindow || 0;
+  const backfillIntervalMs = positiveInt(process.env.APPLEWORM_ADVISORY_BACKFILL_INTERVAL_MS, 3600000);
+  const backfillDue = outsideWindow > 0 && Date.now() - lastAdvisoryBackfillMs >= backfillIntervalMs;
+  if (before.missingCount <= 0 && before.staleCount <= 0 && !backfillDue) return { changed: false, result: "" };
+  if (backfillDue) lastAdvisoryBackfillMs = Date.now();
+  const sinceDays = backfillDue ? 0 : Math.min(windowDays, Math.max(1, before.oldestMissingAgeDays + 1));
   const sync = runMem(
     ["apple-cves", "sync", "-product", product, "-since-days", String(sinceDays),
       "-refetch-stale-after-days", String(refetchStaleDays), "-json"],
     ADVISORY_SYNC_TIMEOUT_MS,
   );
-  const scope = `since-days=${sinceDays}, refetch-stale=${refetchStaleDays}d`;
+  const scope = `since-days=${sinceDays}, refetch-stale=${refetchStaleDays}d` + (backfillDue ? ` (backfill-tail=${outsideWindow})` : "");
   if (!sync.ok) {
     return { changed: false, result: `advisory sync failed (missing=${before.missingCount}, stale=${before.staleCount}, ${scope}): ${clip(sync.output || "", 200)}` };
   }
@@ -4881,12 +4892,13 @@ function advisoryIngestAutoSync(runMem = runMemCapture) {
   if (!after.ok) {
     return { changed: true, result: `advisory sync ran (${scope}, missing_before=${before.missingCount}, stale_before=${before.staleCount}, ${drift}); oracle re-probe unavailable: ${after.reason}` };
   }
-  if (after.missingCount >= before.missingCount && after.staleCount >= before.staleCount) {
-    return { changed: true, result: `advisory sync ran (${scope}, ${drift}) but ingest still stale: missing ${before.missingCount} -> ${after.missingCount}, stale bodies ${before.staleCount} -> ${after.staleCount}` };
+  const outsideAfter = after.missingOutsideWindow || 0;
+  if (after.missingCount >= before.missingCount && after.staleCount >= before.staleCount && outsideAfter >= outsideWindow) {
+    return { changed: true, result: `advisory sync ran (${scope}, ${drift}) but ingest still stale: missing ${before.missingCount} -> ${after.missingCount}, stale bodies ${before.staleCount} -> ${after.staleCount}, backfill-tail ${outsideWindow} -> ${outsideAfter}` };
   }
   return {
     changed: true,
-    result: `advisory ingest synced (${scope}, ${drift}): missing ${before.missingCount} -> ${after.missingCount}, stale bodies ${before.staleCount} -> ${after.staleCount}, stored ${before.stored} -> ${after.stored}, newest ${after.newest}`,
+    result: `advisory ingest synced (${scope}, ${drift}): missing ${before.missingCount} -> ${after.missingCount}, stale bodies ${before.staleCount} -> ${after.staleCount}, backfill-tail ${outsideWindow} -> ${outsideAfter}, stored ${before.stored} -> ${after.stored}, newest ${after.newest}`,
   };
 }
 

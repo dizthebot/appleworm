@@ -56,12 +56,13 @@ function load({ maintenanceActive = false, env = {} } = {}) {
   )(clip, positiveInt, maintenanceRestartActive, runMemCapture, runVariantTargetSync, proc, 120000, 600000);
 }
 
-function lagJSON({ missing = [], stored = 0, newest = "none" } = {}) {
+function lagJSON({ missing = [], stored = 0, newest = "none", outsideWindow = 0 } = {}) {
   return JSON.stringify({
     missing,
     missing_count: missing.length,
     stored_releases: stored,
     newest_stored_release_date: newest,
+    missing_outside_window: outsideWindow,
   });
 }
 
@@ -135,6 +136,44 @@ const CURRENT = lagJSON({ missing: [], stored: 108, newest: "18 Aug 2026" });
   assert.equal(res.changed, false, "a current feed must not be 'repaired'");
   assert.equal(res.result, "", "a current feed must emit no autoWork row");
   assert.ok(!calls.includes("apple-cves sync"), "a current feed must not trigger a network sync");
+}
+
+// BACKFILL AXIS: the within-window edge is clean (missing_count=0) but older advisories sit
+// un-backfilled (missing_outside_window>0). The actuator must drain them with an uncapped
+// (-since-days 0) sync and credit the drain -- the 208-advisory long-tail miss that looked
+// "current" because index-lag only counted the in-window edge.
+{
+  const BACKLOG = lagJSON({ missing: [], stored: 99, newest: "21 Dec 2026", outsideWindow: 208 });
+  const DRAINED = lagJSON({ missing: [], stored: 307, newest: "21 Dec 2026", outsideWindow: 0 });
+  const { run, calls } = scriptRunner(
+    [{ ok: true, output: BACKLOG }, { ok: true, output: DRAINED }],
+    { ok: true, output: "{}" },
+  );
+  const { advisoryIngestAutoSync } = load();
+  const res = advisoryIngestAutoSync(run);
+  assert.equal(res.changed, true, "an un-backfilled long tail must be drained");
+  assert.match(res.result, /advisory ingest synced/, res.result);
+  assert.match(res.result, /backfill-tail 208 -> 0/, res.result);
+  assert.ok(calls.includes("since-days=0"), `backfill must use an uncapped -since-days 0 sync: ${calls.join(",")}`);
+}
+
+// BACKFILL THROTTLE: when a backfill only partially drains the tail, an immediate second pass
+// must NOT re-fire the uncapped sync (anti-hammer) until the throttle interval elapses.
+{
+  const T208 = lagJSON({ missing: [], stored: 99, newest: "21 Dec 2026", outsideWindow: 208 });
+  const T50 = lagJSON({ missing: [], stored: 250, newest: "21 Dec 2026", outsideWindow: 50 });
+  const { run, calls } = scriptRunner(
+    [{ ok: true, output: T208 }, { ok: true, output: T50 }, { ok: true, output: T50 }],
+    { ok: true, output: "{}" },
+  );
+  const { advisoryIngestAutoSync } = load();
+  advisoryIngestAutoSync(run);
+  const syncCount1 = calls.filter((c) => c === "apple-cves sync").length;
+  assert.ok(calls.includes("since-days=0"), "first pass must backfill the tail");
+  const second = advisoryIngestAutoSync(run);
+  const syncCount2 = calls.filter((c) => c === "apple-cves sync").length;
+  assert.equal(syncCount2, syncCount1, "throttle must suppress an immediate second backfill");
+  assert.equal(second.changed, false, "a throttled backfill no-op must report no change");
 }
 
 // OPPOSITE EDGE 2: sync ran but the oracle still reports the same lag -> still stale, NOT repaired.
