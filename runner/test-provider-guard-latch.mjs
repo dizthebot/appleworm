@@ -133,3 +133,9 @@ const reclaimed = simulate({ mode: "capped-interval", codexUp: true, subscriptio
 assert.equal(reclaimed.claudeCapped, false, "a capped subscription must be re-probed and reclaimed while codex serves");
 
 console.log("ok - provider-guard honors the reprobe interval, latches on dual outage, and reclaims a reset subscription");
+
+// Codex recovery: providerGuard must reprobe a latched codexAuthDead/expired codexCapped on a bounded interval,
+// even while Claude is healthy (the fallback-branch probe never ran then).
+assert.match(source, /maybeProbeCodexRecovery\(env\);/, "providerGuard must call maybeProbeCodexRecovery");
+assert.match(source, /function maybeProbeCodexRecovery\([\s\S]*?CLAUDE_REPROBE_MS[\s\S]*?probeCodexHealth\(env, "guard-recovery"\)/, "codex recovery probe must be interval-bounded and use probeCodexHealth");
+console.log("codex recovery reprobe contract ok");

@@ -7110,6 +7110,26 @@ function forceClaudeProbe(env, model) { lastClaudeProbeMs = 0; maybeProbeClaudeR
 // Claude immediately (cap may have lifted); if still down it pauses + alerts ONCE (transition-gated),
 // and posts a recovery notice when a backend returns. Both are BLOCKER-class, worthwhile Slacks.
 let lastProviderStateLogMs = 0;
+// Codex recovery reprobe. The only other probeCodexHealth() call sits in the claude-unavailable fallback branch,
+// so while Claude served every cycle a latched codexAuthDead/codexCapped was never re-evaluated: a re-login (or an
+// expired cap) left the in-memory latch stuck until restart (observed 2026-12-21: auth.json re-logged 22:28,
+// catalog fetch ok 22:32, persisted cap expired 14:44, yet provider-state kept codex:auth-dead). Bounded to one
+// probe per CLAUDE_REPROBE_MS; probeCodexHealth only clears on a genuine APPLEWORM_CODEX_OK reply (usage-cap
+// replies re-extend the cap), so a genuine cap is never force-cleared.
+let lastCodexRecoveryProbeMs = 0;
+function codexAuthFileMtimeMs() {
+  try { return fs.statSync(path.join(process.env.HOME || "", ".codex", "auth.json")).mtimeMs; } catch { return 0; }
+}
+function maybeProbeCodexRecovery(env) {
+  const latched = codexAuthDead || (codexCapped && !codexCapFresh());
+  if (!latched) return;
+  const now = Date.now();
+  if (now - lastCodexRecoveryProbeMs < CLAUDE_REPROBE_MS) return;
+  lastCodexRecoveryProbeMs = now;
+  // auth.json rewritten after the death was recorded = typed re-login signal; lift probeCodexHealth's short-circuit.
+  if (codexAuthDead && codexAuthFileMtimeMs() > lastCodexAuthDeadMs) lastCodexAuthDeadMs = 0;
+  try { probeCodexHealth(env, "guard-recovery"); } catch (e) { console.error(`[provider] codex guard-recovery probe error: ${String(e).slice(0, 160)}`); }
+}
 async function providerGuard(env, model) {
   // Ground truth for the breaker, once a minute. Two fix attempts on 2026-07-31 were reasoned from
   // inference because the individual flags were never logged — allProvidersDown() stayed false and
@@ -7154,6 +7174,7 @@ async function providerGuard(env, model) {
   // (2026-10-17: capped flag held from 20:08 to 21:40+ while the subscription answered, cycles billed to the
   // API). maybeProbeClaudeReturn honors the 30m interval, so the dual-outage latch is unchanged.
   if (claudeCapped) maybeProbeClaudeReturn(env, model);
+  maybeProbeCodexRecovery(env);
   if (!allProvidersDown(mlxHuntUsable)) {
     if (providerTripped) {
       providerTripped = false;
