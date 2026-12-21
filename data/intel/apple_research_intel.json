@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-21T19:05:12Z",
+  "updated_at": "2026-12-21T20:03:17Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-21T19:05:12Z"
+      "last_seen": "2026-12-21T20:03:17Z"
     },
     {
       "id": "apple-security-releases",
@@ -183814,10 +183814,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-21T14:34:06Z"
+      "updated_at": "2026-12-21T20:03:17Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-84625-visionos-27-sandbox-profiles",
@@ -238570,7 +238570,7 @@
     {
       "id": "apple-cve-variant-cve-2026-84625-macos-27-sandbox-profiles",
       "title": "CVE-2026-84625 · macOS 27 · Sandbox Profiles · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 98,
       "component": "Sandbox Profiles",
       "boundary": "App Sandbox to protected user data/TCC boundary",
@@ -238578,9 +238578,9 @@
       "primitive": "privacy bypass",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Sandbox Profiles against the vulnerable predecessor for macOS 27. Target images: /System/Library/Sandbox/Profiles/application.sb, /System/Library/Sandbox/Profiles/container.sb, com.apple.security.sandbox, /usr/lib/libsandbox.1.dylib. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff Sandbox Profiles against the vulnerable predecessor for macOS 27. Target images: com.apple.security.sandbox. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -238591,12 +238591,12 @@
         "apple-cve",
         "gate0",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "tcc",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-21T14:34:06Z"
+      "updated_at": "2026-12-21T20:03:17Z"
     },
     {
       "id": "apple-cve-target-map-cve-2022-26704-ios-27-2-spotlight",
