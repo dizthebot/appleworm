@@ -7662,6 +7662,30 @@ def test_operator_notify_channel_ok_without_ledger(tmp_path):
     assert (level, key) == ("OK", "operator-notify-channel")
 
 
+def test_unstageable_base_sweep_surfaces_downgrades_and_errors(tmp_path):
+    mod = load_self_audit()
+    (tmp_path / "bin").mkdir()
+    fake = tmp_path / "bin" / "appleworm-mem"
+
+    def script(body, rc=0):
+        fake.write_text("#!/bin/sh\ncat <<'EOF'\n%s\nEOF\nexit %d\n" % (body, rc))
+        fake.chmod(0o755)
+
+    script('{"stranded":[],"downgraded":[],"justified":[]}')
+    assert mod.check_unstageable_base_sweep(root=str(tmp_path))[0] == "OK"
+    script('{"downgraded":[{"dir":"submissions/1-x","required_build":"26C62"}],"justified":[]}')
+    level, key, detail, action = mod.check_unstageable_base_sweep(root=str(tmp_path))
+    assert (level, key) == ("WARN", "unstageable-base-sweep") and "1-x" in detail and action
+    script('{"downgraded":[],"justified":[{"dir":"submissions/2-y","required_build":"26C62"}]}')
+    level, key, detail, action = mod.check_unstageable_base_sweep(root=str(tmp_path))
+    assert level == "WARN" and "needs-seed-final-transition" in detail
+    script('{"stranded":[{"dir":"submissions/3-z","required_build":"26C62"}],"downgraded":null,"justified":null}')
+    level, key, detail, action = mod.check_unstageable_base_sweep(root=str(tmp_path))
+    assert level == "WARN" and "3-z" in detail and "report-only" in detail
+    script("boom", rc=1)
+    assert mod.check_unstageable_base_sweep(root=str(tmp_path))[0] == "WARN"
+
+
 if __name__ == "__main__":
     collected = {name for name, fn in globals().items() if name.startswith("test_") and callable(fn)}
     uncollected = sorted(_declared_test_names() - collected)
@@ -7725,3 +7749,4 @@ def test_headroom_proxy_upstream_ok_with_200s_few_samples_or_old_errors(tmp_path
     assert mod.check_headroom_proxy_upstream(now_unix, _headroom_log(tmp_path, now_unix, old))[0] == "OK"
     non_dns = [(60 * i, 502, False) for i in range(1, 21)]
     assert mod.check_headroom_proxy_upstream(now_unix, _headroom_log(tmp_path, now_unix, non_dns))[0] == "OK"
+

@@ -120,6 +120,12 @@ func init() {
 }
 
 func cmdPackageStatus(args []string) {
+	for _, a := range args {
+		if a == "-sweep-unstageable" || a == "--sweep-unstageable" {
+			cmdPackageStatusSweepUnstageable(args)
+			return
+		}
+	}
 	fs := flag.NewFlagSet("package-status", flag.ExitOnError)
 	dir := fs.String("dir", ".", "submission package directory")
 	status := fs.String("status", "", "draft|triage-ready|submit-ready|gated-review|sent|hold|not-ready|suppressed|follow-up-evidence|addendum-ready")

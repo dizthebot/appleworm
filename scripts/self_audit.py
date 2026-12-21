@@ -3392,6 +3392,7 @@ SELF_AUDIT_LABELS = {
     "overseer": ("Overseer process", "Restart com.appleworm.overseer so improvement passes continue."),
     "reaper": ("Host reaper", "Restart host_reaper before disk/log growth can wedge the M2."),
     "lead-selection": ("Hunter lead-selection lane gap", "Read selection_lanes on recent provider_call events; repair the lane gate or producer filter that leaves cycles falling through to breadth."),
+    "unstageable-base-sweep": ("Unstageable required-base sweep", "A package typed a required_build no Tart base can be staged for on this host. Unjustified ones are auto-retargeted to the host-build SIP-on base; advisory-justified ones wait for the seed (needs-seed-final-transition). Inspect with ./bin/appleworm-mem package-status -sweep-unstageable."),
     "shipping-blockers": ("Held-package shipping-blocker census", "Route the autonomously-actionable held packages (vm/code-actionable) to a verify-vm/package-repair run; set a typed blocker_class on any unclassified hold."),
     "claude-refusal-spike": ("Claude refusal spike", "Hunt workers on the claude backend are declining cycles on content/alignment grounds (typed failure_class=content-flag, backend=claude). The overseer files a source request for prompt framing / classifier review; do NOT pause the backend or retire the refused leads."),
     "payout-loop-open": ("Payout loop open", "Sent packages have no recorded Apple verdict, so the reward loop optimizes internal proxies instead of real bounties. Run `appleworm-mem verdict sync -dry-run`, then `appleworm-mem verdict sync` to ingest the Apple dispositions already written into submissions/*/PACKAGE_STATUS.json notes, and `appleworm-mem verdict record` for any outcome not yet written down. Record only what Apple actually returned."),
@@ -3479,6 +3480,7 @@ def self_audit_doctor_marker_labels(body, marker):
 # the "resolved -> re-fires -> resolved" green stream a moving counter would otherwise
 # manufacture; a genuine recovery (the finding leaving the active set) still posts once.
 COUNT_VOLATILE_IDENTITY_KEYS = frozenset({
+    "unstageable-base-sweep",
     "quicklook-handler-coverage",
     "spotlight-importer-coverage",
     "package-hold-timeout",
@@ -5718,6 +5720,52 @@ def check_shipping_blockers(root=None):
             "set a typed blocker_class on each unclassified held package so the census can route it",
         )
     return ("OK", "shipping-blockers", "%s; none autonomously-actionable (all exploit-dev/operator/hardware/dead)" % detail, "")
+
+
+def check_unstageable_base_sweep(root=None, timeout=90):
+    """Self-heal packages whose typed required_base/build can never be staged on this host.
+
+    Runs `appleworm-mem package-status -sweep-unstageable -json` REPORT-ONLY (-apply is held back until every deliberate hold is typed-justified; idempotent; the Go sweep
+    owns every verdict from typed fields). WARN when it downgraded a package (surfacing the
+    autonomous action once), when a requirement is justified by an advisory CVE and held for the
+    seed's final transition (operator-gated), or when the sweep errored."""
+    root = root or ROOT
+    mem = os.environ.get("APPLEWORM_MEM_BIN") or os.path.join(root, "bin", "appleworm-mem")
+    if not os.path.exists(mem):
+        return ("OK", "unstageable-base-sweep", "appleworm-mem binary missing; sweep not run in this checkout", "")
+    try:
+        proc = subprocess.run([mem, "package-status", "-sweep-unstageable", "-json"],
+                              cwd=root, capture_output=True, text=True, timeout=timeout)
+    except Exception as e:
+        return ("WARN", "unstageable-base-sweep", "sweep failed to run: %s" % e,
+                "run './bin/appleworm-mem package-status -sweep-unstageable' and fix the error")
+    try:
+        data = json.loads((proc.stdout or "").strip().splitlines()[-1])
+    except Exception:
+        data = None
+    if data is None or proc.returncode != 0:
+        err = ((proc.stderr or proc.stdout or "").strip()[:240]) or "exit %d" % proc.returncode
+        return ("WARN", "unstageable-base-sweep", "sweep errored: %s" % err,
+                "run './bin/appleworm-mem package-status -sweep-unstageable' and fix the error")
+    downgraded = data.get("downgraded") or []
+    justified = data.get("justified") or []
+    if downgraded:
+        names = "; ".join("%s[%s]" % (os.path.basename(d.get("dir", "")), d.get("required_build", "")) for d in downgraded[:4])
+        return ("WARN", "unstageable-base-sweep",
+                "%d package(s) retargeted from an unstageable required build to the host-build SIP-on base: %s" % (len(downgraded), names),
+                "verify-vm replay on the host-build SIP-on base is now the autonomous next action for: %s" % names)
+    stranded = data.get("stranded") or []
+    if stranded:
+        names = "; ".join("%s[%s]" % (os.path.basename(d.get("dir", "")), d.get("required_build", "")) for d in stranded[:4])
+        return ("WARN", "unstageable-base-sweep",
+                "%d package(s) require a build no Tart base can be staged for on this host (report-only, not retargeted): %s" % (len(stranded), names),
+                "operator: replay on the host-build SIP-on base or confirm the hold; ./bin/appleworm-mem package-status -sweep-unstageable -apply retargets unjustified ones")
+    if justified:
+        names = "; ".join("%s[%s]" % (os.path.basename(d.get("dir", "")), d.get("required_build", "")) for d in justified[:4])
+        return ("WARN", "unstageable-base-sweep",
+                "%d package(s) held on an advisory-justified required build the host cannot stage yet (needs-seed-final-transition): %s" % (len(justified), names),
+                "operator-gated: wait for the enrolled seed to reach the fix build, then replay the proof on its SIP-on base")
+    return ("OK", "unstageable-base-sweep", "no package requires a build that can never be staged on this host", "")
 
 
 # A sent package with no recorded Apple verdict is a loop that never learned what Apple said. The Go doctor
@@ -7965,6 +8013,12 @@ def audit():
     add(sb_level, sb_key, sb_detail)
     if sb_action:
         actions.append(sb_action)
+    # Self-heal an unsatisfiable typed lab requirement (a build no Tart base can ever be staged for) on the
+    # same cadence as the census; the sweep is idempotent and typed (cmd/appleworm-mem package-status -sweep-unstageable).
+    us_level, us_key, us_detail, us_action = check_unstageable_base_sweep()
+    add(us_level, us_key, us_detail)
+    if us_action:
+        actions.append(us_action)
     # Payout loop: sent packages with no recorded Apple verdict. Typed WARN (human-gated, never blocks strict
     # or deploy) whose remediation names `appleworm-mem verdict sync`; the sent-without-verdict count is typed meta.
     pl_level, pl_key, pl_detail, pl_action, pl_meta = check_payout_loop_open()

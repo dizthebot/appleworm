@@ -17,6 +17,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -506,9 +507,18 @@ type Escalation struct {
 	ImpactTierChange bool   `json:"impact_tier_change,omitempty"`
 	// AddendumClosedUnix is the typed record that the sent-ticket addendum lane reviewed this escalation's
 	// progress and decided no new addendum is owed (impact tier unchanged). Progress after it re-opens the lane.
-	AddendumClosedUnix     int64  `json:"addendum_closed_unix,omitempty"`
-	PreTargetBlocked       bool   `json:"pre_target_blocked,omitempty"`
-	PreTargetBlockedSet    bool   `json:"pre_target_blocked_set,omitempty"`
+	AddendumClosedUnix  int64 `json:"addendum_closed_unix,omitempty"`
+	PreTargetBlocked    bool  `json:"pre_target_blocked,omitempty"`
+	PreTargetBlockedSet bool  `json:"pre_target_blocked_set,omitempty"`
+	// ParkOrigin/ParkHostBuild/ParkUnix are the typed origin of a DeferStaleBacklogRows /
+	// DeferStalledNoProgressRows wall: which deferrer parked the row, the host build it was parked
+	// on, and when. ReconcileEscalationAliases reopens such a row only on a typed delta
+	// (deferParkDeltaPresent), so the defer and the alias normalizer no longer oscillate.
+	ParkOrigin    string `json:"park_origin,omitempty"`
+	ParkHostBuild string `json:"park_host_build,omitempty"`
+	ParkUnix      int64  `json:"park_unix,omitempty"`
+	// ParkReleased is set by an own-lead resource_delta: the typed release for a defer park.
+	ParkReleased           bool   `json:"park_released,omitempty"`
 	ResourceBlockerSubtype string `json:"resource_blocker_subtype,omitempty"`
 	// Typed lab-base demand carried by the feedback row that parked this lead (RequiredBuild/
 	// RequiredBase/SIPEnabled). The resource reprobe re-admits a lab-base-absent park only when THIS
@@ -851,6 +861,14 @@ func applyFeedbackEscalationResourceStateLocked(m map[string]Escalation, r Feedb
 
 	changed := false
 	if r.ResourceDelta {
+		// An own-lead resource_delta is the typed release for a defer park.
+		for _, key := range escalationResourceLeadKeys(r.Lead) {
+			if e, ok := m[key]; ok && e.Status == StatusWalled && strings.TrimSpace(e.ParkOrigin) != "" && !e.ParkReleased && r.Unix > e.ParkUnix {
+				e.ParkReleased = true
+				m[key] = e
+				changed = true
+			}
+		}
 		if escalationFleetScopedResourceDelta(subtype) {
 			// A delta recorded for a lead is always authoritative for THAT
 			// lead: it proves the exact instance that lead needs exists. That
@@ -1648,6 +1666,7 @@ func DeferStaleBacklogRows(threshold time.Duration) int {
 			e.Status = StatusWalled
 			e.WallReason = autoBacklogDeferReason
 			e.LastAttemptUnix = now
+			stampDeferPark(&e, parkOriginBacklogDefer, now)
 			m[key] = e
 			n++
 		}
@@ -1729,6 +1748,7 @@ func DeferStalledNoProgressRows(minAttempts int, stale time.Duration) int {
 			e.Status = StatusWalled
 			e.WallReason = autoBacklogDeferReason
 			e.LastAttemptUnix = now
+			stampDeferPark(&e, parkOriginStalledDefer, now)
 			m[key] = e
 			n++
 		}
@@ -2861,7 +2881,10 @@ func isAdministrativeParkReason(reason string) bool {
 func administrativeParkContradicted(e Escalation, active findingIdentities) bool {
 	switch strings.TrimSpace(e.WallReason) {
 	case autoBacklogDeferReason:
-		return true
+		if strings.TrimSpace(e.ParkOrigin) == "" {
+			return true // legacy un-stamped park: normalize as before
+		}
+		return deferParkDeltaPresent(e, currentHostBuildCached())
 	case autoQuarantineReason:
 		if e.Stage == StagePrimitive && strings.HasPrefix(strings.TrimSpace(e.LeadKey), "yield:") {
 			// A yield-prefixed primitive row is an alias projection of the same underlying lead, not
@@ -2873,6 +2896,47 @@ func administrativeParkContradicted(e Escalation, active findingIdentities) bool
 		return activeEscalation(e, active)
 	}
 	return false
+}
+
+// Typed origins of an autoBacklogDeferReason wall (Escalation.ParkOrigin).
+const (
+	parkOriginBacklogDefer = "backlog-defer"
+	parkOriginStalledDefer = "stalled-defer"
+)
+
+var (
+	hostBuildMu        sync.Mutex
+	hostBuildAt        time.Time
+	hostBuildValue     string
+	currentHostBuildFn = CurrentHostBuild
+)
+
+// currentHostBuildCached memoizes the live host build for a minute so the per-row predicate does not
+// fork sw_vers for every escalation.
+func currentHostBuildCached() string {
+	hostBuildMu.Lock()
+	defer hostBuildMu.Unlock()
+	if time.Since(hostBuildAt) > time.Minute {
+		hostBuildValue, hostBuildAt = strings.TrimSpace(currentHostBuildFn()), time.Now()
+	}
+	return hostBuildValue
+}
+
+func stampDeferPark(e *Escalation, origin string, now int64) {
+	e.ParkOrigin, e.ParkHostBuild, e.ParkUnix = origin, currentHostBuildCached(), now
+}
+
+// deferParkDeltaPresent is the typed release condition of a stamped defer park: the host build moved
+// since the park, the lead recorded progress after it, or an own-lead resource_delta set
+// ParkReleased (applyFeedbackEscalationResourceStateLocked). Pure typed fields; no prose.
+func deferParkDeltaPresent(e Escalation, hostBuild string) bool {
+	if e.ParkReleased {
+		return true
+	}
+	if pb := strings.TrimSpace(e.ParkHostBuild); pb != "" && hostBuild != "" && pb != hostBuild {
+		return true
+	}
+	return e.ParkUnix > 0 && e.LastProgressUnix > e.ParkUnix
 }
 
 // trimYieldPrefix removes every leading "yield:" so alias normalisation is idempotent.
@@ -2938,9 +3002,16 @@ func ReconcileEscalationAliases() (int, []string) {
 				e.Status = StatusOpen
 				e.NextMutation = e.WallReason
 				e.WallReason = ""
-				e.LastAttemptUnix = now
-				if e.AttemptsSinceProgress <= staleAttemptThreshold {
-					e.AttemptsSinceProgress = staleAttemptThreshold + 1
+				if strings.TrimSpace(e.ParkOrigin) != "" {
+					// Typed delta reopen of a defer park: the counters and last-attempt clock are the
+					// row's own history, not scheduler state to reset (that reset is what made the
+					// deferrer re-wall it on the next pass).
+					e.ParkOrigin, e.ParkHostBuild, e.ParkUnix, e.ParkReleased = "", "", 0, false
+				} else {
+					e.LastAttemptUnix = now
+					if e.AttemptsSinceProgress <= staleAttemptThreshold {
+						e.AttemptsSinceProgress = staleAttemptThreshold + 1
+					}
 				}
 				m[key] = e
 				reopenedAdministrative++
