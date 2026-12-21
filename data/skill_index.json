@@ -931,7 +931,7 @@
         "sqlite-internal-check-rejects-file",
         "same-uid-self-corruption"
       ],
-      "sha256": "0a8639fe8583eabead6292f7399c5066d42debd942996c05af1fbecc1eb7269b"
+      "sha256": "c7b9f111e69500d174ab079f2c961908d315f2edbbf9162a2c111abaa5faec42"
     },
     {
       "name": "srd-ios-device-lane",
