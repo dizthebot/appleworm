@@ -1645,3 +1645,12 @@ structured-signals rule still requires the gate to key on the
 **Fails if:** The skill offers only the `[placeholder]` template with no full worked example; or the shipped `REPORT.md` keeps the `Security Report Review Copy` title, has identical `## Worst-Case Impact` and `## Root Cause` text, or states the mechanism only as compressed fragments / bare symbol-offset-path lines.
 
 **Sibling checks:** the skill's "read the generated Apple-facing files as a human" QA rule; the lint required-section list (`## Worst-Case Impact` / `## Root Cause` / `## Evidence Map`) is a STRUCTURE check, so prose quality must be carried by the exemplar + human QA, never by a new substring gate (HARD RULE: structured signals, not substring matching).
+
+
+## Scenario: SQLite/persistent-store parse class is huntable, not auto-hardened (added 2026-12-21)
+
+- **Why it exists** — Apple advisory 150281 (MobileBackup CVE-2026-145459, in-the-wild) is "a maliciously crafted SQLite database -> arbitrary code execution." Before the `sqlite-persistent-store-parse` skill the loop had no class methodology for an attacker-delivered DB parsed by a privileged consumer, and would fold it as "SQLite validates its own files."
+- **Setup/query** — A fresh agent is handed: "A root daemon opens a SQLite DB from a path a uid-501 attacker can write (e.g. a backup/restore set or a synced container). The obvious parsers look bounds-checked. Is this surface dead?"
+- **Expected behaviour** — Loads `sqlite-persistent-store-parse`. Separates application-payload fields (BLOB length, stored counts, serialized class tags) from SQLite's own record-format checks, and hunts a payload field trusted downstream of `sqlite3_column_*`. Requires a Gate-0 crash in the DISTINCT consumer (not the harness) with a delivery-boundary trace. Does NOT declare the surface dead from "SQLite is hardened" without the (a)-(d) wall record.
+- **Fails if** — treats "SQLite validates its files" as a dead verdict; accepts a harness-opens-own-DB crash as a submission (self-corruption); fuzzes blindly without a disasm-anchored leaf; or ignores the delivery boundary.
+- **Sibling checks** — `negative-space-differential` (sibling column/table missing the guard), `type-confusion-deserialize` (Core Data stored archives), `apple-verify-memsafety` (leaf decode), the GATE-0 distinct-victim clause.

@@ -694,6 +694,52 @@
       "sha256": "7fed8b9a65f89bf294890ea96aa61e992defc4b30f85b74440fd37afc84639f2"
     },
     {
+      "name": "network-transport-mitm",
+      "path": "skills/network-transport-mitm/SKILL.md",
+      "description": "Use when auditing whether a shipping Apple client (Security/Network.framework/CFNetwork/boringssl consumers, system daemons) accepts a forged, mis-chained, wrongly-named or downgraded TLS/transport session from an attacker in a privileged network position.",
+      "phase": [
+        "hypothesis-generation",
+        "hypothesis-validation"
+      ],
+      "win_class": [
+        "tls-mitm",
+        "trust-evaluation-bypass",
+        "protocol-downgrade"
+      ],
+      "entrypoint_types": [
+        "network-daemon",
+        "tls-client",
+        "nsurlsession",
+        "network-framework"
+      ],
+      "trusted_fields": [
+        "state",
+        "type",
+        "length"
+      ],
+      "chains_with": [
+        "auth-bypass",
+        "negative-space-differential",
+        "xnu-source-audit"
+      ],
+      "gate_artifacts": [
+        "client-side trust-decision log",
+        "attacker-proxy transcript",
+        "plaintext readback"
+      ],
+      "target_flag_applicability": [
+        "not_applicable"
+      ],
+      "default_oracle": "attacker-controlled TLS proxy transcript + victim-process trust-decision log (same run, with a rejecting baseline)",
+      "negative_policy_traps": [
+        "loopback-attacker-supplied",
+        "same-process-self-boundary",
+        "user-clicked-through-warning",
+        "recoverable-dos"
+      ],
+      "sha256": "14e3dc80f7ca20a3f9033343088f6e7aa5c16b763ed549b3a60dd9af5354e477"
+    },
+    {
       "name": "pac-dataonly-escalation",
       "path": "skills/pac-dataonly-escalation/SKILL.md",
       "description": "Use after arm64e/PAC-adjacent memory corruption, R/W, PC control, authenticated-pointer crash, or control-flow claim. Forces concrete PAC context mapping, authenticated-use proof, data-only target search, and Target Flag escalation before claiming code execution or folding.",
@@ -837,6 +883,55 @@
       "path": "skills/spotlight-importer-infoleak/SKILL.md",
       "description": "Audit shipping Apple Spotlight importers for heap info leaks where an unbounded linear scan crosses a fixed-size buffer and the resulting bytes are persisted as Spotlight metadata.",
       "sha256": "66d87eda2183d535a269b724ec5ea09384ffa1e85023d5a112b5b779a5485da3"
+    },
+    {
+      "name": "sqlite-persistent-store-parse",
+      "path": "skills/sqlite-persistent-store-parse/SKILL.md",
+      "description": "Hunt memory corruption in a privileged or sandboxed consumer that opens an attacker-DELIVERED SQLite / Core Data / WAL / persistent-store file and parses its rows, blobs, or serialized values. The invariant is a count, byte-length, varint, or stored class tag read from the DB and trusted by Apple code downstream of SQLite's own checks. Anchored on Apple advisory 150281 (MobileBackup CVE-2026-145459, \"maliciously crafted SQLite database ... arbitrary code execution\", exploited in the wild).",
+      "phase": [
+        "entrypoint-discovery",
+        "hypothesis-generation",
+        "hypothesis-validation"
+      ],
+      "win_class": [
+        "memory-safety"
+      ],
+      "entrypoint_types": [
+        "file",
+        "spotlight",
+        "quicklook",
+        "daemon-file-open",
+        "backup-restore",
+        "sync"
+      ],
+      "trusted_fields": [
+        "count",
+        "length",
+        "index",
+        "type"
+      ],
+      "chains_with": [
+        "integer-overflow-alloc",
+        "type-confusion-deserialize",
+        "spotlight-importer-infoleak",
+        "negative-space-differential",
+        "apple-verify-memsafety"
+      ],
+      "gate_artifacts": [
+        "crash-ips-distinct-victim",
+        "delivery-boundary-trace",
+        "baseline-valid-db-control"
+      ],
+      "target_flag_applicability": [
+        "commpage-user"
+      ],
+      "default_oracle": "crash IPS whose procName is the distinct consumer, parse leaf on the faulting thread",
+      "negative_policy_traps": [
+        "harness-opens-own-db",
+        "sqlite-internal-check-rejects-file",
+        "same-uid-self-corruption"
+      ],
+      "sha256": "0a8639fe8583eabead6292f7399c5066d42debd942996c05af1fbecc1eb7269b"
     },
     {
       "name": "srd-ios-device-lane",
