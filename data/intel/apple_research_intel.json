@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-21T10:49:04Z",
+  "updated_at": "2026-12-21T11:21:19Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-21T10:49:04Z"
+      "last_seen": "2026-12-21T11:21:18Z"
     },
     {
       "id": "apple-security-releases",
@@ -241213,7 +241213,7 @@
     {
       "id": "apple-cve-variant-cve-2026-112620-macos-27-2-wi-fi",
       "title": "CVE-2026-112620 · macOS 27.2 · Wi-Fi · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 97,
       "component": "Wi-Fi",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -241221,9 +241221,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Wi-Fi against the vulnerable predecessor for macOS 27.2. Target images: com.apple.iokit.IO80211Family, com.apple.driver.AppleBCMWLANCore. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff Wi-Fi against the vulnerable predecessor for macOS 27.2. Target images: com.apple.iokit.IO80211Family, com.apple.driver.AppleBCMWLANCore. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -241235,11 +241235,11 @@
         "gate0",
         "patch-diff",
         "privilege-escalation",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-21T10:49:04Z"
+      "updated_at": "2026-12-21T11:21:18Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112668-macos-15-8-2-security",
