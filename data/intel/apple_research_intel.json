@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-21T15:06:30Z",
+  "updated_at": "2026-12-21T15:37:10Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-21T15:06:30Z"
+      "last_seen": "2026-12-21T15:37:10Z"
     },
     {
       "id": "apple-security-releases",
@@ -46656,9 +46656,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-21T09:08:41Z"
+      "updated_at": "2026-12-21T15:37:10Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112488-ios-26-7-2-imageio",
@@ -240722,9 +240722,9 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Storage against the vulnerable predecessor for macOS 27.2. Target images: /System/Library/PrivateFrameworks/StorageManagement.framework/StorageManagement, /System/Library/PrivateFrameworks/StorageKit.framework/StorageKit. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Storage against the vulnerable predecessor for macOS 27.2. Target images: /System/Library/PrivateFrameworks/StorageManagement.framework/StorageManagement, /System/Library/PrivateFrameworks/StorageKit.framework/StorageKit. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side; refresh the public PoC against the current target and record exact-fixed-CVE replay vs residual current-build variant before submission work",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -240740,10 +240740,10 @@
         "public-poc",
         "status-diffed",
         "strong-public-poc",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-21T09:08:41Z"
+      "updated_at": "2026-12-21T15:37:10Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112492-macos-15-8-2-storagekit",
