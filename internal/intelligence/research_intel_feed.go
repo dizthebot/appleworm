@@ -648,6 +648,20 @@ func AppleCVEResearchIntelFromRows(rows []AppleCVEMatrixRow, opts AppleCVEResear
 		},
 	}
 	examined := map[string]bool{}
+	// Dedup by cue ID at the producer: one CVE cross-listed across two advisories
+	// (e.g. CVE-2026-114015 in iOS 150281 AND Safari 150293) yields two matrix rows
+	// that collapse to the SAME cue ID. Appending both put a duplicate ID into the
+	// manifest, which validation rejects -- aborting `apple-cves sync` and blocking
+	// ingest of the whole wave. Keep the first (newest-first ordered) occurrence.
+	emittedCueID := map[string]bool{}
+	appendCue := func(cue ResearchIntelCue) {
+		if emittedCueID[cue.ID] {
+			return
+		}
+		emittedCueID[cue.ID] = true
+		result.NewCues = append(result.NewCues, cue)
+		result.Ledger.Entries[0].ExtractedCues = append(result.Ledger.Entries[0].ExtractedCues, cue.ID)
+	}
 	for _, row := range rows {
 		if strings.TrimSpace(row.LeadKey) == "" {
 			row.LeadKey = AppleCVELeadKey(row)
@@ -659,16 +673,12 @@ func AppleCVEResearchIntelFromRows(rows []AppleCVEMatrixRow, opts AppleCVEResear
 			result.Unclassified++
 		}
 		if appleCVEMissReviewOpen(row) {
-			cue := appleCVEMissReviewResearchCue(row, source.ID, now)
-			result.NewCues = append(result.NewCues, cue)
-			result.Ledger.Entries[0].ExtractedCues = append(result.Ledger.Entries[0].ExtractedCues, cue.ID)
+			appendCue(appleCVEMissReviewResearchCue(row, source.ID, now))
 		}
 		if !appleCVERowFeedsResearchIntel(row) {
 			continue
 		}
-		cue := appleCVERowToResearchIntelCue(row, source.ID, now)
-		result.NewCues = append(result.NewCues, cue)
-		result.Ledger.Entries[0].ExtractedCues = append(result.Ledger.Entries[0].ExtractedCues, cue.ID)
+		appendCue(appleCVERowToResearchIntelCue(row, source.ID, now))
 	}
 	result.Ledger.Entries[0].ExtractedCues = uniqueStrings(result.Ledger.Entries[0].ExtractedCues)
 	emitted := make(map[string]bool, len(result.NewCues))

@@ -957,3 +957,47 @@ func TestFeedIngesterSkipsOfficialAdvisoryIndexCue(t *testing.T) {
 		t.Fatalf("non-index source ledger broken")
 	}
 }
+
+func TestAppleCVEResearchIntelFromRowsDedupsCrossListedCueIDs(t *testing.T) {
+	// A CVE cross-listed across two advisories (CVE-2026-114015 shipped in iOS
+	// 150281 AND Safari 150293 on 2026-12-21) produces two matrix rows that collapse
+	// to the SAME cue ID. The generator used to append both, so the merged manifest
+	// held a duplicate cue ID, which Validate() rejects -- aborting `apple-cves sync`
+	// with os.Exit(1) and blocking ingest of the whole 27.3.1 wave. The generator
+	// must emit each cue ID at most once, and the merge must validate.
+	row := appleCVEMissReviewCompleteFixture(AppleCVEMatrixRow{
+		CVEID:           "CVE-2026-114015",
+		AdvisoryURL:     "https://support.apple.com/en-us/150281",
+		Product:         "macOS",
+		Version:         "27.3.1",
+		Component:       "boringssl",
+		Category:        "other",
+		VulnClass:       "mitm",
+		Status:          "needs-diff",
+		StatusSubstatus: "queued-diff",
+		StatusReason:    "exact staged variant inputs are cache-ready",
+		Priority:        90,
+		LeadKey:         "apple-cve-cve-2026-114015-macos-27-3-1-boringssl",
+	})
+	row2 := row // same lead key, second advisory -> identical cue ID
+	row2.AdvisoryURL = "https://support.apple.com/en-us/150293"
+
+	result := AppleCVEResearchIntelFromRows([]AppleCVEMatrixRow{row, row2}, AppleCVEResearchIntelOptions{})
+
+	counts := map[string]int{}
+	for _, c := range result.NewCues {
+		counts[c.ID]++
+	}
+	if len(counts) == 0 {
+		t.Fatalf("generator emitted no cues for a cache-ready row; fixture/row shape changed")
+	}
+	for id, n := range counts {
+		if n != 1 {
+			t.Fatalf("cue ID %q emitted %d times; generator must dedup cross-listed rows", id, n)
+		}
+	}
+	m := EmptyResearchIntelManifest()
+	if _, _, _, err := m.MergeGeneratedSourceRetiring(result.Sources[0], result.NewCues, result.RetiredCueIDs); err != nil {
+		t.Fatalf("merge/validate of deduped cross-listed cues failed (the sync-abort bug): %v", err)
+	}
+}
