@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-22T11:17:31Z",
+  "updated_at": "2026-12-22T12:05:07Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-22T11:17:31Z",
+      "last_fetched": "2026-12-22T12:05:07Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-historical-victim-cve-2026-43773-macos-26-6-hfs",
@@ -285,14 +285,6 @@
         "apple-cve-miss-review-cve-2024-23293-watchos-10-4-siri",
         "apple-cve-miss-review-cve-2024-23294-macos-14-4-quartzcore",
         "apple-cve-miss-review-cve-2024-23295-visionos-1-1-persona",
-        "apple-cve-miss-review-cve-2024-23296-ios-16-7-8-rtkit",
-        "apple-cve-miss-review-cve-2024-23296-ios-17-4-rtkit",
-        "apple-cve-miss-review-cve-2024-23296-macos-12-7-6-rtkit",
-        "apple-cve-miss-review-cve-2024-23296-macos-13-6-7-rtkit",
-        "apple-cve-miss-review-cve-2024-23296-macos-14-4-rtkit",
-        "apple-cve-miss-review-cve-2024-23296-tvos-17-4-rtkit",
-        "apple-cve-miss-review-cve-2024-23296-visionos-1-1-rtkit",
-        "apple-cve-miss-review-cve-2024-23296-watchos-10-4-rtkit",
         "apple-cve-miss-review-cve-2024-23297-ios-17-4-mediaremote",
         "apple-cve-miss-review-cve-2024-23297-tvos-17-4-mediaremote",
         "apple-cve-miss-review-cve-2024-23297-watchos-10-4-mediaremote",
@@ -347,12 +339,8 @@
         "apple-cve-miss-review-cve-2024-27801-tvos-17-5-foundation",
         "apple-cve-miss-review-cve-2024-27801-visionos-1-2-foundation",
         "apple-cve-miss-review-cve-2024-27801-watchos-10-5-foundation",
-        "apple-cve-miss-review-cve-2024-27802-ios-16-7-8-metal",
-        "apple-cve-miss-review-cve-2024-27802-ios-17-5-metal",
         "apple-cve-miss-review-cve-2024-27802-macos-12-7-5-metal",
         "apple-cve-miss-review-cve-2024-27802-macos-13-6-7-metal",
-        "apple-cve-miss-review-cve-2024-27802-macos-14-5-metal",
-        "apple-cve-miss-review-cve-2024-27802-tvos-17-5-metal",
         "apple-cve-miss-review-cve-2024-27802-visionos-1-2-metal",
         "apple-cve-miss-review-cve-2024-27803-ios-17-5-screenshots",
         "apple-cve-miss-review-cve-2024-27804-ios-17-5-appleavd",
@@ -443,10 +431,6 @@
         "apple-cve-miss-review-cve-2024-27826-watchos-10-5-apple-neural-engine",
         "apple-cve-miss-review-cve-2024-27827-macos-13-6-7-finder",
         "apple-cve-miss-review-cve-2024-27827-macos-14-5-finder",
-        "apple-cve-miss-review-cve-2024-27828-ios-17-5-iosurface",
-        "apple-cve-miss-review-cve-2024-27828-tvos-17-5-iosurface",
-        "apple-cve-miss-review-cve-2024-27828-visionos-1-2-iosurface",
-        "apple-cve-miss-review-cve-2024-27828-watchos-10-5-iosurface",
         "apple-cve-miss-review-cve-2024-27829-macos-14-5-appleva",
         "apple-cve-miss-review-cve-2024-27830-ios-17-5-webkit-canvas",
         "apple-cve-miss-review-cve-2024-27830-macos-14-5-webkit-canvas",
@@ -454,13 +438,6 @@
         "apple-cve-miss-review-cve-2024-27830-tvos-17-5-webkit-canvas",
         "apple-cve-miss-review-cve-2024-27830-visionos-1-2-webkit-canvas",
         "apple-cve-miss-review-cve-2024-27830-watchos-10-5-webkit-canvas",
-        "apple-cve-miss-review-cve-2024-27831-ios-16-7-8-coremedia",
-        "apple-cve-miss-review-cve-2024-27831-ios-17-5-coremedia",
-        "apple-cve-miss-review-cve-2024-27831-macos-12-7-5-coremedia",
-        "apple-cve-miss-review-cve-2024-27831-macos-13-6-7-coremedia",
-        "apple-cve-miss-review-cve-2024-27831-macos-14-5-coremedia",
-        "apple-cve-miss-review-cve-2024-27831-tvos-17-5-coremedia",
-        "apple-cve-miss-review-cve-2024-27831-visionos-1-2-coremedia",
         "apple-cve-miss-review-cve-2024-27832-ios-17-5-disk-images",
         "apple-cve-miss-review-cve-2024-27832-macos-14-5-disk-images",
         "apple-cve-miss-review-cve-2024-27832-tvos-17-5-disk-images",
@@ -473,9 +450,6 @@
         "apple-cve-miss-review-cve-2024-27834-tvos-17-5-webkit",
         "apple-cve-miss-review-cve-2024-27834-watchos-10-5-webkit",
         "apple-cve-miss-review-cve-2024-27835-ios-17-5-notes",
-        "apple-cve-miss-review-cve-2024-27836-ios-17-5-imageio",
-        "apple-cve-miss-review-cve-2024-27836-macos-14-5-imageio",
-        "apple-cve-miss-review-cve-2024-27836-visionos-1-2-imageio",
         "apple-cve-miss-review-cve-2024-27837-macos-14-5-applemobilefileintegrity",
         "apple-cve-miss-review-cve-2024-27838-ios-16-7-8-webkit",
         "apple-cve-miss-review-cve-2024-27838-ios-17-5-webkit",
@@ -485,13 +459,6 @@
         "apple-cve-miss-review-cve-2024-27838-visionos-1-2-webkit",
         "apple-cve-miss-review-cve-2024-27838-watchos-10-5-webkit",
         "apple-cve-miss-review-cve-2024-27839-ios-17-5-find-my",
-        "apple-cve-miss-review-cve-2024-27840-ios-16-7-8-kernel",
-        "apple-cve-miss-review-cve-2024-27840-ios-17-5-kernel",
-        "apple-cve-miss-review-cve-2024-27840-macos-12-7-5-kernel",
-        "apple-cve-miss-review-cve-2024-27840-macos-13-6-7-kernel",
-        "apple-cve-miss-review-cve-2024-27840-tvos-17-5-kernel",
-        "apple-cve-miss-review-cve-2024-27840-visionos-1-2-kernel",
-        "apple-cve-miss-review-cve-2024-27840-watchos-10-5-kernel",
         "apple-cve-miss-review-cve-2024-27841-ios-17-5-avevideoencoder",
         "apple-cve-miss-review-cve-2024-27841-macos-14-5-avevideoencoder",
         "apple-cve-miss-review-cve-2024-27842-macos-14-5-udf",
@@ -535,7 +502,6 @@
         "apple-cve-miss-review-cve-2024-27863-tvos-17-6-kernel",
         "apple-cve-miss-review-cve-2024-27863-visionos-1-3-kernel",
         "apple-cve-miss-review-cve-2024-27863-watchos-10-6-kernel",
-        "apple-cve-miss-review-cve-2024-27867-other-bluetooth",
         "apple-cve-miss-review-cve-2024-27869-ios-18-control-center",
         "apple-cve-miss-review-cve-2024-27869-macos-15-control-center",
         "apple-cve-miss-review-cve-2024-27871-ios-17-6-sandbox",
@@ -10600,14 +10566,6 @@
         "apple-cve-target-map-cve-2024-23293-ios-17-4-siri",
         "apple-cve-target-map-cve-2024-23293-tvos-17-4-siri",
         "apple-cve-target-map-cve-2024-23293-watchos-10-4-siri",
-        "apple-cve-target-map-cve-2024-23296-ios-16-7-8-rtkit",
-        "apple-cve-target-map-cve-2024-23296-ios-17-4-rtkit",
-        "apple-cve-target-map-cve-2024-23296-macos-12-7-6-rtkit",
-        "apple-cve-target-map-cve-2024-23296-macos-13-6-7-rtkit",
-        "apple-cve-target-map-cve-2024-23296-macos-14-4-rtkit",
-        "apple-cve-target-map-cve-2024-23296-tvos-17-4-rtkit",
-        "apple-cve-target-map-cve-2024-23296-visionos-1-1-rtkit",
-        "apple-cve-target-map-cve-2024-23296-watchos-10-4-rtkit",
         "apple-cve-target-map-cve-2024-23297-ios-17-4-mediaremote",
         "apple-cve-target-map-cve-2024-23297-tvos-17-4-mediaremote",
         "apple-cve-target-map-cve-2024-23297-watchos-10-4-mediaremote",
@@ -10629,9 +10587,6 @@
         "apple-cve-target-map-cve-2024-27801-tvos-17-5-foundation",
         "apple-cve-target-map-cve-2024-27801-visionos-1-2-foundation",
         "apple-cve-target-map-cve-2024-27801-watchos-10-5-foundation",
-        "apple-cve-target-map-cve-2024-27802-ios-16-7-8-metal",
-        "apple-cve-target-map-cve-2024-27802-ios-17-5-metal",
-        "apple-cve-target-map-cve-2024-27802-tvos-17-5-metal",
         "apple-cve-target-map-cve-2024-27802-visionos-1-2-metal",
         "apple-cve-target-map-cve-2024-27803-ios-17-5-screenshots",
         "apple-cve-target-map-cve-2024-27804-ios-17-5-appleavd",
@@ -10685,18 +10640,10 @@
         "apple-cve-target-map-cve-2024-27826-watchos-10-5-apple-neural-engine",
         "apple-cve-target-map-cve-2024-27827-macos-13-6-7-finder",
         "apple-cve-target-map-cve-2024-27827-macos-14-5-finder",
-        "apple-cve-target-map-cve-2024-27828-ios-17-5-iosurface",
-        "apple-cve-target-map-cve-2024-27828-tvos-17-5-iosurface",
-        "apple-cve-target-map-cve-2024-27828-visionos-1-2-iosurface",
-        "apple-cve-target-map-cve-2024-27828-watchos-10-5-iosurface",
         "apple-cve-target-map-cve-2024-27830-ios-17-5-webkit-canvas",
         "apple-cve-target-map-cve-2024-27830-tvos-17-5-webkit-canvas",
         "apple-cve-target-map-cve-2024-27830-visionos-1-2-webkit-canvas",
         "apple-cve-target-map-cve-2024-27830-watchos-10-5-webkit-canvas",
-        "apple-cve-target-map-cve-2024-27831-ios-16-7-8-coremedia",
-        "apple-cve-target-map-cve-2024-27831-ios-17-5-coremedia",
-        "apple-cve-target-map-cve-2024-27831-tvos-17-5-coremedia",
-        "apple-cve-target-map-cve-2024-27831-visionos-1-2-coremedia",
         "apple-cve-target-map-cve-2024-27832-ios-17-5-disk-images",
         "apple-cve-target-map-cve-2024-27832-tvos-17-5-disk-images",
         "apple-cve-target-map-cve-2024-27832-visionos-1-2-disk-images",
@@ -10705,19 +10652,12 @@
         "apple-cve-target-map-cve-2024-27834-ios-17-5-webkit",
         "apple-cve-target-map-cve-2024-27834-tvos-17-5-webkit",
         "apple-cve-target-map-cve-2024-27834-watchos-10-5-webkit",
-        "apple-cve-target-map-cve-2024-27836-ios-17-5-imageio",
-        "apple-cve-target-map-cve-2024-27836-visionos-1-2-imageio",
         "apple-cve-target-map-cve-2024-27838-ios-16-7-8-webkit",
         "apple-cve-target-map-cve-2024-27838-ios-17-5-webkit",
         "apple-cve-target-map-cve-2024-27838-tvos-17-5-webkit",
         "apple-cve-target-map-cve-2024-27838-visionos-1-2-webkit",
         "apple-cve-target-map-cve-2024-27838-watchos-10-5-webkit",
         "apple-cve-target-map-cve-2024-27839-ios-17-5-find-my",
-        "apple-cve-target-map-cve-2024-27840-ios-16-7-8-kernel",
-        "apple-cve-target-map-cve-2024-27840-ios-17-5-kernel",
-        "apple-cve-target-map-cve-2024-27840-tvos-17-5-kernel",
-        "apple-cve-target-map-cve-2024-27840-visionos-1-2-kernel",
-        "apple-cve-target-map-cve-2024-27840-watchos-10-5-kernel",
         "apple-cve-target-map-cve-2024-27841-ios-17-5-avevideoencoder",
         "apple-cve-target-map-cve-2024-27844-visionos-1-2-safari",
         "apple-cve-target-map-cve-2024-27845-ios-17-5-notes",
@@ -16186,7 +16126,6 @@
         "apple-cve-variant-cve-2024-27801-macos-14-5-foundation",
         "apple-cve-variant-cve-2024-27802-macos-12-7-5-metal",
         "apple-cve-variant-cve-2024-27802-macos-13-6-7-metal",
-        "apple-cve-variant-cve-2024-27802-macos-14-5-metal",
         "apple-cve-variant-cve-2024-27804-macos-14-5-appleavd",
         "apple-cve-variant-cve-2024-27806-macos-12-7-5-spotlight",
         "apple-cve-variant-cve-2024-27806-macos-13-6-7-spotlight",
@@ -16216,18 +16155,12 @@
         "apple-cve-variant-cve-2024-27826-macos-14-5-apple-neural-engine",
         "apple-cve-variant-cve-2024-27830-macos-14-5-webkit-canvas",
         "apple-cve-variant-cve-2024-27830-safari-17-5-webkit-canvas",
-        "apple-cve-variant-cve-2024-27831-macos-12-7-5-coremedia",
-        "apple-cve-variant-cve-2024-27831-macos-13-6-7-coremedia",
-        "apple-cve-variant-cve-2024-27831-macos-14-5-coremedia",
         "apple-cve-variant-cve-2024-27832-macos-14-5-disk-images",
         "apple-cve-variant-cve-2024-27834-macos-14-5-webkit",
         "apple-cve-variant-cve-2024-27834-safari-17-5-webkit",
-        "apple-cve-variant-cve-2024-27836-macos-14-5-imageio",
         "apple-cve-variant-cve-2024-27837-macos-14-5-applemobilefileintegrity",
         "apple-cve-variant-cve-2024-27838-macos-14-5-webkit",
         "apple-cve-variant-cve-2024-27838-safari-17-5-webkit",
-        "apple-cve-variant-cve-2024-27840-macos-12-7-5-kernel",
-        "apple-cve-variant-cve-2024-27840-macos-13-6-7-kernel",
         "apple-cve-variant-cve-2024-27841-macos-14-5-avevideoencoder",
         "apple-cve-variant-cve-2024-27842-macos-14-5-udf",
         "apple-cve-variant-cve-2024-27843-macos-12-7-5-sharedfilelist",
@@ -16245,7 +16178,6 @@
         "apple-cve-variant-cve-2024-27855-macos-14-5-shortcuts",
         "apple-cve-variant-cve-2024-27857-macos-14-5-metal",
         "apple-cve-variant-cve-2024-27863-macos-14-6-kernel",
-        "apple-cve-variant-cve-2024-27867-other-bluetooth",
         "apple-cve-variant-cve-2024-27869-macos-15-control-center",
         "apple-cve-variant-cve-2024-27871-macos-14-6-sandbox",
         "apple-cve-variant-cve-2024-27872-macos-14-6-security-initialization",
@@ -19874,7 +19806,7 @@
     {
       "source_id": "apple-security-releases",
       "url": "https://support.apple.com/en-us/100100",
-      "last_fetched": "2026-12-22T06:03:25Z",
+      "last_fetched": "2026-12-22T12:04:51Z",
       "trust": "high",
       "extracted_cues": [
         "feed-apple-security-releases-51c6e44ea274"
@@ -19885,7 +19817,7 @@
     {
       "source_id": "calif-apple-mie",
       "url": "https://blog.calif.io/p/apple-mie-exploitation-challenge",
-      "last_fetched": "2026-12-22T06:03:25Z",
+      "last_fetched": "2026-12-22T12:04:52Z",
       "trust": "high",
       "extracted_cues": [
         "feed-calif-apple-mie-74587c3ed3e3"
@@ -19896,7 +19828,7 @@
     {
       "source_id": "google-project-zero-rss",
       "url": "https://googleprojectzero.blogspot.com/feeds/posts/default",
-      "last_fetched": "2026-12-22T06:03:26Z",
+      "last_fetched": "2026-12-22T12:04:53Z",
       "trust": "high",
       "extracted_cues": null,
       "human_approved": false,
@@ -19905,7 +19837,7 @@
     {
       "source_id": "specterops-blog",
       "url": "https://posts.specterops.io/feed",
-      "last_fetched": "2026-12-22T06:03:27Z",
+      "last_fetched": "2026-12-22T12:04:53Z",
       "trust": "medium",
       "extracted_cues": null,
       "human_approved": false,
@@ -19914,7 +19846,7 @@
     {
       "source_id": "stackhopper-vulnerabilities",
       "url": "https://github.com/stackhopper/vulnerabilities",
-      "last_fetched": "2026-12-22T06:03:31Z",
+      "last_fetched": "2026-12-22T12:04:57Z",
       "trust": "high",
       "extracted_cues": [
         "feed-stackhopper-vulnerabilities-c8d3101c4835"
@@ -19925,7 +19857,7 @@
     {
       "source_id": "defcon33-siriously-leaky-feed",
       "url": "https://richardim.com/writeups/siriously-leaky.html",
-      "last_fetched": "2026-12-22T06:03:31Z",
+      "last_fetched": "2026-12-22T12:04:57Z",
       "trust": "high",
       "extracted_cues": [
         "feed-defcon33-siriously-leaky-feed-a8ebc89e0da4"
@@ -19936,7 +19868,7 @@
     {
       "source_id": "defcon33-endpointsecurity-feed",
       "url": "https://infocondb.org/con/def-con/def-con-33/mastering-apples-endpoint-security-for-advanced-macos-malware-detection",
-      "last_fetched": "2026-12-22T06:03:32Z",
+      "last_fetched": "2026-12-22T12:04:58Z",
       "trust": "high",
       "extracted_cues": [
         "feed-defcon33-endpointsecurity-feed-e82756b47f03"
@@ -19947,7 +19879,7 @@
     {
       "source_id": "defcon33-nroottag-feed",
       "url": "https://infocondb.org/con/def-con/def-con-33/nroottag-exploiting-find-my-and-transforming-computers-into-unauthorized-trackers",
-      "last_fetched": "2026-12-22T06:03:32Z",
+      "last_fetched": "2026-12-22T12:04:58Z",
       "trust": "high",
       "extracted_cues": [
         "feed-defcon33-nroottag-feed-19f07101ac6d"
@@ -19958,7 +19890,7 @@
     {
       "source_id": "arxiv-too-private-apple-intelligence-feed",
       "url": "https://arxiv.org/abs/2604.15637",
-      "last_fetched": "2026-12-22T06:03:33Z",
+      "last_fetched": "2026-12-22T12:04:59Z",
       "trust": "high",
       "extracted_cues": [
         "feed-arxiv-too-private-apple-intelligence-feed-a7da732cf661"
@@ -19969,7 +19901,7 @@
     {
       "source_id": "arxiv-protocol-prying-airdrop-feed",
       "url": "https://arxiv.org/abs/2606.26967",
-      "last_fetched": "2026-12-22T06:03:33Z",
+      "last_fetched": "2026-12-22T12:04:59Z",
       "trust": "high",
       "extracted_cues": null,
       "human_approved": false,
@@ -19978,7 +19910,7 @@
     {
       "source_id": "arxiv-differentialprivacy-feed",
       "url": "https://arxiv.org/abs/2605.21378",
-      "last_fetched": "2026-12-22T06:03:33Z",
+      "last_fetched": "2026-12-22T12:04:59Z",
       "trust": "high",
       "extracted_cues": [
         "feed-arxiv-differentialprivacy-feed-56d42c604dbc"
@@ -19989,7 +19921,7 @@
     {
       "source_id": "mysk-webkit-private-relay-feed",
       "url": "https://mysk.blog/2026/08/04/webkit-proxy-icloud-private-relay-ip-leak/",
-      "last_fetched": "2026-12-22T06:03:33Z",
+      "last_fetched": "2026-12-22T12:05:00Z",
       "trust": "high",
       "extracted_cues": [
         "feed-mysk-webkit-private-relay-feed-a10f7abdb029"
@@ -20000,7 +19932,7 @@
     {
       "source_id": "mysk-archive-utility-feed",
       "url": "https://mysk.blog/2026/05/19/cve-2026-28910/",
-      "last_fetched": "2026-12-22T06:03:33Z",
+      "last_fetched": "2026-12-22T12:05:00Z",
       "trust": "high",
       "extracted_cues": [
         "feed-mysk-archive-utility-feed-3625a6cfd1aa"
@@ -20011,7 +19943,7 @@
     {
       "source_id": "apple-screen-sharing-26-6-1-feed",
       "url": "https://support.apple.com/en-us/148170",
-      "last_fetched": "2026-12-22T06:03:33Z",
+      "last_fetched": "2026-12-22T12:05:00Z",
       "trust": "high",
       "extracted_cues": null,
       "human_approved": false,
@@ -20020,7 +19952,7 @@
     {
       "source_id": "zdi-july26-apple-feed",
       "url": "https://www.thezdi.com/blog/2026/7/29/the-july-2026-apple-security-update-review",
-      "last_fetched": "2026-12-22T06:03:34Z",
+      "last_fetched": "2026-12-22T12:05:01Z",
       "trust": "medium",
       "extracted_cues": [
         "feed-zdi-july26-apple-feed-8c7c5bb5a9cc"
@@ -20031,7 +19963,7 @@
     {
       "source_id": "github-search-sptm-kernelcache",
       "url": "https://api.github.com/search/repositories?q=sptm+OR+kernelcache+in%3Aname%2Cdescription\u0026sort=updated\u0026order=desc\u0026per_page=30",
-      "last_fetched": "2026-12-22T06:03:35Z",
+      "last_fetched": "2026-12-22T12:05:02Z",
       "trust": "low",
       "extracted_cues": [
         "feed-github-search-sptm-kernelcache-0987ccee9ac0",
@@ -20093,6 +20025,7 @@
         "feed-github-search-sptm-kernelcache-c9bd77e0dff9",
         "feed-github-search-sptm-kernelcache-d3186b85c957",
         "feed-github-search-sptm-kernelcache-d4c7e5cf4bb5",
+        "feed-github-search-sptm-kernelcache-d852db8c4e4e",
         "feed-github-search-sptm-kernelcache-e8893f1addf0",
         "feed-github-search-sptm-kernelcache-ea6e7ef54470",
         "feed-github-search-sptm-kernelcache-f225bc59545f",
@@ -20105,7 +20038,7 @@
     {
       "source_id": "github-search-ios-security-research",
       "url": "https://api.github.com/search/repositories?q=%22security+research%22+ios+in%3Aname%2Cdescription\u0026sort=updated\u0026order=desc\u0026per_page=30",
-      "last_fetched": "2026-12-22T06:03:37Z",
+      "last_fetched": "2026-12-22T12:05:03Z",
       "trust": "low",
       "extracted_cues": [
         "feed-github-search-ios-security-research-01d1c03ea463",
@@ -20169,7 +20102,7 @@
     {
       "source_id": "github-search-macos-security-research",
       "url": "https://api.github.com/search/repositories?q=%22security+research%22+macos+in%3Aname%2Cdescription\u0026sort=updated\u0026order=desc\u0026per_page=30",
-      "last_fetched": "2026-12-22T06:03:38Z",
+      "last_fetched": "2026-12-22T12:05:04Z",
       "trust": "low",
       "extracted_cues": [
         "feed-github-search-macos-security-research-02744c719be8",
@@ -22108,7 +22041,7 @@
     {
       "source_id": "upstream-brotli-decoder-commits",
       "url": "https://github.com/google/brotli/commits/master/c/dec.atom",
-      "last_fetched": "2026-12-22T06:03:39Z",
+      "last_fetched": "2026-12-22T12:05:05Z",
       "trust": "high",
       "extracted_cues": [
         "feed-upstream-brotli-decoder-commits-9f1dacfcebae",
