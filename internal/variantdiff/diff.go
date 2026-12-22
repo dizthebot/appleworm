@@ -434,11 +434,72 @@ func RunWithAdmission(ctx context.Context, input IPSWCrossVersionDiffInput, defa
 	if deliberate {
 		result := mergeLeadRefs(input.MaxLeads, policyLeads, guardStringLeads, refined)
 		admission.MarkQualifiedLeads(input.TargetImages, len(result))
+		persistPatchedFunctionLeaves(result)
 		return result, admission, nil
 	}
 	result := mergeLeadRefs(input.MaxLeads, policyLeads, guardStringLeads, markUnavailableIPSWGuardRefinement(base))
 	admission.MarkQualifiedLeads(input.TargetImages, len(result))
+	persistPatchedFunctionLeaves(result)
 	return result, admission, nil
+}
+
+// persistPatchedFunctionLeaves appends patched-function diff leads to a durable JSONL so the
+// offline incomplete-fix back-version scanner (scripts/enforce_incomplete_fix_scan.py) can
+// auto-extract each leaf's replace-type OLD signature and scan every cached build for a copy
+// Apple missed when it shipped the patch. Purely additive + best-effort: any error (including a
+// panic) is swallowed and the leads slice is never mutated, so this can never affect lead
+// production. It only records the STRUCTURED fields the scanner needs (image/symbol/old+new
+// build); the replace-type gate is applied downstream by incomplete_fix_from_diff.py, which
+// declines insert/reorder/reloc/thunk diffs. Bounded by a size guard so a stalled consumer
+// cannot grow the file without limit.
+func persistPatchedFunctionLeaves(leads []LeadRef) {
+	defer func() { _ = recover() }()
+	if len(leads) == 0 {
+		return
+	}
+	path := filepath.Join("data", "learning", "patched_function_leaves.jsonl")
+	if st, err := os.Stat(path); err == nil && st.Size() > 5<<20 {
+		return // consumer is behind; skip until it drains the backlog
+	}
+	var rows [][]byte
+	for _, l := range leads {
+		if l.LeadType != "patched_function" {
+			continue
+		}
+		sym := l.ChangedFunction
+		if sym == "" {
+			sym = l.TargetFunction
+		}
+		if sym == "" || l.OldVersion == "" || l.NewVersion == "" {
+			continue
+		}
+		rec := map[string]string{
+			"image":       l.TargetBinary,
+			"symbol":      sym,
+			"old_version": l.OldVersion,
+			"new_version": l.NewVersion,
+			"lead_id":     l.ID,
+		}
+		if b, err := json.Marshal(rec); err == nil {
+			rows = append(rows, b)
+		}
+	}
+	if len(rows) == 0 {
+		return
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return
+	}
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	for _, r := range rows {
+		if _, err := f.Write(append(r, '\n')); err != nil {
+			return
+		}
+	}
 }
 
 func webKitFamilyExpansionEnabled(input IPSWCrossVersionDiffInput) bool {
