@@ -1,0 +1,10 @@
+[
+  {
+    "cve": "CVE-2026-112411",
+    "label": "libcompression lzfse uninit-short-output (decmpfs/AppleFSCompressionTypeZlib + DiskImages UDIF)",
+    "old_sig_hex": "1f01007144014b7a480080120005881a",
+    "fix_build": "26C5047e",
+    "expect_absent": ["26C5047e", "26C5056a", "26C62", "26D5036g"],
+    "note": "vuln window 27.0-27.2; fixed 27.3; macOS 26.x unaffected. cross-copy + cross-branch clean 2026-12-22 (n-day)."
+  }
+]
