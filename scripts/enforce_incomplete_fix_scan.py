@@ -98,7 +98,7 @@ def load_seen():
                     continue
                 try:
                     r = json.loads(line)
-                    seen.add((r.get("cve"), r.get("build"), r.get("image")))
+                    seen.add((r.get("cve"), r.get("build"), r.get("image"), r.get("symbol")))
                 except Exception:
                     pass
     except FileNotFoundError:
@@ -327,7 +327,13 @@ def main():
     # Record NEW candidates (dedup against the shared candidates log).
     if all_cands:
         seen = load_seen()
-        new = [c for c in all_cands if (c.get("cve"), c.get("build"), c.get("image")) not in seen]
+        new = []
+        for c in all_cands:
+            key = (c.get("cve"), c.get("build"), c.get("image"), c.get("symbol"))
+            if key in seen:
+                continue
+            seen.add(key)  # dedup within this batch too, not just against the log
+            new.append(c)
         try:
             os.makedirs(os.path.dirname(CANDIDATES_LOG), exist_ok=True)
             with open(CANDIDATES_LOG, "a") as f:
