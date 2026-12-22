@@ -49,6 +49,19 @@ def _build_tuple(b):
     return (int(m.group(1)), m.group(2).upper(), int(m.group(3)), m.group(4))
 
 
+def _is_release(b):
+    """True for a shipping RELEASE build, False for a beta/seed. macOS release builds have a low
+    build number and no lowercase suffix (26A428, 26B118, 26C62, 26C91); seeds/betas have a 4-5
+    digit number and usually a trailing lowercase letter (26A5388g, 26C5035r, 26D5036g). An
+    incomplete-fix only makes sense when the FIX landed in a shipping release: a change that
+    appears only in a seed and is absent later is a seed-branch artifact, not a missed fix."""
+    t = _build_tuple(b)
+    if not t:
+        return False
+    _major, _letter, num, suffix = t
+    return not suffix and num < 1000
+
+
 def _carried_builds(stdout):
     """Parse from_diff's '  <build> : <n> image(s)' lines into a list of build ids."""
     out = []
@@ -260,14 +273,20 @@ def scan_leaves(max_per_tick, leaf_timeout, wall_budget):
             current_vuln = bool(
                 latest_build and latest_build in carried
                 and _build_tuple(latest_build) and nbt and _build_tuple(latest_build) > nbt)
-            if newer and current_vuln:
-                cands.append({"source": "leaf-diff", "cve": None,
+            if newer and current_vuln and _is_release(nb):
+                # Fix landed in a shipping RELEASE and the OLD bytes still run in the newest build.
+                conf = "high" if _is_release(ob) else "medium"
+                cands.append({"source": "leaf-diff", "cve": None, "confidence": conf,
                               "symbol": sym, "entry": entry, "image": entry,
                               "build": latest_build, "old_build": ob, "new_build": nb,
                               "survives_in": newer,
-                              "detail": "OLD sig (changed %s->%s) survives in NEWEST build %s (all newer carrying it: %s) -- TRIAGE: confirm the %s->%s change was a security fix and %s genuinely runs the old bytes (not seed/release branch divergence)" % (
+                              "detail": "OLD sig (changed %s->%s, fix in a RELEASE) survives in NEWEST build %s (all newer carrying it: %s) -- TRIAGE: confirm the %s->%s change was a security fix and %s genuinely runs the old bytes" % (
                                   ob, nb, latest_build, ", ".join(newer), ob, nb, latest_build)})
-                processed[k] = {"status": "candidate", "newer": newer, "latest": latest_build, "ts": int(time.time())}
+                processed[k] = {"status": "candidate", "confidence": conf, "newer": newer, "latest": latest_build, "ts": int(time.time())}
+            elif newer and current_vuln:
+                # Survives in newest, but the FIX build is a seed/beta -> non-propagation is a
+                # seed-branch artifact, not a missed shipping fix. Not a candidate.
+                processed[k] = {"status": "seed_fix", "newer": newer, "ts": int(time.time())}
             elif newer:
                 processed[k] = {"status": "stale_branch", "newer": newer, "ts": int(time.time())}
             else:
