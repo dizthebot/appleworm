@@ -862,7 +862,7 @@ class VariantCacheMaintenanceTests(unittest.TestCase):
             self.assertTrue(keep.exists())
             self.assertFalse(extra.exists())
 
-    def test_pressure_prune_reclaims_extracted_raw_ipsw_and_pins_host_and_tart_base_builds(self):
+    def test_pressure_prune_reclaims_extracted_and_tart_base_raw_ipsw_and_pins_only_host(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             ipsw_root = root / "ipsw-macos"
@@ -887,14 +887,14 @@ class VariantCacheMaintenanceTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 planned = mod.do_pressure_prune(["macos"], dry_run=True, floor_gb=1.0)
             self.assertTrue(extracted.exists() and half.exists())  # dry run deletes nothing
-            self.assertEqual(planned, 20 + dir_bytes(half))
+            self.assertEqual(planned, 40 + dir_bytes(half))  # +20: the Tart-base build's raw IPSW is now redundant
 
             with contextlib.redirect_stdout(io.StringIO()):
                 freed = mod.do_pressure_prune(["macos"], dry_run=False, floor_gb=1.0)
             self.assertEqual(freed, planned)  # the dry run predicts the real run exactly
             self.assertFalse(extracted.exists())  # fully extracted, no open demand, no Tart base needs it
             self.assertFalse(half.exists())
-            self.assertTrue(tart_base.exists())  # configured Tart base build
+            self.assertFalse(tart_base.exists())  # base exists -> raw IPSW redundant, re-downloadable (reclaimed)
             self.assertTrue(host_image.exists())  # live host build
 
     def test_pressure_prune_counts_apfs_clone_shared_bytes_once(self):
