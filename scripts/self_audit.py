@@ -130,6 +130,12 @@ INCOMPLETE_FIX_SCAN_ENFORCER = os.path.join(ROOT, "scripts", "enforce_incomplete
 # than the needs-diff ledger walk (it disassembles + scans every cached build), so it runs on
 # a slow interval; it is non-hunt-path (reads the manifest + work/variant-kernel/ only).
 INCOMPLETE_FIX_SCAN_INTERVAL_SEC = int(env_float("APPLEWORM_INCOMPLETE_FIX_SCAN_INTERVAL_SEC", 21600))
+NEW_HELPER_REVERT_ENFORCER = os.path.join(ROOT, "scripts", "enforce_new_helper_revert_scan.py")
+# Complementary back-version scan: a security helper ADDED in a same-major release (a fix) but
+# GONE by the newest cached build of that major -- a dropped/reverted guard the byte-sig
+# scanner's kernel-func-diff "module grew" feed is structurally blind to. nm text-symbol set
+# algebra over cached kernelcaches, no disasm; non-hunt-path; daily interval.
+NEW_HELPER_REVERT_ENFORCER_INTERVAL_SEC = int(env_float("APPLEWORM_NEW_HELPER_REVERT_INTERVAL_SEC", 86400))
 RESEARCH_INTEL_FEED_INTERVAL_SEC = int(env_float("APPLEWORM_RESEARCH_INTEL_FEED_INTERVAL_SEC", 21600))
 # The apple-cves -> manifest projection is LOCAL (sqlite read + JSON write, ~0.5s against the
 # live 4.2k-row store), so it runs far more often than the 6h network feed poll. Until this
@@ -820,6 +826,44 @@ def run_incomplete_fix_scan_enforcer(timeout=300):
         return ("WARN", "incomplete-fix-scan", "incomplete-fix scan enforcer timed out after %ss (transient; retry next interval)" % timeout, "")
     except Exception as e:
         return ("WARN", "incomplete-fix-scan", "incomplete-fix scan enforcer exception: %s" % e, "")
+
+
+def run_new_helper_revert_enforcer(timeout=300):
+    """Complementary back-version scan (AGENTS.md "set up to find these going back versions").
+    Runs scripts/enforce_new_helper_revert_scan.py: finds a security helper ADDED in a
+    same-major release but GONE by the newest cached build of that major (a dropped/reverted
+    guard the kernel-func-diff "module grew" feed and the byte-sig scanner are blind to). nm
+    text-symbol set algebra over cached kernelcaches, no disasm; non-hunt-path. Verified
+    instance: smbfs _smb_symlink_target_is_unsafe. Best-effort; one (level,key,detail,action)."""
+    if not os.path.exists(NEW_HELPER_REVERT_ENFORCER):
+        return ("SKIP", "new-helper-revert-scan", "enforcer script missing: %s" % NEW_HELPER_REVERT_ENFORCER, "")
+    try:
+        proc = subprocess.run(
+            [sys.executable, NEW_HELPER_REVERT_ENFORCER],
+            cwd=ROOT, capture_output=True, text=True, timeout=timeout,
+        )
+        try:
+            data = json.loads(proc.stdout or "{}")
+        except Exception:
+            data = {}
+        summary = data.get("summary") or ((proc.stderr or "").strip().splitlines()[:1] or [""])[0]
+        if proc.returncode != 0:
+            return ("WARN", "new-helper-revert-scan", "new-helper-revert enforcer exit %d: %s" % (proc.returncode, summary), "")
+        status = (data.get("status") or "").lower()
+        if status == "candidate":
+            action = ("new-helper-revert candidate(s) -- a dropped security guard the GREW feed misses: "
+                      "confirm the symbol is genuinely removed (not inlined/renamed) across old/fix/newest, "
+                      "then record a lead via appleworm-mem observe + pursue Gate-0 runtime (%s)" % summary)
+            return ("WARN", "new-helper-revert-scan", summary, action)
+        if status == "error":
+            return ("WARN", "new-helper-revert-scan", summary, "")
+        if status == "skip":
+            return ("SKIP", "new-helper-revert-scan", summary, "")
+        return ("OK", "new-helper-revert-scan", summary or "new-helper-revert scan clean", "")
+    except subprocess.TimeoutExpired:
+        return ("WARN", "new-helper-revert-scan", "new-helper-revert enforcer timed out after %ss (transient; retry next interval)" % timeout, "")
+    except Exception as e:
+        return ("WARN", "new-helper-revert-scan", "new-helper-revert enforcer exception: %s" % e, "")
 
 
 def run_needs_diff_timeout_enforcer(timeout=180):
@@ -7992,6 +8036,16 @@ def audit():
         if ifs_action:
             actions.append(ifs_action)
         st["incomplete_fix_scan_ts"] = now()
+
+    # AGENTS.md "going back versions": complementary new-helper / reverted-guard back-version
+    # scan (a dropped security helper the byte-sig "module grew" feed misses). Non-hunt-path; daily.
+    last_nhr = int(st.get("new_helper_revert_scan_ts", 0) or 0)
+    if now() - last_nhr >= NEW_HELPER_REVERT_ENFORCER_INTERVAL_SEC:
+        nhr_level, nhr_key, nhr_detail, nhr_action = run_new_helper_revert_enforcer()
+        add(nhr_level, nhr_key, nhr_detail)
+        if nhr_action:
+            actions.append(nhr_action)
+        st["new_helper_revert_scan_ts"] = now()
 
     # Research-intel discovery: poll the external feed sources (including GitHub repository
     # search) and append new cues. Run at most once per RESEARCH_INTEL_FEED_INTERVAL_SEC.
