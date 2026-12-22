@@ -62,6 +62,42 @@
 #       2 = XNU_CORE_UNANALYZED=1; 3 = neither side carried any symbols
 import sys, subprocess, re, collections, bisect, difflib, struct, mmap
 
+
+def _ifs_emit_leaf(symbol, kext):
+    """APPLEWORM: incomplete-fix scanner leaf feed (always-on, best-effort, size-guarded).
+
+    Appends one changed kernel leaf (symbol + full kext + old/new build derived from the
+    kernelcache paths in argv) to data/learning/patched_function_leaves.jsonl. The offline
+    enforcer scripts/enforce_incomplete_fix_scan.py extracts each replace-type OLD byte
+    signature and scans every cached build for a surviving copy Apple missed. All errors are
+    swallowed and growth is capped so this can never affect the diff output.
+    """
+    try:
+        import os as _o, json as _j
+        if not symbol or not symbol.startswith("_") or not kext:
+            return
+        path = _o.path.join("data", "learning", "patched_function_leaves.jsonl")
+        try:
+            if _o.stat(path).st_size >= (5 << 20):
+                return
+        except OSError:
+            pass
+        m1 = re.search(r"variant-kernel/([^/]+)/", sys.argv[1] if len(sys.argv) > 1 else "")
+        m2 = re.search(r"variant-kernel/([^/]+)/", sys.argv[2] if len(sys.argv) > 2 else "")
+        ob = m1.group(1) if m1 else ""
+        nb = m2.group(1) if m2 else ""
+        if not (ob and nb and ob != nb):
+            return
+        _o.makedirs(_o.path.dirname(path), exist_ok=True)
+        with open(path, "a") as f:
+            f.write(_j.dumps({
+                "symbol": symbol, "entry": kext,
+                "old_build": ob, "new_build": nb, "src": "kernel-func-diff",
+            }) + "\n")
+    except Exception:
+        pass
+
+
 MAX_FUNC_SIZE = 0x40000          # sane function body size
 TEXT_TYPES = frozenset("tT")     # nm: local/external text symbol == code
 MAX_FAMILY = 12                  # sibling exports printed as context for an added symbol
@@ -407,6 +443,9 @@ def emit_xnu_core_function_channel(kext, result):
         sign = "+" if delta > 0 else ""
         print(f"{sign}{delta:<5d} {old_size:>5d}->{new_size:<5d} {short:16s} {name}"
               f" funcs={old_funcs}->{new_funcs}")
+    # APPLEWORM: incomplete-fix scanner leaf feed (xnu-core semantic channel)
+    for _ifs_row in result["semantic"][:XNU_FUNC_TOPN]:
+        _ifs_emit_leaf(_ifs_row[1], kext)
     emit_text_symbol_delta(kext, short, result)
     if result["ambiguous"]:
         print(f"# XNU-CORE FUNC LAYOUT-AMBIGUOUS: {len(result['ambiguous'])} region(s) with"
@@ -1040,6 +1079,7 @@ for kext in sorted(channels):
         print(line)
 for d, kext, name, o, n in grew[:topn]:
     print(f"+{d:<5d} {o:>5d}->{n:<5d} {kext.split('.')[-1]:16s} {name}")
+    _ifs_emit_leaf(name, kext)  # APPLEWORM: incomplete-fix scanner leaf feed (module grew channel)
 if ambiguous:
     print(f"# LAYOUT-AMBIGUOUS: {len(ambiguous)} row(s) whose successor symbol differs"
           f" across the pair; the extent measures the gap, not the body")

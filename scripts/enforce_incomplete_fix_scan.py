@@ -5,35 +5,74 @@ Offline incomplete-fix back-version scanner enforcer (runs from self_audit.py).
 AGENTS.md goal ("fix avhs structurally so we're set up to find these going back
 versions"): a security-relevant REPLACE-TYPE fix whose vulnerable byte signature
 survives in a post-fix ("expect_absent") build is an incomplete-fix 0-day candidate
--- a statically-embedded or cross-branch copy Apple missed. This enforcer runs the
-manifest-driven byte-signature batch scan (scripts/incomplete_fix_batch.py) across
-every cached back-version kernelcache on a slow interval and SURFACES any surviving
-OLD-signature copy as a high-priority candidate for operator/overseer confirmation
-+ research-intel seeding.
+-- a statically-embedded or cross-branch copy Apple missed.
 
-Non-hunt-path: reads only the manifest + cached kernelcaches under work/variant-kernel/,
-so it never touches the live hunter/differ (satisfies "improvements must not interrupt
-hunting"). Best-effort: always exits 0 and conveys status via JSON (ok / candidate /
-error / skip) so a scan failure never crashes self_audit. Scope is NARROW (replace-type
-codec/parser fixes with embedded duplicated byte-sigs); pure guard-ADDITIONS are not
-byte-scannable and are excluded at manifest-population time.
+Two phases, both best-effort, both offline (never touch the live hunter/differ):
+
+  1. MANIFEST phase  -- scripts/incomplete_fix_batch.py over data/incomplete_fix_signatures.json:
+     hand/seed-populated replace-type byte signatures (e.g. embedded libcompression lzfse)
+     scanned across every cached back-version kernelcache.
+
+  2. LEAVES phase (auto-population) -- drains data/learning/patched_function_leaves.jsonl,
+     which scripts/kernel-func-diff.py appends to on every symbolized kernel diff (symbol +
+     full kext + old/new build). For each un-processed leaf whose old & new kernelcaches are
+     cached under work/variant-kernel/, it runs scripts/incomplete_fix_from_diff.py to extract
+     the replace-type OLD signature and scan every cached build for a surviving copy. This
+     closes the loop: every diffed kernel leaf is automatically back-version scanned, no manual
+     manifest seeding required. Bounded per tick (max-per-tick x leaf-timeout, plus a wall-clock
+     budget) so a backlog drains across ticks without ever stalling self_audit.
+
+Non-hunt-path: reads only manifests, the leaf feed, and cached kernelcaches under
+work/variant-kernel/ (satisfies "improvements must not interrupt hunting"). Best-effort:
+always exits 0 and conveys status via JSON (ok / candidate / error / skip). Scope is NARROW
+(replace-type fixes with a distinctive >=16-byte OLD run; from_diff self-skips non-distinctive
+/ pure-insert changes), and every surfaced candidate is for operator/overseer CONFIRMATION
+before any research-intel seeding -- benign-but-incompletely-applied churn is caught there.
 """
+import glob
 import json
 import os
+import re
 import subprocess
 import sys
 import time
 
+# Build id like "25F84" / "26C5056a" -> comparable tuple (major, letter, number, suffix),
+# numeric-aware so 25F71 < 25F84 < 25F100 < 25G1 (pure lexicographic mis-sorts the number).
+_BUILD_RE = re.compile(r"^(\d+)([A-Za-z])(\d+)([a-z]*)$")
+
+
+def _build_tuple(b):
+    m = _BUILD_RE.match((b or "").strip())
+    if not m:
+        return None
+    return (int(m.group(1)), m.group(2).upper(), int(m.group(3)), m.group(4))
+
+
+def _carried_builds(stdout):
+    """Parse from_diff's '  <build> : <n> image(s)' lines into a list of build ids."""
+    out = []
+    for line in (stdout or "").splitlines():
+        m = re.match(r"^\s+(\S+)\s*:\s*\d+\s+image", line)
+        if m:
+            out.append(m.group(1))
+    return out
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BATCH = os.path.join(ROOT, "scripts", "incomplete_fix_batch.py")
+FROM_DIFF = os.path.join(ROOT, "scripts", "incomplete_fix_from_diff.py")
 MANIFEST = os.path.join(ROOT, "data", "incomplete_fix_signatures.json")
 CANDIDATES_LOG = os.path.join(ROOT, "data", "learning", "incomplete_fix_candidates.jsonl")
+LEAVES = os.path.join(ROOT, "data", "learning", "patched_function_leaves.jsonl")
+LEAVES_PROCESSED = os.path.join(ROOT, "data", "learning", "incomplete_fix_leaves_processed.json")
+VK_ROOT = os.path.join(ROOT, "work", "variant-kernel")
 
 
-def emit(status, summary, candidates=None):
-    print(json.dumps({"status": status, "summary": summary, "candidates": candidates or []}, indent=2))
-    print(summary, file=sys.stderr)
-    sys.exit(0)
+def _env_int(name, default):
+    try:
+        return int(float(os.environ.get(name, str(default))))
+    except Exception:
+        return default
 
 
 def load_seen():
@@ -54,35 +93,31 @@ def load_seen():
     return seen
 
 
-def main():
+def scan_manifest(timeout):
+    """Phase 1: manifest byte-signature batch scan. Returns (status, summary, candidates)."""
     if not os.path.exists(BATCH):
-        emit("skip", "incomplete-fix batch scanner missing: %s" % BATCH)
+        return ("skip", "manifest phase skipped: batch scanner missing", [])
     if not os.path.exists(MANIFEST):
-        emit("skip", "incomplete-fix manifest missing: %s" % MANIFEST)
-    try:
-        timeout = int(float(os.environ.get("APPLEWORM_INCOMPLETE_FIX_SCAN_TIMEOUT_SEC", "300")))
-    except Exception:
-        timeout = 300
+        return ("skip", "manifest phase skipped: manifest missing", [])
     try:
         proc = subprocess.run(
             [sys.executable, "-I", BATCH, "--json"],
             cwd=ROOT, capture_output=True, text=True, timeout=timeout,
         )
     except subprocess.TimeoutExpired:
-        emit("error", "incomplete-fix scan timed out after %ss (transient; retry next interval)" % timeout)
+        return ("error", "manifest scan timed out after %ss (transient)" % timeout, [])
     except Exception as e:
-        emit("error", "incomplete-fix scan exception: %s" % e)
+        return ("error", "manifest scan exception: %s" % e, [])
 
     if proc.returncode == 2:
         tail = ((proc.stderr or proc.stdout or "").strip().splitlines() or [""])
-        emit("error", "incomplete-fix batch scanner usage/error: %s" % tail[-1])
-
+        return ("error", "manifest batch usage/error: %s" % tail[-1], [])
     try:
         data = json.loads(proc.stdout or "[]")
     except Exception:
         if proc.returncode == 3:
-            emit("candidate", "incomplete-fix scanner reported candidate(s) (exit 3) but JSON unparseable; inspect manually", [])
-        emit("error", "incomplete-fix scanner JSON unparseable (exit %d)" % proc.returncode)
+            return ("candidate", "manifest scanner exit 3 but JSON unparseable; inspect manually", [])
+        return ("error", "manifest scanner JSON unparseable (exit %d)" % proc.returncode, [])
 
     entries = data if isinstance(data, list) else data.get("results", data.get("entries", []))
     cands = []
@@ -92,28 +127,185 @@ def main():
         cve = e.get("cve")
         label = e.get("label", "")
         for c in (e.get("incomplete_fix_candidates") or []):
-            cands.append({"cve": cve, "label": label, "build": c.get("build"), "image": c.get("image"), "count": c.get("count")})
+            cands.append({"source": "manifest", "cve": cve, "label": label,
+                          "build": c.get("build"), "image": c.get("image"), "count": c.get("count")})
+    if cands:
+        return ("candidate", "manifest: %d surviving OLD-sig candidate(s)" % len(cands), cands)
+    return ("ok", "manifest clean (no surviving OLD-sig in any expect_absent build)", [])
 
-    if not cands:
-        if proc.returncode == 3:
-            emit("candidate", "incomplete-fix scanner exit 3 but no candidates parsed from JSON; inspect manually", [])
-        emit("ok", "incomplete-fix back-version scan clean (manifest scanned; no surviving OLD-sig in any expect_absent build)")
 
-    seen = load_seen()
-    new = [c for c in cands if (c["cve"], c["build"], c["image"]) not in seen]
+def resolve_kc(build):
+    if not build:
+        return None
+    hits = sorted(glob.glob(os.path.join(VK_ROOT, build, "*", "kernelcache.release.*")))
+    hits = [h for h in hits if not h.endswith((".bak", ".tmp"))]
+    return hits[0] if hits else None
+
+
+def _leaf_key(r):
+    return "|".join([str(r.get("entry", "")), str(r.get("symbol", "")),
+                     str(r.get("old_build", "")), str(r.get("new_build", ""))])
+
+
+def load_processed():
     try:
-        os.makedirs(os.path.dirname(CANDIDATES_LOG), exist_ok=True)
-        with open(CANDIDATES_LOG, "a") as f:
-            for c in new:
-                row = dict(c)
-                row["detected_ts"] = int(time.time())
-                f.write(json.dumps(row) + "\n")
-    except Exception as e:
-        emit("candidate", "incomplete-fix CANDIDATE(S) found but failed to record (%s): %s" % (e, json.dumps(cands)), cands)
+        with open(LEAVES_PROCESSED) as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
 
-    summary = "INCOMPLETE-FIX 0-day CANDIDATE(S): %d (%d new) -- post-fix build still carries OLD vulnerable sig; confirm byte-sig + seed priority>=100 lead: %s" % (
-        len(cands), len(new), ", ".join("%s@%s/%s" % (c["cve"], c["build"], c["image"]) for c in cands[:5]))
-    emit("candidate", summary, cands)
+
+def scan_leaves(max_per_tick, leaf_timeout, wall_budget):
+    """Phase 2: drain the kernel-leaf feed through incomplete_fix_from_diff.py.
+
+    Returns (status, summary, candidates). Each leaf is attempted once (marked processed with
+    a status), bounded by max_per_tick and an overall wall-clock budget.
+    """
+    if not os.path.exists(FROM_DIFF):
+        return ("skip", "leaves phase skipped: from_diff scanner missing", [])
+    if not os.path.exists(LEAVES):
+        return ("ok", "leaves phase: no leaf feed yet (0 diffed leaves queued)", [])
+
+    # Read + dedup the feed (producer appends, so duplicates are expected).
+    leaves = {}
+    try:
+        with open(LEAVES) as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    r = json.loads(line)
+                except Exception:
+                    continue
+                if r.get("symbol") and r.get("entry") and r.get("old_build") and r.get("new_build"):
+                    leaves[_leaf_key(r)] = r
+    except Exception as e:
+        return ("error", "leaves phase: feed unreadable: %s" % e, [])
+
+    processed = load_processed()
+    pending = [(k, r) for k, r in leaves.items() if k not in processed]
+    if not pending and not leaves:
+        return ("ok", "leaves phase: feed empty", [])
+    if not pending:
+        return ("ok", "leaves phase: all %d queued leaves already scanned" % len(leaves), [])
+
+    cands = []
+    attempted = 0
+    no_kc = 0
+    errors = 0
+    started = time.time()
+    for k, r in pending:
+        if attempted >= max_per_tick:
+            break
+        if time.time() - started >= wall_budget:
+            break
+        sym = r["symbol"]
+        entry = r["entry"]
+        ob, nb = r["old_build"], r["new_build"]
+        old_kc = resolve_kc(ob)
+        new_kc = resolve_kc(nb)
+        if not old_kc or not new_kc:
+            # Build(s) not cached now; mark processed so the tick budget is not starved by
+            # never-cached pairs. A genuinely new pair re-emits under a new key if it caches later.
+            processed[k] = {"status": "no_kc", "ts": int(time.time()),
+                            "missing": [b for b, p in ((ob, old_kc), (nb, new_kc)) if not p]}
+            no_kc += 1
+            continue
+        attempted += 1
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-I", FROM_DIFF, "--old-kc", old_kc, "--new-kc", new_kc,
+                 "--symbol", sym, "--entry", entry],
+                cwd=ROOT, capture_output=True, text=True, timeout=leaf_timeout,
+            )
+        except subprocess.TimeoutExpired:
+            # Transient; do NOT mark processed, so it retries next tick (bounded by cap).
+            errors += 1
+            continue
+        except Exception:
+            errors += 1
+            continue
+        if proc.returncode == 0:
+            # from_diff extracted a distinctive OLD sig and scanned every cached build. It prints
+            # the builds still carrying the sig and leaves the verdict to the caller: a build at or
+            # AFTER the fix build (new_build) that still carries the OLD bytes = incomplete-fix.
+            carried = _carried_builds(proc.stdout)
+            nbt = _build_tuple(nb)
+            newer = []
+            for cb in carried:
+                cbt = _build_tuple(cb)
+                if nbt and cbt and cbt >= nbt:
+                    newer.append(cb)
+            newer = sorted(set(newer))
+            if newer:
+                cands.append({"source": "leaf-diff", "cve": None,
+                              "symbol": sym, "entry": entry, "image": entry,
+                              "build": ",".join(newer), "old_build": ob, "new_build": nb,
+                              "detail": "OLD sig (changed %s->%s) survives in post-fix build(s): %s" % (
+                                  ob, nb, ", ".join(newer))})
+                processed[k] = {"status": "candidate", "newer": newer, "ts": int(time.time())}
+            else:
+                processed[k] = {"status": "clean", "carried": carried, "ts": int(time.time())}
+        elif proc.returncode == 2:
+            # Expected non-signal: the changed OLD run is <16B (not distinctive) or disass could
+            # not isolate the symbol. Not an error, not a candidate.
+            processed[k] = {"status": "skip", "rc": 2, "ts": int(time.time())}
+        else:
+            processed[k] = {"status": "err", "rc": proc.returncode, "ts": int(time.time())}
+
+    try:
+        os.makedirs(os.path.dirname(LEAVES_PROCESSED), exist_ok=True)
+        with open(LEAVES_PROCESSED, "w") as f:
+            json.dump(processed, f)
+    except Exception:
+        pass
+
+    remaining = sum(1 for k in leaves if k not in processed)
+    base = "leaves: %d queued, %d scanned this tick (%d no-kc, %d transient-err), %d remaining" % (
+        len(leaves), attempted, no_kc, errors, remaining)
+    if cands:
+        return ("candidate", "%d surviving OLD-sig leaf candidate(s); %s" % (len(cands), base), cands)
+    return ("ok", base, [])
+
+
+def main():
+    mf_timeout = _env_int("APPLEWORM_INCOMPLETE_FIX_SCAN_TIMEOUT_SEC", 180)
+    max_per_tick = _env_int("APPLEWORM_INCOMPLETE_FIX_LEAVES_MAX_PER_TICK", 4)
+    leaf_timeout = _env_int("APPLEWORM_INCOMPLETE_FIX_LEAVES_LEAF_TIMEOUT_SEC", 60)
+    wall_budget = _env_int("APPLEWORM_INCOMPLETE_FIX_LEAVES_WALL_BUDGET_SEC", 150)
+
+    mf_status, mf_summary, mf_cands = scan_manifest(mf_timeout)
+    lv_status, lv_summary, lv_cands = scan_leaves(max_per_tick, leaf_timeout, wall_budget)
+
+    all_cands = (mf_cands or []) + (lv_cands or [])
+
+    # Record NEW candidates (dedup against the shared candidates log).
+    if all_cands:
+        seen = load_seen()
+        new = [c for c in all_cands if (c.get("cve"), c.get("build"), c.get("image")) not in seen]
+        try:
+            os.makedirs(os.path.dirname(CANDIDATES_LOG), exist_ok=True)
+            with open(CANDIDATES_LOG, "a") as f:
+                for c in new:
+                    row = dict(c)
+                    row["detected_ts"] = int(time.time())
+                    f.write(json.dumps(row) + "\n")
+        except Exception:
+            pass
+
+    # Combined status: candidate > error > skip > ok.
+    order = {"candidate": 3, "error": 2, "skip": 1, "ok": 0}
+    status = mf_status if order.get(mf_status, 0) >= order.get(lv_status, 0) else lv_status
+    summary = "incomplete-fix scan | %s | %s" % (mf_summary, lv_summary)
+    if all_cands:
+        summary = "INCOMPLETE-FIX 0-day CANDIDATE(S): %d -- confirm byte-sig + seed priority>=100 lead. %s" % (
+            len(all_cands), summary)
+
+    print(json.dumps({"status": status, "summary": summary, "candidates": all_cands}, indent=2))
+    print(summary, file=sys.stderr)
+    sys.exit(0)
 
 
 if __name__ == "__main__":
