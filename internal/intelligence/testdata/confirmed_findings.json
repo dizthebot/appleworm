@@ -33,7 +33,7 @@
       "/System/Library/PrivateFrameworks/GeoServices.framework/GeoServices"
     ],
     "expected_skill": "app-bundle-sandbox-escape",
-    "expected_reward_ceiling_usd": 250000,
+    "expected_reward_ceiling_usd": 100000,
     "expected_tier": "A",
     "expected_target_flag_family": "not-applicable",
     "expected_target_flag_applies": false,
@@ -109,7 +109,7 @@
       "/usr/libexec/nehelper"
     ],
     "expected_skill": "sandbox-tcc-bypass",
-    "expected_reward_ceiling_usd": 100000,
+    "expected_reward_ceiling_usd": 25000,
     "expected_tier": "C",
     "expected_target_flag_family": "not-applicable",
     "expected_target_flag_applies": false,

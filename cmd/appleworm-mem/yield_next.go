@@ -7628,25 +7628,53 @@ func appleCVERewardCeiling(row intelligence.AppleCVEMatrixRow) int {
 }
 
 func appleCVERewardCeilingFromText(row intelligence.AppleCVEMatrixRow) int {
-	low := strings.ToLower(strings.Join([]string{row.Category, row.VulnClass, row.Component, row.Impact, row.Description}, " "))
-	switch {
-	case strings.Contains(low, "information_disclosure") || strings.Contains(low, "privacy_bypass"):
-		return 100000
-	case containsAny(low, "kernel code execution", "arbitrary code with kernel", "kernel privileges", "kernel rce"):
-		return 500000
-	case containsAny(low, "sandbox escape", "outside the sandbox"):
-		return 250000
-	case containsAny(low, "privilege escalation", "root"):
-		return 150000
-	case containsAny(low, "sensitive user information", "disclose", "leak", "file-read", "traversal"):
-		return 100000
-	case containsAny(low, "memory corruption", "memory_corruption", "out-of-bounds", "out of bounds", "type confusion", "use-after-free", "use after free"):
-		return 100000
-	case strings.Contains(low, "remote_code_execution"):
-		return 100000
-	default:
-		return 50000
+	// Prefer the TYPED class the advisory Category/Component prove, priced through the Apple-table
+	// single source of truth (learning.ApplePayoutCeilingUSD / learning.Payout* constants) so no
+	// site re-guesses a payout from a bug-class keyword (the old body did, inflated and endpoint-
+	// blind). De-inflated to the DELIVERED reality: a macOS sandbox escape is the A-tier $100K
+	// (sandbox -> user data), NOT $250K; $500K is reserved for a composed sandbox -> kernel
+	// (ImpactKernelRCEPAC), and floor classes (TCC/privacy, userspace info-leak) price as floor.
+	if cls := learning.ImpactClassForCVE(row.Component, row.Category); cls != "" {
+		return learning.ApplePayoutCeilingUSD(cls, "", learning.DeliveryUnknown, learning.InteractionUnknown)
 	}
+	// Categories the class table does not map (information_disclosure / memory_corruption /
+	// remote_code_execution) priced from the TYPED Category plus a STRUCTURED kernel signal.
+	switch strings.ToLower(strings.TrimSpace(row.Category)) {
+	case "information_disclosure":
+		if appleCVERowIsKernel(row) {
+			return learning.PayoutKASLRDefeat // kernel info-leak = KASLR defeat / chain component
+		}
+		return learning.PayoutFloor // userspace info-leak without sensitive data
+	case "memory_corruption":
+		if appleCVERowIsKernel(row) {
+			return learning.PayoutSandboxToKernel // kernel memory corruption (code-exec potential)
+		}
+		return learning.PayoutSandboxToData // userspace memory corruption (RCE potential, A-tier)
+	case "remote_code_execution":
+		if appleCVERowIsKernel(row) {
+			return learning.PayoutBrowserKernel // remote / browser -> kernel
+		}
+		return learning.PayoutSandboxToData // WebContent / userspace RCE
+	}
+	return learning.PayoutFloor // unclassified advisory
+}
+
+// appleCVERowIsKernel reports a kernel-domain advisory row from STRUCTURED signals: a kernel/xnu
+// Component, a target image that is a kext / IOKit / driver / filesystem bundle, or a typed VulnClass
+// that names the kernel. Used only to disambiguate the advisory categories the class table omits.
+func appleCVERowIsKernel(row intelligence.AppleCVEMatrixRow) bool {
+	switch strings.ToLower(strings.TrimSpace(row.Component)) {
+	case "kernel", "xnu", "kernel_task":
+		return true
+	}
+	for _, img := range row.TargetImages {
+		l := strings.ToLower(img)
+		if strings.Contains(l, ".kext") || strings.Contains(l, "com.apple.iokit.") ||
+			strings.Contains(l, "com.apple.driver.") || strings.Contains(l, "com.apple.filesystems.") {
+			return true
+		}
+	}
+	return strings.Contains(strings.ToLower(row.VulnClass), "kernel")
 }
 
 // appleCVESkill prefers the row's STRUCTURED skill route; the keyword router is the fallback
