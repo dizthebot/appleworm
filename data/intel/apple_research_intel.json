@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-22T18:49:05Z",
+  "updated_at": "2026-12-22T19:21:00Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-22T18:49:05Z"
+      "last_seen": "2026-12-22T19:21:00Z"
     },
     {
       "id": "apple-security-releases",
@@ -15855,9 +15855,9 @@
         "overseer-repair",
         "self-improvement",
         "status-needs-diff",
-        "substatus-queued-diff"
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-20T23:51:13Z"
+      "updated_at": "2026-12-22T19:21:00Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-145393-macos-15-8-4-cups",
@@ -17395,9 +17395,9 @@
       "primitive": "memory corruption",
       "attacker_model": "remote content or malicious file delivered to the affected Apple consumer",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff OpenSSH against the vulnerable predecessor for macOS 27.3. Target images: /usr/bin/ssh, /usr/sbin/sshd. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff OpenSSH against the vulnerable predecessor for macOS 27.3. Target images: /usr/bin/ssh, /usr/sbin/sshd. Current status reason: targeted variant diff completed without a concrete CVE-specific changed leaf.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -17410,10 +17410,10 @@
         "patch-diff",
         "remote-code-execution",
         "status-needs-diff",
-        "substatus-queued-diff",
+        "substatus-changed-leaf-required",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-20T23:51:13Z"
+      "updated_at": "2026-12-22T19:21:00Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-145393-macos-15-8-4-cups",
@@ -18581,9 +18581,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-reach"
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-22T07:28:33Z"
+      "updated_at": "2026-12-22T19:21:00Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-145390-macos-27-3-udf",
@@ -25771,9 +25771,9 @@
       "primitive": "kernel memory corruption",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: runtime reach proven at mount layer on 27.3/26C5056a (uid501 hdiutil attach -> udf mount); 26.7.4 fix present in 27.3; leaf-level hit unproven (no root dtrace); next: SIP-on crafted-UDF sibling negative-space.",
+      "harness_idea": "Diff udf against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.filesystems.udf. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -25786,10 +25786,10 @@
         "memory-corruption",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-reach",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-22T14:46:58Z"
+      "updated_at": "2026-12-22T19:21:00Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-145390-macos-27-3-udf",
@@ -52607,37 +52607,6 @@
         "substatus-needs-target-map"
       ],
       "updated_at": "2026-12-22T08:03:46Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2024-40790-visionos-2-presence",
-      "title": "CVE-2024-40790 · visionOS 2 · Presence · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "Presence",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privacy_bypass/privacy bypass",
-      "primitive": "privacy bypass",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2024-40790-visionos-2-presence: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2024-40790-visionos-2-presence -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/121249"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-22T10:45:53Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2024-40791-ios-17-7-mail-accounts",
@@ -213356,10 +213325,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-21T00:58:58Z"
+      "updated_at": "2026-12-22T19:21:00Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113992-macos-15-8-4-messages",
@@ -347772,7 +347741,7 @@
     {
       "id": "apple-cve-variant-cve-2026-113990-macos-27-3-scenekit",
       "title": "CVE-2026-113990 · macOS 27.3 · SceneKit · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 120,
       "component": "SceneKit",
       "boundary": "remote content to Apple parser/browser victim",
@@ -347780,9 +347749,9 @@
       "primitive": "memory corruption",
       "attacker_model": "remote content or malicious file delivered to the affected Apple consumer",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SceneKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/SceneKit.framework/SceneKit. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
+      "harness_idea": "Diff SceneKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/SceneKit.framework/SceneKit. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -347794,11 +347763,11 @@
         "gate0",
         "patch-diff",
         "remote-code-execution",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-21T00:58:58Z"
+      "updated_at": "2026-12-22T19:21:00Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-114013-macos-27-3-smb",
@@ -484232,35 +484201,6 @@
       ],
       "urls": [
         "https://support.apple.com/en-us/120895"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2024-40790-visionos-2-presence",
-      "title": "CVE-2024-40790 · visionOS 2 · Presence · target-map repair",
-      "status": "needs-run",
-      "priority": 70,
-      "component": "Presence",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "privacy_bypass/privacy bypass",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2024-40790 (visionOS 2, component=Presence): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/121249"
       ],
       "tags": [
         "apple-cve",
