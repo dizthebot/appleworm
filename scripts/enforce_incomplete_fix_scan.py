@@ -134,12 +134,27 @@ def scan_manifest(timeout):
     return ("ok", "manifest clean (no surviving OLD-sig in any expect_absent build)", [])
 
 
-def resolve_kc(build):
+def resolve_kc(build, device=""):
+    """Path to the cached kernelcache for a build, constrained to the leaf's DEVICE target.
+    Cached kernelcaches mix devices (Mac13,1_2 vs Mac17,10_11...); comparing across devices is
+    garbage, so a leaf is only scanned against same-device kernelcaches."""
     if not build:
         return None
-    hits = sorted(glob.glob(os.path.join(VK_ROOT, build, "*", "kernelcache.release.*")))
-    hits = [h for h in hits if not h.endswith((".bak", ".tmp"))]
+    pat = ("kernelcache.release.%s*" % device) if device else "kernelcache.release.*"
+    hits = sorted(glob.glob(os.path.join(VK_ROOT, build, "*", pat)))
+    hits = [h for h in hits if not h.endswith((".bak", ".tmp", ".a2s"))]
     return hits[0] if hits else None
+
+
+def latest_build_with_device(device):
+    """Newest cached build (by numeric-aware tuple) that carries this device's kernelcache."""
+    pat = ("kernelcache.release.%s*" % device) if device else "kernelcache.release.*"
+    builds = []
+    for d in glob.glob(os.path.join(VK_ROOT, "*")):
+        b = os.path.basename(d)
+        if _build_tuple(b) and glob.glob(os.path.join(d, "*", pat)):
+            builds.append(b)
+    return max(builds, key=_build_tuple) if builds else None
 
 
 def _leaf_key(r):
@@ -184,13 +199,9 @@ def scan_leaves(max_per_tick, leaf_timeout, wall_budget):
     except Exception as e:
         return ("error", "leaves phase: feed unreadable: %s" % e, [])
 
-    # Newest cached build = the "current" reference. An incomplete-fix only matters if the OLD
-    # vulnerable bytes survive in the NEWEST build; survival only in an intermediate seed/release is
-    # branch divergence (macOS seeds and releases interleave non-linearly), not a current vuln.
-    cached = [os.path.basename(d) for d in glob.glob(os.path.join(VK_ROOT, "*")) if os.path.isdir(d)]
-    cached = [b for b in cached if _build_tuple(b)]
-    latest_build = max(cached, key=_build_tuple) if cached else None
-
+    # Newest cached build (per DEVICE) is the "current" reference, computed per leaf below: an
+    # incomplete-fix only matters if the OLD vulnerable bytes survive in the newest same-device
+    # build; survival only in an intermediate seed/release is branch divergence, not a current vuln.
     processed = load_processed()
     pending = [(k, r) for k, r in leaves.items() if k not in processed]
     if not pending and not leaves:
@@ -211,8 +222,9 @@ def scan_leaves(max_per_tick, leaf_timeout, wall_budget):
         sym = r["symbol"]
         entry = r["entry"]
         ob, nb = r["old_build"], r["new_build"]
-        old_kc = resolve_kc(ob)
-        new_kc = resolve_kc(nb)
+        dev = r.get("device", "")
+        old_kc = resolve_kc(ob, dev)
+        new_kc = resolve_kc(nb, dev)
         if not old_kc or not new_kc:
             # Build(s) not cached now; mark processed so the tick budget is not starved by
             # never-cached pairs. A genuinely new pair re-emits under a new key if it caches later.
@@ -222,11 +234,11 @@ def scan_leaves(max_per_tick, leaf_timeout, wall_budget):
             continue
         attempted += 1
         try:
-            proc = subprocess.run(
-                [sys.executable, "-I", FROM_DIFF, "--old-kc", old_kc, "--new-kc", new_kc,
-                 "--symbol", sym, "--entry", entry],
-                cwd=ROOT, capture_output=True, text=True, timeout=leaf_timeout,
-            )
+            cmd = [sys.executable, "-I", FROM_DIFF, "--old-kc", old_kc, "--new-kc", new_kc,
+                   "--symbol", sym, "--entry", entry]
+            if dev:
+                cmd += ["--image-glob", "kernelcache.release.%s*" % dev]
+            proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=leaf_timeout)
         except subprocess.TimeoutExpired:
             # Transient; do NOT mark processed, so it retries next tick (bounded by cap).
             errors += 1
@@ -244,6 +256,7 @@ def scan_leaves(max_per_tick, leaf_timeout, wall_budget):
             # Current-vuln signal: OLD sig survives in the NEWEST cached build, and that build is
             # strictly newer than the fix build. Survival only in intermediate builds = branch
             # divergence (seed/release interleave), recorded as stale_branch, NOT a candidate.
+            latest_build = latest_build_with_device(dev)
             current_vuln = bool(
                 latest_build and latest_build in carried
                 and _build_tuple(latest_build) and nbt and _build_tuple(latest_build) > nbt)

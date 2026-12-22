@@ -98,6 +98,11 @@ def _ifs_flush():
         nb = m2.group(1) if m2 else ""
         if not (ob and nb and ob != nb):
             return
+        d1 = re.search(r"kernelcache\.release\.([^/\s]+)", sys.argv[1] if len(sys.argv) > 1 else "")
+        d2 = re.search(r"kernelcache\.release\.([^/\s]+)", sys.argv[2] if len(sys.argv) > 2 else "")
+        dev = d1.group(1) if d1 else ""
+        if not dev or not d2 or d2.group(1) != dev:
+            return  # cross-device or unknown-device diff is invalid; emit nothing
         cap = int(float(_o.environ.get("APPLEWORM_INCOMPLETE_FIX_LEAF_CAP", "30")))
         seen, ranked = set(), []
         for d, sym, kx in sorted(_IFS_LEAVES, key=lambda x: -x[0]):
@@ -111,7 +116,8 @@ def _ifs_flush():
         with open(path, "a") as f:
             for d, sym, kx in ranked:
                 f.write(_j.dumps({"symbol": sym, "entry": kx, "old_build": ob,
-                                  "new_build": nb, "delta": d, "src": "kernel-func-diff"}) + "\n")
+                                  "new_build": nb, "device": dev, "delta": d,
+                                  "src": "kernel-func-diff"}) + "\n")
     except Exception:
         pass
 
