@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-22T20:37:17Z",
+  "updated_at": "2026-12-22T21:09:36Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-22T20:37:16Z",
+      "last_fetched": "2026-12-22T21:09:35Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-historical-victim-cve-2026-112581-macos-26-7-4-kernel",
@@ -18144,10 +18144,6 @@
         "apple-cve-variant-cve-2026-132556-macos-15-8-4-cups",
         "apple-cve-variant-cve-2026-132556-macos-26-7-4-cups",
         "apple-cve-variant-cve-2026-132556-macos-27-3-cups",
-        "apple-cve-variant-cve-2026-132557-macos-15-8-4-smb",
-        "apple-cve-variant-cve-2026-132557-macos-26-7-4-smb",
-        "apple-cve-variant-cve-2026-132557-macos-27-2-smb",
-        "apple-cve-variant-cve-2026-132557-macos-27-3-smb",
         "apple-cve-variant-cve-2026-145375-macos-15-8-4-desktopservices",
         "apple-cve-variant-cve-2026-145375-macos-26-7-4-desktopservices",
         "apple-cve-variant-cve-2026-145375-macos-27-3-desktopservices",
