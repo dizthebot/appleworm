@@ -220,7 +220,51 @@ def chain_health_findings():
         chain_composability_finding(),
         wall_audit_effect_finding(),
         crash_grant_floor_finding(),
+        grants_coverage_finding(),
     ]
+
+
+def grants_coverage_finding():
+    """A reached primitive with a typed attacker position (requires) but grants=unknown cannot
+    compose -- the chain composer reads the typed grants -- and, not being in any chain, earns no
+    finishing-lane nudge either (the lane only re-leases runtime-positive primitives), so it rots
+    silently as composition fuel and earns $0 as an un-chained floor primitive. Surface it so the
+    overseer types the grant from each victim's known position every pass, instead of an operator
+    typing positions by hand (a one-off the loop never repeats). Structured-field check only
+    (stage/requires/grants); the grant itself needs the hunter -- a daemon-name boundary cannot be
+    mapped to a position by keyword (CLAUDE.md structured-not-substring)."""
+    try:
+        with open(os.path.join(ROOT, "data", "learning", "escalations.json")) as f:
+            raw = json.load(f)
+    except Exception as e:
+        return ("WARN", "grants-coverage",
+                "could not read escalations store to check grant-position coverage: %s" % e,
+                "check data/learning/escalations.json is readable from the runtime root")
+    rows = raw if isinstance(raw, list) else list(raw.values())
+    prim = {"primitive", "artifact", "control", "flag", "pc", "rce"}
+
+    def known(v):
+        v = (v or "").strip()
+        return v != "" and v != "unknown"
+
+    stuck = [str(r.get("lead_key") or "").strip() for r in rows
+             if isinstance(r, dict) and (r.get("status") or "").strip() == "open"
+             and (r.get("stage") or "").strip() in prim
+             and known(r.get("requires")) and not known(r.get("grants"))]
+    stuck = [s for s in stuck if s]
+    if not stuck:
+        return ("OK", "grants-coverage",
+                "every open reached-primitive with a typed requires also has a typed grants", "")
+    sample = ", ".join(stuck[:6])
+    detail = ("%d open reached-primitive(s) carry a typed attacker position but grants=unknown, so the "
+              "chain composer cannot chain them and they earn $0 as un-chained floor primitives -- "
+              "composition fuel rotting silently. Leads: %s" % (len(stuck), sample))
+    action = ("type each one's grant from its known victim so the composer can reach it: `appleworm-mem "
+              "observe -lead <K> -surface <S> -outcome hold -grants "
+              "<kernel|root|other-uid-daemon|uid501-unsandboxed|...> [-grant-rung <rung> "
+              "-grant-capability <cap>]`. The loop self-types the fuel every pass (not an operator "
+              "one-off); %d link(s) unblock." % len(stuck))
+    return ("WARN", "grants-coverage", detail, action)
 
 
 def main(argv):
