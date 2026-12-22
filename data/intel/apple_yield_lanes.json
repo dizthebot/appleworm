@@ -300,6 +300,8 @@
       "target_flag_required": false,
       "match_any": [
         "xpc-lifetime",
+        "xpc service",
+        "xpc message",
         "xpc lifetime",
         "xpc-jop",
         "xpc sandbox",
