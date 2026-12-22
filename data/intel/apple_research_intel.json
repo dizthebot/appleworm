@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-22T08:03:46Z",
+  "updated_at": "2026-12-22T08:34:33Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-22T08:03:46Z"
+      "last_seen": "2026-12-22T08:34:32Z"
     },
     {
       "id": "apple-security-releases",
@@ -29751,9 +29751,9 @@
         "overseer-repair",
         "self-improvement",
         "status-diffed",
-        "substatus-needs-triage"
+        "substatus-needs-reach"
       ],
-      "updated_at": "2026-12-22T07:28:33Z"
+      "updated_at": "2026-12-22T08:34:32Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112581-macos-27-3-kernel",
@@ -36138,9 +36138,9 @@
       "primitive": "kernel memory disclosure",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff complete; awaiting exploitability triage.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 26.7.4. Target images: com.apple.kernel. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
+      "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -36154,10 +36154,10 @@
         "kernel",
         "patch-diff",
         "status-diffed",
-        "substatus-needs-triage",
+        "substatus-needs-reach",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-22T07:28:33Z"
+      "updated_at": "2026-12-22T08:34:32Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-112581-macos-27-3-kernel",
@@ -41233,161 +41233,6 @@
       "updated_at": "2026-12-22T08:03:46Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2024-23226-ios-17-4-webkit",
-      "title": "CVE-2024-23226 · iOS 17.4 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "remote_code_execution/memory corruption",
-      "primitive": "memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2024-23226-ios-17-4-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2024-23226-ios-17-4-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120893"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-22T08:03:46Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2024-23226-macos-14-4-webkit",
-      "title": "CVE-2024-23226 · macOS 14.4 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "remote_code_execution/memory corruption",
-      "primitive": "memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2024-23226-macos-14-4-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2024-23226-macos-14-4-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120895"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-required",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2024-23226-tvos-17-4-webkit",
-      "title": "CVE-2024-23226 · tvOS 17.4 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "remote_code_execution/memory corruption",
-      "primitive": "memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2024-23226-tvos-17-4-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2024-23226-tvos-17-4-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120882"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-22T08:03:46Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2024-23226-visionos-1-1-webkit",
-      "title": "CVE-2024-23226 · visionOS 1.1 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "remote_code_execution/memory corruption",
-      "primitive": "memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2024-23226-visionos-1-1-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2024-23226-visionos-1-1-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120883"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-22T08:03:46Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2024-23226-watchos-10-4-webkit",
-      "title": "CVE-2024-23226 · watchOS 10.4 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "remote_code_execution/memory corruption",
-      "primitive": "memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2024-23226-watchos-10-4-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2024-23226-watchos-10-4-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120881"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-22T08:03:46Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2024-23227-macos-12-7-4-airport",
       "title": "CVE-2024-23227 · macOS 12.7.4 · Airport · miss review",
       "status": "needs-run",
@@ -42839,10 +42684,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-deferred",
+        "substatus-blocked"
       ],
-      "updated_at": "2026-12-22T08:03:46Z"
+      "updated_at": "2026-12-22T08:34:32Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2024-23246-tvos-17-4-uikit",
@@ -55844,37 +55689,6 @@
       "updated_at": "2026-12-21T22:33:06Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2024-27859-ios-17-4-webkit",
-      "title": "CVE-2024-27859 · iOS 17.4 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "remote_code_execution/memory corruption",
-      "primitive": "memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2024-27859-ios-17-4-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2024-27859-ios-17-4-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120893"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-22T08:03:46Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2024-27859-macos-14-4-webkit",
       "title": "CVE-2024-27859 · macOS 14.4 · WebKit · miss review",
       "status": "needs-run",
@@ -55904,99 +55718,6 @@
         "substatus-queued-diff"
       ],
       "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2024-27859-tvos-17-4-webkit",
-      "title": "CVE-2024-27859 · tvOS 17.4 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "remote_code_execution/memory corruption",
-      "primitive": "memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2024-27859-tvos-17-4-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2024-27859-tvos-17-4-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120882"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-22T08:03:46Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2024-27859-visionos-1-1-webkit",
-      "title": "CVE-2024-27859 · visionOS 1.1 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "remote_code_execution/memory corruption",
-      "primitive": "memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2024-27859-visionos-1-1-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2024-27859-visionos-1-1-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120883"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-22T08:03:46Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2024-27859-watchos-10-4-webkit",
-      "title": "CVE-2024-27859 · watchOS 10.4 · WebKit · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "WebKit",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "remote_code_execution/memory corruption",
-      "primitive": "memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2024-27859-watchos-10-4-webkit: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2024-27859-watchos-10-4-webkit -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120881"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-22T08:03:46Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2024-27860-macos-15-appleva",
@@ -361198,122 +360919,6 @@
       "updated_at": "2026-12-21T22:33:06Z"
     },
     {
-      "id": "apple-cve-target-map-cve-2024-23226-ios-17-4-webkit",
-      "title": "CVE-2024-23226 · iOS 17.4 · WebKit · target-map repair",
-      "status": "needs-run",
-      "priority": 115,
-      "component": "WebKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "remote_code_execution/memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2024-23226 (iOS 17.4, component=WebKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120893"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2024-23226-tvos-17-4-webkit",
-      "title": "CVE-2024-23226 · tvOS 17.4 · WebKit · target-map repair",
-      "status": "needs-run",
-      "priority": 115,
-      "component": "WebKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "remote_code_execution/memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2024-23226 (tvOS 17.4, component=WebKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120882"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2024-23226-visionos-1-1-webkit",
-      "title": "CVE-2024-23226 · visionOS 1.1 · WebKit · target-map repair",
-      "status": "needs-run",
-      "priority": 115,
-      "component": "WebKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "remote_code_execution/memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2024-23226 (visionOS 1.1, component=WebKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120883"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2024-23226-watchos-10-4-webkit",
-      "title": "CVE-2024-23226 · watchOS 10.4 · WebKit · target-map repair",
-      "status": "needs-run",
-      "priority": 115,
-      "component": "WebKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "remote_code_execution/memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2024-23226 (watchOS 10.4, component=WebKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120881"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
       "id": "apple-cve-target-map-cve-2024-27808-ios-17-5-webkit",
       "title": "CVE-2024-27808 · iOS 17.5 · WebKit · target-map repair",
       "status": "needs-run",
@@ -361651,122 +361256,6 @@
       ],
       "urls": [
         "https://support.apple.com/en-us/120902"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2024-27859-ios-17-4-webkit",
-      "title": "CVE-2024-27859 · iOS 17.4 · WebKit · target-map repair",
-      "status": "needs-run",
-      "priority": 115,
-      "component": "WebKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "remote_code_execution/memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2024-27859 (iOS 17.4, component=WebKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120893"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2024-27859-tvos-17-4-webkit",
-      "title": "CVE-2024-27859 · tvOS 17.4 · WebKit · target-map repair",
-      "status": "needs-run",
-      "priority": 115,
-      "component": "WebKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "remote_code_execution/memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2024-27859 (tvOS 17.4, component=WebKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120882"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2024-27859-visionos-1-1-webkit",
-      "title": "CVE-2024-27859 · visionOS 1.1 · WebKit · target-map repair",
-      "status": "needs-run",
-      "priority": 115,
-      "component": "WebKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "remote_code_execution/memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2024-27859 (visionOS 1.1, component=WebKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120883"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2024-27859-watchos-10-4-webkit",
-      "title": "CVE-2024-27859 · watchOS 10.4 · WebKit · target-map repair",
-      "status": "needs-run",
-      "priority": 115,
-      "component": "WebKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "remote_code_execution/memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2024-27859 (watchOS 10.4, component=WebKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120881"
       ],
       "tags": [
         "apple-cve",
@@ -362327,37 +361816,6 @@
         "target-map"
       ],
       "updated_at": "2026-12-03T18:03:17Z"
-    },
-    {
-      "id": "apple-cve-variant-cve-2024-23226-macos-14-4-webkit",
-      "title": "CVE-2024-23226 · macOS 14.4 · WebKit · variant hunt",
-      "status": "new",
-      "priority": 115,
-      "component": "WebKit",
-      "boundary": "remote content to Apple parser/browser victim",
-      "bug_class": "remote_code_execution/memory corruption",
-      "primitive": "memory corruption",
-      "attacker_model": "remote content or malicious file delivered to the affected Apple consumer",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff WebKit against the vulnerable predecessor for macOS 14.4. Target images: /System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore, /System/Library/Frameworks/WebKit.framework/WebKit, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libANGLE-shared.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Frameworks/libwebrtc.dylib, /System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebKitLegacy.framework/Versions/A/WebKitLegacy, /System/Library/PrivateFrameworks/WebGPU.framework/Versions/A/WebGPU. WebKit Bugzilla IDs: 259694. Current status reason: awaiting variant diff inputs.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120895"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "patch-diff",
-        "remote-code-execution",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
     },
     {
       "id": "apple-cve-variant-cve-2024-27808-macos-14-5-webkit",
@@ -443664,35 +443122,6 @@
       ],
       "urls": [
         "https://support.apple.com/en-us/120893"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2024-23246-macos-14-4-uikit",
-      "title": "CVE-2024-23246 · macOS 14.4 · UIKit · target-map repair",
-      "status": "needs-run",
-      "priority": 85,
-      "component": "UIKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "sandbox_escape/sandbox escape",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2024-23246 (macOS 14.4, component=UIKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/120895"
       ],
       "tags": [
         "apple-cve",
