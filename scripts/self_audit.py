@@ -125,6 +125,11 @@ CODEX_CHILD_MAX_SEC = int(env_float(
 CODEX_CHILD_AUTOFIX = os.environ.get("APPLEWORM_CODEX_CHILD_AUTOFIX", "1").lower() not in ("0", "false", "no", "off")
 NEEDS_DIFF_ENFORCER = os.path.join(ROOT, "scripts", "enforce_needs_diff_timeout.py")
 NEEDS_DIFF_ENFORCER_INTERVAL_SEC = int(env_float("APPLEWORM_NEEDS_DIFF_ENFORCER_INTERVAL_SEC", 3600))
+INCOMPLETE_FIX_SCAN_ENFORCER = os.path.join(ROOT, "scripts", "enforce_incomplete_fix_scan.py")
+# Offline byte-signature incomplete-fix back-version scan over cached kernelcaches. Heavier
+# than the needs-diff ledger walk (it disassembles + scans every cached build), so it runs on
+# a slow interval; it is non-hunt-path (reads the manifest + work/variant-kernel/ only).
+INCOMPLETE_FIX_SCAN_INTERVAL_SEC = int(env_float("APPLEWORM_INCOMPLETE_FIX_SCAN_INTERVAL_SEC", 21600))
 RESEARCH_INTEL_FEED_INTERVAL_SEC = int(env_float("APPLEWORM_RESEARCH_INTEL_FEED_INTERVAL_SEC", 21600))
 # The apple-cves -> manifest projection is LOCAL (sqlite read + JSON write, ~0.5s against the
 # live 4.2k-row store), so it runs far more often than the 6h network feed poll. Until this
@@ -778,6 +783,43 @@ def run_research_intel_apple_cves_projection(timeout=300):
     changed = int(data.get("cues_updated") or 0) + int(data.get("cues_added") or 0) + int(data.get("cues_retired") or 0)
     action = "research-intel apple-cves reprojected: %s" % counts if changed else ""
     return ("OK", key, counts, action)
+
+
+def run_incomplete_fix_scan_enforcer(timeout=300):
+    """Offline incomplete-fix back-version byte-signature scan (AGENTS.md: "set up to find
+    these going back versions"). Runs scripts/enforce_incomplete_fix_scan.py, which drives the
+    manifest-driven batch scanner over every cached kernelcache and surfaces any post-fix build
+    still carrying a patched leaf's OLD vulnerable byte signature (an incomplete-fix 0-day
+    candidate: a copy Apple missed). Non-hunt-path (manifest + cached caches only); best-effort
+    (the enforcer always exits 0 and conveys status via JSON). Returns one (level, key, detail,
+    action) finding."""
+    if not os.path.exists(INCOMPLETE_FIX_SCAN_ENFORCER):
+        return ("SKIP", "incomplete-fix-scan", "enforcer script missing: %s" % INCOMPLETE_FIX_SCAN_ENFORCER, "")
+    try:
+        proc = subprocess.run(
+            [sys.executable, INCOMPLETE_FIX_SCAN_ENFORCER],
+            cwd=ROOT, capture_output=True, text=True, timeout=timeout,
+        )
+        try:
+            data = json.loads(proc.stdout or "{}")
+        except Exception:
+            data = {}
+        summary = data.get("summary") or ((proc.stderr or "").strip().splitlines()[:1] or [""])[0]
+        if proc.returncode != 0:
+            return ("WARN", "incomplete-fix-scan", "incomplete-fix scan enforcer exit %d: %s" % (proc.returncode, summary), "")
+        status = (data.get("status") or "").lower()
+        if status == "candidate":
+            action = "incomplete-fix 0-day candidate(s): confirm byte-sig provenance + seed priority>=100 research-intel lead (%s)" % summary
+            return ("WARN", "incomplete-fix-scan", summary, action)
+        if status == "error":
+            return ("WARN", "incomplete-fix-scan", summary, "")
+        if status == "skip":
+            return ("SKIP", "incomplete-fix-scan", summary, "")
+        return ("OK", "incomplete-fix-scan", summary or "incomplete-fix back-version scan clean", "")
+    except subprocess.TimeoutExpired:
+        return ("WARN", "incomplete-fix-scan", "incomplete-fix scan enforcer timed out after %ss (transient; retry next interval)" % timeout, "")
+    except Exception as e:
+        return ("WARN", "incomplete-fix-scan", "incomplete-fix scan enforcer exception: %s" % e, "")
 
 
 def run_needs_diff_timeout_enforcer(timeout=180):
@@ -7940,6 +7982,16 @@ def audit():
             if enforcer_action:
                 actions.append(enforcer_action)
         st["needs_diff_enforcer_ts"] = now()
+
+    # AGENTS.md "set up to find these going back versions": offline byte-signature incomplete-fix
+    # back-version scan over cached kernelcaches. Non-hunt-path; slow interval.
+    last_ifs = int(st.get("incomplete_fix_scan_ts", 0) or 0)
+    if now() - last_ifs >= INCOMPLETE_FIX_SCAN_INTERVAL_SEC:
+        ifs_level, ifs_key, ifs_detail, ifs_action = run_incomplete_fix_scan_enforcer()
+        add(ifs_level, ifs_key, ifs_detail)
+        if ifs_action:
+            actions.append(ifs_action)
+        st["incomplete_fix_scan_ts"] = now()
 
     # Research-intel discovery: poll the external feed sources (including GitHub repository
     # search) and append new cues. Run at most once per RESEARCH_INTEL_FEED_INTERVAL_SEC.
