@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-22T21:09:36Z",
+  "updated_at": "2026-12-22T21:59:12Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-22T21:09:35Z"
+      "last_seen": "2026-12-22T21:59:12Z"
     },
     {
       "id": "apple-security-releases",
@@ -211526,10 +211526,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-22T21:59:12Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113973-other-27-3-scenekit",
@@ -211743,10 +211743,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-22T21:59:12Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113975-ios-26-7-4-scenekit",
@@ -211929,10 +211929,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-22T21:59:12Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113975-other-27-3-scenekit",
@@ -212239,10 +212239,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-22T21:59:12Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-113977-other-27-3-scenekit",
@@ -221724,10 +221724,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-diffed",
+        "substatus-needs-triage"
       ],
-      "updated_at": "2026-12-14T21:26:00Z"
+      "updated_at": "2026-12-22T21:59:12Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132386-other-27-3-scenekit",
@@ -446411,7 +446411,7 @@
     {
       "id": "apple-cve-variant-cve-2026-113973-macos-27-3-scenekit",
       "title": "CVE-2026-113973 · macOS 27.3 · SceneKit · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 85,
       "component": "SceneKit",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -446419,9 +446419,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SceneKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/SceneKit.framework/SceneKit. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff SceneKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/SceneKit.framework/SceneKit. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -446433,11 +446433,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T17:08:58Z"
+      "updated_at": "2026-12-22T21:59:12Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-113973-other-27-3-scenekit",
@@ -446535,7 +446535,7 @@
     {
       "id": "apple-cve-variant-cve-2026-113977-macos-27-3-scenekit",
       "title": "CVE-2026-113977 · macOS 27.3 · SceneKit · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 85,
       "component": "SceneKit",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -446543,9 +446543,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SceneKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/SceneKit.framework/SceneKit. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff SceneKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/SceneKit.framework/SceneKit. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -446557,11 +446557,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T17:08:58Z"
+      "updated_at": "2026-12-22T21:59:12Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-113977-other-27-3-scenekit",
@@ -549163,7 +549163,7 @@
     {
       "id": "apple-cve-variant-cve-2026-113974-macos-27-3-scenekit",
       "title": "CVE-2026-113974 · macOS 27.3 · SceneKit · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 65,
       "component": "SceneKit",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -549171,9 +549171,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SceneKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/SceneKit.framework/SceneKit. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff SceneKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/SceneKit.framework/SceneKit. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -549185,11 +549185,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-22T21:59:12Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-113975-macos-15-8-4-scenekit",
@@ -549256,7 +549256,7 @@
     {
       "id": "apple-cve-variant-cve-2026-113975-macos-27-3-scenekit",
       "title": "CVE-2026-113975 · macOS 27.3 · SceneKit · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 65,
       "component": "SceneKit",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -549264,9 +549264,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SceneKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/SceneKit.framework/SceneKit. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff SceneKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/SceneKit.framework/SceneKit. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -549278,11 +549278,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-22T21:59:12Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-113975-other-27-3-scenekit",
@@ -550558,7 +550558,7 @@
     {
       "id": "apple-cve-variant-cve-2026-132386-macos-27-3-scenekit",
       "title": "CVE-2026-132386 · macOS 27.3 · SceneKit · variant hunt",
-      "status": "new",
+      "status": "researching",
       "priority": 65,
       "component": "SceneKit",
       "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
@@ -550566,9 +550566,9 @@
       "primitive": "memory safety",
       "attacker_model": "attacker-controlled input reaching the affected Apple component",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff SceneKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/SceneKit.framework/SceneKit. Current status reason: awaiting variant diff inputs.",
+      "harness_idea": "Diff SceneKit against the vulnerable predecessor for macOS 27.3. Target images: /System/Library/Frameworks/SceneKit.framework/SceneKit. Current status reason: variant diff complete; awaiting exploitability triage.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
+      "rejection_risk": "diff exists but exploitability still needs real-victim runtime proof",
       "source_ids": [
         "apple-cve-matrix"
       ],
@@ -550580,11 +550580,11 @@
         "gate0",
         "memory-corruption",
         "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
+        "status-diffed",
+        "substatus-needs-triage",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-14T19:08:53Z"
+      "updated_at": "2026-12-22T21:59:12Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132386-other-27-3-scenekit",
