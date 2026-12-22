@@ -3,8 +3,10 @@ package main
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -85,6 +87,78 @@ type appleCVEVariantDemandReport struct {
 // absent/incomplete extraction reports the build as MISSING rather than
 // crediting it, because "the input could not be found" must never look like
 // "there is nothing to stage".
+// appleCVEVariantDemandOpenCapN reads the optional resident-build cap. A value
+// <= 0 (the shipped default, and any unset/unparseable value) disables the cap,
+// so the demand report is byte-identical to the uncapped behavior. Operators
+// raise it deliberately to bound variant-diff resident disk; see the cap block
+// in buildAppleCVEVariantDemandReportForRows.
+func appleCVEVariantDemandOpenCapN() int {
+	raw := strings.TrimSpace(os.Getenv("APPLEWORM_VARIANT_DEMAND_OPEN_CAP_N"))
+	if raw == "" {
+		return 0
+	}
+	n, err := strconv.Atoi(raw)
+	if err != nil || n < 0 {
+		return 0
+	}
+	return n
+}
+
+// appleCVEVariantDemandCapKeptBuilds selects the build set to retain when the
+// resident-build cap is active (capN > 0). It ranks diff PAIRS by the higher
+// priority of their two build endpoints (the same CVSS-adjusted signal that
+// orders MissingBuilds) and greedily admits whole pairs until capN distinct
+// builds are covered. Admitting whole pairs -- never a lone build -- guarantees
+// every retained build still has its diff partner retained, so the stager never
+// stages a build the differ cannot pair (the waste a per-build cap would cause).
+// The highest-value pair is always admitted even if it alone needs two builds,
+// so capN=1 degenerates to "one pair" rather than "no diffs". Pure and
+// filesystem-free so it is unit-testable in isolation from the report builder.
+func appleCVEVariantDemandCapKeptBuilds(derived []appleCVEVariantDemandPair, priority map[string]float64, capN int) map[string]bool {
+	pairPriority := func(pair appleCVEVariantDemandPair) float64 {
+		p := 0.0
+		if v, ok := priority[strings.TrimSpace(pair.OldBuild)]; ok && v > p {
+			p = v
+		}
+		if v, ok := priority[strings.TrimSpace(pair.NewBuild)]; ok && v > p {
+			p = v
+		}
+		return p
+	}
+	order := append([]appleCVEVariantDemandPair(nil), derived...)
+	sort.SliceStable(order, func(i, j int) bool {
+		pi, pj := pairPriority(order[i]), pairPriority(order[j])
+		if pi != pj {
+			return pi > pj
+		}
+		if order[i].OldBuild != order[j].OldBuild {
+			return order[i].OldBuild < order[j].OldBuild
+		}
+		return order[i].NewBuild < order[j].NewBuild
+	})
+	kept := map[string]bool{}
+	for _, pair := range order {
+		ob, nb := strings.TrimSpace(pair.OldBuild), strings.TrimSpace(pair.NewBuild)
+		need := 0
+		if ob != "" && !kept[ob] {
+			need++
+		}
+		if nb != "" && !kept[nb] {
+			need++
+		}
+		if len(kept)+need > capN && len(kept) > 0 {
+			continue
+		}
+		if ob != "" {
+			kept[ob] = true
+		}
+		if nb != "" {
+			kept[nb] = true
+		}
+	}
+	return kept
+}
+
 func buildAppleCVEVariantDemandReport(demands []intelligence.AppleCVEVariantDemand, priorities map[string]float64) appleCVEVariantDemandReport {
 	rows := make([]intelligence.AppleCVEMatrixRow, 0, len(priorities))
 	for leadKey, priority := range priorities {
@@ -433,6 +507,34 @@ func buildAppleCVEVariantDemandReportForRows(demands []intelligence.AppleCVEVari
 			note(d.OldBuild, d.OldVersion, "old", d.LeadKey, appleCVEVariantDemandPlatform(row, d.OldBuild, manifestBuilds), lane, images, row.Priority)
 			note(d.NewBuild, d.NewVersion, "new", d.LeadKey, appleCVEVariantDemandPlatform(row, d.NewBuild, manifestBuilds), lane, images, row.Priority)
 		}
+	}
+	// Resident-build cap (default OFF; APPLEWORM_VARIANT_DEMAND_OPEN_CAP_N<=0 is a
+	// strict no-op leaving the report byte-identical). When N>0, retain only the
+	// diff pairs whose build endpoints rank highest, so the variant-diff resident
+	// set is bounded and victim-VM disk is not starved by breadth staging. The
+	// stager targets MissingBuilds and the reaper protects via DerivedPairs, both
+	// derived from THIS one report, so a single cap here bounds BOTH with no second
+	// cap site (SSOT) and none of the stager/reaper thrash a reclaim-only cap would
+	// cause (the reaper reclaims the shed builds because they left the demand set,
+	// and the stager never re-targets them because they left MissingBuilds).
+	if capN := appleCVEVariantDemandOpenCapN(); capN > 0 {
+		priorityByBuild := make(map[string]float64, len(all))
+		for b, e := range all {
+			priorityByBuild[b] = e.priority
+		}
+		kept := appleCVEVariantDemandCapKeptBuilds(derived, priorityByBuild, capN)
+		for b := range all {
+			if !kept[b] {
+				delete(all, b)
+			}
+		}
+		var filtered []appleCVEVariantDemandPair
+		for _, pair := range derived {
+			if kept[strings.TrimSpace(pair.OldBuild)] && kept[strings.TrimSpace(pair.NewBuild)] {
+				filtered = append(filtered, pair)
+			}
+		}
+		report.DerivedPairs = filtered
 	}
 	for _, entry := range all {
 		sides := make([]string, 0, len(entry.sides))
