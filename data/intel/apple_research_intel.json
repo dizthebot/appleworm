@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-21T23:51:47Z",
+  "updated_at": "2026-12-22T00:34:03Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-21T23:22:29Z"
+      "last_seen": "2026-12-22T00:34:03Z"
     },
     {
       "id": "apple-security-releases",
@@ -227480,37 +227480,6 @@
       "updated_at": "2026-12-14T21:26:00Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-114015-macos-14-8-10-boringssl",
-      "title": "CVE-2026-114015 · macOS 14.8.10 · boringssl · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "boringssl",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-114015-macos-14-8-10-boringssl: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-114015-macos-14-8-10-boringssl -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150288"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-21T22:36:42Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-114015-macos-15-8-4-imageio",
       "title": "CVE-2026-114015 · macOS 15.8.4 · ImageIO · miss review",
       "status": "needs-run",
@@ -227542,223 +227511,6 @@
       "updated_at": "2026-12-14T23:02:03Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-114015-macos-15-8-5-boringssl",
-      "title": "CVE-2026-114015 · macOS 15.8.5 · boringssl · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "boringssl",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-114015-macos-15-8-5-boringssl: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-114015-macos-15-8-5-boringssl -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150287"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-21T22:36:42Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-114015-macos-26-7-5-boringssl",
-      "title": "CVE-2026-114015 · macOS 26.7.5 · boringssl · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "boringssl",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-114015-macos-26-7-5-boringssl: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-114015-macos-26-7-5-boringssl -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150286"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-21T22:36:42Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-114015-macos-27-3-1-boringssl",
-      "title": "CVE-2026-114015 · macOS 27.3.1 · boringssl · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "boringssl",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-114015-macos-27-3-1-boringssl: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-114015-macos-27-3-1-boringssl -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150285"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-21T22:36:42Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-114015-other-27-3-1-boringssl",
-      "title": "CVE-2026-114015 · Other 27.3.1 · boringssl · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "boringssl",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-114015-other-27-3-1-boringssl: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-114015-other-27-3-1-boringssl -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150294"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-21T22:36:42Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-114015-safari-27-3-1-boringssl",
-      "title": "CVE-2026-114015 · Safari 27.3.1 · boringssl · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "boringssl",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-114015-safari-27-3-1-boringssl: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-114015-safari-27-3-1-boringssl -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150293"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-needs-diff",
-        "substatus-missing-version-cache"
-      ],
-      "updated_at": "2026-12-21T23:22:29Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-114015-tvos-27-3-1-boringssl",
-      "title": "CVE-2026-114015 · tvOS 27.3.1 · boringssl · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "boringssl",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-114015-tvos-27-3-1-boringssl: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-114015-tvos-27-3-1-boringssl -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150289"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-deferred",
-        "substatus-blocked"
-      ],
-      "updated_at": "2026-12-21T23:22:29Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-114015-visionos-27-3-1-boringssl",
-      "title": "CVE-2026-114015 · visionOS 27.3.1 · boringssl · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "boringssl",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-114015-visionos-27-3-1-boringssl: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-114015-visionos-27-3-1-boringssl -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150292"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-deferred",
-        "substatus-blocked"
-      ],
-      "updated_at": "2026-12-21T23:22:29Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-114015-watchos-26-6-2-boringssl",
       "title": "CVE-2026-114015 · watchOS 26.6.2 · boringssl · miss review",
       "status": "needs-run",
@@ -227777,37 +227529,6 @@
       ],
       "urls": [
         "https://support.apple.com/en-us/150291"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-deferred",
-        "substatus-blocked"
-      ],
-      "updated_at": "2026-12-21T23:22:29Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-114015-watchos-27-3-1-boringssl",
-      "title": "CVE-2026-114015 · watchOS 27.3.1 · boringssl · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "boringssl",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "privilege_escalation/privilege escalation",
-      "primitive": "privilege escalation",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-114015-watchos-27-3-1-boringssl: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-114015-watchos-27-3-1-boringssl -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150290"
       ],
       "tags": [
         "apple-cve",
@@ -256069,37 +255790,6 @@
       "updated_at": "2026-12-17T02:51:20Z"
     },
     {
-      "id": "apple-cve-miss-review-cve-2026-145459-ios-27-3-1-mobilebackup",
-      "title": "CVE-2026-145459 · iOS 27.3.1 · MobileBackup · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "MobileBackup",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "remote_code_execution/memory corruption",
-      "primitive": "memory corruption",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-145459-ios-27-3-1-mobilebackup: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-145459-ios-27-3-1-mobilebackup -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150281"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
       "id": "apple-cve-miss-review-cve-2026-1837-ios-26-5-applejpeg",
       "title": "CVE-2026-1837 · iOS 26.5 · AppleJPEG · miss review",
       "status": "needs-run",
@@ -260241,278 +259931,6 @@
       ],
       "urls": [
         "https://support.apple.com/en-us/126353"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-required",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-20637-ios-18-7-7-applekeystore",
-      "title": "CVE-2026-20637 · iOS 18.7.7 · AppleKeyStore · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-20637-ios-18-7-7-applekeystore: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-20637-ios-18-7-7-applekeystore -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126793"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-required",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-20637-ios-26-3-applekeystore",
-      "title": "CVE-2026-20637 · iOS 26.3 · AppleKeyStore · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-20637-ios-26-3-applekeystore: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-20637-ios-26-3-applekeystore -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126346"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-required",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-20637-macos-14-8-5-applekeystore",
-      "title": "CVE-2026-20637 · macOS 14.8.5 · AppleKeyStore · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-20637-macos-14-8-5-applekeystore: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-20637-macos-14-8-5-applekeystore -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-17T15:58:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-20637-macos-15-7-5-applekeystore",
-      "title": "CVE-2026-20637 · macOS 15.7.5 · AppleKeyStore · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-20637-macos-15-7-5-applekeystore: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-20637-macos-15-7-5-applekeystore -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-in-progress",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-17T15:58:17Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-20637-macos-26-3-applekeystore",
-      "title": "CVE-2026-20637 · macOS 26.3 · AppleKeyStore · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-20637-macos-26-3-applekeystore: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-20637-macos-26-3-applekeystore -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126348"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-required",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-20637-tvos-26-3-applekeystore",
-      "title": "CVE-2026-20637 · tvOS 26.3 · AppleKeyStore · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-20637-tvos-26-3-applekeystore: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-20637-tvos-26-3-applekeystore -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126351"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-required",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-20637-visionos-26-3-applekeystore",
-      "title": "CVE-2026-20637 · visionOS 26.3 · AppleKeyStore · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-20637-visionos-26-3-applekeystore: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-20637-visionos-26-3-applekeystore -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126353"
-      ],
-      "tags": [
-        "apple-cve",
-        "miss-review",
-        "miss-review-required",
-        "overseer-repair",
-        "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-miss-review-cve-2026-20637-watchos-26-3-applekeystore",
-      "title": "CVE-2026-20637 · watchOS 26.3 · AppleKeyStore · miss review",
-      "status": "needs-run",
-      "priority": 120,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM retrospective control plane for every published Apple CVE",
-      "bug_class": "memory_corruption/memory safety",
-      "primitive": "memory safety",
-      "attacker_model": "APPLEWORM asks why this published CVE was not found internally, records typed root cause, then changes source/skills/intel/coverage queue or records a typed no-change justification",
-      "preconditions": "apple_cve_matrix row has miss_review_status=required or in-progress; variant status is independent and cannot close this lane",
-      "harness_idea": "Review apple-cve-cve-2026-20637-watchos-26-3-applekeystore: compare published root cause against prior APPLEWORM coverage/dead verdicts/skills; classify root cause as no-prior-coverage, coverage-gap, methodology-gap, target-map-gap, cache-gap, infra-gap, triage-fold, duplicate-suppression, stale-negative, already-found, external-upstream, not-apple-delivered, not-bounty-scope, or source-unavailable; implement the durable APPLEWORM change, then close with ./bin/appleworm-mem apple-cves mark-miss-review -lead apple-cve-cve-2026-20637-watchos-26-3-applekeystore -status complete -root-cause <typed-root-cause> -appleworm-change <typed-change> -evidence <path-or-note>.",
-      "artifact_requirement": "source/skill/rulebook/intel patch, coverage requeue, lab-resource escalation, or explicit no-change justification; close only with apple-cves mark-miss-review typed root-cause + appleworm-change + evidence",
-      "rejection_risk": "covered/dead/deferred variant rows remain incomplete until miss_review_status is complete or not-applicable",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126352"
       ],
       "tags": [
         "apple-cve",
@@ -290598,10 +290016,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
+        "status-needs-diff",
+        "substatus-changed-leaf-required"
       ],
-      "updated_at": "2026-12-17T15:58:17Z"
+      "updated_at": "2026-12-22T00:34:03Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-43689-visionos-27-kernel",
@@ -367366,35 +366784,6 @@
       "updated_at": "2026-12-17T15:58:17Z"
     },
     {
-      "id": "apple-cve-target-map-cve-2026-145459-ios-27-3-1-mobilebackup",
-      "title": "CVE-2026-145459 · iOS 27.3.1 · MobileBackup · target-map repair",
-      "status": "needs-run",
-      "priority": 112,
-      "component": "MobileBackup",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "remote_code_execution/memory corruption",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-145459 (iOS 27.3.1, component=MobileBackup): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150281"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
       "id": "apple-cve-target-map-cve-2026-43701-ios-18-7-10-webkit",
       "title": "CVE-2026-43701 · iOS 18.7.10 · WebKit · target-map repair",
       "status": "needs-run",
@@ -380996,7 +380385,7 @@
     {
       "id": "apple-cve-variant-cve-2026-43689-macos-27-kernel",
       "title": "CVE-2026-43689 · macOS 27 · Kernel · variant hunt",
-      "status": "researching",
+      "status": "new",
       "priority": 107,
       "component": "Kernel",
       "boundary": "local app/user to higher-privileged Apple service",
@@ -381004,7 +380393,7 @@
       "primitive": "privilege escalation",
       "attacker_model": "local malicious app or user-controlled input crossing the affected Apple boundary",
       "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 27. Target images: com.apple.kernel. Current status reason: variant diff leaf attributed; runtime reachability unresolved.",
+      "harness_idea": "Diff Kernel against the vulnerable predecessor for macOS 27. Target images: com.apple.security.sandbox, com.apple.kernel. Current status reason: leaf _vnode_hasmultipath came from 26C5035r->26C5047e seed pair and cannot hold a 27.0 fix; runtime differential (sandboxed/unsandboxed revoke(2), 25G76 SIP-on VM vs 26C5056a) shows no delta, TARGET_TRIGGER_SENT=1, failure_subtype=guard-present; re-diff com.apple.security.sandbox 25G76->26A428 (both staged) for the real fix.",
       "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side; refresh the public PoC against the current target and record exact-fixed-CVE replay vs residual current-build variant before submission work",
       "rejection_risk": "Apple advisory metadata is not vulnerability proof; do not submit without Gate-0 artifact",
       "source_ids": [
@@ -381020,12 +380409,12 @@
         "patch-diff",
         "privilege-escalation",
         "public-poc",
-        "status-diffed",
+        "status-needs-diff",
         "strong-public-poc",
-        "substatus-needs-reach",
+        "substatus-changed-leaf-required",
         "variant-hunt"
       ],
-      "updated_at": "2026-12-17T15:58:17Z"
+      "updated_at": "2026-12-22T00:34:03Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-43728-macos-26-6-security",
@@ -562290,262 +561679,6 @@
       ],
       "urls": [
         "https://support.apple.com/en-us/126353"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20637-ios-18-7-7-applekeystore",
-      "title": "CVE-2026-20637 · iOS 18.7.7 · AppleKeyStore · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20637 (iOS 18.7.7, component=AppleKeyStore): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126793"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20637-ios-26-3-applekeystore",
-      "title": "CVE-2026-20637 · iOS 26.3 · AppleKeyStore · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20637 (iOS 26.3, component=AppleKeyStore): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126346"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20637-macos-14-8-5-applekeystore",
-      "title": "CVE-2026-20637 · macOS 14.8.5 · AppleKeyStore · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20637 (macOS 14.8.5, component=AppleKeyStore): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126796"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-17T15:58:17Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20637-macos-15-7-5-applekeystore",
-      "title": "CVE-2026-20637 · macOS 15.7.5 · AppleKeyStore · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20637 (macOS 15.7.5, component=AppleKeyStore): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126795"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-17T15:58:17Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20637-macos-26-3-applekeystore",
-      "title": "CVE-2026-20637 · macOS 26.3 · AppleKeyStore · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20637 (macOS 26.3, component=AppleKeyStore): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126348"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20637-tvos-26-3-applekeystore",
-      "title": "CVE-2026-20637 · tvOS 26.3 · AppleKeyStore · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20637 (tvOS 26.3, component=AppleKeyStore): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126351"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20637-visionos-26-3-applekeystore",
-      "title": "CVE-2026-20637 · visionOS 26.3 · AppleKeyStore · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20637 (visionOS 26.3, component=AppleKeyStore): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126353"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2026-20637-watchos-26-3-applekeystore",
-      "title": "CVE-2026-20637 · watchOS 26.3 · AppleKeyStore · target-map repair",
-      "status": "needs-run",
-      "priority": 65,
-      "component": "AppleKeyStore",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "memory_corruption/memory safety",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2026-20637 (watchOS 26.3, component=AppleKeyStore): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://github.com/0xjohnnydev/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://github.com/carlosmenezes0209-rgb/CVE-2026-20637",
-        "https://github.com/enfilade-labs/CVE-2026-20637-AppleSEPKeyStore-UAF",
-        "https://support.apple.com/en-us/126352"
       ],
       "tags": [
         "apple-cve",
