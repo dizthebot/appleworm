@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-22T17:23:56Z",
+  "updated_at": "2026-12-22T17:56:13Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-22T17:23:56Z"
+      "last_seen": "2026-12-22T17:56:12Z"
     },
     {
       "id": "apple-security-releases",
@@ -63582,10 +63582,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-deferred",
+        "substatus-blocked"
       ],
-      "updated_at": "2026-12-22T08:03:46Z"
+      "updated_at": "2026-12-22T17:56:12Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2024-44187-macos-15-webkit",
@@ -63675,10 +63675,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-deferred",
+        "substatus-blocked"
       ],
-      "updated_at": "2026-12-22T08:03:46Z"
+      "updated_at": "2026-12-22T17:56:12Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2024-44187-visionos-2-webkit",
@@ -63706,10 +63706,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-deferred",
+        "substatus-blocked"
       ],
-      "updated_at": "2026-12-22T08:03:46Z"
+      "updated_at": "2026-12-22T17:56:12Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2024-44187-watchos-11-webkit",
@@ -63737,10 +63737,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-unmapped",
-        "substatus-needs-target-map"
+        "status-deferred",
+        "substatus-blocked"
       ],
-      "updated_at": "2026-12-22T08:03:46Z"
+      "updated_at": "2026-12-22T17:56:12Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2024-44188-macos-15-accounts",
@@ -475743,122 +475743,6 @@
       "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
       "preconditions": "apple_cve_matrix row has no target_images",
       "harness_idea": "Repair structured Apple CVE row CVE-2024-40850 (watchOS 11, component=Game Center): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/121240"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2024-44187-ios-18-webkit",
-      "title": "CVE-2024-44187 · iOS 18 · WebKit · target-map repair",
-      "status": "needs-run",
-      "priority": 75,
-      "component": "WebKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "information_disclosure/cross-origin data disclosure",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2024-44187 (iOS 18, component=WebKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/121250"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2024-44187-tvos-18-webkit",
-      "title": "CVE-2024-44187 · tvOS 18 · WebKit · target-map repair",
-      "status": "needs-run",
-      "priority": 75,
-      "component": "WebKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "information_disclosure/cross-origin data disclosure",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2024-44187 (tvOS 18, component=WebKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/121248"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2024-44187-visionos-2-webkit",
-      "title": "CVE-2024-44187 · visionOS 2 · WebKit · target-map repair",
-      "status": "needs-run",
-      "priority": 75,
-      "component": "WebKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "information_disclosure/cross-origin data disclosure",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2024-44187 (visionOS 2, component=WebKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
-      "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
-      "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/121249"
-      ],
-      "tags": [
-        "apple-cve",
-        "overseer-repair",
-        "status-unmapped",
-        "structured-targets",
-        "target-map"
-      ],
-      "updated_at": "2026-12-21T22:33:06Z"
-    },
-    {
-      "id": "apple-cve-target-map-cve-2024-44187-watchos-11-webkit",
-      "title": "CVE-2024-44187 · watchOS 11 · WebKit · target-map repair",
-      "status": "needs-run",
-      "priority": 75,
-      "component": "WebKit",
-      "boundary": "APPLEWORM structured CVE target mapping control plane",
-      "bug_class": "target mapping",
-      "primitive": "information_disclosure/cross-origin data disclosure",
-      "attacker_model": "APPLEWORM overseer LLM maps affected component to concrete Apple binaries/frameworks/kexts",
-      "preconditions": "apple_cve_matrix row has no target_images",
-      "harness_idea": "Repair structured Apple CVE row CVE-2024-44187 (watchOS 11, component=WebKit): add deterministic component-to-target mapping and backfill the SQLite row. Current reason: LLM target-mapping feed required: component has no concrete target image.",
       "artifact_requirement": "source patch and regression test that produce concrete target_images plus status_substatus/status_reason before leasing variant diff work",
       "rejection_risk": "unmapped CVE rows cannot be leased because the variant diff has no concrete target image",
       "source_ids": [

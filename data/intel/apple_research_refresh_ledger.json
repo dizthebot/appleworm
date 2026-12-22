@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-22T17:23:57Z",
+  "updated_at": "2026-12-22T17:56:13Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-22T17:23:56Z",
+      "last_fetched": "2026-12-22T17:56:12Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-historical-victim-cve-2026-112581-macos-26-7-4-kernel",
@@ -10591,10 +10591,6 @@
         "apple-cve-target-map-cve-2024-44184-ios-17-7-transparency",
         "apple-cve-target-map-cve-2024-44184-ios-18-transparency",
         "apple-cve-target-map-cve-2024-44186-macos-15-nscolor",
-        "apple-cve-target-map-cve-2024-44187-ios-18-webkit",
-        "apple-cve-target-map-cve-2024-44187-tvos-18-webkit",
-        "apple-cve-target-map-cve-2024-44187-visionos-2-webkit",
-        "apple-cve-target-map-cve-2024-44187-watchos-11-webkit",
         "apple-cve-target-map-cve-2024-44192-ios-18-webkit",
         "apple-cve-target-map-cve-2024-44192-tvos-18-webkit",
         "apple-cve-target-map-cve-2024-44192-visionos-2-webkit",
