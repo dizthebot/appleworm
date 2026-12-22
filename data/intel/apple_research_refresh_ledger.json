@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-22T02:59:39Z",
+  "updated_at": "2026-12-22T03:31:34Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-22T02:59:38Z",
+      "last_fetched": "2026-12-22T03:31:33Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-historical-victim-cve-2026-84566-macos-27-kernel",
@@ -19847,14 +19847,8 @@
         "apple-cve-variant-cve-2026-65355-macos-26-6-2-authentication-services",
         "apple-cve-variant-cve-2026-65356-macos-27-siri",
         "apple-cve-variant-cve-2026-65357-macos-26-6-kernel",
-        "apple-cve-variant-cve-2026-65358-macos-15-8-kernel",
-        "apple-cve-variant-cve-2026-65358-macos-26-7-kernel",
-        "apple-cve-variant-cve-2026-65358-macos-27-kernel",
         "apple-cve-variant-cve-2026-65359-macos-15-8-kernel",
         "apple-cve-variant-cve-2026-65359-macos-26-7-kernel",
-        "apple-cve-variant-cve-2026-65360-macos-15-8-kernel",
-        "apple-cve-variant-cve-2026-65360-macos-26-7-kernel",
-        "apple-cve-variant-cve-2026-65360-macos-27-kernel",
         "apple-cve-variant-cve-2026-65361-macos-27-softwareupdate",
         "apple-cve-variant-cve-2026-65362-macos-15-8-disk-images",
         "apple-cve-variant-cve-2026-65362-macos-26-7-disk-images",
@@ -19867,7 +19861,6 @@
         "apple-cve-variant-cve-2026-65365-macos-27-smb",
         "apple-cve-variant-cve-2026-65368-macos-27-coreservicesuiagent",
         "apple-cve-variant-cve-2026-65369-macos-15-8-kernel",
-        "apple-cve-variant-cve-2026-65369-macos-26-7-kernel",
         "apple-cve-variant-cve-2026-65369-macos-27-kernel",
         "apple-cve-variant-cve-2026-65371-macos-15-8-kernel",
         "apple-cve-variant-cve-2026-65371-macos-26-6-kernel",
