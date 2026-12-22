@@ -378,6 +378,32 @@ export function codexCapUntilFromText(text, nowMs = Date.now()) {
   return Number.isFinite(t) && t > nowMs ? t : 0;
 }
 
+// Reset time from a Claude CLI usage-cap notice, e.g. "You've hit your weekly limit · resets Dec 24 at 4am
+// (Europe/Brussels)" or "resets at 3pm". Lives beside codexCapUntilFromText so both share CAP_MONTHS and the
+// year/day rollover convention (single source), but matches Claude's "resets [Mon D] at H[:MM]am/pm" phrasing
+// instead of codex's "try again at ...". Parsed in host-local time; the runtime host TZ equals the notice's TZ
+// (Europe/Brussels), so a local Date build is correct.
+export function claudeCapResetUntilFromText(text, nowMs = Date.now()) {
+  const m = /resets?\b(?:\s+([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?)?\s+at\s+(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m/i.exec(String(text || ""));
+  if (!m) return 0;
+  let hour = Number(m[3]) % 12;
+  if (m[5].toLowerCase() === "p") hour += 12;
+  const min = m[4] ? Number(m[4]) : 0;
+  const now = new Date(nowMs);
+  let t;
+  if (m[1]) {
+    const mon = CAP_MONTHS.indexOf(m[1].slice(0, 3).toLowerCase());
+    if (mon < 0) return 0;
+    const build = (y) => new Date(y, mon, Number(m[2]), hour, min, 0, 0).getTime();
+    t = build(now.getFullYear());
+    if (t <= nowMs) t = build(now.getFullYear() + 1);
+  } else {
+    t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, min, 0, 0).getTime();
+    if (t <= nowMs) t += 24 * 60 * 60 * 1000;
+  }
+  return Number.isFinite(t) && t > nowMs ? t : 0;
+}
+
 // Reset time from a whole Codex transcript. The transcript echoes the prompt, which can quote OLDER cap
 // messages, so the newest `ERROR:` line wins; the whole text is only a fallback when no ERROR line has a date.
 export function codexCapUntilFromOutput(out, nowMs = Date.now()) {

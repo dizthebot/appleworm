@@ -24,7 +24,7 @@ import os from "node:os";
 import { resolveUserBinary } from "./lib/user-bin.mjs";
 import { buildClaudeCommand, CLAUDE_UPSTREAM_UNAVAILABLE_RE, createProviderBreaker, headlessClaudeGuardArgs } from "./lib/provider-spawn.mjs";
 import { renderActionCard, renderPackageReadyCard, renderHeartbeat, classifyForReview, cardVariant, topBlockers, appendNeedsAudit, countJsonlLines } from "./notify.mjs";
-import { codexArgsForRoute, codexCapUntilFromOutput, recordCodexCap, resolveCodexBin, resolveCodexRoute } from "./codex-model.mjs";
+import { codexArgsForRoute, codexCapUntilFromOutput, claudeCapResetUntilFromText, recordCodexCap, resolveCodexBin, resolveCodexRoute } from "./codex-model.mjs";
 import { k3Available, probeK3Health } from "./k3-agent.mjs";
 import { localLLMHealthy, FAST_MODEL as MLX_FAST_MODEL, QUALITY_MODEL as MLX_QUALITY_MODEL } from "./local-llm.mjs";
 import { pruneClaudeDebugLogs } from "./claude-debug.mjs";
@@ -776,6 +776,7 @@ let claudeCapped = false;   // while true, cycles stay on codex until a Claude p
 let lastMaxedMs = 0;        // last observed Claude usage-cap time
 let lastClaudeProbeMs = 0;  // last lightweight probe while Claude was capped
 let claudeCapStartedMs = 0; // first observation in the current sustained Claude cap window
+let claudeCapUntilMs = 0;   // reset time parsed from the Claude cap notice (0 = unknown); suppresses pointless reprobes until the stated reset
 let lastClaudeProviderRejectMs = 0; // prompt/context rejection, separate from usage-cap state
 let claudeProviderRejectUntilMs = 0;
 if (claudeCapPersistedUntilMs > Date.now()) {
@@ -6937,14 +6938,20 @@ function claudeStatus() {
   return "ok";
 }
 
-function markClaudeCapped(now = Date.now()) {
+function markClaudeCapped(now = Date.now(), capText = "") {
   const firstCap = !claudeCapped;
   claudeCapped = true;
   if (!claudeCapStartedMs) claudeCapStartedMs = now;
   lastMaxedMs = now;
   lastClaudeProbeMs = now;
-  // Persist so a deploy/crash restart does not lease a lead to a known-capped Claude backend.
-  persistClaudeCap(now + CLAUDE_CAP_DEFAULT_TTL_MS);
+  // The cap notice names the reset ("resets Dec 24 at 4am"); persist the real reset (clamped to the 7-day
+  // ceiling) instead of a flat 7-day TTL, so a restart after the window reset does not sit idle re-capped
+  // (the regression documented at the startup-cap call site, 2026-10-17). claudeCapUntilMs then lets the
+  // reprobe skip a known-capped window instead of burning a probe every interval for days.
+  const reset = claudeCapResetUntilFromText(capText, now);
+  const capped = reset ? Math.min(reset, now + CLAUDE_CAP_DEFAULT_TTL_MS) : now + CLAUDE_CAP_DEFAULT_TTL_MS;
+  if (reset) claudeCapUntilMs = Math.max(claudeCapUntilMs, Math.min(reset, now + CLAUDE_CAP_DEFAULT_TTL_MS));
+  persistClaudeCap(capped);
   return firstCap;
 }
 
@@ -6952,6 +6959,7 @@ function clearClaudeCap() {
   claudeCapped = false;
   lastMaxedMs = 0;
   claudeCapStartedMs = 0;
+  claudeCapUntilMs = 0;
   clearPersistedClaudeCap();
 }
 
@@ -6970,6 +6978,11 @@ function codexEscalationHoldReason() {
 function maybeProbeClaudeReturn(env, model, intervalMs = CLAUDE_REPROBE_MS) {
   if (!claudeCapped) return;
   const now = Date.now();
+  // The cap notice named the reset: until it arrives, don't burn a probe every interval on a provably-capped
+  // backend. Probe only as a ~2h liveness safety-net (which bounds the cost of a mis-parse) and let the
+  // interval clock below resume probing around the reset. Never suppresses reclamation beyond 2h, and codex
+  // keeps serving cycles throughout. When the reset is unknown (claudeCapUntilMs === 0) this is a no-op.
+  if (claudeCapUntilMs && now < claudeCapUntilMs && now - lastClaudeProbeMs < 2 * 60 * 60 * 1000) return;
   if (now - lastClaudeProbeMs < intervalMs) return;
   lastClaudeProbeMs = now;
   pruneClaudeDebugBeforeModel("return-probe");
@@ -6987,7 +7000,7 @@ function maybeProbeClaudeReturn(env, model, intervalMs = CLAUDE_REPROBE_MS) {
     return;
   }
   if (isClaudeUsageCapOutput(probeOut)) {
-    markClaudeCapped(now);
+    markClaudeCapped(now, probeOut);
     return;
   }
   console.log(`[claude] availability probe did not succeed; staying on fallback: ${tail(probeOut || r.error?.message || "unknown", 240)}`);
@@ -7619,7 +7632,7 @@ const spawnMLX = () => {
       // Test only the tail: the CLI prints the cap notice at the very end, so cap-like phrases appearing mid-transcript in the agent's OWN report (e.g. "weekly limit"/"resets at") don't false-trigger the codex fallback.
       if (!onClaudeApi && !onCodex && !onVenice && !onK3 && !onMLX && isClaudeUsageCapOutput(currentAttemptTail)) {
         providerNoWork = true;
-        const firstCap = markClaudeCapped(Date.now());
+        const firstCap = markClaudeCapped(Date.now(), currentAttemptTail);
         out += `\n[cycle ${i}: Claude subscription usage cap → fallback; subscription probe every ${Math.round(CLAUDE_REPROBE_MS / 60000)}m]`;
         if (firstCap) console.log(`[provider] Claude subscription usage cap → ${claudeApiUsable() ? "Claude API billing" : "other providers"} fallback`);
       }
