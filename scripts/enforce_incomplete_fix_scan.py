@@ -154,7 +154,11 @@ def resolve_kc(build, device=""):
     if not build:
         return None
     pat = ("kernelcache.release.%s*" % device) if device else "kernelcache.release.*"
-    hits = sorted(glob.glob(os.path.join(VK_ROOT, build, "*", pat)))
+    # Default-open over BOTH cache layouts: <build>/<build>__MacOS/kernelcache.* and the direct
+    # <build>/kernelcache.* layout (older point-release extractions). Skipping a layout silently
+    # drops whole builds from coverage.
+    hits = sorted(glob.glob(os.path.join(VK_ROOT, build, "*", pat))
+                  + glob.glob(os.path.join(VK_ROOT, build, pat)))
     hits = [h for h in hits if not h.endswith((".bak", ".tmp", ".a2s"))]
     return hits[0] if hits else None
 
@@ -165,7 +169,7 @@ def latest_build_with_device(device):
     builds = []
     for d in glob.glob(os.path.join(VK_ROOT, "*")):
         b = os.path.basename(d)
-        if _build_tuple(b) and glob.glob(os.path.join(d, "*", pat)):
+        if _build_tuple(b) and (glob.glob(os.path.join(d, "*", pat)) or glob.glob(os.path.join(d, pat))):
             builds.append(b)
     return max(builds, key=_build_tuple) if builds else None
 

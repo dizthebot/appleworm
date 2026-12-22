@@ -129,7 +129,11 @@ def main():
         b = os.path.basename(bd)
         if b == "diff":
             continue
-        for k in sorted(glob.glob(os.path.join(bd, b + "__MacOS", a.image_glob))):
+        # Default-open over BOTH cache layouts: <build>/<build>__MacOS/kernelcache.* and the
+        # direct <build>/kernelcache.* layout (older point-release extractions). Skipping a
+        # layout silently drops whole builds from the survival scan.
+        for k in sorted(glob.glob(os.path.join(bd, b + "__MacOS", a.image_glob))
+                        + glob.glob(os.path.join(bd, a.image_glob))):
             if k.endswith(".a2s"):
                 continue
             try:
