@@ -63,6 +63,9 @@
 import sys, subprocess, re, collections, bisect, difflib, struct, mmap
 
 
+_IFS_EMITTED = 0
+
+
 def _ifs_emit_leaf(symbol, kext):
     """APPLEWORM: incomplete-fix scanner leaf feed (always-on, best-effort, size-guarded).
 
@@ -72,9 +75,12 @@ def _ifs_emit_leaf(symbol, kext):
     signature and scans every cached build for a surviving copy Apple missed. All errors are
     swallowed and growth is capped so this can never affect the diff output.
     """
+    global _IFS_EMITTED
     try:
         import os as _o, json as _j
         if not symbol or not symbol.startswith("_") or not kext:
+            return
+        if _IFS_EMITTED >= int(float(_o.environ.get("APPLEWORM_INCOMPLETE_FIX_LEAF_CAP", "30"))):
             return
         path = _o.path.join("data", "learning", "patched_function_leaves.jsonl")
         try:
@@ -94,6 +100,7 @@ def _ifs_emit_leaf(symbol, kext):
                 "symbol": symbol, "entry": kext,
                 "old_build": ob, "new_build": nb, "src": "kernel-func-diff",
             }) + "\n")
+        _IFS_EMITTED += 1
     except Exception:
         pass
 
