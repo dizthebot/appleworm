@@ -184,6 +184,13 @@ def scan_leaves(max_per_tick, leaf_timeout, wall_budget):
     except Exception as e:
         return ("error", "leaves phase: feed unreadable: %s" % e, [])
 
+    # Newest cached build = the "current" reference. An incomplete-fix only matters if the OLD
+    # vulnerable bytes survive in the NEWEST build; survival only in an intermediate seed/release is
+    # branch divergence (macOS seeds and releases interleave non-linearly), not a current vuln.
+    cached = [os.path.basename(d) for d in glob.glob(os.path.join(VK_ROOT, "*")) if os.path.isdir(d)]
+    cached = [b for b in cached if _build_tuple(b)]
+    latest_build = max(cached, key=_build_tuple) if cached else None
+
     processed = load_processed()
     pending = [(k, r) for k, r in leaves.items() if k not in processed]
     if not pending and not leaves:
@@ -233,19 +240,23 @@ def scan_leaves(max_per_tick, leaf_timeout, wall_budget):
             # AFTER the fix build (new_build) that still carries the OLD bytes = incomplete-fix.
             carried = _carried_builds(proc.stdout)
             nbt = _build_tuple(nb)
-            newer = []
-            for cb in carried:
-                cbt = _build_tuple(cb)
-                if nbt and cbt and cbt >= nbt:
-                    newer.append(cb)
-            newer = sorted(set(newer))
-            if newer:
+            newer = sorted({cb for cb in carried if _build_tuple(cb) and nbt and _build_tuple(cb) >= nbt})
+            # Current-vuln signal: OLD sig survives in the NEWEST cached build, and that build is
+            # strictly newer than the fix build. Survival only in intermediate builds = branch
+            # divergence (seed/release interleave), recorded as stale_branch, NOT a candidate.
+            current_vuln = bool(
+                latest_build and latest_build in carried
+                and _build_tuple(latest_build) and nbt and _build_tuple(latest_build) > nbt)
+            if newer and current_vuln:
                 cands.append({"source": "leaf-diff", "cve": None,
                               "symbol": sym, "entry": entry, "image": entry,
-                              "build": ",".join(newer), "old_build": ob, "new_build": nb,
-                              "detail": "OLD sig (changed %s->%s) survives in post-fix build(s): %s" % (
-                                  ob, nb, ", ".join(newer))})
-                processed[k] = {"status": "candidate", "newer": newer, "ts": int(time.time())}
+                              "build": latest_build, "old_build": ob, "new_build": nb,
+                              "survives_in": newer,
+                              "detail": "OLD sig (changed %s->%s) survives in NEWEST build %s (all newer carrying it: %s) -- TRIAGE: confirm the %s->%s change was a security fix and %s genuinely runs the old bytes (not seed/release branch divergence)" % (
+                                  ob, nb, latest_build, ", ".join(newer), ob, nb, latest_build)})
+                processed[k] = {"status": "candidate", "newer": newer, "latest": latest_build, "ts": int(time.time())}
+            elif newer:
+                processed[k] = {"status": "stale_branch", "newer": newer, "ts": int(time.time())}
             else:
                 processed[k] = {"status": "clean", "carried": carried, "ts": int(time.time())}
         elif proc.returncode == 2:
