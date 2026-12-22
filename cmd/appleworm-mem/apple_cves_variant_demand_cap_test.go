@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
 
 func capPair(o, n string) appleCVEVariantDemandPair {
 	return appleCVEVariantDemandPair{appleCVEVariantPair: appleCVEVariantPair{OldBuild: o, NewBuild: n}}
@@ -70,5 +74,29 @@ func TestAppleCVEVariantDemandOpenCapN(t *testing.T) {
 		if got := appleCVEVariantDemandOpenCapN(); got != want {
 			t.Errorf("env %q: want %d, got %d", raw, want, got)
 		}
+	}
+}
+
+func TestAppleCVEVariantDemandOpenCapNFile(t *testing.T) {
+	orig, _ := os.Getwd()
+	defer os.Chdir(orig)
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "data"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "data", "variant_open_cap_n"), []byte("35\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chdir(dir); err != nil {
+		t.Fatal(err)
+	}
+	os.Unsetenv("APPLEWORM_VARIANT_DEMAND_OPEN_CAP_N")
+	if got := appleCVEVariantDemandOpenCapN(); got != 35 {
+		t.Errorf("config-file fallback: want 35, got %d", got)
+	}
+	// env takes precedence over the file.
+	t.Setenv("APPLEWORM_VARIANT_DEMAND_OPEN_CAP_N", "7")
+	if got := appleCVEVariantDemandOpenCapN(); got != 7 {
+		t.Errorf("env should override file: want 7, got %d", got)
 	}
 }

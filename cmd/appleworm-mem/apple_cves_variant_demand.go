@@ -63,6 +63,12 @@ type appleCVEVariantDemandReport struct {
 	DerivedPairs  []appleCVEVariantDemandPair  `json:"derived_pairs"`
 	MissingBuilds []appleCVEVariantDemandBuild `json:"missing_builds"`
 	StagedBuilds  []string                     `json:"staged_builds"`
+	// OpenCapKeptBuilds, when the resident-build cap is active (N>0), is the
+	// SINGLE authority for the cap: the Go report filters DerivedPairs/
+	// MissingBuilds/StagedBuilds to it, and the Python reaper (open_demand_model)
+	// intersects its open/partner/referenced sets with it, so one cap decision
+	// bounds BOTH the stager and the reaper. Empty/absent = no cap in effect.
+	OpenCapKeptBuilds []string `json:"open_cap_kept_builds,omitempty"`
 }
 
 // buildAppleCVEVariantDemandReport ranks demanded builds that are NOT staged as
@@ -94,6 +100,17 @@ type appleCVEVariantDemandReport struct {
 // in buildAppleCVEVariantDemandReportForRows.
 func appleCVEVariantDemandOpenCapN() int {
 	raw := strings.TrimSpace(os.Getenv("APPLEWORM_VARIANT_DEMAND_OPEN_CAP_N"))
+	if raw == "" {
+		// Fall back to the persistent loop-wide file so every consumer of the
+		// demand report -- reaper, stager, loop, each a separate process spawned
+		// from a different parent env -- reads the SAME cap. A per-process env
+		// would drift and could make the stager re-stage a build the reaper just
+		// shed. cwd-relative like data/intel/* and data/learning/* in this pkg
+		// (the binary runs with WorkingDirectory=ROOT).
+		if b, err := os.ReadFile(filepath.Join("data", "variant_open_cap_n")); err == nil {
+			raw = strings.TrimSpace(string(b))
+		}
+	}
 	if raw == "" {
 		return 0
 	}
@@ -523,6 +540,12 @@ func buildAppleCVEVariantDemandReportForRows(demands []intelligence.AppleCVEVari
 			priorityByBuild[b] = e.priority
 		}
 		kept := appleCVEVariantDemandCapKeptBuilds(derived, priorityByBuild, capN)
+		keptList := make([]string, 0, len(kept))
+		for b := range kept {
+			keptList = append(keptList, b)
+		}
+		sort.Strings(keptList)
+		report.OpenCapKeptBuilds = keptList
 		for b := range all {
 			if !kept[b] {
 				delete(all, b)

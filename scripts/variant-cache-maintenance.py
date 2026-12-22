@@ -792,6 +792,16 @@ def open_demand_model(demand: dict | None) -> dict[str, Set[str]] | None:
             model["open"].update((old, new))
         elif lead in actionable and (old in missing) != (new in missing):
             model["partner"].add(new if old in missing else old)
+    # Resident-build cap: when the Go demand report carried a kept-set
+    # (APPLEWORM_VARIANT_DEMAND_OPEN_CAP_N>0), it is the single authority for
+    # what stays resident. Intersect every protected set with it so a build the
+    # cap shed stops being protected here even though a persisted pair still
+    # names it -- otherwise the persisted-pair union silently re-adds it and the
+    # reaper never reclaims it. Empty/absent kept-set = cap off = no filtering.
+    cap_kept = {str(b).strip().upper() for b in (demand.get("open_cap_kept_builds") or [])}
+    if cap_kept:
+        for _k in ("open", "partner", "referenced"):
+            model[_k] = {b for b in model[_k] if b in cap_kept}
     return model
 
 
