@@ -94,6 +94,17 @@ def main():
         print("sym=%s old=%d new=%d: largest location-independent changed OLD run = %d bytes (<%d) -- not distinctive, skip" % (
             a.symbol, len(o), len(n), len(sig), a.min_bytes), file=sys.stderr)
         return 2
+    # Distinctiveness gate: the OLD changed-run must be ABSENT from the new-kc. If the fix
+    # build itself still contains these bytes (location-independent), the sig is not unique to
+    # the old version -- it is a common compiler idiom (e.g. a PAC autda/blraa vtable-call
+    # sequence) or the "fix" never removed it. Either way its survival in later builds proves
+    # nothing about an incomplete fix. Skip.
+    try:
+        if open(a.new_kc, "rb").read().count(sig) > 0:
+            print("sym=%s: OLD changed-run sig (%dB) also present in new-kc -- not distinctive (common idiom / not removed by fix), skip" % (a.symbol, len(sig)), file=sys.stderr)
+            return 2
+    except Exception:
+        pass
     print("sym=%s old_instrs=%d new_instrs=%d locindep_changed_run=%d instrs sig=%dB" % (
         a.symbol, len(o), len(n), len(cand), len(sig)))
     print("sig_hex=%s" % sig.hex())
