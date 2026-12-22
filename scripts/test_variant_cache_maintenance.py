@@ -862,6 +862,27 @@ class VariantCacheMaintenanceTests(unittest.TestCase):
             self.assertTrue(keep.exists())
             self.assertFalse(extra.exists())
 
+    def test_tart_base_builds_parses_live_tart_list_ignoring_clones(self):
+        # tart_base_builds() derives base builds from live `tart list` (SSOT, no config drift);
+        # regression guard for the parse that replaced the config-bases read.
+        spec = importlib.util.spec_from_file_location("vcm_tartparse", SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # real tart_base_builds, not the import_maintenance() stub
+        mod.shutil.which = lambda _name: "/usr/local/bin/tart"
+        listing = (
+            "Source Name                        Disk Size State\n"
+            "local  macos-27.3-26c5056a-sipon    100  31   stopped\n"
+            "local  macos-27.3-26c5056a-sipoff   100  31   stopped\n"
+            "local  macos-26.5-25f71-sipon       100  31   stopped\n"
+            "local  avhs-vm-93454                50   12   running\n"
+        )
+        mod.subprocess.check_output = lambda *a, **k: listing
+        self.assertEqual(mod.tart_base_builds(), {"26C5056A", "25F71"})
+        def boom(*a, **k):
+            raise RuntimeError("tart list failed")
+        mod.subprocess.check_output = boom
+        self.assertEqual(mod.tart_base_builds(), set())  # fail-safe: reclaim nothing by base
+
     def test_pressure_prune_reclaims_extracted_and_tart_base_raw_ipsw_and_pins_only_host(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
