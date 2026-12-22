@@ -63,24 +63,28 @@
 import sys, subprocess, re, collections, bisect, difflib, struct, mmap
 
 
-_IFS_EMITTED = 0
+_IFS_LEAVES = []
 
 
-def _ifs_emit_leaf(symbol, kext):
-    """APPLEWORM: incomplete-fix scanner leaf feed (always-on, best-effort, size-guarded).
+def _ifs_emit_leaf(symbol, kext, delta=0):
+    """APPLEWORM: collect one changed kernel leaf (|delta|, symbol, full kext) for the incomplete-fix
+    scanner feed. _ifs_flush() ranks by |delta| and writes the top N at exit. Best-effort; the
+    collect step cannot affect diff output."""
+    try:
+        if symbol and symbol.startswith("_") and kext:
+            _IFS_LEAVES.append((abs(int(delta or 0)), symbol, kext))
+    except Exception:
+        pass
 
-    Appends one changed kernel leaf (symbol + full kext + old/new build derived from the
-    kernelcache paths in argv) to data/learning/patched_function_leaves.jsonl. The offline
-    enforcer scripts/enforce_incomplete_fix_scan.py extracts each replace-type OLD byte
-    signature and scans every cached build for a surviving copy Apple missed. All errors are
-    swallowed and growth is capped so this can never affect the diff output.
-    """
-    global _IFS_EMITTED
+
+def _ifs_flush():
+    """APPLEWORM: write the top-|delta| collected leaves to data/learning/patched_function_leaves.jsonl
+    (registered via atexit so it runs on every sys.exit path). Ranking by delta keeps the real fix (a
+    guard addition grows the function) ahead of small codegen/boilerplate churn, so the cap never drops
+    the security leaf for a constructor. Size-guarded; all errors swallowed."""
     try:
         import os as _o, json as _j
-        if not symbol or not symbol.startswith("_") or not kext:
-            return
-        if _IFS_EMITTED >= int(float(_o.environ.get("APPLEWORM_INCOMPLETE_FIX_LEAF_CAP", "30"))):
+        if not _IFS_LEAVES:
             return
         path = _o.path.join("data", "learning", "patched_function_leaves.jsonl")
         try:
@@ -94,15 +98,26 @@ def _ifs_emit_leaf(symbol, kext):
         nb = m2.group(1) if m2 else ""
         if not (ob and nb and ob != nb):
             return
+        cap = int(float(_o.environ.get("APPLEWORM_INCOMPLETE_FIX_LEAF_CAP", "30")))
+        seen, ranked = set(), []
+        for d, sym, kx in sorted(_IFS_LEAVES, key=lambda x: -x[0]):
+            if (sym, kx) in seen:
+                continue
+            seen.add((sym, kx))
+            ranked.append((d, sym, kx))
+            if len(ranked) >= cap:
+                break
         _o.makedirs(_o.path.dirname(path), exist_ok=True)
         with open(path, "a") as f:
-            f.write(_j.dumps({
-                "symbol": symbol, "entry": kext,
-                "old_build": ob, "new_build": nb, "src": "kernel-func-diff",
-            }) + "\n")
-        _IFS_EMITTED += 1
+            for d, sym, kx in ranked:
+                f.write(_j.dumps({"symbol": sym, "entry": kx, "old_build": ob,
+                                  "new_build": nb, "delta": d, "src": "kernel-func-diff"}) + "\n")
     except Exception:
         pass
+
+
+import atexit as _ifs_atexit
+_ifs_atexit.register(_ifs_flush)
 
 
 MAX_FUNC_SIZE = 0x40000          # sane function body size
@@ -452,7 +467,7 @@ def emit_xnu_core_function_channel(kext, result):
               f" funcs={old_funcs}->{new_funcs}")
     # APPLEWORM: incomplete-fix scanner leaf feed (xnu-core semantic channel)
     for _ifs_row in result["semantic"][:XNU_FUNC_TOPN]:
-        _ifs_emit_leaf(_ifs_row[1], kext)
+        _ifs_emit_leaf(_ifs_row[1], kext, _ifs_row[3] - _ifs_row[2])
     emit_text_symbol_delta(kext, short, result)
     if result["ambiguous"]:
         print(f"# XNU-CORE FUNC LAYOUT-AMBIGUOUS: {len(result['ambiguous'])} region(s) with"
@@ -1086,7 +1101,7 @@ for kext in sorted(channels):
         print(line)
 for d, kext, name, o, n in grew[:topn]:
     print(f"+{d:<5d} {o:>5d}->{n:<5d} {kext.split('.')[-1]:16s} {name}")
-    _ifs_emit_leaf(name, kext)  # APPLEWORM: incomplete-fix scanner leaf feed (module grew channel)
+    _ifs_emit_leaf(name, kext, d)  # APPLEWORM: incomplete-fix scanner leaf feed (module grew channel)
 if ambiguous:
     print(f"# LAYOUT-AMBIGUOUS: {len(ambiguous)} row(s) whose successor symbol differs"
           f" across the pair; the extent measures the gap, not the body")
