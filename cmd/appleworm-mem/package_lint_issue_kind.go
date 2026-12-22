@@ -44,6 +44,7 @@ const (
 	packageLintIssueSubmitReadySIPOnQA          packageLintIssueKind = "submit-ready-sip-on-qa"
 	packageLintIssueSIPOffWaiver                packageLintIssueKind = "sip-off-waiver"
 	packageLintIssueReportMissingSection        packageLintIssueKind = "report-missing-section"
+	packageLintIssueReportTitleTooLong          packageLintIssueKind = "report-title-too-long"
 	packageLintIssueReportMissingMetadata       packageLintIssueKind = "report-missing-metadata"
 	packageLintIssueLegacyPlaintextHeadings     packageLintIssueKind = "legacy-plaintext-headings"
 	packageLintIssueInternalTerminology         packageLintIssueKind = "internal-terminology"
@@ -318,6 +319,10 @@ func packageLintIssueRecordFor(issue string) packageLintIssue {
 		rec.Code = packageLintIssueSIPOffWaiver
 		rec.BlockerClass = "sip-on-qa"
 		rec.RequiredArtifact = "QA_STATUS.json SIP-off-only waiver with concrete Reason and Evidence, or SIP-on QA artifact"
+	case strings.HasPrefix(issue, "apple/REPORT.md: title too long"):
+		rec.Code = packageLintIssueReportTitleTooLong
+		rec.BlockerClass = "report-structure"
+		rec.RequiredArtifact = "a single-line title (<=140 chars) naming attacker, impact, and component"
 	case strings.HasPrefix(issue, "apple/REPORT.md: missing required section "):
 		rec.Code = packageLintIssueReportMissingSection
 		rec.BlockerClass = "report-structure"

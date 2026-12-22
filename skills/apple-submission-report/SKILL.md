@@ -125,6 +125,11 @@ removes over-claims; this step prevents under-claims.
 - The one-line max impact and the package title must state a concrete attacker
   capability, not just the mechanism. "X performs no ownership check" is a root
   cause; "A sandboxed app can mutate Y state for arbitrary victims" is impact.
+- Keep the title to ONE scannable line (<=140 characters): attacker + impact +
+  component, no second clause. `package-lint` blocks an over-long H1
+  (`report-title-too-long`). Good: "Malicious SMB server reads/writes the
+  client’s local files outside the mounted share (macOS 27.3 regression)". Bad:
+  a ~200-character title stapling two clauses with an em-dash.
 - State the tier explicitly when it helps Apple triage the impact.
 - Frame worst-case ceilings only when the primitive supports them. Mark them as
   `inferred:` and keep the proven artifact separate.

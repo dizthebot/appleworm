@@ -4243,3 +4243,25 @@ func TestTriageReadyRequiresPatchSufficiencyForCVELead(t *testing.T) {
 		t.Fatalf("draft must not be patch-sufficiency gated; issues=%v", issues)
 	}
 }
+
+func TestPackageReportGuidelineRejectsOverlongTitle(t *testing.T) {
+	long := "# " + strings.Repeat("x", packageReportMaxTitleLen+5) + "\n\n## Worst-Case Impact\n"
+	gotLong := false
+	for _, is := range packageReportGuidelineIssues(long) {
+		if strings.Contains(is, "title too long") {
+			gotLong = true
+		}
+	}
+	if !gotLong {
+		t.Fatalf("expected title-too-long issue for a %d-char title", packageReportMaxTitleLen+5)
+	}
+	if packageLintIssueKindFor("apple/REPORT.md: title too long (207 chars > 140); use one scannable line") != packageLintIssueReportTitleTooLong {
+		t.Fatalf("title-too-long issue did not map to its typed kind")
+	}
+	short := "# Malicious SMB server reads and writes the client's local files outside the mounted share (macOS 27.3 symlink regression)\n"
+	for _, is := range packageReportGuidelineIssues(short) {
+		if strings.Contains(is, "title too long") {
+			t.Fatalf("a tight %d-char title was wrongly flagged: %q", len(short)-3, is)
+		}
+	}
+}

@@ -1834,6 +1834,10 @@ func packageReportPath(dir string) (string, string) {
 	return filepath.Join(dir, "REPORT.md"), "REPORT.md"
 }
 
+// packageReportMaxTitleLen caps the REPORT.md H1 length (chars). Single source of truth
+// for the title-length gate in packageReportGuidelineIssues.
+const packageReportMaxTitleLen = 140
+
 func packageReportGuidelineIssues(report string) []string {
 	issues := packageAppleFacingTemplateIssues("apple/REPORT.md", report)
 	// Pipeline-internal identifiers must never reach an Apple-facing report. Observed
@@ -1846,6 +1850,15 @@ func packageReportGuidelineIssues(report string) []string {
 		issues = append(issues, "apple/REPORT.md: exposes internal pipeline terminology: "+label)
 	}
 	issues = append(issues, packageAppleFacingReadabilityIssues("apple/REPORT.md", report)...)
+
+	// Title (H1) must be one scannable line. Apple triagers skim ~10 min/report; a
+	// run-on title (observed 2026-12-22: a 207-char H1 stapling two clauses with an
+	// em-dash) buries the impact. Enforce a hard length ceiling on the first-level heading.
+	if m := regexp.MustCompile(`(?m)^#[ \t]+(.+?)[ \t]*$`).FindStringSubmatch(report); m != nil {
+		if title := m[1]; len(title) > packageReportMaxTitleLen {
+			issues = append(issues, fmt.Sprintf("apple/REPORT.md: title too long (%d chars > %d); use one scannable line naming attacker, impact, and component", len(title), packageReportMaxTitleLen))
+		}
+	}
 	legacyPlaintext := regexp.MustCompile(`(?im)^\s*(title|impact|verification|suggested fix)\s*$`).MatchString(report) ||
 		regexp.MustCompile(`(?im)^\s*title:\s+`).MatchString(report)
 	unboundedScope := regexp.MustCompile(`(?is)\bany\b.{0,80}\bever\b`).MatchString(report)
