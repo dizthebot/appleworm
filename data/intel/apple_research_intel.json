@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-22T09:04:18Z",
+  "updated_at": "2026-12-22T09:21:15Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -3115,7 +3115,7 @@
       "trust": "operator",
       "refresh": "manual",
       "notes": "Operator-authored confirmed-live leads; never feed-generated, never auto-retired.",
-      "last_seen": "2026-12-22T09:04:18Z"
+      "last_seen": "2026-12-22T09:21:15Z"
     },
     {
       "id": "upstream-brotli-decoder-commits",
@@ -638989,6 +638989,31 @@
       ],
       "yield_tier": "D",
       "updated_at": "2026-12-18T06:30:08Z"
+    },
+    {
+      "id": "webkit-web-inspector-backend-coverage-27x",
+      "title": "use-after-free or OOB in inspector agent callbacks driven by page script while inspector is attached",
+      "status": "needs-run",
+      "priority": 80,
+      "component": "WebKit Web Inspector backend (JavaScriptCore Inspector:: agents, WebCore Inspector*Agent / InspectorInstrumentation, WebKit WebInspector/RemoteWebInspector UI-process proxies)",
+      "boundary": "web content -> WebContent process (inspector attached) / inspector frontend -> UIProcess IPC",
+      "bug_class": "memory corruption (UAF / lifetime) in inspector instrumentation",
+      "bug_class_source": "typed-mark",
+      "primitive": "use-after-free or OOB in inspector agent callbacks driven by page script while inspector is attached",
+      "attacker_model": "malicious web page inspected by the user, or inspector-frontend IPC from a compromised WebContent",
+      "preconditions": "",
+      "harness_idea": "Enumerate inspector agent IPC/dispatch siblings (InspectorBackendDispatcher domains) on 26C5056a, run negative-space differential for lifetime guards (Ref/WeakPtr) across agents, then drive page-script mutation while inspector is attached in SIP-on VM",
+      "artifact_requirement": "crash IPS with Inspector:: / InspectorInstrumentation frame faulting in com.apple.WebKit.WebContent (distinct victim) on SIP-on current build",
+      "rejection_risk": "",
+      "source_ids": [
+        "operator-manual-lead"
+      ],
+      "urls": null,
+      "tags": [
+        "build:26c5056a",
+        "operator-seeded"
+      ],
+      "updated_at": "2026-12-22T09:21:15Z"
     }
   ]
 }
