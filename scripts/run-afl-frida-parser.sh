@@ -102,7 +102,10 @@ retired_reason() {
 if _retire_reason="$(retired_reason)"; then
   # KeepAlive may probe this gate indefinitely. Retirement is durable in the
   # tracked spec/marker, so repeating the same line on every probe only grows
-  # the operator log and obscures new failures.
+  # the operator log and obscures new failures. Idle (silently) for the throttle
+  # window so the KeepAlive job stays alive-idle instead of flapping "not running"
+  # every 300s; APPLEWORM_AFL_IDLE_SEC defaults to 0 for direct callers/tests.
+  [[ "${APPLEWORM_AFL_IDLE_SEC:-0}" == <1-> ]] && sleep "${APPLEWORM_AFL_IDLE_SEC}"
   exit 0
 fi
 
