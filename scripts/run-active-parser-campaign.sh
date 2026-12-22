@@ -8,13 +8,6 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="${APPLEWORM_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 cd "$ROOT" || exit 1
 
-# When jackalope (a KeepAlive LaunchAgent) has nothing to fuzz it would exit 0 in ~1s, but
-# ThrottleInterval=300 then holds the respawn for 300s, so the job sits "not running" ~99% of
-# the time and self-audit WARNs "KeepAlive job not running" every tick. Idle for the throttle
-# window instead so the job stays alive (the author-intended "throttle, do not relaunch afl").
-# Direct callers/tests leave this 0 (instant, no behavior change).
-export APPLEWORM_AFL_IDLE_SEC="${APPLEWORM_AFL_IDLE_SEC:-310}"
-
 CAMPAIGN_ID=""
 EXTRA_ARGS=("$@")
 if (( $# > 0 )) && [[ "$1" != --* ]]; then
@@ -27,8 +20,7 @@ if [[ -z "$CAMPAIGN_ID" ]]; then
 fi
 
 if [[ -z "$CAMPAIGN_ID" || "$CAMPAIGN_ID" == "no-active-parser-campaign" ]]; then
-  echo "No active parser campaign; idling ${APPLEWORM_AFL_IDLE_SEC}s (KeepAlive alive-idle, not flapping)." >&2
-  [[ "${APPLEWORM_AFL_IDLE_SEC:-0}" == <1-> ]] && sleep "${APPLEWORM_AFL_IDLE_SEC}"
+  echo "No active parser campaign; throttling." >&2
   exit 0
 fi
 
