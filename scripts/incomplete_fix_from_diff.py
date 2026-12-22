@@ -94,6 +94,18 @@ def main():
         print("sym=%s old=%d new=%d: largest location-independent changed OLD run = %d bytes (<%d) -- not distinctive, skip" % (
             a.symbol, len(o), len(n), len(sig), a.min_bytes), file=sys.stderr)
         return 2
+    # Distinctiveness gate: a homogeneous store run (memset / bzero / struct-zero idiom) is not
+    # distinctive security logic. A function prologue often zeroes a fixed local buffer with an
+    # unrolled stp sequence whose inline-vs-memset-call codegen varies between builds INDEPENDENT
+    # of the security logic, so its survival is a codegen phantom, not an incomplete fix (lost on
+    # AppleBCMWLANCore::parseAMPDUStatsGlobalContainer: a 512B prologue stp q0,q0 zeroing).
+    _ops = [r[2] for r in cand]
+    _stores = {"str", "stp", "stur", "stnp", "strb", "strh"}
+    if _ops:
+        _dom = max(set(_ops), key=_ops.count)
+        if _dom in _stores and _ops.count(_dom) / len(_ops) >= 0.75:
+            print("sym=%s: changed-run is a homogeneous %s store idiom (memset/zero), not distinctive logic -- skip" % (a.symbol, _dom), file=sys.stderr)
+            return 2
     # Distinctiveness gate: the OLD changed-run must be ABSENT from the new-kc. If the fix
     # build itself still contains these bytes (location-independent), the sig is not unique to
     # the old version -- it is a common compiler idiom (e.g. a PAC autda/blraa vtable-call
