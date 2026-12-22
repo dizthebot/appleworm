@@ -315,7 +315,9 @@
         "privilegedtaskservice",
         "storeprivilegedtaskservice",
         "limitedconnection",
-        "limited connection"
+        "limited connection",
+        "confused deputy",
+        "confused-deputy"
       ],
       "match_all": [],
       "required_artifacts": [
