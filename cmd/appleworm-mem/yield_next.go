@@ -7257,6 +7257,19 @@ func appleCVEVariantHighValue(row intelligence.AppleCVEMatrixRow) bool {
 	if appleCVERewardCeiling(row) >= 100000 || row.Priority >= 80 {
 		return true
 	}
+	// High-value variant CLASSES are worth hunting regardless of the as-delivered payout ceiling: an
+	// information-disclosure or memory-corruption instance that prices at the FLOOR on its own
+	// (ea6d707c de-inflated the single un-chained finding) is still submission-tier CHAIN FUEL -- a
+	// KASLR-defeat / sandbox-escape / kernel-write component. Admission keys off the structured bug
+	// CLASS, decoupled from the dollar ceiling (which used to be these classes' ONLY admit path and
+	// silently stopped admitting them when the floor fix landed -- the exact silent fold the tests
+	// guard). Structured category token only. Mirrors runner/pipeline-metrics.mjs variantRowHighValue;
+	// keep the two in sync (Go/JS parallel copy, CLAUDE.md single-source rule).
+	switch strings.ToLower(strings.TrimSpace(row.Category)) {
+	case "information_disclosure", "memory_corruption", "remote_code_execution",
+		"code_execution", "privilege_escalation", "sandbox_escape", "privacy_bypass":
+		return true
+	}
 	// Structured admission for the submission-tier OOB-read-mislabeled-as-DoS
 	// class (CLAUDE.md OOB-read priority rule; reference instance
 	// CVE-2026-43777 screensharingd SendRSAResponsePlainAuthentication). A
@@ -7269,18 +7282,17 @@ func appleCVEVariantHighValue(row intelligence.AppleCVEMatrixRow) bool {
 		len(preferredAppleCVEDiffImagesForComponent(row.TargetImages, row.Component)) > 0 {
 		return true
 	}
-	// Structured-field fallback. Apple's advisory Description is deliberately
-	// uninformative prose and is excluded per the CLAUDE.md HARD RULE
-	// ("Structured signals, not substring matching"). Measured over all 3930
-	// macOS matrix rows (2026-10-03): dropping Description here folds ZERO rows,
-	// because the reward-ceiling guard above already admits the high-value
-	// classes (information_disclosure / privacy_bypass / memory_corruption /
-	// remote_code_execution) from their STRUCTURED category token. See
-	// TestAppleCVEVariantHighValueAdmitsHighValueClassesWithoutDescription.
-	text := strings.ToLower(strings.Join([]string{row.Component, row.Category, row.VulnClass, row.Impact}, " "))
+	// Breadth heuristic (NOT a verdict gate): match the high-value bug-class vocabulary across the
+	// row's structured fields AND Apple's advisory Description, exactly as the pipeline twin
+	// (runner/pipeline-metrics.mjs variantRowHighValue) does, so a row whose only class signal is the
+	// advisory prose ("A memory corruption issue was addressed ...") is still queued for a falsifiable
+	// diff instead of folded at the floor. A reversible "hunt more of this" signal -- not a dedup /
+	// wall / suppression gate -- so it is not bound by the structured-only rule those gates carry.
+	text := strings.ToLower(strings.Join([]string{row.Component, row.Category, row.VulnClass, row.Impact, row.Description}, " "))
 	return containsAny(text,
 		"sandbox", "kernel", "privilege", "arbitrary code", "sensitive", "tcc",
-		"memory corruption", "out-of-bounds", "out of bounds", "use-after-free", "use after free", "type confusion")
+		"memory corruption", "out-of-bounds", "out of bounds", "use-after-free", "use after free", "type confusion",
+		"device-served", "billboard", "kaslr", "memory disclosure")
 }
 
 func appleCVEVariantHasMappedTarget(row intelligence.AppleCVEMatrixRow) bool {
@@ -9329,6 +9341,17 @@ func finishingLaneItem(c finishingLaneCandidate, backlog DiscoveryBacklogState, 
 		// operator handoff naming the proven boundary and the walled angles — never a prose note.
 		item.RequiredArtifact = "a reached primitive on one of the proven victim's un-hunted input-handling angles (a leaf that trusts an attacker length/count/index/type/entitlement/path), OR a structured operator handoff naming the boundary and each angle walled with its typed root-cause"
 		item.RejectIf = "folding the proven boundary to a fresh breadth lead, or recording the wall as a prose memory note instead of a typed handoff; a proven boundary is persisted until a primitive is reached or every angle is walled with a root-cause"
+	}
+
+	// A reached primitive whose typed GRANT position is unknown can never compose into a chain
+	// -- the composer reads the typed Grants, never prose -- yet the finishing lane re-leases it
+	// every cycle without ever asking for the grant, so it rots as composition fuel forever (the
+	// gap that left 44 reached primitives uncomposable, 2026-12-22). Make typing the grant part of
+	// the conversion deliverable so the LOOP closes this itself each pass, instead of an operator
+	// typing positions by hand (a one-off the loop never repeats).
+	if !boundaryRung && !e.Grants.Known() {
+		item.Why += "; GRANT POSITION UNTYPED (grants=unknown) so the chain composer cannot chain this primitive -- as part of conversion record the typed grant: `appleworm-mem observe -lead " + leadKey + " -surface " + shellQuote(firstNonEmpty([]string{strings.TrimSpace(e.Surface)}, leadKey)) + " -outcome hold -grants <position> -grant-rung <rung> -grant-capability <cap>` for the position/rung the primitive actually lands at (see the observe -grants vocabulary)"
+		item.RequiredArtifact += " ALSO record the typed grant position (observe -grants <position>, plus -grant-rung/-grant-capability when proven); until the grant is typed this primitive cannot compose into any chain."
 	}
 	// #3 distinct-victim ENTRY signal for the finishing lane. CandidateVictim/BoundaryKind were wired
 	// ONLY for variant rows, so a held primitive on a realized-ledger WINNING surface scored victimless

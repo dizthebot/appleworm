@@ -283,8 +283,8 @@ func TestFinishingLaneEmitsOneRowPerHeldPrimitive(t *testing.T) {
 		if item.FinishVictim != e.ComponentClass {
 			t.Errorf("%s: finish victim = %q, want %q", e.LeadKey, item.FinishVictim, e.ComponentClass)
 		}
-		if item.RequiredArtifact != yieldNextConversionRequiredArtifact || item.RejectIf != yieldNextConversionRejectIf {
-			t.Errorf("%s: row must carry the shared distinct-victim conversion contract: required=%q reject=%q", e.LeadKey, item.RequiredArtifact, item.RejectIf)
+		if !strings.HasPrefix(item.RequiredArtifact, yieldNextConversionRequiredArtifact) || item.RejectIf != yieldNextConversionRejectIf {
+			t.Errorf("%s: row must carry (at least) the shared distinct-victim conversion contract as its prefix: required=%q reject=%q", e.LeadKey, item.RequiredArtifact, item.RejectIf)
 		}
 		cc := item.ConversionContract
 		if cc == nil || cc.Consumer != e.ComponentClass || cc.TrustedField != e.Primitive || cc.Observer == "" || cc.TriggerCommand == "" || cc.RejectIf != yieldNextConversionRejectIf {
