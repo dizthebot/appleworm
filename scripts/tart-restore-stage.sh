@@ -75,6 +75,11 @@ HOST_VERSION="$(sw_vers -productVersion 2>/dev/null || true)"
 HOST_BUILD="$(sw_vers -buildVersion 2>/dev/null || true)"
 version="${TARGET_VERSION:-$HOST_VERSION}"
 build="${TARGET_BUILD:-$HOST_BUILD}"
+# Structured disk-defer signal for consumers (tart-cve-victim-stage): cleared each run,
+# written only when THIS run DEFERs on the disk floor, so its presence means a transient
+# resource defer, not a durable missing image. Keyed off a file, never log text.
+DEFER_MARK="$ROOT/work/.tart-restore-stage-defer-${build}"
+rm -f "$DEFER_MARK" 2>/dev/null || true
 if [ -z "$version" ] || [ -z "$build" ]; then
   log "ABORT: could not determine target macOS version/build"
   exit 1
@@ -247,6 +252,7 @@ if ! stage_download_headroom_ok "${free_gb:-0}" "$expected_gb" "$MIN_FREE_DISK_G
     log "RESUME: free ${free_gb}GB below disk floor ${MIN_FREE_DISK_GB}GB but ${filename}.partial is in flight; resuming"
   else
     log "DEFER: free ${free_gb}GB - expected ${expected_gb}GB (+${expected_gb}GB extraction scratch) below disk floor ${MIN_FREE_DISK_GB}GB before staging ${filename} (need $(stage_download_required_gb "$expected_gb" "$MIN_FREE_DISK_GB")GB). size=${expected_src}."
+    date +%s > "$DEFER_MARK" 2>/dev/null || true
     exit 0
   fi
 fi
