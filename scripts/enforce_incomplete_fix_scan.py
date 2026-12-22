@@ -163,13 +163,19 @@ def resolve_kc(build, device=""):
     return hits[0] if hits else None
 
 
-def latest_build_with_device(device):
-    """Newest cached build (by numeric-aware tuple) that carries this device's kernelcache."""
+def latest_build_with_device(device, major=None):
+    """Newest cached build (by numeric-aware tuple) that carries this device's kernelcache. When
+    `major` is given, restrict to builds of that numeric OS major -- an incomplete fix is judged
+    against the newest build of the SAME major as the fix, not a later major that forked from a
+    different baseline (cross-major carryover is not an incomplete fix of THIS fix)."""
     pat = ("kernelcache.release.%s*" % device) if device else "kernelcache.release.*"
     builds = []
     for d in glob.glob(os.path.join(VK_ROOT, "*")):
         b = os.path.basename(d)
-        if _build_tuple(b) and (glob.glob(os.path.join(d, "*", pat)) or glob.glob(os.path.join(d, pat))):
+        t = _build_tuple(b)
+        if not t or (major is not None and t[0] != major):
+            continue
+        if glob.glob(os.path.join(d, "*", pat)) or glob.glob(os.path.join(d, pat)):
             builds.append(b)
     return max(builds, key=_build_tuple) if builds else None
 
@@ -269,11 +275,20 @@ def scan_leaves(max_per_tick, leaf_timeout, wall_budget):
             # AFTER the fix build (new_build) that still carries the OLD bytes = incomplete-fix.
             carried = _carried_builds(proc.stdout)
             nbt = _build_tuple(nb)
-            newer = sorted({cb for cb in carried if _build_tuple(cb) and nbt and _build_tuple(cb) >= nbt})
-            # Current-vuln signal: OLD sig survives in the NEWEST cached build, and that build is
-            # strictly newer than the fix build. Survival only in intermediate builds = branch
-            # divergence (seed/release interleave), recorded as stale_branch, NOT a candidate.
-            latest_build = latest_build_with_device(dev)
+            fix_major = nbt[0] if nbt else None
+            # Same-major incomplete-fix: a fix in OS major X is "incomplete" only if the OLD bytes
+            # survive in a LATER build of the SAME major X. Survival ONLY in a different major (e.g.
+            # a 15.6.1/25G fix's OLD sig reappearing in 26.0/26A -- that major forked from a
+            # different baseline or rewrote the leaf) is cross-major carryover, not an incomplete fix
+            # of THIS fix. Judged against the newest SAME-MAJOR build, never a later major.
+            newer = sorted({cb for cb in carried if _build_tuple(cb) and nbt
+                            and _build_tuple(cb)[0] == fix_major and _build_tuple(cb) >= nbt})
+            cross_major = sorted({cb for cb in carried if _build_tuple(cb) and nbt
+                                  and _build_tuple(cb)[0] != fix_major and _build_tuple(cb) > nbt})
+            # Current-vuln signal: OLD sig survives in the NEWEST SAME-MAJOR build, strictly newer
+            # than the fix. Survival only in intermediate same-major builds = branch divergence
+            # (seed/release interleave) -> stale_branch; only in a later major -> cross_major_carryover.
+            latest_build = latest_build_with_device(dev, fix_major)
             current_vuln = bool(
                 latest_build and latest_build in carried
                 and _build_tuple(latest_build) and nbt and _build_tuple(latest_build) > nbt)
@@ -288,11 +303,16 @@ def scan_leaves(max_per_tick, leaf_timeout, wall_budget):
                                   ob, nb, latest_build, ", ".join(newer), ob, nb, latest_build)})
                 processed[k] = {"status": "candidate", "confidence": conf, "newer": newer, "latest": latest_build, "ts": int(time.time())}
             elif newer and current_vuln:
-                # Survives in newest, but the FIX build is a seed/beta -> non-propagation is a
-                # seed-branch artifact, not a missed shipping fix. Not a candidate.
+                # Survives in newest same-major, but the FIX build is a seed/beta -> non-propagation
+                # is a seed-branch artifact, not a missed shipping fix. Not a candidate.
                 processed[k] = {"status": "seed_fix", "newer": newer, "ts": int(time.time())}
             elif newer:
                 processed[k] = {"status": "stale_branch", "newer": newer, "ts": int(time.time())}
+            elif cross_major:
+                # OLD sig gone from the whole same-major line after the fix, reappears only in a
+                # later major. Recorded (not silently dropped) for optional own-major RE of that
+                # major, but NOT a candidate: it is not an incomplete fix of THIS fix.
+                processed[k] = {"status": "cross_major_carryover", "cross_major": cross_major, "ts": int(time.time())}
             else:
                 processed[k] = {"status": "clean", "carried": carried, "ts": int(time.time())}
         elif proc.returncode == 2:
