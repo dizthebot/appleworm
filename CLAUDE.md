@@ -86,6 +86,13 @@ When the loop misses a bug class on a component it had marked dead:
 2. Update `known-walls`, the per-surface skill, and any affected intel entries.
 3. Schedule a coverage audit of all other components with the same methodology gap.
 
+### Miss-review root-cause typing — reach gap != methodology gap
+When writing a miss-review/disposition for a published CVE the loop did not find first, type the root cause by what actually blocked a hunt, not by what is cheapest to "fix":
+- If the vulnerable code is OBTAINABLE on a current or N-1 build (ships in a public IPSW / dyld_shared_cache / pkg you can `ipsw extract --remote --ranged` + patch-diff) and you simply never staged and diffed it, the root cause is a **target-staging / reach gap** (`needs-target-map` | `needs-reach` | `missing-input`); the remediation is to STAGE the image and run the N-1->N diff. It is NOT a `methodology-gap`, and adding a skill does NOT close the lead.
+- `methodology-gap` is valid ONLY when the bug CLASS had no detection path even with the target in hand. An attacker-delivered-file -> privileged-parser memory-corruption bug in any container (SQLite / Core Data / plist / image / font) is already the core parser-memory-safety class; its absence as a named skill is not a methodology gap.
+- A reachable-but-unstaged CVE stays an OPEN staging action until the diff runs or a build-bounded wall records why the image cannot be fetched. This never lowers Gate 0: a bug found by patch-diff with no runtime artifact on a reachable victim is still static-only (HOLD), never a submission.
+Instance (proven 2026-12-23): CVE-2026-145459 (iOS MobileBackup `backupd` crafted-SQLite backup parse) was typed `methodology-gap` and skill-papered, yet `backupd` extracts from public IPSWs (27.3 vs 27.3.1) by ranged HTTP for a straight patch-diff (one new string `Backing up file directly`, -42 KB, in MBFileScanner). The mistyping masked the real, doable staging action.
+
 ## Sweep-narrative bias — concrete primitive beats association
 A sweep that finds **one concrete length-trusting primitive** is NOT a "mostly hardened" surface. Do not let the headline "systematically bounds-checked" downgrade a verified device-served OOB read into a "residual low-prob lead." The existence of hardened sibling parsers (IOUSBHostFamily core, HID, Audio, NCM) says nothing about whether `AppleUSBHostBillboardDevice`, a Hub walker, or an IAD parser validates its array count against descriptor length. Each parser is its own leaf; each array count is its own primitive.
 
