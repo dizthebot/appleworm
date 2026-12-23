@@ -3553,6 +3553,7 @@ const PACE_SEC = nonNegativeInt(process.env.APPLEWORM_PACE_SEC, 0); // sleep bet
 const BREADTH_EVERY = nonNegativeInt(process.env.APPLEWORM_BREADTH_EVERY, 3);
 const CYCLE_TIMEOUT_MS = positiveInt(process.env.APPLEWORM_CYCLE_TIMEOUT_MS, 14400000); // SIGKILL a hung cycle so the loop NEVER freezes
 const CYCLE_STALL_MS = positiveInt(process.env.APPLEWORM_CYCLE_STALL_MS, 5400000); // no stdout/stderr progress before soft kill
+const CYCLE_HUNG_STALL_MS = positiveInt(process.env.APPLEWORM_CYCLE_HUNG_STALL_MS, 1200000); // output-idle AND flat-CPU for this long = hung child (dead claude/codex CLI); reap fast instead of burning the full CYCLE_STALL_MS
 // Hunter leases are granted for 1800s while a cycle may run up to CYCLE_TIMEOUT_MS (4h). Renew the cycle's
 // leases every LEASE_RENEW_MS (renew-worker re-arms each live lease for its default window and never
 // shortens a longer grant) so a long cycle never silently loses exclusivity on its lead mid-run.
@@ -7449,6 +7450,7 @@ const decision = stallDecision({
   cycleStartedMs,
   lastProgressMs,
   stallMs: cycleStallMs,
+  hungStallMs: Math.min(CYCLE_HUNG_STALL_MS, cycleStallMs),
   minRuntimeMs: MIN_STALL_RUNTIME_MS,
   currentCpuSeconds,
   lastCpuSeconds,
@@ -7468,9 +7470,12 @@ killDetail = {
   idleMs: decision.idleMs,
   deferrals: stallDeferrals,
   early: decision.early,
+  hung: decision.hung,
   cpuSeconds: decision.nextCpuSeconds,
 };
-out += `\n[cycle ${i} stalled: no child output for ${cycleStallMs}ms; runtime=${decision.runtimeMs}ms idle=${decision.idleMs}ms — killing process group]`;
+out += decision.hung
+  ? `\n[cycle ${i} stalled: no child output for ${decision.idleMs}ms; reason=hung-nocpu cpu=${Math.round(Number(decision.nextCpuSeconds || 0) * 10) / 10}s runtime=${decision.runtimeMs}ms idle=${decision.idleMs}ms — killing process group]`
+  : `\n[cycle ${i} stalled: no child output for ${cycleStallMs}ms; runtime=${decision.runtimeMs}ms idle=${decision.idleMs}ms — killing process group]`;
 killTree();
 }, Math.min(60000, Math.max(5000, Math.floor(cycleStallMs / 6)))) : null;
     // detached:true makes each child a process-group leader so a timeout SIGKILL takes the WHOLE
