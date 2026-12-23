@@ -6536,7 +6536,7 @@ function maybeDigest(r, activeCount = 0, launchedCount = 0, oldestActiveMs = 0, 
  const heartbeatActionable = r.diskFreeGB < DISK_CRIT_GB ||
  killedCycles > 0 ||
  slackFailuresSinceDigest > 0;
-  if (heartbeatActionable) slack(renderHeartbeat({
+  if (heartbeatActionable && (process.env.APPLEWORM_OPS_SLACK||"")==="1") slack(renderHeartbeat({
     cyclesWindow: cyclesSinceDigest,
     windowLabel: `${mins}m`,
     cyclesTotal: launchedCount,
