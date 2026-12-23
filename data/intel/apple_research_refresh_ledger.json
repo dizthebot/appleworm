@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-23T10:33:13Z",
+  "updated_at": "2026-12-23T11:06:46Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-23T10:33:12Z",
+      "last_fetched": "2026-12-23T11:06:45Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-historical-victim-cve-2026-112581-macos-26-7-4-kernel",
