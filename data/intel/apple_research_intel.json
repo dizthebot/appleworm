@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-23T03:36:52Z",
+  "updated_at": "2026-12-23T04:08:48Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-23T03:36:51Z"
+      "last_seen": "2026-12-23T04:08:47Z"
     },
     {
       "id": "apple-security-releases",
@@ -18453,10 +18453,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-needs-diff",
-        "substatus-queued-diff"
+        "status-covered",
+        "substatus-closed"
       ],
-      "updated_at": "2026-12-23T00:46:52Z"
+      "updated_at": "2026-12-23T04:08:47Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132325-macos-26-7-4-cd9660",
@@ -18484,10 +18484,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-reach"
+        "status-covered",
+        "substatus-closed"
       ],
-      "updated_at": "2026-12-23T02:44:53Z"
+      "updated_at": "2026-12-23T04:08:47Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132325-macos-27-3-cd9660",
@@ -18515,10 +18515,10 @@
         "miss-review-in-progress",
         "overseer-repair",
         "self-improvement",
-        "status-diffed",
-        "substatus-needs-triage"
+        "status-covered",
+        "substatus-closed"
       ],
-      "updated_at": "2026-12-23T00:46:52Z"
+      "updated_at": "2026-12-23T04:08:47Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-132534-macos-15-8-4-kernel",
@@ -25632,37 +25632,6 @@
         "variant-hunt"
       ],
       "updated_at": "2026-12-22T07:28:33Z"
-    },
-    {
-      "id": "apple-cve-variant-cve-2026-132325-macos-15-8-4-cd9660",
-      "title": "CVE-2026-132325 · macOS 15.8.4 · cd9660 · variant hunt",
-      "status": "new",
-      "priority": 125,
-      "component": "cd9660",
-      "boundary": "attacker-controlled input to Apple parser/service memory-safety boundary",
-      "bug_class": "memory_corruption/kernel memory corruption",
-      "primitive": "kernel memory corruption",
-      "attacker_model": "attacker-controlled input reaching the affected Apple component",
-      "preconditions": "shipping Apple target, SIP enabled, exact affected/fixed release pair staged",
-      "harness_idea": "Diff cd9660 against the vulnerable predecessor for macOS 15.8.4. Target images: com.apple.filesystems.cd9660. Current status reason: variant diff inputs supplied; evidence recorded in diff_evidence.",
-      "artifact_requirement": "CVE-specific changed leaf, N-1/N patch diff, concrete target image, and Gate-0 runtime artifact in the real Apple victim/privileged side",
-      "rejection_risk": "patch diff is lead-shaping only; static reach is not proof and Gate-0 runtime artifact is mandatory",
-      "source_ids": [
-        "apple-cve-matrix"
-      ],
-      "urls": [
-        "https://support.apple.com/en-us/150145"
-      ],
-      "tags": [
-        "apple-cve",
-        "gate0",
-        "memory-corruption",
-        "patch-diff",
-        "status-needs-diff",
-        "substatus-queued-diff",
-        "variant-hunt"
-      ],
-      "updated_at": "2026-12-23T00:46:52Z"
     },
     {
       "id": "apple-cve-variant-cve-2026-132325-macos-26-7-4-cd9660",
