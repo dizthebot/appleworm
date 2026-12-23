@@ -39,6 +39,7 @@ function resetEnv() {
   delete process.env.ACCEPT_MODELS;
   delete process.env.CATALOG_MODELS;
   delete process.env.CATALOG_FAIL;
+  delete process.env.CATALOG_HANG;
 }
 
 function fakeCodex(tmp) {
@@ -49,8 +50,15 @@ const args = process.argv.slice(2);
 fs.appendFileSync(process.env.APPLEWORM_TEST_CODEX_LOG, JSON.stringify(args) + "\\n");
 if (args[0] === "debug" && args[1] === "models") {
   if (process.env.CATALOG_FAIL === "1") process.exit(42);
-  console.log(process.env.CATALOG_MODELS || JSON.stringify({ models: [] }));
-  process.exit(0);
+  if (process.env.CATALOG_HANG === "1") {
+    // Trap SIGTERM and hold stdout open: emulates a codex probe that ignores execFileSync's default
+    // killSignal, so only SIGKILL can reap it. Self-exit after 30s so a regression never leaks a process.
+    process.on("SIGTERM", () => {});
+    setTimeout(() => process.exit(7), 30000);
+  } else {
+    console.log(process.env.CATALOG_MODELS || JSON.stringify({ models: [] }));
+    process.exit(0);
+  }
 }
 const idx = args.indexOf("--model");
 const model = idx >= 0 ? args[idx + 1] : "";
@@ -158,6 +166,24 @@ await runCase("stale-cache-survives-catalog-failure", async ({ resolveCodexRoute
   assert.equal(route.model, "gpt-6-sol");
   assert.equal(route.catalogSource, "stale-cache");
   assert.deepEqual(loggedArgs(tmp), [["debug", "models"]]);
+});
+
+// A hung `codex debug models` that traps SIGTERM must not freeze the caller: execFileSync is synchronous,
+// so without killSignal:"SIGKILL" the timeout cannot reap a SIGTERM-ignoring child and the orchestrator
+// event loop hangs (2026-12-23 incident). Run the load in a child with a hard deadline so a regression
+// fails fast here instead of hanging the suite.
+await runCase("hung-probe-is-sigkilled-not-frozen", async (_mod, tmp) => {
+  fs.writeFileSync(process.env.APPLEWORM_CODEX_MODEL_CACHE, JSON.stringify(DEFAULT_CATALOG));
+  fs.utimesSync(process.env.APPLEWORM_CODEX_MODEL_CACHE, new Date(0), new Date(0));
+  process.env.APPLEWORM_CODEX_MODEL_CACHE_TTL_MS = "0";
+  process.env.APPLEWORM_CODEX_MODEL_CATALOG_TIMEOUT_MS = "1500";
+  process.env.CATALOG_HANG = "1";
+  const result = spawnSync(process.execPath, ["--input-type=module", "-e", `
+    import { resolveCodexRoute } from ${JSON.stringify(MODULE)};
+    process.stdout.write(resolveCodexRoute("hunt").catalogSource + "\\n");
+  `], { env: process.env, encoding: "utf8", timeout: 8000, killSignal: "SIGKILL" });
+  assert.equal(result.status, 0, `hung codex probe must be SIGKILLed and fall back, not freeze: signal=${result.signal} stderr=${result.stderr}`);
+  assert.equal(result.stdout.trim(), "stale-cache", "must fall back to the cached catalog after the hung probe is reaped");
 });
 
 await runCase("explicit-model-still-probes-when-discovery-off", async ({ resolveCodexRoute }, tmp) => {

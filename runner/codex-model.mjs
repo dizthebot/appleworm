@@ -152,7 +152,12 @@ function writeCache(raw) {
 
 function fetchCatalog() {
   const out = execFileSync(CODEX_BIN, ["debug", "models"], {
+    // SIGTERM (execFileSync's default killSignal) can be caught or ignored by the child, so a hung
+    // `codex debug models` that traps it blocks this synchronous call past `timeout` and freezes the
+    // orchestrator event loop. SIGKILL cannot be trapped, so the timeout actually reaps the probe and
+    // we fall back to the cached catalog. (2026-12-23: a trapped SIGTERM froze the hunter ~40m.)
     timeout: CATALOG_TIMEOUT_MS,
+    killSignal: "SIGKILL",
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
     maxBuffer: 32 * 1024 * 1024,
