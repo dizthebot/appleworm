@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/hazcod/appleworm/internal/config"
 	"github.com/hazcod/appleworm/internal/huntstrategy/learning"
@@ -137,6 +138,28 @@ func runRegressionPoC(lead, build, pocPath, triggerPath, provider string) pocrun
 	return res
 }
 
+// persistRegressionStdout saves the PoC/trigger stdout (the observable side-effect evidence for
+// logic/boundary findings, which the crash-only verdict cannot see) to a readable artifact under work/.
+// Returns the path, or "" when there is nothing to persist or the write fails. Purely additive: it never
+// affects the verdict.
+func persistRegressionStdout(lead, build, rawLog string) string {
+	if strings.TrimSpace(rawLog) == "" {
+		return ""
+	}
+	safeLead := strings.NewReplacer("/", "_", " ", "_", ":", "_").Replace(lead)
+	if len(safeLead) > 60 {
+		safeLead = safeLead[:60]
+	}
+	if err := os.MkdirAll("work", 0o755); err != nil {
+		return ""
+	}
+	path := filepath.Join("work", fmt.Sprintf("regression-stdout-%s-%s-%d.log", safeLead, build, time.Now().Unix()))
+	if err := os.WriteFile(path, []byte(rawLog), 0o644); err != nil {
+		return ""
+	}
+	return path
+}
+
 func recordRegressionResult(lead, build, provider, ticket, cve, location string, res pocrunner.PocResult) {
 	status := "infra-failure"
 	patchPresent := false
@@ -160,12 +183,18 @@ func recordRegressionResult(lead, build, provider, ticket, cve, location string,
 		status = "no-fire"
 	}
 
+	stdoutPath := persistRegressionStdout(lead, build, res.RawLog)
+	evidence := res.CrashReportPath
+	if evidence == "" {
+		evidence = stdoutPath
+	}
+
 	if _, err := learning.RecordRegressionRun(learning.RegressionRun{
 		Lead:     lead,
 		Build:    build,
 		Provider: provider,
 		Status:   status,
-		Evidence: res.CrashReportPath,
+		Evidence: evidence,
 	}); err != nil {
 		fmt.Fprintf(os.Stderr, "regression-run: failed to record regression run: %v\n", err)
 	}
@@ -186,7 +215,7 @@ func recordRegressionResult(lead, build, provider, ticket, cve, location string,
 		}
 	}
 
-	fmt.Printf("regression-run lead=%s build=%s status=%s verdict=%s detail=%s\n", lead, build, status, verdict, res.Detail)
+	fmt.Printf("regression-run lead=%s build=%s status=%s verdict=%s detail=%s stdout=%s\n", lead, build, status, verdict, res.Detail, stdoutPath)
 }
 
 func envString(key, fallback string) string {
