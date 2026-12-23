@@ -87,11 +87,39 @@ func countCalls(t *testing.T, logPath, needle string) int {
 }
 
 func TestParallelDisasmWorkersEnv(t *testing.T) {
+	orig := hostLoad1
+	defer func() { hostLoad1 = orig }()
+	hostLoad1 = func() float64 { return 0 } // idle host: configured count stands regardless of real load
 	for raw, want := range map[string]int{"": defaultDisasmWorkers, "1": 1, "6": 6, "0": defaultDisasmWorkers, "-3": defaultDisasmWorkers, "x": defaultDisasmWorkers, "999": maxDisasmWorkers} {
 		t.Setenv(disasmWorkersEnv, raw)
 		if got := ipswDisasmWorkers(); got != want {
 			t.Fatalf("%q: workers=%d want %d", raw, got, want)
 		}
+	}
+}
+
+func TestParallelDisasmWorkersLoadAwareBackoff(t *testing.T) {
+	orig := hostLoad1
+	defer func() { hostLoad1 = orig }()
+	t.Setenv(disasmWorkersEnv, "8")
+	t.Setenv(disasmLoadCeilingEnv, "12")
+
+	hostLoad1 = func() float64 { return 25 } // busy -> collapse to serial
+	if got := ipswDisasmWorkers(); got != 1 {
+		t.Fatalf("under high load want 1, got %d", got)
+	}
+	hostLoad1 = func() float64 { return 3 } // idle -> configured count
+	if got := ipswDisasmWorkers(); got != 8 {
+		t.Fatalf("under low load want 8, got %d", got)
+	}
+	hostLoad1 = func() float64 { return -1 } // unreadable -> fail-open to configured
+	if got := ipswDisasmWorkers(); got != 8 {
+		t.Fatalf("fail-open want 8, got %d", got)
+	}
+	t.Setenv(disasmWorkersEnv, "1")
+	hostLoad1 = func() float64 { return 99 }
+	if got := ipswDisasmWorkers(); got != 1 {
+		t.Fatalf("configured 1 under load want 1, got %d", got)
 	}
 }
 

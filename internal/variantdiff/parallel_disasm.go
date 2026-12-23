@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"os/exec"
 	"strconv"
 	"strings"
 	"sync"
@@ -25,13 +26,34 @@ const (
 	disasmWorkersEnv     = "AVHS_VARIANTDIFF_DISASM_WORKERS"
 	defaultDisasmWorkers = 4
 	maxDisasmWorkers     = 16
+
+	// disasmLoadCeilingEnv overrides the host 1-minute load above which prefetch collapses to serial
+	// (1 worker). The prefetch is a pure performance hint (results are identical for any worker count),
+	// so when the host is already busy with the live hunter and Tart verify VMs, backing off to serial
+	// keeps it from starving a concurrent VM run. 0/invalid uses the default.
+	disasmLoadCeilingEnv     = "AVHS_VARIANTDIFF_DISASM_LOAD_CEILING"
+	defaultDisasmLoadCeiling = 12.0
 )
 
 // errDisasmPlanOnly is returned to a stage running in plan mode so it moves on without real work.
 var errDisasmPlanOnly = errors.New("variantdiff: disassembly plan pass")
 
-// ipswDisasmWorkers is the only reader of disasmWorkersEnv.
+// ipswDisasmWorkers is the only reader of disasmWorkersEnv. It returns the configured prefetch
+// parallelism, except that when the host 1-minute load already exceeds the ceiling it collapses to
+// serial (1) so the prefetch never piles onto a busy host (the live hunter plus Tart verify VMs).
+// Because the prefetch is a pure performance hint, clamping the worker count never changes results,
+// only speed. Fail-open: if the load cannot be read, the configured count stands.
 func ipswDisasmWorkers() int {
+	n := configuredDisasmWorkers()
+	if n > 1 {
+		if load := hostLoad1(); load > 0 && load > disasmLoadCeiling() {
+			return 1
+		}
+	}
+	return n
+}
+
+func configuredDisasmWorkers() int {
 	raw := strings.TrimSpace(os.Getenv(disasmWorkersEnv))
 	if raw == "" {
 		return defaultDisasmWorkers
@@ -44,6 +66,36 @@ func ipswDisasmWorkers() int {
 		return maxDisasmWorkers
 	}
 	return n
+}
+
+func disasmLoadCeiling() float64 {
+	raw := strings.TrimSpace(os.Getenv(disasmLoadCeilingEnv))
+	if raw == "" {
+		return defaultDisasmLoadCeiling
+	}
+	v, err := strconv.ParseFloat(raw, 64)
+	if err != nil || v <= 0 {
+		return defaultDisasmLoadCeiling
+	}
+	return v
+}
+
+// hostLoad1 reports the host 1-minute load average, or -1 when it cannot be read (fail-open). It is a
+// package var so tests can inject a deterministic load without depending on the real host.
+var hostLoad1 = func() float64 {
+	out, err := exec.Command("sysctl", "-n", "vm.loadavg").Output()
+	if err != nil {
+		return -1
+	}
+	fields := strings.Fields(strings.Trim(strings.TrimSpace(string(out)), "{} "))
+	if len(fields) < 1 {
+		return -1
+	}
+	v, err := strconv.ParseFloat(fields[0], 64)
+	if err != nil {
+		return -1
+	}
+	return v
 }
 
 type disasmCtxKey int
