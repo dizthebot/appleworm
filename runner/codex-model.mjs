@@ -67,7 +67,9 @@ let catalogBySlug = new Map();
 let catalogSource = "none";
 
 function numberEnv(key, fallback) {
-  const n = Number(process.env[key] || "");
+  const raw = process.env[key];
+  if (raw === undefined || raw === "") return fallback;
+  const n = Number(raw);
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 }
 
@@ -327,6 +329,7 @@ function modelSupported(model, reasoningEffort) {
   try {
     const out = execFileSync(CODEX_BIN, probeArgs(model, adjustedEffort), {
       timeout: PROBE_TIMEOUT_MS,
+      killSignal: "SIGKILL",
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
       maxBuffer: 4 * 1024 * 1024,
