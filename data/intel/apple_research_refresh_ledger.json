@@ -1,11 +1,11 @@
 {
   "version": "1",
-  "updated_at": "2026-12-23T01:19:39Z",
+  "updated_at": "2026-12-23T02:12:11Z",
   "entries": [
     {
       "source_id": "apple-cve-matrix",
       "url": "data/intel/cve.db#apple_cve_matrix",
-      "last_fetched": "2026-12-23T01:19:38Z",
+      "last_fetched": "2026-12-23T02:12:10Z",
       "trust": "primary-structured",
       "extracted_cues": [
         "apple-cve-historical-victim-cve-2026-112581-macos-26-7-4-kernel",
@@ -810,9 +810,7 @@
         "apple-cve-miss-review-cve-2024-44176-ios-18-imageio",
         "apple-cve-miss-review-cve-2024-44176-macos-13-7-imageio",
         "apple-cve-miss-review-cve-2024-44176-macos-14-7-imageio",
-        "apple-cve-miss-review-cve-2024-44176-macos-15-imageio",
         "apple-cve-miss-review-cve-2024-44176-tvos-18-imageio",
-        "apple-cve-miss-review-cve-2024-44176-visionos-2-imageio",
         "apple-cve-miss-review-cve-2024-44176-watchos-11-imageio",
         "apple-cve-miss-review-cve-2024-44177-macos-13-7-dock",
         "apple-cve-miss-review-cve-2024-44177-macos-14-7-dock",
@@ -5577,7 +5575,6 @@
         "apple-cve-miss-review-cve-2026-113955-ios-26-7-2-webkit",
         "apple-cve-miss-review-cve-2026-113958-visionos-27-3-realitykit",
         "apple-cve-miss-review-cve-2026-113959-ios-27-3-model-i-o",
-        "apple-cve-miss-review-cve-2026-113959-macos-27-3-model-i-o",
         "apple-cve-miss-review-cve-2026-113960-ios-26-7-3-messages",
         "apple-cve-miss-review-cve-2026-113960-ios-27-2-1-messages",
         "apple-cve-miss-review-cve-2026-113960-macos-15-8-3-messages",
@@ -10516,7 +10513,6 @@
         "apple-cve-target-map-cve-2024-44176-ios-17-7-imageio",
         "apple-cve-target-map-cve-2024-44176-ios-18-imageio",
         "apple-cve-target-map-cve-2024-44176-tvos-18-imageio",
-        "apple-cve-target-map-cve-2024-44176-visionos-2-imageio",
         "apple-cve-target-map-cve-2024-44176-watchos-11-imageio",
         "apple-cve-target-map-cve-2024-44177-macos-13-7-dock",
         "apple-cve-target-map-cve-2024-44177-macos-14-7-dock",
@@ -15936,7 +15932,6 @@
         "apple-cve-variant-cve-2024-44175-macos-15-kernel",
         "apple-cve-variant-cve-2024-44176-macos-13-7-imageio",
         "apple-cve-variant-cve-2024-44176-macos-14-7-imageio",
-        "apple-cve-variant-cve-2024-44176-macos-15-imageio",
         "apple-cve-variant-cve-2024-44178-macos-13-7-packagekit",
         "apple-cve-variant-cve-2024-44178-macos-14-7-packagekit",
         "apple-cve-variant-cve-2024-44178-macos-15-packagekit",
