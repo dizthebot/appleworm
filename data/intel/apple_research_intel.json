@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-23T06:51:24Z",
+  "updated_at": "2026-12-23T07:48:28Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-23T06:51:23Z"
+      "last_seen": "2026-12-23T07:48:27Z"
     },
     {
       "id": "apple-security-releases",
@@ -14249,6 +14249,34 @@
         "unvetted-external"
       ],
       "updated_at": "2026-12-23T01:19:33Z"
+    },
+    {
+      "id": "feed-github-search-sptm-kernelcache-cd6700e918ef",
+      "title": "reyyanbereka2010-dotcom/sptm-lab: iOS SPTM/DART and kernelcache static analysis & verification lab",
+      "status": "new",
+      "priority": 30,
+      "component": "kernel",
+      "boundary": "unprivileged app to kernel",
+      "bug_class": "kernel",
+      "bug_class_source": "title-inferred",
+      "primitive": "iOS SPTM/DART and kernelcache static analysis & verification lab",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "iOS SPTM/DART and kernelcache static analysis & verification lab",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-sptm-kernelcache"
+      ],
+      "urls": [
+        "https://github.com/reyyanbereka2010-dotcom/sptm-lab"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-23T07:48:22Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112411-macos-27-3-compression",
