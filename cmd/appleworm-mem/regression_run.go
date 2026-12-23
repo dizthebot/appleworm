@@ -107,10 +107,21 @@ func runRegressionPoC(lead, build, pocPath, triggerPath, provider string) pocrun
 			if e.IsDir() {
 				continue
 			}
-			pocFiles[e.Name()] = filepath.Join(pocPath, e.Name())
+			// PocFiles is name->CONTENT (internal/types hunting.go), so read the
+			// file bytes here; storing the path shipped the path string as the
+			// scratch file's content and the PoC failed to execute.
+			c, rerr := os.ReadFile(filepath.Join(pocPath, e.Name()))
+			if rerr != nil {
+				return pocrunner.PocResult{Verified: false, Detail: fmt.Sprintf("poc read %s: %v", e.Name(), rerr)}
+			}
+			pocFiles[e.Name()] = string(c)
 		}
 	} else {
-		pocFiles[info.Name()] = pocPath
+		c, rerr := os.ReadFile(pocPath)
+		if rerr != nil {
+			return pocrunner.PocResult{Verified: false, Detail: fmt.Sprintf("poc read: %v", rerr)}
+		}
+		pocFiles[info.Name()] = string(c)
 	}
 
 	triggerBytes, err := os.ReadFile(triggerPath)
