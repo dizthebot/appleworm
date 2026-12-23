@@ -52,6 +52,19 @@ const criticalSelfAuditOpportunity = capabilityOpportunities({
     warnings: [],
   },
 });
+const nonactionableRows = capabilityOpportunities({
+  self_audit: {
+    available: true, stale: false, nonactionable_crit_keys: ["frame", "coverage"],
+    blocking: [
+      { key: "frame", level: "CRIT", detail: "finding age" },
+      { key: "variant-demand-missing-builds", level: "CRIT", detail: "x" },
+      { key: "coverage", level: "FAIL", detail: "FAIL level stays actionable" },
+    ],
+    warnings: [],
+  },
+}).filter((row) => row.kind === "self-audit-critical").map((row) => row.id).sort();
+assert.deepEqual(nonactionableRows, ["self-audit-critical:coverage", "self-audit-critical:variant-demand-missing-builds"],
+  "CRIT keys exported as nonactionable must not be re-leased; other CRITs and FAIL levels stay actionable");
 const cooldownHealthRows = capabilityOpportunities({
   self_audit: { available: true, stale: false, blocking: [{ key: "variant-demand-missing-builds", level: "CRIT" }] },
   queue_service: { cycles_observed: 2, by_target: { "capability-opportunity:self-audit-critical:variant-demand-missing-builds": { cycles_since: 1, latest: "AUTO-COMMIT-OK" } } },

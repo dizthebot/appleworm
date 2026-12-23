@@ -266,6 +266,7 @@ backend of last resort and is bound by the same gates:
 - MLX output is never a final verdict or submission authority. Any package-ready
   claim must receive a subsequent frontier (Claude/Codex/K3) confirm before it is
   marked submit-ready or sent to Apple.
+- **The local MLX model is now frontier-tier; the "weaker / last-resort / separate-confirm" framing above described the RETIRED Qwen-30B and no longer applies (operator correction 2026-12-22).** The MLX backend now serves a FRONTIER-TIER model — `grant-ai/GLM-5.3-Flash-Abliterated-MLX-4bit` on the blastoise-1 MLX-only rig; the ~30B Qwen profile the surrounding text calls "weak" is retired and no longer deployed anywhere. A frontier-tier model served over MLX is a full frontier backend for verdict purposes: it self-confirms exactly as Claude/Codex/K3 do, under the same Gate-2 VERIFY gates and the same Gate-0 artifact bar — no weaker, no stronger — and needs no separate cross-model confirm. Unchanged: Gate-0 (a runtime artifact is required whichever model drove the hunt) and the operator-gated SEND to Apple. Classify a backend by a declared capability-tier field, never by the MLX transport or a model-name substring.
 - Source/control-plane changes remain overseer-owned. A hunt cycle must not edit
   `runner/`, `scripts/`, `internal/`, `cmd/`, `skills/`, `AGENTS.md`, or
   `CLAUDE.md`; route those to the overseer.

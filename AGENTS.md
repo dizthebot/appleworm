@@ -247,6 +247,8 @@ confirm. The local model is weaker; route high-value conversion, exploit
 reasoning, and final submission decisions to a frontier backend as soon as one is
 available.
 
+The local MLX model is now frontier-tier; the "weaker / last-resort / separate-confirm" framing above described the RETIRED Qwen-30B and no longer applies (operator correction 2026-12-22). The MLX backend now serves a FRONTIER-TIER model — `grant-ai/GLM-5.3-Flash-Abliterated-MLX-4bit` on the blastoise-1 MLX-only rig; the ~30B Qwen profile called "weak" above is retired and no longer deployed anywhere. A frontier-tier model served over MLX is a full frontier backend and self-confirms exactly as Claude/Codex/K3 do, under the same Gate-2 VERIFY gates and the same Gate-0 artifact bar, needing no separate cross-model confirm. Gate-0 (a runtime artifact, whichever model drove the hunt) and the operator-gated SEND to Apple are unchanged. Classify a backend by a declared capability-tier field, never by the MLX transport or a model-name substring.
+
 Autonomous MLX hunt cycles are **disabled by default**. Set
 `APPLEWORM_MLX_HUNT_ENABLED=1` to opt in. The 30B-quality local model cannot reason
 end-to-end about vulnerability research; keeping it disabled lets the circuit

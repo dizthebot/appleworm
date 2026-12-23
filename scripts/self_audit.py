@@ -8232,6 +8232,7 @@ def audit():
             "last_finding_hours": min(fin_age_h, 9999),
             "findings": [self_audit_finding_to_json(f) for f in findings],
             "actions": actions,
+            "nonactionable_crit_keys": list(DEPLOY_NONBLOCKING_CRIT_KEYS),
             "updated_unix": now(),
             "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now())),
         })

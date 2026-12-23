@@ -2128,10 +2128,13 @@ export function capabilityOpportunities(m = {}, opts = {}) {
     );
   }
   if (selfAudit.available && !selfAudit.stale) {
+    const nonactionableCrit = new Set(arr(selfAudit.nonactionable_crit_keys).map((k) => String(k)));
     for (const finding of arr(selfAudit.blocking)) {
       const key = String(finding?.key || "").trim();
       const level = String(finding?.level || "").trim().toUpperCase();
       if (!key || !["CRIT", "FAIL"].includes(level)) continue;
+      // Exported by self_audit.py (single source): CRITs with a built-in intervention and no hunter-fixable producer.
+      if (level === "CRIT" && nonactionableCrit.has(key)) continue;
       push(
         "self-audit-critical", 98,
         `self-audit ${level} [${key}]: ${String(finding.detail || "").slice(0, 220)}`,

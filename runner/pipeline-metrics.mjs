@@ -278,6 +278,7 @@ export function selfAuditHealth(root = DEFAULT_ROOT, opts = {}) {
     stale_after_sec: staleAfterSec,
     stale: Boolean(timestampValid && staleAfterSec > 0 && ageSec > staleAfterSec),
     blocking,
+    nonactionable_crit_keys: Array.isArray(doc?.nonactionable_crit_keys) ? doc.nonactionable_crit_keys.map((k) => String(k)) : [],
     warnings,
     warn_count: warnings.length,
   };
