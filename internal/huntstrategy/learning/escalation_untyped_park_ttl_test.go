@@ -96,7 +96,7 @@ func TestStalledDeferHonorsUntypedParkWindow(t *testing.T) {
 	mk("untyped-expired", func(e *Escalation) { e.LastAttemptUnix = now - untypedParkWindowSec(e.AttemptsSinceProgress) - 60 })
 	mk("untyped-fresh", func(e *Escalation) { e.LastAttemptUnix = now - 60 })
 	mk("typed-old", func(e *Escalation) { e.LastAttemptUnix = old; e.ResourceBlockerSubtype = "session-absent" })
-	DeferStalledNoProgressRows(10, 30*24*time.Hour)
+	DeferStalledNoProgressRows(10, 30*24*time.Hour, 0)
 	var m map[string]Escalation
 	withEscalationLock(func() { m = readEscalations() })
 	if m["untyped-expired"].Status != StatusWalled {

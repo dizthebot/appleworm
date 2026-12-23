@@ -1685,11 +1685,15 @@ func DeferStaleBacklogRows(threshold time.Duration) int {
 const (
 	stalledNoProgressMinAttempts = 10
 	stalledNoProgressStaleDays   = 30
+	// stalledNoProgressHardAttempts bounds attempts_since_progress even when a lead churns
+	// faster than stalledNoProgressStaleDays: asp past this hard cap is an unambiguous stall and
+	// defers on the attempt count alone (env APPLEWORM_STALLED_NO_PROGRESS_HARD_ATTEMPTS, 0 disables).
+	stalledNoProgressHardAttempts = 20
 )
 
 // StalledNoProgressThresholds returns the attempted-but-stalled defer bounds, honoring the
 // APPLEWORM_STALLED_NO_PROGRESS_MIN_ATTEMPTS / APPLEWORM_STALLED_NO_PROGRESS_STALE_DAYS overrides.
-func StalledNoProgressThresholds() (minAttempts int, stale time.Duration) {
+func StalledNoProgressThresholds() (minAttempts int, stale time.Duration, hardAttempts int) {
 	minAttempts = stalledNoProgressMinAttempts
 	if v := strings.TrimSpace(os.Getenv("APPLEWORM_STALLED_NO_PROGRESS_MIN_ATTEMPTS")); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n > 0 {
@@ -1702,7 +1706,13 @@ func StalledNoProgressThresholds() (minAttempts int, stale time.Duration) {
 			days = n
 		}
 	}
-	return minAttempts, time.Duration(days) * 24 * time.Hour
+	hardAttempts = stalledNoProgressHardAttempts
+	if v := strings.TrimSpace(os.Getenv("APPLEWORM_STALLED_NO_PROGRESS_HARD_ATTEMPTS")); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n >= 0 {
+			hardAttempts = n
+		}
+	}
+	return minAttempts, time.Duration(days) * 24 * time.Hour, hardAttempts
 }
 
 // DeferStalledNoProgressRows defers OPEN escalations that have been ATTEMPTED repeatedly with zero
@@ -1713,7 +1723,10 @@ func StalledNoProgressThresholds() (minAttempts int, stale time.Duration) {
 // starving leads that can actually reach an artifact. The wall reason is autoBacklogDeferReason, so
 // the defer is recoverable (isAdministrativeParkReason) and reopens on blocker-clear / build-bump —
 // never a terminal verdict. submissions/ rows (shipped reports) are left walled-or-open as-is.
-func DeferStalledNoProgressRows(minAttempts int, stale time.Duration) int {
+// hardAttempts > 0 adds an attempts-only arm: a non-resource-blocked lead whose attempts_since_progress
+// reaches hardAttempts defers on the attempt count alone, even before the stale window, so a fast
+// churner cannot re-lease hundreds of times inside one stale window (measured 2026-12-23: asp hit 362).
+func DeferStalledNoProgressRows(minAttempts int, stale time.Duration, hardAttempts int) int {
 	if minAttempts <= 0 || stale <= 0 {
 		return 0
 	}
@@ -1742,7 +1755,8 @@ func DeferStalledNoProgressRows(minAttempts int, stale time.Duration) int {
 			if last == 0 {
 				last = e.OpenedUnix
 			}
-			if time.Unix(now, 0).Sub(time.Unix(last, 0)) < stale {
+			hardStuck := hardAttempts > 0 && e.AttemptsSinceProgress >= hardAttempts
+			if !hardStuck && time.Unix(now, 0).Sub(time.Unix(last, 0)) < stale {
 				continue
 			}
 			e.Status = StatusWalled

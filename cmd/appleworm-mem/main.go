@@ -3000,8 +3000,8 @@ func cmdEscalateReconcile(args []string) {
 	}
 	if len(args) > 0 && args[0] == "backlog" {
 		n := learning.DeferStaleBacklogRows(learning.BacklogDeferStaleThreshold)
-		minAttempts, stale := learning.StalledNoProgressThresholds()
-		s := learning.DeferStalledNoProgressRows(minAttempts, stale)
+		minAttempts, stale, hardAttempts := learning.StalledNoProgressThresholds()
+		s := learning.DeferStalledNoProgressRows(minAttempts, stale, hardAttempts)
 		fmt.Printf("reconciled backlog: %d stale zero-attempt row(s) deferred; %d stalled-no-progress row(s) deferred (recoverable, reopen on blocker-clear/build-bump)\n", n, s)
 		return
 	}

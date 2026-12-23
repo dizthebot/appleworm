@@ -33,7 +33,7 @@ func TestDeferParkSurvivesAliasReconcileUntilTypedDelta(t *testing.T) {
 	if n := DeferStaleBacklogRows(time.Hour); n != 1 {
 		t.Fatalf("backlog defer n=%d", n)
 	}
-	if n := DeferStalledNoProgressRows(10, time.Hour); n != 1 {
+	if n := DeferStalledNoProgressRows(10, time.Hour, 0); n != 1 {
 		t.Fatalf("stalled defer n=%d", n)
 	}
 	snap := func() map[string]Escalation {
@@ -101,5 +101,67 @@ func TestDeferParkReleasedByOwnLeadResourceDelta(t *testing.T) {
 	ReconcileEscalationAliases()
 	if got := ListEscalations("open"); len(got) != 1 {
 		t.Fatalf("own-lead resource_delta must reopen the defer park: open=%+v", got)
+	}
+}
+
+// TestDeferStalledNoProgressRowsAttemptsOnlyArm proves the attempts-only arm: a non-resource-blocked
+// lead whose attempts_since_progress reaches the hard cap defers even when it is NOT yet stale by
+// calendar time, so a fast churner can no longer re-lease hundreds of times inside one stale window
+// (the pre-fix gate required >=minAttempts AND >=staleDays, letting asp reach 362). Resource-blocked
+// rows and sub-cap rows are left to their own handlers.
+func TestDeferStalledNoProgressRowsAttemptsOnlyArm(t *testing.T) {
+	SetDataRoot(t.TempDir())
+	prev := currentHostBuildFn
+	currentHostBuildFn = func() string { return "26C5056a" }
+	t.Cleanup(func() { currentHostBuildFn = prev; hostBuildAt = time.Time{} })
+	hostBuildAt = time.Time{}
+	now := time.Now().Unix()
+	OpenEscalation("fast-churner", "fuzz:exr", "0x41", "")
+	OpenEscalation("resource-blocked-churner", "fuzz:exr", "0x41", "")
+	OpenEscalation("moderate", "fuzz:exr", "0x41", "")
+	withEscalationLock(func() {
+		m := readEscalations()
+		fc := m["fast-churner"]
+		fc.OpenedUnix, fc.LastProgressUnix, fc.Attempts, fc.AttemptsSinceProgress = now, now, 25, 25
+		m["fast-churner"] = fc
+		rb := m["resource-blocked-churner"]
+		rb.OpenedUnix, rb.LastProgressUnix, rb.Attempts, rb.AttemptsSinceProgress = now, now, 25, 25
+		rb.ResourceBlockerSubtype = "lab-base-absent"
+		m["resource-blocked-churner"] = rb
+		md := m["moderate"]
+		md.OpenedUnix, md.LastProgressUnix, md.Attempts, md.AttemptsSinceProgress = now, now, 15, 15
+		m["moderate"] = md
+		writeEscalations(m)
+	})
+	// stale=30d so the time arm cannot fire for a row that progressed "now"; hard cap=20.
+	if n := DeferStalledNoProgressRows(10, 30*24*time.Hour, 20); n != 1 {
+		t.Fatalf("attempts-only arm should defer exactly the fast churner, got n=%d", n)
+	}
+	walled := map[string]bool{}
+	for _, e := range ListEscalations("walled") {
+		walled[e.LeadKey] = true
+	}
+	if !walled["fast-churner"] {
+		t.Errorf("fast churner (asp=25 >= hard=20) must defer even though not 30d stale")
+	}
+	if walled["resource-blocked-churner"] {
+		t.Errorf("resource-blocked churner must NOT be force-deferred (its own park handler owns it)")
+	}
+	if walled["moderate"] {
+		t.Errorf("moderate row (asp=15 < hard=20, not stale) must stay open")
+	}
+
+	// hardAttempts=0 disables the attempts-only arm: a non-stale churner must stay open.
+	SetDataRoot(t.TempDir())
+	OpenEscalation("fast-churner2", "fuzz:exr", "0x41", "")
+	withEscalationLock(func() {
+		m := readEscalations()
+		fc := m["fast-churner2"]
+		fc.OpenedUnix, fc.LastProgressUnix, fc.Attempts, fc.AttemptsSinceProgress = now, now, 25, 25
+		m["fast-churner2"] = fc
+		writeEscalations(m)
+	})
+	if n := DeferStalledNoProgressRows(10, 30*24*time.Hour, 0); n != 0 {
+		t.Fatalf("hardAttempts=0 must disable the attempts-only arm, got n=%d", n)
 	}
 }

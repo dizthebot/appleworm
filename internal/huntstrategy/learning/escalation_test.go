@@ -2800,7 +2800,7 @@ func TestDeferStalledNoProgressRows(t *testing.T) {
 		writeEscalations(m)
 	})
 
-	got := DeferStalledNoProgressRows(10, 30*24*time.Hour)
+	got := DeferStalledNoProgressRows(10, 30*24*time.Hour, 0)
 	if got != 1 {
 		t.Fatalf("expected exactly 1 stalled-no-progress deferral, got %d", got)
 	}
