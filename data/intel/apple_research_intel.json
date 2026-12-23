@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated_at": "2026-12-23T11:49:02Z",
+  "updated_at": "2026-12-23T16:04:42Z",
   "sources": [
     {
       "id": "apple-cve-matrix",
@@ -16,7 +16,7 @@
         "variant-hunt"
       ],
       "notes": "Generated from structured apple_cve_matrix rows; unresolved taxonomy/target mapping becomes overseer repair work, not a keyword fallback.",
-      "last_seen": "2026-12-23T11:49:02Z"
+      "last_seen": "2026-12-23T16:04:42Z"
     },
     {
       "id": "apple-security-releases",
@@ -14277,6 +14277,90 @@
         "unvetted-external"
       ],
       "updated_at": "2026-12-23T07:48:22Z"
+    },
+    {
+      "id": "feed-github-search-sptm-kernelcache-e37f291fd7a9",
+      "title": "sileo4tweaks/Ayanam1-Research: sptm diff for ios 27.0-27.3",
+      "status": "new",
+      "priority": 30,
+      "component": "Apple",
+      "boundary": "local app to Apple service",
+      "bug_class": "unknown",
+      "bug_class_source": "title-inferred",
+      "primitive": "sptm diff for ios 27.0-27.3",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "sptm diff for ios 27.0-27.3",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-sptm-kernelcache"
+      ],
+      "urls": [
+        "https://github.com/sileo4tweaks/Ayanam1-Research"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-23T14:17:14Z"
+    },
+    {
+      "id": "feed-github-search-sptm-kernelcache-d96c5a758ae8",
+      "title": "reyyanbereka2010-dotcom/sptm-dart-diffs: Automated high-level firmware diff archive for Apple SPTM and DART",
+      "status": "new",
+      "priority": 30,
+      "component": "libarchive",
+      "boundary": "local app to Apple service",
+      "bug_class": "unknown",
+      "bug_class_source": "title-inferred",
+      "primitive": "Automated high-level firmware diff archive for Apple SPTM and DART",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "Automated high-level firmware diff archive for Apple SPTM and DART",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-sptm-kernelcache"
+      ],
+      "urls": [
+        "https://github.com/reyyanbereka2010-dotcom/sptm-dart-diffs"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-23T14:17:14Z"
+    },
+    {
+      "id": "feed-github-search-sptm-kernelcache-f28304deaeeb",
+      "title": "Asuka4scape-team/Research-ayanam1: SPTM and TXM diff",
+      "status": "new",
+      "priority": 30,
+      "component": "Apple",
+      "boundary": "local app to Apple service",
+      "bug_class": "unknown",
+      "bug_class_source": "title-inferred",
+      "primitive": "SPTM and TXM diff",
+      "attacker_model": "malicious app / local attacker",
+      "preconditions": "stock macOS, SIP enabled",
+      "harness_idea": "SPTM and TXM diff",
+      "artifact_requirement": "Gate-0 runtime artifact proving the primitive crosses a boundary",
+      "rejection_risk": "writeup may describe a patched surface or lack default-runtime proof",
+      "source_ids": [
+        "github-search-sptm-kernelcache"
+      ],
+      "urls": [
+        "https://github.com/Asuka4scape-team/Research-ayanam1"
+      ],
+      "tags": [
+        "feed",
+        "github-search",
+        "unvetted-external"
+      ],
+      "updated_at": "2026-12-23T14:17:14Z"
     },
     {
       "id": "apple-cve-miss-review-cve-2026-112411-macos-27-3-compression",
